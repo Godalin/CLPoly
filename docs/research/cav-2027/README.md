@@ -9,6 +9,7 @@
 - [完整评估：七页 PDF](../../../output/pdf/clpoly-cav-2027-assessment.pdf)
 - [老师讨论简版：两页 PDF](../../../output/pdf/clpoly-cav-2027-teacher-brief.pdf)（[源文件](teacher-brief.typ)）
 - [投稿评价执行计划：三页 PDF](../../../output/pdf/clpoly-cav-2027-evaluation-plan.pdf)（[源文件](evaluation-plan.typ)）
+- [方法论、论文组织与补证计划：四页 PDF](../../../output/pdf/clpoly-cav-methodology-brief.pdf)（[HTML 源文件](methodology-brief.html)）
 
 在仓库根目录执行：
 
@@ -18,6 +19,13 @@ bash docs/research/cav-2027/build.sh
 
 使用本机 Typst 0.14.2，字体为 Libertinus Serif、Songti SC、Heiti SC。
 没有在线模板或包依赖。其他机器需安装这些字体或调整源文件的字体设置。
+
+方法论简报使用独立的生成脚本，依赖 Python 包 `PyMuPDF`、`fonttools`、`lxml`，
+以及 Fontconfig 和 Noto Sans CJK SC、Noto Serif CJK SC、DejaVu Sans Mono 字体。
+
+```bash
+python3 docs/research/cav-2027/build-methodology-brief.py
+```
 
 报告涵盖两个忠实性主案例、组合与算法补充证据、源码对应信任边界、投稿类别选择及
 最小评价计划。新增 Agent 研究定位、工作方法与约束，以及聊天缺失时的贡献重建和归因分级。源码链接固定至基线提交；外部网页及 issue 状态核对于 2026-10-31。
