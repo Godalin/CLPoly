@@ -3,6 +3,7 @@
 基于 proof 主分支 `ac91a104ed7cf93f1c2c865a92286ca33d065711`，在
 `research/cav-2027-assessment` 分支形成的中文内部讨论报告。
 
+- [论文方法论](methodology.md)
 - [Typst 源文件](assessment.typ)
 - [构建脚本](build.sh)
 - [完整评估：七页 PDF](../../../output/pdf/clpoly-cav-2027-assessment.pdf)
