@@ -1,0 +1,14 @@
+import CLPoly.Impl.SparseHeapParentRound
+#check List.mem_iff_append
+#check List.perm_append_comm
+#check List.Perm.append_left
+#check List.Perm.append_right
+#check List.Perm.nodup_iff
+#check List.nodup_append
+#check List.pairwise_append
+#check CLPoly.Impl.SparseHeapAt.read_target
+#check CLPoly.Impl.SparseHeapAt.read_other
+#check CLPoly.Impl.SparseHeapAt.node_preserved
+#check CLPoly.Impl.SparseHeapAt.chain_preserved
+#check CLPoly.Impl.SparseHeapNext.chain_writeNext
+#check CLPoly.Impl.SparseHeapOwnerRelocate.index_unique

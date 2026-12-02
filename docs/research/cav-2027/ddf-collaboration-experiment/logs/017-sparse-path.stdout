@@ -1,0 +1,541 @@
+FILE clpoly/upolynomial.hh
+1:/**
+2: * @file upolynomial.hh
+3: * @author 李昊坤 (ker@pm.me)
+4: * @brief 定义upolynomial
+5:*/
+6:#ifndef CLPOLY_UPOLYNOMIAL_HH
+7:#define CLPOLY_UPOLYNOMIAL_HH
+8:#include <clpoly/polynomial.hh>
+9:namespace clpoly{
+10:    class umonomial
+11:    {
+12:        private:
+13:            int64_t __deg;
+14:        public:
+15:            umonomial():__deg(0){}
+16:            umonomial(int64_t d):__deg(d){}
+17:            constexpr int64_t deg() const {return this->__deg;}
+18:            constexpr int64_t & deg() {return this->__deg;}
+19:            constexpr bool empty() const  {return __deg==0;}
+20:            constexpr operator int64_t () const{return this->__deg;}
+21:            friend inline umonomial operator*  (umonomial p1,umonomial p2)
+22:            {
+23:                return umonomial(p1.deg()+p2.deg());
+24:            }
+25:            friend inline umonomial operator/  (umonomial p1,umonomial p2)
+26:            {
+27:                return umonomial(p1.deg()-p2.deg());
+28:            }       
+29:            std::string str() const
+30:            {
+31:                std::ostringstream ss;
+32:                ss<<(*this);
+33:                return ss.str();
+34:            }
+35:            friend inline std::ostream& operator<<  (std::ostream& stream, umonomial v) {
+36:                if (!v)
+37:                {
+38:                    stream<<"1";
+39:                }
+40:                else
+41:                {
+42:                    stream<<"#";
+43:                    if (v.deg()!=1)
+44:                        stream<<"^"<<v.deg();
+45:                }
+46:                return stream;
+47:            }
+48:    };
+49:    inline umonomial pow(umonomial m,int64_t i)
+50:    {return umonomial(m.deg()*i);}
+51:    struct uless
+52:    {
+53:        static uless init;
+54:        constexpr bool operator()(const variable & v1,const variable & v2) const 
+55:        {
+56:            return  v1<v2; 
+57:        }
+58:        constexpr bool operator()(const umonomial & v1,const umonomial & v2) const 
+59:        {
+60:            return  v1.deg()>v2.deg(); 
+61:        }
+62:        constexpr bool operator==( uless g1)const {return true;}
+63:        constexpr bool operator!=(uless g1)const {return false;}
+64:    };
+65:    // uless uless::init;
+66:    template <class coeff>
+67:    using upolynomial_=basic_polynomial<umonomial,coeff,uless>;
+68:    using upolynomial_ZZ=upolynomial_<ZZ>;
+69:    inline bool is_divexact(umonomial & op,const umonomial & op1,const umonomial & op2)
+70:    {
+71:        op=umonomial(op1.deg()-op2.deg());
+72:        return op.deg()>=0;    
+73:    }
+74:    template<class Tc>
+75:    Tc assign(const upolynomial_<Tc> &P,const Tc & a)
+76:    {
+77:        Tc O=a-a;
+78:        for (auto &i:P)
+79:        {
+80:            O+=i.second*pow(a,i.first.deg());
+81:        }
+82:        return O;
+83:    }
+84:    template<class Tc,class Tc2,class Tc3>
+85:    Tc assign(const upolynomial_<Tc2> &P,const Tc3 & a)
+86:    {
+87:        Tc O=0;
+88:        for (auto &i:P)
+89:        {
+90:            O+=i.second*pow(a,i.first.deg());
+91:        }
+92:        return O;
+93:    }
+94:    template<class Tc>
+95:    inline int64_t get_deg(const upolynomial_<Tc> &p)
+96:    {
+97:        return p.empty()?0:p.front().first.deg();
+98:    }
+99:    template <class Tc>
+100:    int64_t degree(const upolynomial_<Tc> & p)
+FILE clpoly/basic.hh
+330:            return false;
+331:        auto v1_ptr=v1.begin();
+332:        auto v1_end=v1.end();
+333:        auto v2_ptr=v2.begin();
+334:        auto v2_end=v2.end();
+335:        for(;(v1_ptr!=v1_end && v2_ptr!=v2_end);++v1_ptr,++v2_ptr)
+336:        {
+337:            if (v1_ptr->first!=v2_ptr->first || v1_ptr->second!=v2_ptr->second) //equal_to
+338:                return false;
+339:        }
+340:        return true;
+341:    }
+342:    template<class T>
+343:    void __mono_mult__(T & op,const T & op1,const T & op2)
+344:    {
+345:        op=op1*op2;                            //multiplies
+346:    }
+347:
+348:    template<class T,class ptr1,class ptr2>
+349:    struct VHC{
+350:        T mono;
+351:        ptr1 v1_ptr;
+352:        ptr2 v2_ptr;
+353:        VHC<T,ptr1,ptr2>* next;
+354:    };
+355:    template<class T,class ptr1,class ptr2>
+356:    inline VHC<T,ptr1,ptr2>* VHC_init(VHC<T,ptr1,ptr2>* H,ptr1 v1_ptr,ptr2 v2_ptr)
+357:    {
+358:        //H->mono=v1_ptr->first*v2_ptr->first; //multiplies
+359:        __mono_mult__(H->mono,v1_ptr->first,v2_ptr->first);
+360:        H->v1_ptr=v1_ptr;
+361:        H->v2_ptr=v2_ptr;
+362:        H->next=nullptr;
+363:        return H;
+364:    }
+365:    template<class T,class ptr1,class ptr2,class compare>
+366:    inline void VHC_extract(VHC<T,ptr1,ptr2>** heap,std::size_t & heap_size,const compare & comp)
+367:    {
+368:        std::size_t i,j,s;
+369:        s = --heap_size;
+370:        for (i=0, j=1; j < s; i=j, j=(j<<1)+1) {
+371:            j = (comp(heap[j]->mono , heap[j+1]->mono)) ? j : j+1;
+372:            if (comp(heap[j]->mono,heap[s]->mono))
+373:                heap[i] = heap[j];
+374:            else{
+375:                break;  
+376:            }
+377:        }
+378:        heap[i] =heap[s];
+379:        
+380:    }
+381:    template<class T,class ptr1,class ptr2,class compare>
+382:    inline void VHC_insert(VHC<T,ptr1,ptr2>** heap,std::size_t & heap_size,VHC<T,ptr1,ptr2>* newVHC,const compare & comp)
+383:    {
+384:        std::size_t i,j,i1;
+385:        if (heap_size==0)
+386:        {
+387:            heap_size++;
+388:            heap[0]=newVHC;
+389:            newVHC->next=nullptr;
+390:            //return void();
+391:        }
+392:        else
+393:        if (newVHC->mono==heap[0]->mono){  //equal_to
+394:            newVHC->next=heap[0];
+395:            heap[0]=newVHC;
+396:            //return void();
+397:        }
+398:        else
+399:            if (comp(newVHC->mono,heap[0]->mono)){
+400:                for (i=heap_size++, j=(i-1)>>1; i>0; heap[i]=heap[j], i=j, j=(j-1)>>1);
+401:                heap[0]=newVHC;newVHC->next=nullptr;
+402:            //return void();
+403:            }
+404:            else{
+405:                for(i1=(heap_size-1)>>1;comp(newVHC->mono ,heap[i1]->mono);i1=(i1-1)>>1);
+406:                if (newVHC->mono == heap[i1]->mono)
+407:                {
+408:                    newVHC->next=heap[i1];
+409:                    heap[i1]=newVHC;
+410:                }
+411:                else{
+412:                    for (i=heap_size++, j=(i-1)>>1; j!=i1; heap[i]=heap[j], i=j, j=(j-1)>>1);
+413:                    heap[i]=newVHC;newVHC->next=nullptr;
+414:                }
+415:            }
+416:    }
+417:    template <class T1,class T2,class T3,class T4,class compare>
+418:    constexpr bool __pair_vec_multiplies_compression
+419:    (
+420:        std::vector<std::pair<T1,T2>>& new_v,
+421:        const std::vector<std::pair<T1,T3>> & v1_,
+422:        const std::vector<std::pair<T1,T4>> & v2_,
+423:        const compare & comp
+424:    )
+425:    {
+426:        return false;
+427:    }
+428:    template <class T1,class T2,class T3,class T4,class compare>
+429:    constexpr bool __pair_vec_div_compression
+430:    (
+431:        std::vector<std::pair<T1,T2>>& new_v,
+432:        const std::vector<std::pair<T1,T3>> & v1_,
+433:        const std::vector<std::pair<T1,T4>> & v2_,
+434:        const compare & comp
+435:    )
+436:    {
+437:        return false;
+438:    }
+439:    template <class T1,class T2,class T3,class T4,class compare>
+440:    constexpr bool __pair_vec_div_compression
+441:    (
+442:        std::vector<std::pair<T1,T2>>& new_v,
+443:        std::vector<std::pair<T1,T2>>& R,
+444:        const std::vector<std::pair<T1,T3>> & v1_,
+445:        const std::vector<std::pair<T1,T4>> & v2_,
+446:        const compare & comp
+447:    )
+448:    {
+449:        return false;
+450:    }
+451:    template <class T1,class T2,class T3,class T4,class compare>
+452:    void pair_vec_multiplies
+453:    (
+454:        std::vector<std::pair<T1,T2>>& new_v,
+455:        const std::vector<std::pair<T1,T3>> & v1_,
+FILE clpoly/basic.hh
+817:            if (!zore_check<T2>()(k)){
+818:                // new_v.push_back({std::move(m),std::move(k)});
+819:                if (is_divexact(m1,m,v2_.begin()->first))
+820:                {
+821:                    __div(k1,k2,k,v2_.begin()->second);
+822:                    //std::cout<<k<<" "<<v2_begin->second<<" "<<k1<<std::endl;    
+823:
+824:                    if(!zore_check<T2>()(k2)){
+825:                        R.push_back({std::move(m),std::move(k)});
+826:                    }
+827:                    //std::cout<<k<<" "<<v2_begin->second<<" "<<k1<<std::endl;    
+828:                    if(!zore_check<T2>()(k1)){
+829:                        ++v_size;
+830:                        //std::cout<<m1<<" "<<k1<<std::endl;
+831:                        new_v.push_back({std::move(m1),std::move(k1)});
+832:                        while(reset_h>0)
+833:                        {
+834:                            --reset_h;
+835:                            __mono_mult__(node[reset_h].mono,new_v[node[reset_h].v1_ptr].first,node[reset_h].v2_ptr->first);
+836:                            VHC_insert(heap,heap_size,node+reset_h,comp);
+837:                        }
+838:                    }
+839:
+840:                }
+841:                else
+842:                {
+843:                    R.push_back({std::move(m),std::move(k)});
+844:                }
+845:                
+846:            }
+847:            while(lin_size>0)
+848:                VHC_insert(heap,heap_size,lin[--lin_size],comp);
+849:        }
+850:        delete [] heap;
+851:        delete [] lin;
+852:        delete [] node;
+853:    }
+854:
+855:    template <class T1,class T2,class compare>
+856:    void pair_vec_power(
+857:        std::vector<std::pair<T1,T2>>& init_v,
+858:        const std::vector<std::pair<T1,T2>> & v,
+859:        int64_t i,
+860:        const compare &comp
+861:    )
+862:    {
+FILE clpoly/number.hh
+160:            return new_op;
+161:        }
+162:        constexpr Zp& operator=(int64_t i)
+163:        {
+164:            if (this->_p == 0) { assert(i == 0); this->_i = 0; return *this; }
+165:            uint64_t abs_i = (i >= 0) ? (uint64_t)i : -(uint64_t)i;
+166:            uint64_t r = abs_i % this->_p;
+167:            this->_i = (r == 0 || i > 0) ? r : this->_p - r;
+168:            return *this;
+169:        }
+170:        inline Zp& operator=(const ZZ& i)
+171:        {
+172:            if (this->_p == 0) { assert(!i); this->_i = 0; return *this; }
+173:            this->_i = i.fdiv_ui(this->_p);
+174:            return *this;
+175:        }
+176:        explicit constexpr operator std::uint64_t() const { return this->_i; }
+177:        explicit constexpr operator bool() const { return this->_i != 0; }
+178:        constexpr uint64_t  prime() const { return this->_p; }
+179:        constexpr uint64_t  number() const { return this->_i; }
+180:        constexpr uint64_t& number()       { return this->_i; }
+181:        constexpr void normalization() { assert(this->_p); this->_i %= this->_p; }
+182:        void prime(uint64_t p) { this->_p = p; __precompute(p, _ninv, _norm); }
+183:
+184:        constexpr Zp& operator+() { return *this; }
+185:        Zp operator-() const
+186:        {
+187:            Zp r(*this);
+188:            r._i = (_i == 0) ? 0 : _p - _i;
+189:            return r;
+190:        }
+191:
+192:        friend inline Zp operator+(Zp op1, const Zp& op2)
+193:        {
+194:            assert(op1._p == op2._p);
+195:            const uint64_t neg = op1._p - op1._i;
+196:            if (neg > op2._i)
+197:                op1._i = op1._i + op2._i;
+198:            else
+199:                op1._i = op2._i - neg;
+200:            return op1;
+201:        }
+202:        inline Zp& operator+=(const Zp& op2)
+203:        {
+204:            assert(this->_p == op2._p);
+205:            const uint64_t neg = this->_p - this->_i;
+206:            if (neg > op2._i)
+207:                this->_i = this->_i + op2._i;
+208:            else
+209:                this->_i = op2._i - neg;
+210:            return *this;
+211:        }
+212:        friend inline Zp operator-(Zp op1, const Zp& op2)
+213:        {
+214:            assert(op1._p == op2._p);
+215:            op1._i = op1._i >= op2._i ? op1._i - op2._i : op1._p - op2._i + op1._i;
+216:            return op1;
+217:        }
+218:        inline Zp& operator-=(const Zp& op2)
+219:        {
+220:            assert(this->_p == op2._p);
+221:            this->_i = this->_i >= op2._i ? this->_i - op2._i : this->_p - op2._i + this->_i;
+222:            return *this;
+223:        }
+224:        friend inline Zp operator*(Zp op1, const Zp& op2)
+225:        {
+226:            assert(op1._p == op2._p);
+227:            op1._i = op1.__nmod_mul(op1._i, op2._i);
+228:            return op1;
+229:        }
+230:        friend inline Zp operator*(Zp op1, int64_t op2)
+231:        {
+232:            op1._i = op1.__nmod_mul(op1._i, Zp(op2, op1._p)._i);
+233:            return op1;
+234:        }
+235:        friend inline Zp operator*(int64_t op1, const Zp& op2) { return op2 * op1; }
+236:        inline Zp& operator*=(const Zp& op2)
+237:        {
+238:            assert(this->_p == op2._p);
+239:            this->_i = this->__nmod_mul(this->_i, op2._i);
+240:            return *this;
+241:        }
+242:        friend inline Zp operator/(Zp op1, const Zp& op2)
+243:        {
+244:            assert(op1._p == op2._p);
+245:            op1._i = op1.__nmod_mul(op1._i, inv_prime(op2._i, op1._p));
+246:            return op1;
+247:        }
+248:        inline Zp& operator/=(const Zp& op2)
+249:        {
+250:            assert(this->_p == op2._p);
+251:            this->_i = this->__nmod_mul(this->_i, inv_prime(op2._i, this->_p));
+252:            return *this;
+253:        }
+254:        friend inline bool operator==(const Zp& op1, const Zp& op2)
+255:        {
+256:            assert(op1._p == op2._p);
+257:            return op1._i == op2._i;
+258:        }
+259:        friend inline bool operator!=(const Zp& op1, const Zp& op2)
+260:        {
+261:            assert(op1._p == op2._p);
+262:            return op1._i != op2._i;
+263:        }
+264:        friend inline bool operator==(const Zp& op1, int64_t op2)
+265:        {
+266:            Zp tmp(op2, op1._p);
+267:            return op1._i == tmp._i;
+268:        }
+269:        friend inline bool operator==(int64_t op1, const Zp& op2)
+270:        {
+271:            return op2 == op1;
+272:        }
+273:        friend inline bool operator!=(const Zp& op1, int64_t op2)
+274:        {
+275:            return !(op1 == op2);
+276:        }
+277:        friend inline bool operator!=(int64_t op1, const Zp& op2)
+278:        {
+279:            return !(op2 == op1);
+280:        }
+281:        friend inline bool operator>=(const Zp& op1, int64_t op2)
+282:        {
+283:            if (op2 <= 0) return true;
+284:            return op1._i >= (uint64_t)op2;
+285:        }
+286:        friend std::ostream& operator<<(std::ostream& stream, const Zp& v)
+287:        {
+288:            stream << v._i;
+289:            return stream;
+290:        }
+291:    };
+292:    inline std::size_t hash_value(Zp const& v)
+293:    {
+294:        std::size_t seed = 0;
+295:        boost::hash_combine(seed, v.number());
+296:        boost::hash_combine(seed, v.prime());
+297:        return seed;
+298:    }
+299:    template<>
+300:    struct zore_check<Zp>
+301:    {
+302:        bool operator()(const Zp& op)
+303:        {
+304:            return op.number() == 0;
+305:        }
+306:    };
+307:    // set_zero<Zp>: 使用泛型模板（op = 0，即 operator=(int64_t)），无需特化
+308:    template<>
+309:    inline void addmul(Zp& op, const Zp& op1, const Zp& op2)
+310:    {
+311:        assert((op.prime() == op1.prime() || op.prime() == 0)
+312:               && op1.prime() == op2.prime() && op1.prime());
+313:        if (op.prime() == 0) op.prime(op1.prime());  // setter 同步更新 _p 和 _ninv
+314:        op += op1 * op2;
+315:    }
+316:    template<>
+317:    inline void submul(Zp& op, const Zp& op1, const Zp& op2)
+318:    {
+319:        assert((op.prime() == op1.prime() || op.prime() == 0)
+320:               && op1.prime() == op2.prime() && op1.prime());
+321:        if (op.prime() == 0) op.prime(op1.prime());  // setter 同步更新 _p 和 _ninv
+322:        op -= op1 * op2;
+323:    }
+324:    inline Zp pow(const Zp & z,int64_t i)
+325:    {
+326:        Zp o(1,z.prime());
+327:        Zp z_=z;
+328:        while (i>0)
+329:        {
+330:            if (i %2)
+331:                o*=z_;
+332:            i>>=1;
+333:            if (i)
+334:                z_*=z_;
+335:        }
+336:        return o;
+337:    }
+338:    template<>
+339:    inline void __div(Zp &op,const Zp &op1,const Zp&op2)
+340:    {
+341:        op=op1/op2;
+342:    }
+343:
+344:    template<>
+345:    inline void __div(Zp &op,Zp &op_r,const Zp &op1,const Zp&op2)
+346:    {
+347:        op=op1/op2;
+348:        op_r=Zp(0,op.prime());
+349:    }
+350:
+351:}
+352:#endif
+FILE proof/lean/CLPoly/Generated/StrictDDF.lean
+1:-- Auto-generated by cpp2lean v2 Pass 8 (corpus aggregate)
+2:import CLPoly.Model
+3:
+4:-- 阶段 G：报告所有错误（默认 100 截断会掩盖 per-function 真实通过率）
+5:set_option maxErrors 2000
+6:
+7:namespace Generated.StrictDDF
+8:
+9:def upolyPowmodWellFoundedMeasure (e : ZZ) : Nat := e.natAbs
+10:
+11:def _loop___upoly_make_monic_0_ir (__rangefor_idx_0_2 : Nat) (__rangefor_cont_0_2 : SparsePolyZp) (lc_inv_1 : Zp) : (Int64 × SparsePolyZp) :=
+12:  if (__rangefor_idx_0_2 < (Array.size __rangefor_cont_0_2)) then
+13:    let term_1 : (UMonomial × Zp) /- ref residual -/ := (__rangefor_cont_0_2[(__rangefor_idx_0_2)]!)
+14:    let term_2 : (UMonomial × Zp) := { term_1 with snd := (term_1.snd * lc_inv_1) }
+15:    let __rangefor_cont_0_3 : SparsePolyZp := (Array.set! __rangefor_cont_0_2 __rangefor_idx_0_2 term_2)
+16:    let __rangefor_idx_0_3 : Nat := (__rangefor_idx_0_2 + (1 : Nat))
+17:    _loop___upoly_make_monic_0_ir __rangefor_idx_0_3 __rangefor_cont_0_3 lc_inv_1
+18:  else
+19:    ((0 : Int64), __rangefor_cont_0_2)
+20:termination_by Array.size __rangefor_cont_0_2 - __rangefor_idx_0_2
+21:
+22:def __make_zp_ir (val : Int64) (p : UInt64) : Zp :=
+23:  (Zp.ofInt (val).toInt p)
+24:
+25:def __upoly_make_monic_ir (f : SparsePolyZp) : (Zp × SparsePolyZp) :=
+26:  -- assert side effect represented by RequireStmt
+27:  -- require (h_nonempty): (! (Array.isEmpty f))
+28:  let lc_1 : Zp := (SparsePolyZp.front! f).snd
+29:  if (lc_1.val == (1 : Int32)) then
+30:    (lc_1, f)
+31:  else
+32:    let lc_inv_1 : Zp := (Zp.inv lc_1)
+33:    let __rangefor_cont_0_1 : SparsePolyZp := f
+34:    let __rangefor_idx_0_1 : Nat := (0 : Nat)
+35:    let __loop_ret___upoly_make_monic_0_1 : (Int64 × SparsePolyZp) := (_loop___upoly_make_monic_0_ir __rangefor_idx_0_1 __rangefor_cont_0_1 lc_inv_1)
+36:    let __rangefor_cont_0_2 : SparsePolyZp := __loop_ret___upoly_make_monic_0_1.snd
+37:    let f_1 : SparsePolyZp := __rangefor_cont_0_2
+38:    (lc_1, f_1)
+39:
+40:def __upoly_mod_ir (f : SparsePolyZp) (g : SparsePolyZp) : SparsePolyZp :=
+41:  let q_1 : SparsePolyZp := (SparsePolyZp.empty)
+42:  let r_1 : SparsePolyZp := (SparsePolyZp.empty)
+43:  let __refret_0_1 : (SparsePolyZp × SparsePolyZp) := (pair_vec_div5 q_1 r_1 f g (SparsePolyZp.comp f))
+44:  let _q_2 : SparsePolyZp := __refret_0_1.fst
+45:  let r_2 : SparsePolyZp := __refret_0_1.snd
+46:  r_2
+47:
+FILE proof/lean/CLPoly/Refinement/ZpArith.lean
+1:/-
+2:  Strict Z/p arithmetic refinement boundary.
+3:
+4:  The legacy Corpus polynomial operations are expressed through typeclass
+5:  dispatch to hand-written `SparsePolyZp` operations.  Equality obtained by
+6:  unfolding that dispatch is not evidence that the corresponding C++ loops
+7:  execute correctly, so this module exports no L1→L2 polynomial theorem.
+8:
+9:  Concrete scalar and dense-polynomial proofs are developed from
+10:  `Generated.StrictGCD` and `Generated.StrictDivrem`, then lifted through
+11:  `RawHeap` observations in `CLPoly.Impl`.
+12:-/
+13:import CLPoly.Generated.StrictGCD
+14:import CLPoly.Generated.StrictDivrem
+15:import CLPoly.Impl.RawPolynomialRep
+16:
+17:set_option autoImplicit false
+18:
+19:namespace Refinement
+20:
+21:-- No legacy dispatch-based polynomial refinement theorem is exported.
+22:
+23:end Refinement

@@ -1,0 +1,883 @@
+--- /dev/null
++++ proof/lean/CLPoly/Impl/SparseHeapNextTransport.lean
+@@ -0,0 +1,248 @@
++/- S2b-4 generic next store and actual slot separation. Approved plan:
++   supervisor Agent simulated S2b-3/R1. Frozen null-specific module unchanged. -/
++import CLPoly.Impl.SparseHeapEmptyAccess
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapNext
++open SparseDivState SparseHeapStep SparseHeapEmpty SparseHeapRelations
++
++def writeNext {m : HeapMemory} {a : Address} (p : NodeFacts m a) (next : Address) : HeapMemory :=
++  let obj : NodeAllocation := {p.obj with slots := replace p.obj.slots p.offset.toNat (.value {p.node with next := .value next})}
++  {m with nodes := replace m.nodes p.idx obj}
++
++theorem writeNext_ok {m : HeapMemory} {a : Address} (hd : Distinct m)
++    (p : NodeFacts m a) (next : Address) : setNext m a next = .ok (writeNext p next) := by
++  have hs : p.offset.toNat < p.obj.slots.size := by simpa only [p.extent] using p.writable
++  have hi := (Array.getElem?_eq_some_iff.mp p.slot).choose
++  simp only [setNext, node_resolves hd p, putAt_of_bound hs, putAt_of_bound hi,
++    writeNext, except_bind_ok, except_pure]
++
++theorem writeNext_tags {m : HeapMemory} {a : Address} (p : NodeFacts m a) (next : Address) :
++    SameTags m (writeNext p next) := by
++  have hi := (Array.getElem?_eq_some_iff.mp p.slot).choose
++  refine ⟨rfl, ?_, rfl⟩
++  apply putAt_map NodeAllocation.objectId (putAt_of_bound hi _)
++  intro old ho
++  have he : old = p.obj := Option.some.inj (ho.symm.trans p.slot)
++  subst old; rfl
++
++def afterWrite {m : HeapMemory} {a : Address} (p : NodeFacts m a) (next : Address) :
++    NodeFacts (writeNext p next) a := by
++  have hi := (Array.getElem?_eq_some_iff.mp p.slot).choose
++  have hs : p.offset.toNat < p.obj.slots.size := by simpa only [p.extent] using p.writable
++  let slots := replace p.obj.slots p.offset.toNat (.value {p.node with next := .value next})
++  let obj : NodeAllocation := {p.obj with slots := slots}
++  exact {p with obj := obj
++                node := {p.node with next := .value next}
++                slot := putAt_target (putAt_of_bound hi obj)
++                unique := (matchIndices_projection (writeNext_tags p next).nodes _).trans p.unique
++                extent := by simpa [obj, slots, replace] using p.extent
++                nodeSlot := putAt_target (putAt_of_bound hs _)}
++
++theorem value_cell {α : Type} {c : Cell α} {x : α} (h : value c = .ok x) : c = .value x := by
++  cases c <;> cases h <;> rfl
++
++theorem getAt_slot {α : Type} {xs : Array α} {i : Nat} {x : α}
++    (h : getAt xs i = .ok x) : xs[i]? = some x := by
++  obtain ⟨hi, hx⟩ := getAt_success h
++  simpa only [Array.getElem?_eq_getElem hi] using congrArg some hx
++
++theorem physical_zero {o c : UInt64} {size pos : Nat}
++    (h : physicalIndex o 0 c size = .ok pos) :
++    c.toNat = size ∧ o.toNat < c.toNat ∧ pos = o.toNat := by
++  unfold physicalIndex at h
++  split at h
++  · cases h
++  · rename_i he
++    split at h
++    · rename_i hb
++      cases h
++      exact ⟨by simpa using he, by simpa using hb, by simp⟩
++    · cases h
++
++/-- Recover raw layout facts from an existing successful chain-node lookup.
++    This does not assume any lookup in the updated memory succeeds. -/
++theorem facts_of_resolution {m : HeapMemory} {a : Address} {idx pos : Nat}
++    {obj : NodeAllocation} {n : Node} (h : nodeObject m a = .ok (idx, obj, pos, n)) :
++    ∃ p : NodeFacts m a, p.idx = idx ∧ p.obj = obj ∧ p.offset.toNat = pos ∧ p.node = n := by
++  unfold nodeObject at h
++  obtain ⟨_, _, h⟩ := bind_ok h
++  obtain ⟨⟨id, off⟩, ha, h⟩ := bind_ok h
++  dsimp only at h
++  split at h
++  · cases h
++  · rename_i hkind
++    obtain ⟨_, _, h⟩ := bind_ok h
++    obtain ⟨ix, hu, h⟩ := bind_ok h
++    obtain ⟨ob, hg, h⟩ := bind_ok h
++    obtain ⟨_, hl, h⟩ := bind_ok h
++    obtain ⟨count, hc, h⟩ := bind_ok h
++    obtain ⟨position, hi, h⟩ := bind_ok h
++    obtain ⟨cell, hs, h⟩ := bind_ok h
++    obtain ⟨nn, hn, h⟩ := bind_ok h
++    cases h
++    have hid : obj.objectId = id := by
++      obtain ⟨x, hx, he⟩ := (uniqueIndex_match_iff (j := idx) hu).mpr rfl
++      have ex : x = obj := Option.some.inj (hx.symm.trans (getAt_slot hg))
++      subst x; exact he
++    have had : a = .at obj.objectId off := by
++      cases a with
++      | null => cases ha
++      | «at» aid ao => cases ha; simp only [hid]
++    have halive : obj.life = .live := by
++      cases he : obj.life <;> simp_all [live]
++    have hh := physical_zero hi
++    have hk : (m.pointerArrays.any (fun o => o.objectId == id) ||
++      m.vectors.any (fun o => o.objectId == id)) = false := by
++      simpa only [Bool.not_eq_true] using hkind
++    have hkparts := Bool.or_eq_false_iff.mp hk
++    let p : NodeFacts m a :=
++      {idx := idx, obj := obj, offset := off, count := count, node := n
++       address := had
++       slot := getAt_slot hg
++       unique := by simpa only [hid, matchIndices] using uniqueIndex_matches hu
++       noPointers := by simpa only [hid] using hkparts.1
++       noVectors := by simpa only [hid] using hkparts.2
++       alive := halive
++       countCell := value_cell hc
++       extent := hh.1
++       writable := hh.2.1
++       nodeSlot := by
++         rw [← hh.2.2]
++         simpa only [value_cell hn] using getAt_slot hs}
++    exact ⟨p, rfl, rfl, hh.2.2.symm, rfl⟩
++
++/-- Different addresses in the same allocation imply different offsets.
++    Different allocation-table indexes are used only after actual slots
++    identify their object records. No index inequality substitutes for this. -/
++def transport_other {m : HeapMemory} {a b : Address} (p : NodeFacts m a)
++    (q : NodeFacts m b) (hne : b ≠ a) (next : Address) : NodeFacts (writeNext p next) b := by
++  have hp := (Array.getElem?_eq_some_iff.mp p.slot).choose
++  have hs : p.offset.toNat < p.obj.slots.size := by simpa only [p.extent] using p.writable
++  let newObj : NodeAllocation := {p.obj with slots := replace p.obj.slots p.offset.toNat (.value {p.node with next := .value next})}
++  have hw := putAt_of_bound hp newObj
++  have tags := writeNext_tags p next
++  by_cases he : q.idx = p.idx
++  · have eo : q.obj = p.obj := by
++      have eqs : some q.obj = some p.obj := q.slot.symm.trans (by simpa only [he] using p.slot)
++      exact Option.some.inj eqs
++    have hoff : q.offset.toNat ≠ p.offset.toNat := by
++      intro hx
++      have hx' : q.offset = p.offset := UInt64.toNat_inj.mp hx
++      apply hne
++      rw [q.address, p.address, eo, hx']
++    let obj : NodeAllocation := {q.obj with slots := replace q.obj.slots p.offset.toNat (.value {p.node with next := .value next})}
++    have hsame : obj = newObj := by simp only [obj, newObj, eo]
++    exact {q with obj := obj
++                  slot := by simpa only [he, hsame] using putAt_target hw
++                  unique := (matchIndices_projection tags.nodes _).trans q.unique
++                  extent := by simpa [obj, replace] using q.extent
++                  nodeSlot := by
++                    change (replace q.obj.slots p.offset.toNat _)[q.offset.toNat]? = _
++                    rw [putAt_other (putAt_of_bound (by simpa only [← eo] using hs) _) hoff]
++                    exact q.nodeSlot}
++  · exact {q with slot := (putAt_other hw he).trans q.slot
++                  unique := (matchIndices_projection tags.nodes _).trans q.unique}
++
++/-- Lookup preservation for any actually resolved non-target node. -/
++theorem node_observation_other {m : HeapMemory} {a b : Address}
++    (hd : Distinct m) (p : NodeFacts m a) (next : Address) (hne : b ≠ a)
++    {idx pos : Nat} {obj : NodeAllocation} {n : Node}
++    (h : nodeObject m b = .ok (idx, obj, pos, n)) :
++    ∃ ob, nodeObject (writeNext p next) b = .ok (idx, ob, pos, n) := by
++  obtain ⟨q, hidx, _, hpos, hn⟩ := facts_of_resolution h
++  have hr := node_resolves (sameTags_distinct (writeNext_tags p next) hd)
++    (transport_other p q hne next)
++  refine ⟨(transport_other p q hne next).obj, ?_⟩
++  have hi : (transport_other p q hne next).idx = q.idx := by by_cases he : q.idx = p.idx <;> simp [transport_other, he]
++  have ho : (transport_other p q hne next).offset = q.offset := by by_cases he : q.idx = p.idx <;> simp [transport_other, he]
++  have hv : (transport_other p q hne next).node = q.node := by by_cases he : q.idx = p.idx <;> simp [transport_other, he]
++  simpa only [hi, ho, hv, hidx, hpos, hn] using hr
++
++/-- Induction over a finite input chain; not an execution loop. -/
++theorem chain_writeNext {m : HeapMemory} {a head : Address} {key : Int64} {members : List Address}
++    (hd : Distinct m) (p : NodeFacts m a) (next : Address)
++    (fresh : a ∉ members) (h : Chain m key head members) :
++    Chain (writeNext p next) key head members := by
++  induction h with
++  | nil => exact Chain.nil
++  | cons b q tail idx pos obj n resolved hm hn rest hf ih =>
++    have hb : b ≠ a := by intro he; apply fresh; simp [← he]
++    obtain ⟨ob, hr⟩ := node_observation_other hd p next hb resolved
++    exact Chain.cons b q tail idx pos ob n hr hm hn (ih (by intro ht; exact fresh (List.mem_cons_of_mem _ ht))) hf
++
++/-- Pointer writes preserve every node lookup up to the identical allocation
++    record because only pointer-array slot contents changed. -/
++theorem node_observation_heapWrite {m : HeapMemory} {a b : Address}
++    (hd : Distinct m) (p : PointerFacts m a) (new : Address)
++    {idx pos : Nat} {obj : NodeAllocation} {n : Node}
++    (h : nodeObject m b = .ok (idx, obj, pos, n)) :
++    nodeObject (heapWrite p new) b = .ok (idx, obj, pos, n) := by
++  obtain ⟨q, hidx, ho, hpos, hn⟩ := facts_of_resolution h
++  have hr := node_resolves (sameTags_distinct (heapWrite_tags p new) hd)
++    (nodeFacts_transport (heapWrite_tags p new) rfl q)
++  simpa only [nodeFacts_transport, hidx, ho, hpos, hn] using hr
++
++theorem chain_heapWrite {m : HeapMemory} {a head : Address} {key : Int64} {members : List Address}
++    (hd : Distinct m) (p : PointerFacts m a) (new : Address)
++    (h : Chain m key head members) : Chain (heapWrite p new) key head members := by
++  induction h with
++  | nil => exact Chain.nil
++  | cons b q tail idx pos obj n hr hm hn rest hf ih =>
++    exact Chain.cons b q tail idx pos obj n (node_observation_heapWrite hd p new hr) hm hn ih hf
++
++theorem pointerObject_writeNext {m : HeapMemory} {a heap : Address}
++    (p : NodeFacts m a) (next : Address) :
++    pointerObject (writeNext p next) heap = pointerObject m heap := by
++  have tags := writeNext_tags p next
++  have hv : validate (writeNext p next) = validate m := by
++    simp only [validate, sameTags_identities tags]
++  have hn : ∀ id, (writeNext p next).nodes.any (fun o => o.objectId == id) =
++      m.nodes.any (fun o => o.objectId == id) := fun id => any_projection tags.nodes id
++  simp only [pointerObject, hv, hn, show (writeNext p next).vectors = m.vectors from rfl,
++    show (writeNext p next).pointerArrays = m.pointerArrays from rfl]
++
++theorem readHeap_writeNext {m : HeapMemory} {a heap : Address}
++    (p : NodeFacts m a) (next : Address) (i : UInt64) :
++    readHeap (writeNext p next) heap i = readHeap m heap i := by
++  simp only [readHeap, pointerObject_writeNext p next]
++
++/-- Updating logical heap[0] leaves every distinct logical read unchanged,
++    even if the read itself fails. This uses offset+index, not just index. -/
++theorem readHeap_heapWrite_other {m : HeapMemory} {heap : Address}
++    (hd : Distinct m) (p : PointerFacts m heap) (new : Address) (i : UInt64) (hne : i ≠ 0) :
++    readHeap (heapWrite p new) heap i = readHeap m heap i := by
++  let hp := pointerAfterWrite p new
++  have hd' := sameTags_distinct (heapWrite_tags p new) hd
++  have hs : p.offset.toNat < p.obj.slots.size := by simpa only [p.extent] using p.writable
++  have ho : p.offset.toNat + i.toNat ≠ p.offset.toNat := by
++    have hi : i.toNat ≠ 0 := by intro he; apply hne; exact UInt64.toNat_inj.mp he
++    omega
++  have hr : ∀ pos, physicalIndex p.offset i p.count p.obj.slots.size = .ok pos →
++      getAt hp.obj.slots pos = getAt p.obj.slots pos := by
++    intro pos hpos
++    have he : pos = p.offset.toNat + i.toNat := by
++      unfold physicalIndex at hpos
++      split at hpos
++      · cases hpos
++      · split at hpos
++        · exact (Except.ok.inj hpos).symm
++        · cases hpos
++    have hp' : hp.obj.slots[pos]? = p.obj.slots[pos]? :=
++      putAt_other (j := pos) (putAt_of_bound hs (.value new)) (by rw [he]; exact ho)
++    simp only [getAt, hp']
++  simp only [readHeap, pointer_resolves hd p, pointer_resolves hd' hp,
++    except_bind_ok, hp, pointerAfterWrite, p.countCell, value]
++  change (do
++      let pos ← physicalIndex p.offset i p.count (replace p.obj.slots p.offset.toNat (.value new)).size
++      let c ← getAt hp.obj.slots pos
++      value c) = (do
++      let pos ← physicalIndex p.offset i p.count p.obj.slots.size
++      let c ← getAt p.obj.slots pos
++      value c)
++  simp only [replace, Array.size_mapIdx]
++  cases hpos : physicalIndex p.offset i p.count p.obj.slots.size with
++  | error e => rfl
++  | ok pos => simp only [except_bind_ok, hr pos hpos]
++
++end CLPoly.Impl.SparseHeapNext
++
+--- /dev/null
++++ proof/lean/CLPoly/Impl/SparseHeapEqualRoot.lean
+@@ -0,0 +1,513 @@
++/- S2b-4 equal-root only. Approved finite-route plan and boundary:
++   supervisor Agent simulated S2b-3/R1. No native/helper-loop claim. -/
++import CLPoly.Impl.SparseHeapNextTransport
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapEqualRoot
++open SparseDivState SparseHeapStep SparseHeapRelations SparseHeapEmpty SparseHeapNext
++
++def fullShape (n : Nat) : Shape := ⟨n, none, none, none⟩
++
++@[simp] theorem owned_full (n : Nat) : ownedIndices (fullShape n) = List.range n := by
++  unfold ownedIndices fullShape
++  simp only [show (fun k => (none : Option Nat) != some k) = (fun _ => true) from rfl,
++    ]
++  exact List.filter_eq_self.mpr (by intro k hk; rfl)
++
++theorem chain_mono {m : HeapMemory} {key : Int64} {head : Address} {members : List Address}
++    (hn : members ≠ []) (h : Chain m key head members) : mono m head = .ok key := by
++  cases h with
++  | nil => exact False.elim (hn rfl)
++  | cons p q tail idx pos obj node hr hm hnext rest hf =>
++    simp only [mono, hr, except_bind_ok, hm, value]
++
++structure Entry (st : SparseHeapStep.State) where
++  point : st.point = .insertEnter
++  positive : 0 < st.heapSize.toNat
++  distinct : Distinct st.memory
++  heap : PointerFacts st.memory st.heap
++  active : heap.offset.toNat + st.heapSize.toNat ≤ heap.count.toNat
++  newNode : NodeFacts st.memory st.newNode
++  old : Ownership st (fullShape st.heapSize.toNat)
++  noCandidate : old.candidate = none
++  root : Bucket
++  tail : List (Nat × Bucket)
++  owners : old.owners = (0, root) :: tail
++  mono : newNode.node.mono = .value root.key
++  fresh : st.newNode ∉ old.owners.flatMap (fun ib => ib.2.members)
++  order : OrderedOutside old []
++
++theorem root_mem {st : SparseHeapStep.State} (e : Entry st) : (0, e.root) ∈ e.old.owners := by
++  rw [e.owners]; simp
++
++theorem root_rep {st : SparseHeapStep.State} (e : Entry st) : BucketRep st.memory e.root :=
++  e.old.chains _ (root_mem e)
++
++theorem root_read {st : SparseHeapStep.State} (e : Entry st) :
++    readHeap st.memory st.heap 0 = .ok e.root.head := by
++  obtain ⟨i, hi, hr⟩ := e.old.slot _ (root_mem e)
++  have hz : i = 0 := UInt64.toNat_inj.mp hi
++  simpa only [hz] using hr
++
++theorem root_fresh {st : SparseHeapStep.State} (e : Entry st) : st.newNode ∉ e.root.members := by
++  intro h
++  apply e.fresh
++  rw [e.owners]
++  exact List.mem_append_left _ h
++
++theorem entryExtent_ok {st : SparseHeapStep.State} (e : Entry st) : entryExtent st = .ok () := by
++  have hn : ¬e.heap.offset.toNat + st.heapSize.toNat > e.heap.obj.slots.size := by
++    have he := e.heap.extent
++    have ha := e.active
++    omega
++  simp only [entryExtent, pointer_resolves e.distinct e.heap, e.heap.countCell,
++    value, e.heap.extent, bne_self_eq_false, Bool.false_eq_true, if_false,
++    except_bind_ok, except_pure, hn]
++
++def afterEnter {st : SparseHeapStep.State} (_e : Entry st) : SparseHeapStep.State :=
++  {st with point := .equalGuard}
++def afterGuard {st : SparseHeapStep.State} (_e : Entry st) : SparseHeapStep.State :=
++  {st with point := .equalNext}
++def afterLink {st : SparseHeapStep.State} (e : Entry st) : SparseHeapStep.State :=
++  {st with point := .equalStore, memory := writeNext e.newNode e.root.head}
++def linkedHeap {st : SparseHeapStep.State} (e : Entry st) : PointerFacts (afterLink e).memory st.heap :=
++  pointerFacts_transport (writeNext_tags e.newNode e.root.head) rfl e.heap
++
++def afterStore {st : SparseHeapStep.State} (e : Entry st) : SparseHeapStep.State :=
++  {st with point := .returned, memory := heapWrite (linkedHeap e) st.newNode}
++
++theorem linked_distinct {st : SparseHeapStep.State} (e : Entry st) : Distinct (afterLink e).memory :=
++  sameTags_distinct (writeNext_tags e.newNode e.root.head) e.distinct
++
++theorem final_distinct {st : SparseHeapStep.State} (e : Entry st) : Distinct (afterStore e).memory :=
++  sameTags_distinct (heapWrite_tags (linkedHeap e) st.newNode) (linked_distinct e)
++
++theorem enter_transition {st : SparseHeapStep.State} (e : Entry st) :
++    transition st = .ok (afterEnter e) := by
++  have hne : st.heapSize ≠ 0 := by intro hz; have := e.positive; simp [hz] at this
++  simp only [transition, validate_of_distinct e.distinct, except_bind_ok, e.point,
++    entryExtent_ok e, except_pure, advance]
++  simp only [show (st.heapSize == 0) = false by simpa using hne, Bool.false_eq_true,
++    if_false, afterEnter]
++
++theorem guard_transition {st : SparseHeapStep.State} (e : Entry st) :
++    transition (afterEnter e) = .ok (afterGuard e) := by
++  have hm : mono st.memory st.newNode = .ok e.root.key := by
++    simp only [mono, node_resolves e.distinct e.newNode, except_bind_ok, e.mono, value]
++  have hr : heapMono st.memory st.heap 0 = .ok e.root.key := by
++    simp only [heapMono, root_read e, except_bind_ok, chain_mono (root_rep e).1 (root_rep e).2]
++  simp only [transition, afterEnter, validate_of_distinct e.distinct, except_bind_ok,
++    hm, hr, beq_self_eq_true, if_true, except_pure, advance, afterGuard]
++
++theorem link_transition {st : SparseHeapStep.State} (e : Entry st) :
++    transition (afterGuard e) = .ok (afterLink e) := by
++  simp only [transition, afterGuard, validate_of_distinct e.distinct, except_bind_ok,
++    root_read e, writeNext_ok e.distinct e.newNode e.root.head, except_pure, afterLink]
++
++theorem store_transition {st : SparseHeapStep.State} (e : Entry st) :
++    transition (afterLink e) = .ok (afterStore e) := by
++  have hd := linked_distinct e
++  have hw := heapWrite_ok hd (linkedHeap e) st.newNode
++  simp only [afterLink] at hd hw
++  simp only [transition, afterLink, validate_of_distinct hd, except_bind_ok, hw, except_pure, afterStore]
++
++theorem enter_step {st : SparseHeapStep.State} (e : Entry st) :
++    step st = .next (afterEnter e) := by rw [step, enter_transition e]; rfl
++
++theorem guard_step {st : SparseHeapStep.State} (e : Entry st) :
++    step (afterEnter e) = .next (afterGuard e) := by rw [step, guard_transition e]; rfl
++
++theorem link_step {st : SparseHeapStep.State} (e : Entry st) :
++    step (afterGuard e) = .next (afterLink e) := by rw [step, link_transition e]; rfl
++
++theorem store_step {st : SparseHeapStep.State} (e : Entry st) :
++    step (afterLink e) = .returned (afterStore e) := by rw [step, store_transition e]; rfl
++
++theorem four_steps {st : SparseHeapStep.State} (e : Entry st) :
++    step st = .next (afterEnter e) ∧ step (afterEnter e) = .next (afterGuard e) ∧
++    step (afterGuard e) = .next (afterLink e) ∧ step (afterLink e) = .returned (afterStore e) :=
++  ⟨enter_step e, guard_step e, link_step e, store_step e⟩
++
++def newBucket {st : SparseHeapStep.State} (e : Entry st) : Bucket :=
++  ⟨st.newNode, e.root.key, st.newNode :: e.root.members⟩
++
++theorem linked_old_chain {st : SparseHeapStep.State} (e : Entry st) :
++    Chain (afterLink e).memory e.root.key e.root.head e.root.members :=
++  chain_writeNext e.distinct e.newNode e.root.head (root_fresh e) (root_rep e).2
++
++theorem linked_new_chain {st : SparseHeapStep.State} (e : Entry st) :
++    Chain (afterLink e).memory e.root.key st.newNode (st.newNode :: e.root.members) := by
++  let p := afterWrite e.newNode e.root.head
++  exact Chain.cons st.newNode e.root.head e.root.members p.idx p.offset.toNat p.obj p.node
++    (node_resolves (linked_distinct e) p) e.mono rfl (linked_old_chain e) (root_fresh e)
++
++theorem final_new_chain {st : SparseHeapStep.State} (e : Entry st) :
++    Chain (afterStore e).memory e.root.key st.newNode (st.newNode :: e.root.members) :=
++  chain_heapWrite (linked_distinct e) (linkedHeap e) st.newNode (linked_new_chain e)
++
++theorem linked_read_all {st : SparseHeapStep.State} (e : Entry st) (i : UInt64) :
++    readHeap (afterLink e).memory st.heap i = readHeap st.memory st.heap i :=
++  readHeap_writeNext e.newNode e.root.head i
++
++theorem final_root_read {st : SparseHeapStep.State} (e : Entry st) :
++    readHeap (afterStore e).memory st.heap 0 = .ok st.newNode := by
++  apply readHeap_zero (final_distinct e) (pointerAfterWrite (linkedHeap e) st.newNode)
++  have hs : (linkedHeap e).offset.toNat < (linkedHeap e).obj.slots.size := by
++    simpa only [(linkedHeap e).extent] using (linkedHeap e).writable
++  exact putAt_target (putAt_of_bound hs _)
++
++theorem final_other_read {st : SparseHeapStep.State} (e : Entry st) (i : UInt64) (hi : i ≠ 0) :
++    readHeap (afterStore e).memory st.heap i = readHeap st.memory st.heap i :=
++  (readHeap_heapWrite_other (linked_distinct e) (linkedHeap e) st.newNode i hi).trans (linked_read_all e i)
++
++theorem tail_fresh {st : SparseHeapStep.State} (e : Entry st) (ib : Nat × Bucket) (hi : ib ∈ e.tail) :
++    st.newNode ∉ ib.2.members := by
++  intro hm
++  apply e.fresh
++  apply List.mem_flatMap.mpr
++  exact ⟨ib, by rw [e.owners]; exact List.mem_cons_of_mem _ hi, hm⟩
++
++theorem final_tail_chain {st : SparseHeapStep.State} (e : Entry st) (ib : Nat × Bucket) (hi : ib ∈ e.tail) :
++    BucketRep (afterStore e).memory ib.2 := by
++  have hr := e.old.chains ib (by rw [e.owners]; exact List.mem_cons_of_mem _ hi)
++  exact ⟨hr.1, chain_heapWrite (linked_distinct e) (linkedHeap e) st.newNode
++    (chain_writeNext e.distinct e.newNode e.root.head (tail_fresh e ib hi) hr.2)⟩
++
++theorem tail_index_nonzero {st : SparseHeapStep.State} (e : Entry st) (ib : Nat × Bucket)
++    (hi : ib ∈ e.tail) : ib.1 ≠ 0 := by
++  have hd : 0 :: e.tail.map Prod.fst = List.range st.heapSize.toNat := by
++    simpa only [e.owners, List.map_cons, owned_full] using e.old.domain
++  have hn : (0 :: e.tail.map Prod.fst).Nodup := by rw [hd]; exact List.nodup_range
++  intro hz
++  apply (List.nodup_cons.mp hn).1
++  exact List.mem_map.mpr ⟨ib, hi, hz⟩
++
++def returnedOwnership {st : SparseHeapStep.State} (e : Entry st) :
++    Ownership (afterStore e) (fullShape st.heapSize.toNat) where
++  owners := (0, newBucket e) :: e.tail
++  domain := by simpa only [e.owners, List.map_cons, newBucket] using e.old.domain
++  slot := by
++    intro ib hi
++    rcases List.mem_cons.mp hi with he | ht
++    · subst ib; exact ⟨0, rfl, final_root_read e⟩
++    · obtain ⟨i, hidx, hr⟩ := e.old.slot ib (by rw [e.owners]; exact List.mem_cons_of_mem _ ht)
++      have hiz : i ≠ 0 := by
++        intro hz
++        apply tail_index_nonzero e ib ht
++        simpa only [hz, UInt64.toNat_zero] using hidx.symm
++      exact ⟨i, hidx, (final_other_read e i hiz).trans hr⟩
++  chains := by
++    intro ib hi
++    rcases List.mem_cons.mp hi with he | ht
++    · subst ib; exact ⟨by simp [newBucket], final_new_chain e⟩
++    · exact final_tail_chain e ib ht
++  candidate := none
++  candidateRep := by intro b h; cases h
++  noDuplicate := by
++    have hn := e.old.noDuplicate
++    simp only [e.noCandidate, Option.toList_none, List.flatMap_nil, List.append_nil] at hn
++    have hh := List.nodup_cons.mpr ⟨e.fresh, hn⟩
++    simpa [e.owners, newBucket] using hh
++
++theorem owner_key_origin {st : SparseHeapStep.State} (e : Entry st) (ib : Nat × Bucket)
++    (hi : ib ∈ (returnedOwnership e).owners) :
++    ∃ old ∈ e.old.owners, old.1 = ib.1 ∧ old.2.key = ib.2.key := by
++  rcases List.mem_cons.mp hi with he | ht
++  · subst ib
++    exact ⟨(0, e.root), root_mem e, rfl, rfl⟩
++  · exact ⟨ib, by rw [e.owners]; exact List.mem_cons_of_mem _ ht, rfl, rfl⟩
++
++theorem returned_order {st : SparseHeapStep.State} (e : Entry st) :
++    OrderedOutside (returnedOwnership e) [] := by
++  intro parent child hp hc hpos hrel _
++  obtain ⟨op, hop, hip, hkp⟩ := owner_key_origin e parent hp
++  obtain ⟨oc, hoc, hic, hkc⟩ := owner_key_origin e child hc
++  have he := e.order op oc hop hoc (by omega) (by rw [hip, hic]; exact hrel) (by simp)
++  simpa only [hkp, hkc] using he
++
++theorem returned_inventory {st : SparseHeapStep.State} (e : Entry st) :
++    Conserves (returnedOwnership e) []
++      (e.old.owners.flatMap (fun ib => ib.2.members) ++ [st.newNode]) := by
++  unfold Conserves
++  simp only [returnedOwnership, Option.toList_none, List.flatMap_nil, List.append_nil,
++    List.flatMap_cons, newBucket, e.owners]
++  change ([st.newNode] ++ (e.root.members ++ e.tail.flatMap (fun ib => ib.2.members))).Perm
++    ((e.root.members ++ e.tail.flatMap (fun ib => ib.2.members)) ++ [st.newNode])
++  exact List.perm_append_comm
++
++/-- All old resolved nodes, not only the root chain, retain all fields. -/
++theorem final_old_node {st : SparseHeapStep.State} (e : Entry st) {addr : Address}
++    (hne : addr ≠ st.newNode) {idx pos : Nat} {obj : NodeAllocation} {n : Node}
++    (hr : nodeObject st.memory addr = .ok (idx, obj, pos, n)) :
++    ∃ ob, nodeObject (afterStore e).memory addr = .ok (idx, ob, pos, n) := by
++  obtain ⟨ob, ht⟩ := node_observation_other e.distinct e.newNode e.root.head hne hr
++  exact ⟨ob, node_observation_heapWrite (linked_distinct e) (linkedHeap e) st.newNode ht⟩
++
++def finalNode {st : SparseHeapStep.State} (e : Entry st) : NodeFacts (afterStore e).memory st.newNode :=
++  nodeFacts_transport (heapWrite_tags (linkedHeap e) st.newNode) rfl (afterWrite e.newNode e.root.head)
++
++theorem final_new_fields {st : SparseHeapStep.State} (e : Entry st) :
++    (finalNode e).node.mono = e.newNode.node.mono ∧
++    (finalNode e).node.quotientIndex = e.newNode.node.quotientIndex ∧
++    (finalNode e).node.divisorIterator = e.newNode.node.divisorIterator ∧
++    (finalNode e).node.next = .value e.root.head := ⟨rfl, rfl, rfl, rfl⟩
++
++theorem final_frame {st : SparseHeapStep.State} (e : Entry st) :
++    (afterStore e).heapSize = st.heapSize ∧ (afterStore e).heap = st.heap ∧
++    (afterStore e).newNode = st.newNode ∧
++    ((afterStore e).i, (afterStore e).j, (afterStore e).s, (afterStore e).i1, (afterStore e).frame) =
++      (st.i, st.j, st.s, st.i1, st.frame) ∧
++    (afterStore e).memory.vectors = st.memory.vectors ∧
++    (afterStore e).memory.currentPrime = st.memory.currentPrime ∧
++    identities (afterStore e).memory = identities st.memory := by
++  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
++  exact (sameTags_identities (heapWrite_tags (linkedHeap e) st.newNode)).trans
++    (sameTags_identities (writeNext_tags e.newNode e.root.head))
++
++/-- Root decomposition is a presentation of every nonempty complete domain,
++    not an additional restriction to a special heap shape. -/
++theorem ownership_root_decomposition {st : SparseHeapStep.State}
++    (o : Ownership st (fullShape st.heapSize.toNat)) (hn : 0 < st.heapSize.toNat) :
++    ∃ root tail, o.owners = (0, root) :: tail := by
++  have hd : o.owners.map Prod.fst = List.range st.heapSize.toNat := by
++    simpa only [owned_full] using o.domain
++  cases he : o.owners with
++  | nil =>
++    have hh := congrArg List.length hd
++    simp only [he, List.map_nil, List.length_nil, List.length_range] at hh
++    omega
++  | cons ib tail =>
++    have hh := congrArg (fun xs => xs[0]?) hd
++    simp only [he, List.map_cons, List.getElem?_cons_zero, List.getElem?_range hn] at hh
++    have hz : ib.1 = 0 := Option.some.inj hh
++    exact ⟨ib.2, tail, by cases ib; simp_all⟩
++
++def linkedShape (n : Nat) : Shape := ⟨n, some 0, some 0, none⟩
++@[simp] theorem root_filter (k : Nat) : ((some 0 : Option Nat) != some k) = (k != 0) := by
++  cases k <;> rfl
++
++def linkedOwnership {st : SparseHeapStep.State} (e : Entry st) :
++    Ownership (afterLink e) (linkedShape st.heapSize.toNat) where
++  owners := e.tail
++  domain := by
++    have hd : 0 :: e.tail.map Prod.fst = List.range st.heapSize.toNat := by
++      simpa only [e.owners, List.map_cons, owned_full] using e.old.domain
++    change e.tail.map Prod.fst = (List.range st.heapSize.toNat).filter (fun k => some 0 != some k)
++    rw [← hd]
++    simp only [List.filter_cons, root_filter, bne_self_eq_false, Bool.false_eq_true, if_false]
++    symm
++    apply List.filter_eq_self.mpr
++    intro k hk
++    obtain ⟨ib, hi, rfl⟩ := List.mem_map.mp hk
++    simpa using tail_index_nonzero e ib hi
++  slot := by
++    intro ib hi
++    obtain ⟨i, hidx, hr⟩ := e.old.slot ib (by rw [e.owners]; exact List.mem_cons_of_mem _ hi)
++    exact ⟨i, hidx, (linked_read_all e i).trans hr⟩
++  chains := by
++    intro ib hi
++    have hr := e.old.chains ib (by rw [e.owners]; exact List.mem_cons_of_mem _ hi)
++    exact ⟨hr.1, chain_writeNext e.distinct e.newNode e.root.head (tail_fresh e ib hi) hr.2⟩
++  candidate := some (newBucket e)
++  candidateRep := by
++    intro b hb
++    cases hb
++    exact ⟨by simp [newBucket], linked_new_chain e⟩
++  noDuplicate := by
++    have hr := (returnedOwnership e).noDuplicate
++    have hr' : ((newBucket e).members ++ e.tail.flatMap (fun ib => ib.2.members)).Nodup := by
++      simpa [returnedOwnership] using hr
++    simpa only [Option.toList_some, List.flatMap_cons, List.flatMap_nil, List.append_nil] using
++      (List.perm_append_comm (l₁ := (newBucket e).members) (l₂ := e.tail.flatMap (fun ib => ib.2.members))).nodup_iff.mp hr'
++
++theorem linked_inventory {st : SparseHeapStep.State} (e : Entry st) :
++    Conserves (linkedOwnership e) []
++      (e.old.owners.flatMap (fun ib => ib.2.members) ++ [st.newNode]) := by
++  simp only [Conserves, linkedOwnership, Option.toList_some, List.flatMap_cons,
++    List.flatMap_nil, List.append_nil]
++  have hr := returned_inventory e
++  simp only [Conserves, returnedOwnership, Option.toList_none, List.flatMap_cons,
++    List.flatMap_nil, List.append_nil] at hr
++  exact List.perm_append_comm.trans hr
++
++theorem linked_order {st : SparseHeapStep.State} (e : Entry st) :
++    OrderedOutside (linkedOwnership e) [] := by
++  intro parent child hp hc hpos hrel hex
++  exact e.order parent child (by rw [e.owners]; exact List.mem_cons_of_mem _ hp)
++    (by rw [e.owners]; exact List.mem_cons_of_mem _ hc) hpos hrel hex
++
++inductive Phase where
++  | entry | guard | link | store | returned
++  deriving DecidableEq, Repr
++
++def stateAt {st : SparseHeapStep.State} (e : Entry st) : Phase → SparseHeapStep.State
++  | .entry => st | .guard => afterEnter e | .link => afterGuard e
++  | .store => afterLink e | .returned => afterStore e
++
++def shapeAt (n : Nat) : Phase → Shape
++  | .store => linkedShape n | _ => fullShape n
++structure Ledger where
++  branch : Branch
++  size : UInt64
++  oldRoot : Bucket
++  new : Address
++  shape : Shape
++  owners : List (Nat × Bucket)
++  candidate : Option Bucket
++  loose : List Address
++
++def ledgerAt {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) : Ledger :=
++  ⟨.equalRoot, st.heapSize, e.root, st.newNode, shapeAt st.heapSize.toNat ph,
++    match ph with | .store => e.tail | .returned => (returnedOwnership e).owners | _ => e.old.owners,
++    if ph = .store then some (newBucket e) else none,
++    match ph with | .store | .returned => [] | _ => [st.newNode]⟩
++
++def PCRel {st : SparseHeapStep.State} (e : Entry st) (ph : Phase)
++    (cur : SparseHeapStep.State) (l : Ledger) : Prop :=
++  cur = stateAt e ph ∧ l = ledgerAt e ph
++
++theorem pc_initial {st : SparseHeapStep.State} (e : Entry st) : PCRel e .entry st (ledgerAt e .entry) := ⟨rfl, rfl⟩
++
++theorem pc_enter_preserves {st cur : SparseHeapStep.State} (e : Entry st) {l : Ledger}
++    (h : PCRel e .entry cur l) : step cur = .next (stateAt e .guard) ∧
++    PCRel e .guard (stateAt e .guard) (ledgerAt e .guard) := by
++  rcases h with ⟨rfl, rfl⟩; exact ⟨enter_step e, rfl, rfl⟩
++
++theorem pc_guard_preserves {st cur : SparseHeapStep.State} (e : Entry st) {l : Ledger}
++    (h : PCRel e .guard cur l) : step cur = .next (stateAt e .link) ∧
++    PCRel e .link (stateAt e .link) (ledgerAt e .link) := by
++  rcases h with ⟨rfl, rfl⟩; exact ⟨guard_step e, rfl, rfl⟩
++
++theorem pc_link_preserves {st cur : SparseHeapStep.State} (e : Entry st) {l : Ledger}
++    (h : PCRel e .link cur l) : step cur = .next (stateAt e .store) ∧
++    PCRel e .store (stateAt e .store) (ledgerAt e .store) := by
++  rcases h with ⟨rfl, rfl⟩; exact ⟨link_step e, rfl, rfl⟩
++
++theorem pc_store_preserves {st cur : SparseHeapStep.State} (e : Entry st) {l : Ledger}
++    (h : PCRel e .store cur l) : step cur = .returned (stateAt e .returned) ∧
++    PCRel e .returned (stateAt e .returned) (ledgerAt e .returned) := by
++  rcases h with ⟨rfl, rfl⟩; exact ⟨store_step e, rfl, rfl⟩
++
++theorem pc_shape_size {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    shapeFor (stateAt e ph) st.heapSize.toNat .equalRoot = .ok (shapeAt st.heapSize.toNat ph) ∧
++    (stateAt e ph).heapSize = st.heapSize := by
++  cases ph <;> simp [stateAt, shapeAt, shapeFor, afterEnter, afterGuard, afterLink, afterStore,
++    fullShape, linkedShape, e.point]
++
++theorem pc_inventory {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    ((ledgerAt e ph).owners.flatMap (fun ib => ib.2.members) ++
++      (ledgerAt e ph).candidate.toList.flatMap Bucket.members ++ (ledgerAt e ph).loose).Perm
++      (e.old.owners.flatMap (fun ib => ib.2.members) ++ [st.newNode]) := by
++  cases ph with
++  | entry | guard | link => simp [ledgerAt]
++  | store => exact linked_inventory e
++  | returned => exact returned_inventory e
++
++theorem final_other_pointer_object {st : SparseHeapStep.State} (e : Entry st)
++    (j : Nat) (hne : j ≠ e.heap.idx) :
++    (afterStore e).memory.pointerArrays[j]? = st.memory.pointerArrays[j]? := by
++  have hi := (Array.getElem?_eq_some_iff.mp (linkedHeap e).slot).choose
++  exact putAt_other (putAt_of_bound hi _) hne
++
++theorem final_other_node_object {st : SparseHeapStep.State} (e : Entry st)
++    (j : Nat) (hne : j ≠ e.newNode.idx) :
++    (afterStore e).memory.nodes[j]? = st.memory.nodes[j]? := by
++  have hi := (Array.getElem?_eq_some_iff.mp e.newNode.slot).choose
++  exact putAt_other (putAt_of_bound hi _) hne
++
++theorem final_other_heap_slot {st : SparseHeapStep.State} (e : Entry st)
++    (j : Nat) (hne : j ≠ e.heap.offset.toNat) :
++    (pointerAfterWrite (linkedHeap e) st.newNode).obj.slots[j]? = e.heap.obj.slots[j]? := by
++  have hi : e.heap.offset.toNat < e.heap.obj.slots.size := by simpa only [e.heap.extent] using e.heap.writable
++  exact putAt_other (putAt_of_bound hi _) hne
++
++theorem final_other_node_slot {st : SparseHeapStep.State} (e : Entry st)
++    (j : Nat) (hne : j ≠ e.newNode.offset.toNat) :
++    (finalNode e).obj.slots[j]? = e.newNode.obj.slots[j]? := by
++  have hi : e.newNode.offset.toNat < e.newNode.obj.slots.size := by simpa only [e.newNode.extent] using e.newNode.writable
++  exact putAt_other (putAt_of_bound hi _) hne
++
++theorem final_metadata {st : SparseHeapStep.State} (e : Entry st) :
++    ((finalNode e).obj.objectId, (finalNode e).obj.count, (finalNode e).obj.life) =
++      (e.newNode.obj.objectId, e.newNode.obj.count, e.newNode.obj.life) ∧
++    ((pointerAfterWrite (linkedHeap e) st.newNode).obj.objectId,
++      (pointerAfterWrite (linkedHeap e) st.newNode).obj.count,
++      (pointerAfterWrite (linkedHeap e) st.newNode).obj.life) =
++      (e.heap.obj.objectId, e.heap.obj.count, e.heap.obj.life) := ⟨rfl, rfl⟩
++
++theorem pc_points {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    (stateAt e ph).point = (match ph with
++      | .entry => .insertEnter | .guard => .equalGuard | .link => .equalNext
++      | .store => .equalStore | .returned => .returned) := by
++  cases ph <;> first | exact e.point | rfl
++
++theorem pc_key {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    mono (stateAt e ph).memory st.newNode = .ok e.root.key := by
++  cases ph with
++  | entry | guard | link =>
++    simp only [stateAt, afterEnter, afterGuard, mono, node_resolves e.distinct e.newNode,
++      except_bind_ok, e.mono, value]
++  | store =>
++    have hr := node_resolves (linked_distinct e) (afterWrite e.newNode e.root.head)
++    simp only [stateAt, mono, hr, except_bind_ok,
++      show (afterWrite e.newNode e.root.head).node.mono = .value e.root.key from e.mono, value]
++  | returned =>
++    have hr := node_resolves (final_distinct e) (finalNode e)
++    simp only [stateAt, mono, hr, except_bind_ok,
++      show (finalNode e).node.mono = .value e.root.key from e.mono, value]
++
++theorem pc_domain {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    (ledgerAt e ph).owners.map Prod.fst = ownedIndices (shapeAt st.heapSize.toNat ph) := by
++  cases ph with
++  | entry | guard | link => exact e.old.domain
++  | store => exact (linkedOwnership e).domain
++  | returned => exact (returnedOwnership e).domain
++
++theorem pc_owners_realized {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    ∀ ib ∈ (ledgerAt e ph).owners, ∃ i : UInt64, i.toNat = ib.1 ∧
++      readHeap (stateAt e ph).memory st.heap i = .ok ib.2.head ∧
++      BucketRep (stateAt e ph).memory ib.2 := by
++  cases ph with
++  | entry | guard | link =>
++    intro ib hi
++    obtain ⟨i, hidx, hr⟩ := e.old.slot ib hi
++    exact ⟨i, hidx, hr, e.old.chains ib hi⟩
++  | store =>
++    intro ib hi
++    obtain ⟨i, hidx, hr⟩ := (linkedOwnership e).slot ib hi
++    exact ⟨i, hidx, hr, (linkedOwnership e).chains ib hi⟩
++  | returned =>
++    intro ib hi
++    obtain ⟨i, hidx, hr⟩ := (returnedOwnership e).slot ib hi
++    exact ⟨i, hidx, hr, (returnedOwnership e).chains ib hi⟩
++
++theorem pc_candidate_realized {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    ∀ b, (ledgerAt e ph).candidate = some b → BucketRep (stateAt e ph).memory b := by
++  cases ph with
++  | entry | guard | link | returned => intro b h; cases h
++  | store => exact (linkedOwnership e).candidateRep
++
++theorem pc_root_slot {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    readHeap (stateAt e ph).memory st.heap 0 =
++      .ok (match ph with | .returned => st.newNode | _ => e.root.head) := by
++  cases ph with
++  | entry | guard | link => exact root_read e
++  | store => exact (linked_read_all e 0).trans (root_read e)
++  | returned => exact final_root_read e
++
++theorem pc_rel_views {st cur : SparseHeapStep.State} (e : Entry st) (ph : Phase)
++    {l : Ledger} (h : PCRel e ph cur l) :
++    l.branch = .equalRoot ∧ l.size = st.heapSize ∧ cur.heapSize = st.heapSize ∧
++    l.oldRoot = e.root ∧ l.new = st.newNode ∧
++    mono cur.memory st.newNode = .ok e.root.key ∧
++    shapeFor cur st.heapSize.toNat .equalRoot = .ok l.shape ∧
++    (l.owners.flatMap (fun ib => ib.2.members) ++
++      l.candidate.toList.flatMap Bucket.members ++ l.loose).Perm
++      (e.old.owners.flatMap (fun ib => ib.2.members) ++ [st.newNode]) := by
++  rcases h with ⟨rfl, rfl⟩
++  exact ⟨rfl, rfl, (pc_shape_size e ph).2, rfl, rfl, pc_key e ph,
++    (pc_shape_size e ph).1, pc_inventory e ph⟩
++
++end CLPoly.Impl.SparseHeapEqualRoot
++
++
++
+--- /dev/null
++++ proof/lean/CLPoly/Impl/SparseHeapEqualRootExample.lean
+@@ -0,0 +1,113 @@
++/- S2b-4 non-vacuity only: full heap, two-node root chain, same allocation. -/
++import CLPoly.Impl.SparseHeapEqualRoot
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapEqualRoot.Example
++open SparseDivState SparseHeapStep SparseHeapRelations SparseHeapEmpty SparseHeapEqualRoot
++
++def addr (i : UInt64) : Address := .at ⟨2⟩ i
++def node0 : Node := ⟨.value 5, .uninitialized, .uninitialized, .value (addr 1)⟩
++def node1 : Node := ⟨.value 5, .uninitialized, .uninitialized, .value .null⟩
++def newNode : Node := ⟨.value 5, .uninitialized, .uninitialized, .uninitialized⟩
++def nodes : NodeAllocation := ⟨⟨2⟩, .value 3, .live, #[.value node0, .value node1, .value newNode]⟩
++def pointers : PointerAllocation := ⟨⟨1⟩, .value 1, .live, #[.value (addr 0)]⟩
++def memory : HeapMemory := ⟨#[], #[nodes], #[pointers], .uninitialized⟩
++def initial : SparseHeapStep.State :=
++  {memory := memory, heap := .at ⟨1⟩ 0, heapSize := 1, newNode := addr 2,
++   point := .insertEnter, frame := ⟨.insertEqualGuard, 17⟩}
++
++theorem distinct : Distinct memory := by
++  simp [Distinct, identities, memory, nodes, pointers, List.eraseDups_cons]
++
++def heapFacts : PointerFacts memory initial.heap where
++  idx := 0
++  obj := pointers
++  offset := 0
++  count := 1
++  address := rfl
++  slot := rfl
++  unique := by decide
++  noNodes := by simp [memory, nodes, pointers]
++  noVectors := by simp [memory]
++  alive := rfl
++  countCell := rfl
++  extent := rfl
++  writable := by decide
++
++def nodeFacts (i : UInt64) (n : Node) (hi : i.toNat < 3)
++    (hs : nodes.slots[i.toNat]? = some (.value n)) : NodeFacts memory (addr i) where
++  idx := 0
++  obj := nodes
++  offset := i
++  count := 3
++  node := n
++  address := rfl
++  slot := rfl
++  unique := by decide
++  noPointers := by simp [memory, nodes, pointers]
++  noVectors := by simp [memory]
++  alive := rfl
++  countCell := rfl
++  extent := rfl
++  writable := hi
++  nodeSlot := hs
++
++def rootBucket : Bucket := ⟨addr 0, 5, [addr 0, addr 1]⟩
++theorem old_chain : Chain memory 5 (addr 0) [addr 0, addr 1] := by
++  have tail : Chain memory 5 (addr 1) [addr 1] :=
++    Chain.cons (addr 1) .null [] 0 1 nodes node1
++      (node_resolves distinct (nodeFacts 1 node1 (by decide) rfl)) rfl rfl Chain.nil (by simp)
++  exact Chain.cons (addr 0) (addr 1) [addr 1] 0 0 nodes node0
++    (node_resolves distinct (nodeFacts 0 node0 (by decide) rfl)) rfl rfl tail (by decide)
++
++def ownership : Ownership initial (fullShape 1) where
++  owners := [(0, rootBucket)]
++  domain := by simp [owned_full]
++  slot := by
++    intro ib hi
++    have he : ib = (0, rootBucket) := by simpa using hi
++    subst ib
++    exact ⟨0, rfl, readHeap_zero distinct heapFacts rfl⟩
++  chains := by
++    intro ib hi
++    have he : ib = (0, rootBucket) := by simpa using hi
++    subst ib
++    exact ⟨by simp [rootBucket], old_chain⟩
++  candidate := none
++  candidateRep := by intro b h; cases h
++  noDuplicate := by decide
++
++theorem old_order : OrderedOutside ownership [] := by
++  intro _ child _ hc hpos
++  have he : child = (0, rootBucket) := by simpa [ownership] using hc
++  subst child
++  exact False.elim (Nat.not_lt_zero _ hpos)
++
++def entry : Entry initial where
++  point := rfl
++  positive := by decide
++  distinct := distinct
++  heap := heapFacts
++  active := by decide
++  newNode := nodeFacts 2 newNode (by decide) rfl
++  old := ownership
++  noCandidate := rfl
++  root := rootBucket
++  tail := []
++  owners := rfl
++  mono := rfl
++  fresh := by decide
++  order := old_order
++
++theorem nonvacuous : Nonempty (Entry initial) ∧
++    entry.heap.count.toNat = initial.heapSize.toNat ∧
++    entry.newNode.node.next = .uninitialized ∧
++    entry.newNode.obj.objectId = nodes.objectId ∧
++    entry.root.members = [addr 0, addr 1] ∧
++    initial.newNode = addr 2 := ⟨⟨entry⟩, rfl, rfl, rfl, rfl, rfl⟩
++
++theorem example_return : step (afterLink entry) = .returned (afterStore entry) := store_step entry
++
++theorem example_chain : Chain (afterStore entry).memory 5 (addr 2) [addr 2, addr 0, addr 1] :=
++  final_new_chain entry
++
++end CLPoly.Impl.SparseHeapEqualRoot.Example

@@ -1,0 +1,13 @@
+import CLPoly.Impl.SparseHeapRootInvariant
+#check List.mem_cons
+#check List.mem_append
+#check List.pairwise_append
+#check List.nodup_append
+#check List.Perm.append_right
+#check List.Perm.trans
+#check Int64.le_trans
+#check CLPoly.Impl.SparseHeapAt.pointerAfter
+#check CLPoly.Impl.SparseHeapRootRound.copiedOwnership
+#check CLPoly.Impl.SparseHeapEmpty.nodeFacts_transport
+#check CLPoly.Impl.SparseHeapOwnerRelocate.relocate_members
+#check CLPoly.Impl.SparseHeapOwnerRelocate.relocate_inventory

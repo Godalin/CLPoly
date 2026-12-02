@@ -1,0 +1,14 @@
+{
+  "label": "037-mathlib-api",
+  "start_utc": "2026-12-02T04:29:17.193185+00:00",
+  "end_utc": "2026-12-02T04:29:17.210430+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "rg",
+    "-n",
+    "theorem (modByMonic_add_div|.*modByMonic.*unique|modByMonic_eq.*|degree_modByMonic_lt)|def modByMonic",
+    "proof/lean/.lake/packages/mathlib/Mathlib/Algebra/Polynomial"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.017095959
+}

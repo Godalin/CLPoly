@@ -1,0 +1,35 @@
+✖ [8/8] Building CLPoly.Impl.SparseHeapEmptyExample (3.4s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapEmptyExample.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEmptyExample.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEmptyExample.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEmptyExample.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEmptyExample.setup.json --json
+warning: CLPoly/Impl/SparseHeapEmptyExample.lean:24:22: This simp argument is unused:
+  Array.any_eq_false'
+
+Hint: Omit it from the simp argument list.
+  simp [A̵r̵r̵a̵y̵.̵a̵n̵y̵_̵e̵q̵_̵f̵a̵l̵s̵e̵'̵,̵ ̵memory, nodes, pointers]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyExample.lean:25:24: This simp argument is unused:
+  Array.any_eq_false'
+
+Hint: Omit it from the simp argument list.
+  simp [A̵r̵r̵a̵y̵.̵a̵n̵y̵_̵e̵q̵_̵f̵a̵l̵s̵e̵'̵,̵ ̵memory]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyExample.lean:40:25: This simp argument is unused:
+  Array.any_eq_false'
+
+Hint: Omit it from the simp argument list.
+  simp [A̵r̵r̵a̵y̵.̵a̵n̵y̵_̵e̵q̵_̵f̵a̵l̵s̵e̵'̵,̵ ̵memory, nodes, pointers]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyExample.lean:41:24: This simp argument is unused:
+  Array.any_eq_false'
+
+Hint: Omit it from the simp argument list.
+  simp [A̵r̵r̵a̵y̵.̵a̵n̵y̵_̵e̵q̵_̵f̵a̵l̵s̵e̵'̵,̵ ̵memory]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapEmptyExample.lean:51:14: unsolved goals
+⊢ [2, 1].eraseDups.length = 2
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapEmptyExample

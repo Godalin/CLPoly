@@ -1,0 +1,8 @@
+../../docs/research/cav-2027/ddf-collaboration-experiment/S2b-10/PackageCheck.lean:5:42: error: Ambiguous term
+  State
+Possible interpretations:
+  CLPoly.Impl.SparseHeapStep.State : Type
+  
+  CLPoly.Impl.SparseDivState.State : Type
+../../docs/research/cav-2027/ddf-collaboration-experiment/S2b-10/PackageCheck.lean:8:4: warning: declaration uses `sorry`
+../../docs/research/cav-2027/ddf-collaboration-experiment/S2b-10/PackageCheck.lean:14:36: error: unexpected token ':'; expected ']'

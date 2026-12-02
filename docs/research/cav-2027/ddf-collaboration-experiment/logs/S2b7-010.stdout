@@ -1,0 +1,13 @@
+✖ [16/16] Building CLPoly.Impl.SparseHeapJointRound (3.6s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapJointRound.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapJointRound.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapJointRound.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapJointRound.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapJointRound.setup.json --json
+error: CLPoly/Impl/SparseHeapJointRound.lean:235:73: Application type mismatch: The argument
+  hc
+has type
+  (st.newNode :: List.flatMap (fun ib => ib.snd.members) m.owners.owners).Nodup
+but is expected to have type
+  ([st.newNode] ++ List.flatMap (fun ib => ?m.83) m.owners.owners).Nodup
+in the application
+  (List.Perm.nodup_iff List.perm_append_comm).mp hc
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapJointRound

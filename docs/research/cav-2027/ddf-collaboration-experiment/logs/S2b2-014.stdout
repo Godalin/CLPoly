@@ -1,0 +1,110 @@
+{
+  "utc": "2026-12-02T05:16:49.737754+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "frozen": {
+    "baseline-sha256.json": {
+      "count": 308,
+      "mismatch": [],
+      "manifest_sha256": "969b9965341a2f54839429fed492445433634a01c37a56e9aaf98dbc88efd9ff"
+    },
+    "S1-delivery-sha256.json": {
+      "count": 142,
+      "mismatch": [],
+      "manifest_sha256": "d64396c8988c1f2a46da08c70b08f44a058f6c11880ca52e77757508f8fce10b"
+    },
+    "S2a/delivery-sha256.json": {
+      "count": 137,
+      "mismatch": [],
+      "manifest_sha256": "5beefddb5f09e35b74e2951929825042d6f414daf2f81ae625ce67e614f2a699"
+    },
+    "S2b-1/delivery-sha256.json": {
+      "count": 92,
+      "mismatch": [],
+      "manifest_sha256": "c32dc77b538d29a9fc3febb5132d920c3f5880a8863815900fe6bc338c1b7f55"
+    }
+  },
+  "head": {
+    "argv": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit": 0,
+    "stdout": "41b7dfa94d7f02f1f64be8014103a758da78a2e8\n",
+    "stderr": ""
+  },
+  "branch": {
+    "argv": [
+      "git",
+      "branch",
+      "--show-current"
+    ],
+    "exit": 0,
+    "stdout": "experiment/ddf-refinement-collaboration-20261201\n",
+    "stderr": ""
+  },
+  "status": {
+    "argv": [
+      "git",
+      "status",
+      "--short"
+    ],
+    "exit": 0,
+    "stdout": "?? docs/devlog/2026-12-02-ddf-experiment-s2a.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b1.md\n?? docs/fixes/ddf-fix-execution-refinement-experiment.md\n?? docs/research/cav-2027/\n?? proof/cpp2lean_v2/tests/sparse_div_binding.py\n?? proof/lean/CLPoly/Impl/SparseDivState.lean\n?? proof/lean/CLPoly/Impl/SparseHeapAccessLemmas.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRelations.lean\n?? proof/lean/CLPoly/Impl/SparseHeapStep.lean\n",
+    "stderr": ""
+  },
+  "tracked_diff": {
+    "argv": [
+      "git",
+      "diff",
+      "--stat"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "worktrees": {
+    "argv": [
+      "git",
+      "worktree",
+      "list"
+    ],
+    "exit": 0,
+    "stdout": "/Users/godalin/Projects/CLPoly                                              5e53ab4b [research/cav-2027-assessment]\n/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup 41b7dfa9 [experiment/ddf-refinement-collaboration-20261201]\n",
+    "stderr": ""
+  },
+  "pc_count": 44,
+  "theorems": [
+    "bind_ok",
+    "getAt_success",
+    "putAt_success",
+    "putAt_size",
+    "putAt_target",
+    "putAt_other",
+    "putAt_empty",
+    "putAt_map",
+    "pointerObject_slot",
+    "nodeObject_slot",
+    "writeHeap_success",
+    "setNext_success",
+    "writeHeap_frame",
+    "setNext_frame",
+    "writeHeap_identities",
+    "setNext_identities",
+    "validate_success",
+    "uniqueIndex_matches",
+    "uniqueIndex_bound",
+    "uniqueIndex_match_iff",
+    "parentNat_lt",
+    "parent_machine",
+    "parent_zero_wrap",
+    "slot_rank_lt",
+    "extract_rank_lt"
+  ],
+  "forbidden_declarations": {
+    "SparseHeapAccessLemmas.lean": [],
+    "SparseHeapRelations.lean": []
+  },
+  "process_snapshot_exit": 0,
+  "relevant_process_lines": []
+}

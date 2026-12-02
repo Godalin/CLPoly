@@ -1,0 +1,17 @@
+{
+  "label": "031-translator-div-map",
+  "start_utc": "2026-12-01T14:51:50.066845+00:00",
+  "end_utc": "2026-12-01T14:51:50.075705+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "rg",
+    "-n",
+    "-C",
+    "4",
+    "pair_vec_div|\"data\"|\\.data",
+    "proof/cpp2lean_v2/class_map.py",
+    "proof/cpp2lean_v2/passes/pass5_operator_resolve.py"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.008646332999999996
+}

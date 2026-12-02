@@ -1,0 +1,20 @@
+changed tracked baseline files []
+
+HEAD 41b7dfa94d7f02f1f64be8014103a758da78a2e8
+
+original initial lake artifact status {
+  "label": "007-lake-initial",
+  "start_utc": "2026-12-01T14:50:14.261530+00:00",
+  "end_utc": "2026-12-01T14:53:37.548664+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+  "argv": [
+    "lake",
+    "build",
+    "CLPoly.Generated.StrictDDF"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 203.28534758400002
+}
+
+active build processes
+

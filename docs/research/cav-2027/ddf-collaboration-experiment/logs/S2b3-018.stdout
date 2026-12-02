@@ -1,0 +1,13 @@
+{
+  "audit_command": "S2b3-016",
+  "exit_code": 0,
+  "theorems": 56,
+  "selected_definitions": 7,
+  "audit_entries": 63,
+  "axiom_union": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "errors_or_warnings": false
+}

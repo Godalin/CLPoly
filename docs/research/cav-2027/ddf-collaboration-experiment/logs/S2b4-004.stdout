@@ -1,0 +1,57 @@
+✖ [7/7] Building CLPoly.Impl.SparseHeapNextTransport (7.1s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapNextTransport.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapNextTransport.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapNextTransport.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapNextTransport.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapNextTransport.setup.json --json
+error: CLPoly/Impl/SparseHeapNextTransport.lean:231:44: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 1
+  b - c ≤ 0
+  a ≥ 0
+  a + b - c ≥ 1
+where
+ a := ↑p.obj.slots.size
+ b := ↑i.toNat
+ c := ↑?m.204
+error: CLPoly/Impl/SparseHeapNextTransport.lean:234:20: Invalid argument: Variable `hp` is not a proposition or let-declaration
+error: CLPoly/Impl/SparseHeapNextTransport.lean:235:2: 'change' tactic failed, pattern
+  (do
+      let pos ← physicalIndex p.offset i p.count (replace p.obj.slots p.offset.toNat (Cell.value new)).size
+      let c ← getAt hp.obj.slots pos
+      value c) =
+    do
+    let pos ← physicalIndex p.offset i p.count p.obj.slots.size
+    let c ← getAt p.obj.slots pos
+    value c
+is not definitionally equal to target
+  (do
+      let count ←
+        match hp.obj.count with
+          | Cell.value x => Except.ok x
+          | Cell.uninitialized => Except.error AccessError.uninitialized
+          | Cell.moved => Except.error AccessError.invalidCell
+          | Cell.released => Except.error AccessError.deadObject
+      let position ← physicalIndex hp.offset i count hp.obj.slots.size
+      let cell ← getAt hp.obj.slots position
+      match cell with
+        | Cell.value x => Except.ok x
+        | Cell.uninitialized => Except.error AccessError.uninitialized
+        | Cell.moved => Except.error AccessError.invalidCell
+        | Cell.released => Except.error AccessError.deadObject) =
+    do
+    let position ← physicalIndex p.offset i p.count p.obj.slots.size
+    let cell ← getAt p.obj.slots position
+    match cell with
+      | Cell.value x => Except.ok x
+      | Cell.uninitialized => Except.error AccessError.uninitialized
+      | Cell.moved => Except.error AccessError.invalidCell
+      | Cell.released => Except.error AccessError.deadObject
+warning: CLPoly/Impl/SparseHeapNextTransport.lean:234:24: This simp argument is unused:
+  pointerAfterWrite
+
+Hint: Omit it from the simp argument list.
+  simp only [readHeap, pointer_resolves hd p, pointer_resolves hd' hp, except_bind_ok, hp,
+  ̲  ̲ ̲ ̲p̵o̵i̵n̵t̵e̵r̵A̵f̵t̵e̵r̵W̵r̵i̵t̵e̵,̵ ̵p.countCell, value]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapNextTransport

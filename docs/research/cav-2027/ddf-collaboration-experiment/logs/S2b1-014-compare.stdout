@@ -1,0 +1,13 @@
+MATCH empty-insert native stops 7 Lean states 5
+MATCH equal-root native stops 7 Lean states 5
+MATCH root-sift-wrap native stops 8 Lean states 22
+MATCH parent-equal native stops 10 Lean states 9
+MATCH slot-sift native stops 9 Lean states 19
+MATCH parent-multilevel native stops 9 Lean states 25
+MATCH extract-last-null native stops 5 Lean states 7
+MATCH extract-descend-left native stops 15 Lean states 19
+MATCH extract-break native stops 8 Lean states 9
+MATCH extract-right native stops 15 Lean states 19
+MATCH extract-tie native stops 10 Lean states 13
+MATCH insert-node-alias-root native stops 7 Lean states 5
+PASS 12 production helper traces; full physical slots/nodes/size/caller witness and defined locals

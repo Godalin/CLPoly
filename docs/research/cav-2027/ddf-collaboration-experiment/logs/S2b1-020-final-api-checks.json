@@ -1,0 +1,14 @@
+{
+  "label": "S2b1-020-final-api-checks",
+  "start_utc": "2026-12-02T05:00:08.977678+00:00",
+  "end_utc": "2026-12-02T05:00:13.961475+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+  "argv": [
+    "lake",
+    "env",
+    "lean",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/ApiChecks.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 4.983673083
+}

@@ -1,0 +1,21 @@
+{
+  "label": "S2b1-006-cpp-compile",
+  "start_utc": "2026-12-02T04:55:16.745571+00:00",
+  "end_utc": "2026-12-02T04:55:18.039301+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "clang++",
+    "-std=c++17",
+    "-g",
+    "-O0",
+    "-fno-inline",
+    "-I.",
+    "-I/opt/homebrew/Cellar/boost/1.92.0_1/include",
+    "-I/opt/homebrew/Cellar/gmp/6.3.0/include",
+    "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/native-driver.cc",
+    "-o",
+    "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/native-driver"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 1.293600083
+}

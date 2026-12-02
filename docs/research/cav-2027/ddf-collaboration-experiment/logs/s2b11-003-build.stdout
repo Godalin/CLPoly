@@ -1,0 +1,41 @@
+✖ [23/23] Building CLPoly.Impl.SparseHeapRootEntryRun (8.3s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapRootEntryRun.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootEntryRun.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootEntryRun.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootEntryRun.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootEntryRun.setup.json --json
+error: CLPoly/Impl/SparseHeapRootEntryRun.lean:32:23: Unknown identifier `e`
+error: CLPoly/Impl/SparseHeapRootEntryRun.lean:36:23: Unknown identifier `e`
+error: CLPoly/Impl/SparseHeapRootEntryRun.lean:45:29: Unknown identifier `e`
+error: CLPoly/Impl/SparseHeapRootEntryRun.lean:45:54: Unknown identifier `e`
+error: CLPoly/Impl/SparseHeapRootEntryRun.lean:53:54: Application type mismatch: The argument
+  e
+has type
+  Entry initial
+of sort `Type` but is expected to have type
+  SparseHeapStep.State.point ?m.18 = PC.insertEnter
+of sort `Prop` in the application
+  @prefix_no_package_error ?m.18 e
+error: CLPoly/Impl/SparseHeapRootEntryRun.lean:75:48: Application type mismatch: The argument
+  e
+has type
+  Entry initial
+of sort `Type` but is expected to have type
+  SparseHeapStep.State.point ?m.197 = PC.insertEnter
+of sort `Prop` in the application
+  @prefix_no_package_error ?m.197 e
+error: CLPoly/Impl/SparseHeapRootEntryRun.lean:77:42: Application type mismatch: The argument
+  e
+has type
+  Entry initial
+of sort `Type` but is expected to have type
+  SparseHeapStep.State.point ?m.203 = PC.insertEnter
+of sort `Prop` in the application
+  @prefix_not_returned ?m.203 e
+error: CLPoly/Impl/SparseHeapRootEntryRun.lean:79:41: Application type mismatch: The argument
+  e
+has type
+  Entry initial
+of sort `Type` but is expected to have type
+  SparseHeapStep.State.point ?m.208 = PC.insertEnter
+of sort `Prop` in the application
+  @prefix_not_invalid ?m.208 e
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapRootEntryRun

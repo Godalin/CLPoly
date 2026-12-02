@@ -1,0 +1,13 @@
+{
+  "label": "039-final-baseline-integrity",
+  "start_utc": "2026-12-02T04:29:25.242386+00:00",
+  "end_utc": "2026-12-02T04:29:25.362182+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "-c",
+    "import pathlib,json,hashlib,subprocess; p=pathlib.Path(\"docs/research/cav-2027/ddf-collaboration-experiment\"); records=json.loads((p/\"baseline-sha256.json\").read_text()); bad=[r[\"path\"] for r in records if hashlib.sha256(pathlib.Path(r[\"path\"]).read_bytes()).hexdigest()!=r[\"sha256\"]]; print(\"changed tracked baseline files\",bad); print(subprocess.check_output([\"git\",\"diff\",\"--stat\"],text=True)); print(\"HEAD\",subprocess.check_output([\"git\",\"rev-parse\",\"HEAD\"],text=True)); print(\"original initial lake artifact status\", (p/\"logs/007-lake-initial.json\").read_text()); print(\"active build processes\"); s=subprocess.check_output([\"ps\",\"-axo\",\"pid,ppid,etime,args\"],text=True); print(\"\\n\".join(l for l in s.splitlines() if \"lake build CLPoly.Generated.StrictDDF\" in l and \"python\" not in l and \"zsh\" not in l))"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.119662416
+}

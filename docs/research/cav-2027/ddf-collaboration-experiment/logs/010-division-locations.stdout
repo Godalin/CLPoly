@@ -1,0 +1,116 @@
+clpoly/number.hh:29:    inline void __div(ZZ &op,const ZZ &op1,const ZZ&op2)
+clpoly/number.hh:34:    inline void __div(ZZ &op,ZZ &op_r,const ZZ &op1,const ZZ&op2)
+clpoly/number.hh:39:    inline void __div(QQ &op,const ZZ &op1,const ZZ&op2)
+clpoly/number.hh:44:    inline void __div(QQ &op,QQ &op_r,const ZZ &op1,const ZZ&op2)
+clpoly/number.hh:339:    inline void __div(Zp &op,const Zp &op1,const Zp&op2)
+clpoly/number.hh:345:    inline void __div(Zp &op,Zp &op_r,const Zp &op1,const Zp&op2)
+clpoly/basic.hh:366:    inline void VHC_extract(VHC<T,ptr1,ptr2>** heap,std::size_t & heap_size,const compare & comp)
+clpoly/basic.hh:382:    inline void VHC_insert(VHC<T,ptr1,ptr2>** heap,std::size_t & heap_size,VHC<T,ptr1,ptr2>* newVHC,const compare & comp)
+clpoly/basic.hh:429:    constexpr bool __pair_vec_div_compression
+clpoly/basic.hh:440:    constexpr bool __pair_vec_div_compression
+clpoly/basic.hh:540:                VHC_extract(heap,heap_size,comp);
+clpoly/basic.hh:547:                VHC_insert(heap,heap_size,lin[--lin_size],comp);
+clpoly/basic.hh:554:    inline void __div(T1 & op, const T2 & op1,const T3 & op2)
+clpoly/basic.hh:560:    inline void __div(T1 & op,T1& op_r, const T2 & op1,const T3 & op2)
+clpoly/basic.hh:603:                if (is_divexact(m,i.first,v2_.begin()->first))
+clpoly/basic.hh:611:        if ( __pair_vec_div_compression(new_v,v1_,v2_,comp))
+clpoly/basic.hh:668:                VHC_extract(heap,heap_size,comp);
+clpoly/basic.hh:673:                if (is_divexact(m1,m,v2_.begin()->first))
+clpoly/basic.hh:685:                            VHC_insert(heap,heap_size,node+reset_h,comp);
+clpoly/basic.hh:691:                VHC_insert(heap,heap_size,lin[--lin_size],comp);
+clpoly/basic.hh:740:                if (is_divexact(m,i.first,v2_.begin()->first))
+clpoly/basic.hh:757:        if ( __pair_vec_div_compression(new_v,R,v1_,v2_,comp))
+clpoly/basic.hh:814:                VHC_extract(heap,heap_size,comp);
+clpoly/basic.hh:819:                if (is_divexact(m1,m,v2_.begin()->first))
+clpoly/basic.hh:836:                            VHC_insert(heap,heap_size,node+reset_h,comp);
+clpoly/basic.hh:848:                VHC_insert(heap,heap_size,lin[--lin_size],comp);
+clpoly/number.hh:29:    inline void __div(ZZ &op,const ZZ &op1,const ZZ&op2)
+clpoly/number.hh:34:    inline void __div(ZZ &op,ZZ &op_r,const ZZ &op1,const ZZ&op2)
+clpoly/number.hh:39:    inline void __div(QQ &op,const ZZ &op1,const ZZ&op2)
+clpoly/number.hh:44:    inline void __div(QQ &op,QQ &op_r,const ZZ &op1,const ZZ&op2)
+clpoly/number.hh:339:    inline void __div(Zp &op,const Zp &op1,const Zp&op2)
+clpoly/number.hh:345:    inline void __div(Zp &op,Zp &op_r,const Zp &op1,const Zp&op2)
+proof/lean/CLPoly/Refinement/SquarefreeZp.lean:9:  Squarefree refinement will resume after strict RawHeap division and Euclidean
+proof/lean/CLPoly/Refinement/DDF.lean:9:  DDF will be reopened only after the RawHeap `_poly_divrem` theorem proves the
+proof/lean/CLPoly/Refinement/ZpArith.lean:11:  `RawHeap` observations in `CLPoly.Impl`.
+proof/lean/CLPoly/Impl/RawPolynomialRep.lean:45:def SlicePolyRep (heap : RawHeap) (ptr : RawPtr UInt64) (length p : Nat)
+proof/lean/CLPoly/Model.lean:257:structure RawHeap where
+proof/lean/CLPoly/Model.lean:303:namespace RawHeap
+proof/lean/CLPoly/Model.lean:308:def ValidU64Slice (heap : RawHeap) (ptr : RawPtr UInt64) (length : Nat) : Prop :=
+proof/lean/CLPoly/Model.lean:313:def readU64 (heap : RawHeap) (ptr : RawPtr UInt64) (index : Nat) :
+proof/lean/CLPoly/Model.lean:328:theorem readU64_of_valid (heap : RawHeap) (ptr : RawPtr UInt64)
+proof/lean/CLPoly/Model.lean:338:theorem readU64_add (heap : RawHeap) (ptr : RawPtr UInt64)
+proof/lean/CLPoly/Model.lean:349:def writeU64 (heap : RawHeap) (ptr : RawPtr UInt64) (index : Nat)
+proof/lean/CLPoly/Model.lean:350:    (value : UInt64) : RawExec RawHeap :=
+proof/lean/CLPoly/Model.lean:365:theorem writeU64_of_valid (heap : RawHeap) (ptr : RawPtr UInt64)
+proof/lean/CLPoly/Model.lean:374:  let heap' : RawHeap :=
+proof/lean/CLPoly/Model.lean:380:theorem writeU64_preserves_valid (heap heap' : RawHeap)
+proof/lean/CLPoly/Model.lean:395:        let updated : RawHeap :=
+proof/lean/CLPoly/Model.lean:425:theorem validU64Slice_add (heap : RawHeap) (ptr : RawPtr UInt64)
+proof/lean/CLPoly/Model.lean:435:theorem validU64Slice_mono (heap : RawHeap) (ptr : RawPtr UInt64)
+proof/lean/CLPoly/Model.lean:443:def SameLayout (heap heap' : RawHeap) : Prop :=
+proof/lean/CLPoly/Model.lean:447:theorem writeU64_sameLayout (heap heap' : RawHeap)
+proof/lean/CLPoly/Model.lean:454:def ValidWord3Slice (heap : RawHeap) (ptr : RawPtr Word3) (length : Nat) : Prop :=
+proof/lean/CLPoly/Model.lean:457:def readWord3 (heap : RawHeap) (ptr : RawPtr Word3) (index : Nat) :
+proof/lean/CLPoly/Model.lean:469:theorem readWord3_of_valid (heap : RawHeap) (ptr : RawPtr Word3)
+proof/lean/CLPoly/Model.lean:486:def writeWord3 (heap : RawHeap) (ptr : RawPtr Word3) (index : Nat)
+proof/lean/CLPoly/Model.lean:487:    (value : Word3) : RawExec RawHeap :=
+proof/lean/CLPoly/Model.lean:498:theorem writeWord3_of_valid (heap : RawHeap) (ptr : RawPtr Word3)
+proof/lean/CLPoly/Model.lean:522:theorem writeWord3_preserves_valid (heap heap' : RawHeap)
+proof/lean/CLPoly/Model.lean:538:theorem writeWord3_sameLayout (heap heap' : RawHeap)
+proof/lean/CLPoly/Model.lean:549:def copyU64 (heap : RawHeap) (dst : RawPtr UInt64) (src : RawPtr UInt64) :
+proof/lean/CLPoly/Model.lean:550:    (count : Nat) → RawExec RawHeap
+proof/lean/CLPoly/Model.lean:563:def normaliseU64 (heap : RawHeap) (ptr : RawPtr UInt64) :
+proof/lean/CLPoly/Model.lean:575:def readU64s (heap : RawHeap) (ptr : RawPtr UInt64) :
+proof/lean/CLPoly/Model.lean:587:def SliceRep (heap : RawHeap) (ptr : RawPtr UInt64) (length : Nat)
+proof/lean/CLPoly/Model.lean:591:end RawHeap
+proof/lean/CLPoly/Model.lean:871:class HasPolyDivmod (α : Type) where
+proof/lean/CLPoly/Model.lean:872:  polyDivmod : α → α → α × α
+proof/lean/CLPoly/Model.lean:878:def pair_vec_div {α : Type} [HasPolyDivmod α] {β : Type}
+proof/lean/CLPoly/Model.lean:880:  (HasPolyDivmod.polyDivmod v1 v2).fst
+proof/lean/CLPoly/Model.lean:883:def pair_vec_div5 {α : Type} [HasPolyDivmod α] {β : Type}
+proof/lean/CLPoly/Model.lean:885:  HasPolyDivmod.polyDivmod v1 v2
+proof/lean/CLPoly/Model.lean:891:instance (priority := 0) {α : Type} [Inhabited α] : HasPolyDivmod α where
+proof/lean/CLPoly/Model.lean:892:  polyDivmod _ _ := (default, default)
+proof/lean/CLPoly/Model.lean:1990:instance : HasPolyDivmod SparsePolyZp where
+proof/lean/CLPoly/Model.lean:1991:  polyDivmod := SparsePolyZp.divmod
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:10:theorem readU64s_ok (heap : RawHeap) (ptr : RawPtr UInt64) (count : Nat)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:16:    simp only [RawHeap.readU64s]
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:27:theorem readU64s_get (heap : RawHeap) (ptr : RawPtr UInt64) (count : Nat)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:34:    simp only [RawHeap.readU64s] at hread
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:52:          rw [RawHeap.readU64_add] at ih
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:55:theorem sliceRep_exists_unique (heap : RawHeap) (ptr : RawPtr UInt64)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:66:theorem slicePolyRep_exists_unique (heap : RawHeap) (ptr : RawPtr UInt64)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:83:theorem slicePolyRep_coeff (heap : RawHeap) (ptr : RawPtr UInt64)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:98:theorem normaliseU64_ok (heap : RawHeap) (ptr : RawPtr UInt64) (len : Nat)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:104:    simp only [RawHeap.normaliseU64]
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:118:theorem copyU64_ok (heap : RawHeap) (dst src : RawPtr UInt64) (count : Nat)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:122:      RawHeap.SameLayout heap heap' := by
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:129:    simp only [RawHeap.copyU64]
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:136:    have hlayout1 := RawHeap.writeU64_sameLayout heap heap1 dst 0 value hwrite
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:158:theorem initW3Loop_ok (heap : RawHeap) (A : RawPtr UInt64)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:164:      RawHeap.SameLayout heap heap' := by
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:174:      (RawHeap.writeWord3_preserves_valid heap heap1 W3 i
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:177:      (RawHeap.writeWord3_preserves_valid heap heap1 W3 i
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:180:    have hlayout1 := RawHeap.writeWord3_sameLayout heap heap1 W3 i
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:199:theorem addMulLoop_ok (heap : RawHeap) (B : RawPtr UInt64)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:210:      RawHeap.SameLayout heap heap' := by
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:229:      (RawHeap.writeWord3_preserves_valid heap heap1 W3 (i + j) accum'
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:232:      (RawHeap.writeWord3_preserves_valid heap heap1 W3 (i + j) accum'
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:235:      (RawHeap.writeWord3_preserves_valid heap heap1 W3 (i + j) accum'
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:237:    have hlayout1 := RawHeap.writeWord3_sameLayout heap heap1 W3 (i + j)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:256:    (heap : RawHeap) (ii : Nat)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:265:      RawHeap.SameLayout heap heap' := by
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:282:      (RawHeap.writeU64_preserves_valid heap heap1 Q i _ hwrite Q qLen).mp hQ
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:284:      (RawHeap.writeU64_preserves_valid heap heap1 Q i _ hwrite B (d + 1)).mp hB
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:286:      (RawHeap.writeU64_preserves_valid heap heap1 Q i _ hwrite
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:288:    have hlayout1 := RawHeap.writeU64_sameLayout heap heap1 Q i _ hwrite
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:316:    (W3 : RawPtr Word3) (d lenW3 i : Nat) (heap : RawHeap)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:322:      RawHeap.SameLayout heap heap' := by
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:335:      (RawHeap.writeU64_preserves_valid heap heap1 R i _ hwrite R d).mp hR
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:337:      (RawHeap.writeU64_preserves_valid heap heap1 R i _ hwrite
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:339:    have hlayout1 := RawHeap.writeU64_sameLayout heap heap1 R i _ hwrite
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:351:`_poly_divrem` cannot take `RawFault`.  This theorem is only the termination
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:355:    (lenA lenB : Nat) (W3 : RawPtr Word3) (heap : RawHeap)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:363:      dense_upoly_zp__poly_divrem_ir this Q R A lenA B lenB W3 heap =
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:370:    simp only [dense_upoly_zp__poly_divrem_ir]

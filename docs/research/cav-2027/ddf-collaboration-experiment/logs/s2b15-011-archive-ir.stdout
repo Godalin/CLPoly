@@ -1,0 +1,12 @@
+{
+  "copied_generated_c": {
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentSearchEntryRun.c": "2f7cceec98e81b7770c93d00f94f88ea5462bdc6eb0494d44357ddd79cb7aaba",
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentSearchExample.c": "a2847795e56ad2da8cb5b0b4bb42459d48e1c394ee35bccae182e1eabe98b3d0",
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentSearchRank.c": "1a3d3c319abe565b422d06f5eedd7736a0caa894660ad5b1b8d2382e5c9c04a7",
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentSearchRun.c": "5307813a3b1f13d166ff9c402ba4ad088b0d83234375614f010a722a4e87364e",
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapStep.c": "412f9ac98d2f0c8170fb1e4bc7b0fd85e52af15dedbd5ea2f48ccc3bd50be1bf",
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentExample.c": "d18d66875803bc015b6495350afc028acaf72948abb1efcfee80c513afe57707"
+  },
+  "fixture_separate_from_37_function_graph": "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentExample.c",
+  "scope": "actual matching compiler bytes; fixture module initialization may retain ghost allocations, not claimed ghost-free"
+}

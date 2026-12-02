@@ -1,0 +1,186 @@
+✖ [7/7] Building CLPoly.Impl.SparseHeapNextTransport (5.5s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapNextTransport.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapNextTransport.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapNextTransport.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapNextTransport.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapNextTransport.setup.json --json
+warning: CLPoly/Impl/SparseHeapNextTransport.lean:90:33: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+error: CLPoly/Impl/SparseHeapNextTransport.lean:156:85: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+m : HeapMemory
+a b : Address
+hd : Distinct m
+p : NodeFacts m a
+next : Address
+hne : b ≠ a
+idx pos : Nat
+obj : NodeAllocation
+n : Node
+h : nodeObject m b = Except.ok (idx, obj, pos, n)
+q : NodeFacts m b
+hidx : q.idx = idx
+left✝ : q.obj = obj
+hpos : q.offset.toNat = pos
+hn : q.node = n
+hr :
+  nodeObject (writeNext p next) b =
+    Except.ok
+      ((transport_other p q hne next).idx, (transport_other p q hne next).obj,
+        (transport_other p q hne next).offset.toNat, (transport_other p q hne next).node)
+⊢ (have hp := ⋯;
+      have hs := ⋯;
+      let newObj :=
+        have __src := p.obj;
+        { objectId := __src.objectId, count := __src.count, life := __src.life,
+          slots :=
+            replace p.obj.slots p.offset.toNat
+              (Cell.value
+                (have __src := p.node;
+                { mono := __src.mono, quotientIndex := __src.quotientIndex, divisorIterator := __src.divisorIterator,
+                  next := Cell.value next })) };
+      have hw := ⋯;
+      have tags := ⋯;
+      if he : q.idx = p.idx then
+        have eo := ⋯;
+        have hoff := ⋯;
+        let obj :=
+          have __src := q.obj;
+          { objectId := __src.objectId, count := __src.count, life := __src.life,
+            slots :=
+              replace q.obj.slots p.offset.toNat
+                (Cell.value
+                  (have __src := p.node;
+                  { mono := __src.mono, quotientIndex := __src.quotientIndex, divisorIterator := __src.divisorIterator,
+                    next := Cell.value next })) };
+        have hsame := ⋯;
+        { idx := q.idx, obj := obj, offset := q.offset, count := q.count, node := q.node, address := ⋯, slot := ⋯,
+          unique := ⋯, noPointers := ⋯, noVectors := ⋯, alive := ⋯, countCell := ⋯, extent := ⋯, writable := ⋯,
+          nodeSlot := ⋯ }
+      else
+        { idx := q.idx, obj := q.obj, offset := q.offset, count := q.count, node := q.node, address := ⋯, slot := ⋯,
+          unique := ⋯, noPointers := ⋯, noVectors := ⋯, alive := ⋯, countCell := ⋯, extent := ⋯, writable := ⋯,
+          nodeSlot := ⋯ }).idx =
+    q.idx
+error: CLPoly/Impl/SparseHeapNextTransport.lean:157:91: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+m : HeapMemory
+a b : Address
+hd : Distinct m
+p : NodeFacts m a
+next : Address
+hne : b ≠ a
+idx pos : Nat
+obj : NodeAllocation
+n : Node
+h : nodeObject m b = Except.ok (idx, obj, pos, n)
+q : NodeFacts m b
+hidx : q.idx = idx
+left✝ : q.obj = obj
+hpos : q.offset.toNat = pos
+hn : q.node = n
+hr :
+  nodeObject (writeNext p next) b =
+    Except.ok
+      ((transport_other p q hne next).idx, (transport_other p q hne next).obj,
+        (transport_other p q hne next).offset.toNat, (transport_other p q hne next).node)
+hi : (transport_other p q hne next).idx = q.idx
+⊢ (have hp := ⋯;
+      have hs := ⋯;
+      let newObj :=
+        have __src := p.obj;
+        { objectId := __src.objectId, count := __src.count, life := __src.life,
+          slots :=
+            replace p.obj.slots p.offset.toNat
+              (Cell.value
+                (have __src := p.node;
+                { mono := __src.mono, quotientIndex := __src.quotientIndex, divisorIterator := __src.divisorIterator,
+                  next := Cell.value next })) };
+      have hw := ⋯;
+      have tags := ⋯;
+      if he : q.idx = p.idx then
+        have eo := ⋯;
+        have hoff := ⋯;
+        let obj :=
+          have __src := q.obj;
+          { objectId := __src.objectId, count := __src.count, life := __src.life,
+            slots :=
+              replace q.obj.slots p.offset.toNat
+                (Cell.value
+                  (have __src := p.node;
+                  { mono := __src.mono, quotientIndex := __src.quotientIndex, divisorIterator := __src.divisorIterator,
+                    next := Cell.value next })) };
+        have hsame := ⋯;
+        { idx := q.idx, obj := obj, offset := q.offset, count := q.count, node := q.node, address := ⋯, slot := ⋯,
+          unique := ⋯, noPointers := ⋯, noVectors := ⋯, alive := ⋯, countCell := ⋯, extent := ⋯, writable := ⋯,
+          nodeSlot := ⋯ }
+      else
+        { idx := q.idx, obj := q.obj, offset := q.offset, count := q.count, node := q.node, address := ⋯, slot := ⋯,
+          unique := ⋯, noPointers := ⋯, noVectors := ⋯, alive := ⋯, countCell := ⋯, extent := ⋯, writable := ⋯,
+          nodeSlot := ⋯ }).offset =
+    q.offset
+error: CLPoly/Impl/SparseHeapNextTransport.lean:158:87: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+m : HeapMemory
+a b : Address
+hd : Distinct m
+p : NodeFacts m a
+next : Address
+hne : b ≠ a
+idx pos : Nat
+obj : NodeAllocation
+n : Node
+h : nodeObject m b = Except.ok (idx, obj, pos, n)
+q : NodeFacts m b
+hidx : q.idx = idx
+left✝ : q.obj = obj
+hpos : q.offset.toNat = pos
+hn : q.node = n
+hr :
+  nodeObject (writeNext p next) b =
+    Except.ok
+      ((transport_other p q hne next).idx, (transport_other p q hne next).obj,
+        (transport_other p q hne next).offset.toNat, (transport_other p q hne next).node)
+hi : (transport_other p q hne next).idx = q.idx
+ho : (transport_other p q hne next).offset = q.offset
+⊢ (have hp := ⋯;
+      have hs := ⋯;
+      let newObj :=
+        have __src := p.obj;
+        { objectId := __src.objectId, count := __src.count, life := __src.life,
+          slots :=
+            replace p.obj.slots p.offset.toNat
+              (Cell.value
+                (have __src := p.node;
+                { mono := __src.mono, quotientIndex := __src.quotientIndex, divisorIterator := __src.divisorIterator,
+                  next := Cell.value next })) };
+      have hw := ⋯;
+      have tags := ⋯;
+      if he : q.idx = p.idx then
+        have eo := ⋯;
+        have hoff := ⋯;
+        let obj :=
+          have __src := q.obj;
+          { objectId := __src.objectId, count := __src.count, life := __src.life,
+            slots :=
+              replace q.obj.slots p.offset.toNat
+                (Cell.value
+                  (have __src := p.node;
+                  { mono := __src.mono, quotientIndex := __src.quotientIndex, divisorIterator := __src.divisorIterator,
+                    next := Cell.value next })) };
+        have hsame := ⋯;
+        { idx := q.idx, obj := obj, offset := q.offset, count := q.count, node := q.node, address := ⋯, slot := ⋯,
+          unique := ⋯, noPointers := ⋯, noVectors := ⋯, alive := ⋯, countCell := ⋯, extent := ⋯, writable := ⋯,
+          nodeSlot := ⋯ }
+      else
+        { idx := q.idx, obj := q.obj, offset := q.offset, count := q.count, node := q.node, address := ⋯, slot := ⋯,
+          unique := ⋯, noPointers := ⋯, noVectors := ⋯, alive := ⋯, countCell := ⋯, extent := ⋯, writable := ⋯,
+          nodeSlot := ⋯ }).node =
+    q.node
+error: CLPoly/Impl/SparseHeapNextTransport.lean:171:57: Unknown constant `List.not_mem_cons.mp`
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapNextTransport

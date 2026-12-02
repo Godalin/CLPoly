@@ -1,0 +1,501 @@
+CLPoly.Impl.SparseHeapEqualParent.Segment (st : CLPoly.Impl.SparseHeapStep.State) : Type
+'CLPoly.Impl.SparseHeapEqualParent.Segment' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.target_mem {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) : (s.index.toNat, s.target) ∈ s.old.owners
+'CLPoly.Impl.SparseHeapEqualParent.target_mem' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.target_read {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapStep.readHeap st.memory st.heap s.index = Except.ok s.target.head
+'CLPoly.Impl.SparseHeapEqualParent.target_read' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.target_fresh {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) : ¬st.newNode ∈ s.target.members
+'CLPoly.Impl.SparseHeapEqualParent.target_fresh' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.writable {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) : s.heap.offset.toNat + s.index.toNat < s.heap.count.toNat
+'CLPoly.Impl.SparseHeapEqualParent.writable' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.afterGuard {st : CLPoly.Impl.SparseHeapStep.State}
+  (_s : CLPoly.Impl.SparseHeapEqualParent.Segment st) : CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapEqualParent.afterGuard' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.afterLink {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) : CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapEqualParent.afterLink' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.linkedHeap {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts (CLPoly.Impl.SparseHeapEqualParent.afterLink s).memory st.heap
+'CLPoly.Impl.SparseHeapEqualParent.linkedHeap' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.afterStore {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) : CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapEqualParent.afterStore' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.linked_distinct {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapEmpty.Distinct (CLPoly.Impl.SparseHeapEqualParent.afterLink s).memory
+'CLPoly.Impl.SparseHeapEqualParent.linked_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.final_distinct {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapEmpty.Distinct (CLPoly.Impl.SparseHeapEqualParent.afterStore s).memory
+'CLPoly.Impl.SparseHeapEqualParent.final_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.guard_transition {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapStep.transition st = Except.ok (CLPoly.Impl.SparseHeapEqualParent.afterGuard s)
+'CLPoly.Impl.SparseHeapEqualParent.guard_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.link_transition {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapStep.transition (CLPoly.Impl.SparseHeapEqualParent.afterGuard s) =
+    Except.ok (CLPoly.Impl.SparseHeapEqualParent.afterLink s)
+'CLPoly.Impl.SparseHeapEqualParent.link_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.store_transition {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapStep.transition (CLPoly.Impl.SparseHeapEqualParent.afterLink s) =
+    Except.ok (CLPoly.Impl.SparseHeapEqualParent.afterStore s)
+'CLPoly.Impl.SparseHeapEqualParent.store_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.three_steps {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapStep.step st =
+      CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapEqualParent.afterGuard s) ∧
+    CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapEqualParent.afterGuard s) =
+        CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapEqualParent.afterLink s) ∧
+      CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapEqualParent.afterLink s) =
+        CLPoly.Impl.SparseHeapStep.Outcome.returned (CLPoly.Impl.SparseHeapEqualParent.afterStore s)
+'CLPoly.Impl.SparseHeapEqualParent.three_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.newBucket {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) : CLPoly.Impl.SparseHeapRelations.Bucket
+'CLPoly.Impl.SparseHeapEqualParent.newBucket' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.linked_new_chain {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapRelations.Chain (CLPoly.Impl.SparseHeapEqualParent.afterLink s).memory s.target.key st.newNode
+    (st.newNode :: s.target.members)
+'CLPoly.Impl.SparseHeapEqualParent.linked_new_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.final_new_chain {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapRelations.Chain (CLPoly.Impl.SparseHeapEqualParent.afterStore s).memory s.target.key st.newNode
+    (st.newNode :: s.target.members)
+'CLPoly.Impl.SparseHeapEqualParent.final_new_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.other_member {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (ib : Nat × CLPoly.Impl.SparseHeapRelations.Bucket)
+  (hi : ib ∈ s.pre ++ s.post) : ib ∈ s.old.owners
+'CLPoly.Impl.SparseHeapEqualParent.other_member' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.other_index {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (ib : Nat × CLPoly.Impl.SparseHeapRelations.Bucket)
+  (hi : ib ∈ s.pre ++ s.post) : ib.fst ≠ s.index.toNat
+'CLPoly.Impl.SparseHeapEqualParent.other_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.linked_other_chain {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (ib : Nat × CLPoly.Impl.SparseHeapRelations.Bucket)
+  (hi : ib ∈ s.pre ++ s.post) :
+  CLPoly.Impl.SparseHeapRelations.BucketRep (CLPoly.Impl.SparseHeapEqualParent.afterLink s).memory ib.snd
+'CLPoly.Impl.SparseHeapEqualParent.linked_other_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.final_other_chain {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (ib : Nat × CLPoly.Impl.SparseHeapRelations.Bucket)
+  (hi : ib ∈ s.pre ++ s.post) :
+  CLPoly.Impl.SparseHeapRelations.BucketRep (CLPoly.Impl.SparseHeapEqualParent.afterStore s).memory ib.snd
+'CLPoly.Impl.SparseHeapEqualParent.final_other_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.final_target {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapStep.readHeap (CLPoly.Impl.SparseHeapEqualParent.afterStore s).memory st.heap s.index =
+    Except.ok st.newNode
+'CLPoly.Impl.SparseHeapEqualParent.final_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.final_other_read {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (i : UInt64) (hi : i ≠ s.index) :
+  CLPoly.Impl.SparseHeapStep.readHeap (CLPoly.Impl.SparseHeapEqualParent.afterStore s).memory st.heap i =
+    CLPoly.Impl.SparseHeapStep.readHeap st.memory st.heap i
+'CLPoly.Impl.SparseHeapEqualParent.final_other_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.returnedList {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) : List (Nat × CLPoly.Impl.SparseHeapRelations.Bucket)
+'CLPoly.Impl.SparseHeapEqualParent.returnedList' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.returned_domain {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  List.map Prod.fst (CLPoly.Impl.SparseHeapEqualParent.returnedList s) = List.range s.n
+'CLPoly.Impl.SparseHeapEqualParent.returned_domain' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.returned_inventory_list {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  (List.flatMap (fun ib => ib.snd.members) (CLPoly.Impl.SparseHeapEqualParent.returnedList s)).Perm
+    (List.flatMap (fun ib => ib.snd.members) s.old.owners ++ [st.newNode])
+'CLPoly.Impl.SparseHeapEqualParent.returned_inventory_list' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.returned_nodup {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  (List.flatMap (fun ib => ib.snd.members) (CLPoly.Impl.SparseHeapEqualParent.returnedList s)).Nodup
+'CLPoly.Impl.SparseHeapEqualParent.returned_nodup' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.returnedOwnership {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapRelations.Ownership (CLPoly.Impl.SparseHeapEqualParent.afterStore s)
+    (CLPoly.Impl.SparseHeapFixedMap.fullShape s.n)
+'CLPoly.Impl.SparseHeapEqualParent.returnedOwnership' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.returned_inventory {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapRelations.Conserves (CLPoly.Impl.SparseHeapEqualParent.returnedOwnership s) []
+    (List.flatMap (fun ib => ib.snd.members) s.old.owners ++ [st.newNode])
+'CLPoly.Impl.SparseHeapEqualParent.returned_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.owner_key_origin {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (ib : Nat × CLPoly.Impl.SparseHeapRelations.Bucket)
+  (hi : ib ∈ CLPoly.Impl.SparseHeapEqualParent.returnedList s) :
+  ∃ old, old ∈ s.old.owners ∧ old.fst = ib.fst ∧ old.snd.key = ib.snd.key
+'CLPoly.Impl.SparseHeapEqualParent.owner_key_origin' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.returned_order {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapRelations.OrderedOutside (CLPoly.Impl.SparseHeapEqualParent.returnedOwnership s) []
+'CLPoly.Impl.SparseHeapEqualParent.returned_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.linkedShape {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) : CLPoly.Impl.SparseHeapRelations.Shape
+'CLPoly.Impl.SparseHeapEqualParent.linkedShape' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.linked_domain {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  List.map Prod.fst (s.pre ++ s.post) =
+    CLPoly.Impl.SparseHeapRelations.ownedIndices (CLPoly.Impl.SparseHeapEqualParent.linkedShape s)
+'CLPoly.Impl.SparseHeapEqualParent.linked_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.linked_inventory_list {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  (List.flatMap (fun ib => ib.snd.members) (s.pre ++ s.post) ++
+        (CLPoly.Impl.SparseHeapEqualParent.newBucket s).members).Perm
+    (List.flatMap (fun ib => ib.snd.members) s.old.owners ++ [st.newNode])
+'CLPoly.Impl.SparseHeapEqualParent.linked_inventory_list' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.linkedOwnership {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapRelations.Ownership (CLPoly.Impl.SparseHeapEqualParent.afterLink s)
+    (CLPoly.Impl.SparseHeapEqualParent.linkedShape s)
+'CLPoly.Impl.SparseHeapEqualParent.linkedOwnership' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.linked_inventory {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapRelations.Conserves (CLPoly.Impl.SparseHeapEqualParent.linkedOwnership s) []
+    (List.flatMap (fun ib => ib.snd.members) s.old.owners ++ [st.newNode])
+'CLPoly.Impl.SparseHeapEqualParent.linked_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.linked_order {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapRelations.OrderedOutside (CLPoly.Impl.SparseHeapEqualParent.linkedOwnership s) []
+'CLPoly.Impl.SparseHeapEqualParent.linked_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.finalNode {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts (CLPoly.Impl.SparseHeapEqualParent.afterStore s).memory st.newNode
+'CLPoly.Impl.SparseHeapEqualParent.finalNode' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.final_new_only {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  (CLPoly.Impl.SparseHeapEqualParent.finalNode s).node =
+    have __src := s.newNode.node;
+    { mono := __src.mono, quotientIndex := __src.quotientIndex, divisorIterator := __src.divisorIterator,
+      next := CLPoly.Impl.SparseDivState.Cell.value s.target.head }
+'CLPoly.Impl.SparseHeapEqualParent.final_new_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.final_old_node {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) {a : CLPoly.Impl.SparseDivState.Address} (hne : a ≠ st.newNode)
+  {idx pos : Nat} {obj : CLPoly.Impl.SparseDivState.NodeAllocation} {n : CLPoly.Impl.SparseDivState.Node}
+  (hr : CLPoly.Impl.SparseHeapStep.nodeObject st.memory a = Except.ok (idx, obj, pos, n)) :
+  ∃ ob,
+    CLPoly.Impl.SparseHeapStep.nodeObject (CLPoly.Impl.SparseHeapEqualParent.afterStore s).memory a =
+      Except.ok (idx, ob, pos, n)
+'CLPoly.Impl.SparseHeapEqualParent.final_old_node' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.final_frame {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  ((CLPoly.Impl.SparseHeapEqualParent.afterStore s).heapSize, (CLPoly.Impl.SparseHeapEqualParent.afterStore s).heap,
+        (CLPoly.Impl.SparseHeapEqualParent.afterStore s).newNode, (CLPoly.Impl.SparseHeapEqualParent.afterStore s).i,
+        (CLPoly.Impl.SparseHeapEqualParent.afterStore s).j, (CLPoly.Impl.SparseHeapEqualParent.afterStore s).s,
+        (CLPoly.Impl.SparseHeapEqualParent.afterStore s).i1, (CLPoly.Impl.SparseHeapEqualParent.afterStore s).frame,
+        (CLPoly.Impl.SparseHeapEqualParent.afterStore s).memory.vectors,
+        (CLPoly.Impl.SparseHeapEqualParent.afterStore s).memory.currentPrime) =
+      (st.heapSize, st.heap, st.newNode, st.i, st.j, st.s, st.i1, st.frame, st.memory.vectors, st.memory.currentPrime) ∧
+    CLPoly.Impl.SparseHeapStep.identities (CLPoly.Impl.SparseHeapEqualParent.afterStore s).memory =
+      CLPoly.Impl.SparseHeapStep.identities st.memory
+'CLPoly.Impl.SparseHeapEqualParent.final_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.final_nodes_exact {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  (CLPoly.Impl.SparseHeapEqualParent.afterStore s).memory.nodes =
+    (CLPoly.Impl.SparseHeapNext.writeNext s.newNode s.target.head).nodes
+'CLPoly.Impl.SparseHeapEqualParent.final_nodes_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.final_other_pointer_object {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (k : Nat) (hk : k ≠ s.heap.idx) :
+  (CLPoly.Impl.SparseHeapEqualParent.afterStore s).memory.pointerArrays[k]? = st.memory.pointerArrays[k]?
+'CLPoly.Impl.SparseHeapEqualParent.final_other_pointer_object' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.final_other_node_object {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (k : Nat) (hk : k ≠ s.newNode.idx) :
+  (CLPoly.Impl.SparseHeapEqualParent.afterStore s).memory.nodes[k]? = st.memory.nodes[k]?
+'CLPoly.Impl.SparseHeapEqualParent.final_other_node_object' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.final_other_heap_slot {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (k : Nat) (hk : k ≠ s.heap.offset.toNat + s.index.toNat) :
+  (CLPoly.Impl.SparseHeapAt.pointerAfter (CLPoly.Impl.SparseHeapEqualParent.linkedHeap s) s.index
+            st.newNode).obj.slots[k]? =
+    s.heap.obj.slots[k]?
+'CLPoly.Impl.SparseHeapEqualParent.final_other_heap_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.final_other_node_slot {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (k : Nat) (hk : k ≠ s.newNode.offset.toNat) :
+  (CLPoly.Impl.SparseHeapEqualParent.finalNode s).obj.slots[k]? = s.newNode.obj.slots[k]?
+'CLPoly.Impl.SparseHeapEqualParent.final_other_node_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.final_metadata {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  ((CLPoly.Impl.SparseHeapEqualParent.finalNode s).obj.objectId,
+        (CLPoly.Impl.SparseHeapEqualParent.finalNode s).obj.count,
+        (CLPoly.Impl.SparseHeapEqualParent.finalNode s).obj.life) =
+      (s.newNode.obj.objectId, s.newNode.obj.count, s.newNode.obj.life) ∧
+    ((CLPoly.Impl.SparseHeapAt.pointerAfter (CLPoly.Impl.SparseHeapEqualParent.linkedHeap s) s.index
+              st.newNode).obj.objectId,
+        (CLPoly.Impl.SparseHeapAt.pointerAfter (CLPoly.Impl.SparseHeapEqualParent.linkedHeap s) s.index
+              st.newNode).obj.count,
+        (CLPoly.Impl.SparseHeapAt.pointerAfter (CLPoly.Impl.SparseHeapEqualParent.linkedHeap s) s.index
+              st.newNode).obj.life) =
+      (s.heap.obj.objectId, s.heap.obj.count, s.heap.obj.life)
+'CLPoly.Impl.SparseHeapEqualParent.final_metadata' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.Phase : Type
+'CLPoly.Impl.SparseHeapEqualParent.Phase' does not depend on any axioms
+CLPoly.Impl.SparseHeapEqualParent.stateAt {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapEqualParent.Phase → CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapEqualParent.stateAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.shapeAt {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapEqualParent.Phase → CLPoly.Impl.SparseHeapRelations.Shape
+'CLPoly.Impl.SparseHeapEqualParent.shapeAt' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.Ledger : Type
+'CLPoly.Impl.SparseHeapEqualParent.Ledger' does not depend on any axioms
+CLPoly.Impl.SparseHeapEqualParent.ledgerAt {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapEqualParent.Phase → CLPoly.Impl.SparseHeapEqualParent.Ledger
+'CLPoly.Impl.SparseHeapEqualParent.ledgerAt' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.PCRel {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (ph : CLPoly.Impl.SparseHeapEqualParent.Phase)
+  (out : CLPoly.Impl.SparseHeapStep.State) (l : CLPoly.Impl.SparseHeapEqualParent.Ledger) : Prop
+'CLPoly.Impl.SparseHeapEqualParent.PCRel' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.pc_three_steps {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapStep.step
+        (CLPoly.Impl.SparseHeapEqualParent.stateAt s CLPoly.Impl.SparseHeapEqualParent.Phase.equal) =
+      CLPoly.Impl.SparseHeapStep.Outcome.next
+        (CLPoly.Impl.SparseHeapEqualParent.stateAt s CLPoly.Impl.SparseHeapEqualParent.Phase.next) ∧
+    CLPoly.Impl.SparseHeapStep.step
+          (CLPoly.Impl.SparseHeapEqualParent.stateAt s CLPoly.Impl.SparseHeapEqualParent.Phase.next) =
+        CLPoly.Impl.SparseHeapStep.Outcome.next
+          (CLPoly.Impl.SparseHeapEqualParent.stateAt s CLPoly.Impl.SparseHeapEqualParent.Phase.pending) ∧
+      CLPoly.Impl.SparseHeapStep.step
+          (CLPoly.Impl.SparseHeapEqualParent.stateAt s CLPoly.Impl.SparseHeapEqualParent.Phase.pending) =
+        CLPoly.Impl.SparseHeapStep.Outcome.returned
+          (CLPoly.Impl.SparseHeapEqualParent.stateAt s CLPoly.Impl.SparseHeapEqualParent.Phase.returned)
+'CLPoly.Impl.SparseHeapEqualParent.pc_three_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.pc_inventory {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (ph : CLPoly.Impl.SparseHeapEqualParent.Phase) :
+  (List.flatMap (fun ib => ib.snd.members) (CLPoly.Impl.SparseHeapEqualParent.ledgerAt s ph).owners ++
+          List.flatMap CLPoly.Impl.SparseHeapRelations.Bucket.members
+            (CLPoly.Impl.SparseHeapEqualParent.ledgerAt s ph).candidate.toList ++
+        (CLPoly.Impl.SparseHeapEqualParent.ledgerAt s ph).loose).Perm
+    (List.flatMap (fun ib => ib.snd.members) s.old.owners ++ [st.newNode])
+'CLPoly.Impl.SparseHeapEqualParent.pc_inventory' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEqualParent.pc_nodup {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (ph : CLPoly.Impl.SparseHeapEqualParent.Phase) :
+  (List.flatMap (fun ib => ib.snd.members) (CLPoly.Impl.SparseHeapEqualParent.ledgerAt s ph).owners ++
+        List.flatMap CLPoly.Impl.SparseHeapRelations.Bucket.members
+          (CLPoly.Impl.SparseHeapEqualParent.ledgerAt s ph).candidate.toList ++
+      (CLPoly.Impl.SparseHeapEqualParent.ledgerAt s ph).loose).Nodup
+'CLPoly.Impl.SparseHeapEqualParent.pc_nodup' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.pc_domain {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (ph : CLPoly.Impl.SparseHeapEqualParent.Phase) :
+  List.map Prod.fst (CLPoly.Impl.SparseHeapEqualParent.ledgerAt s ph).owners =
+    CLPoly.Impl.SparseHeapRelations.ownedIndices (CLPoly.Impl.SparseHeapEqualParent.shapeAt s ph)
+'CLPoly.Impl.SparseHeapEqualParent.pc_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.pc_shape {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (ph : CLPoly.Impl.SparseHeapEqualParent.Phase) :
+  CLPoly.Impl.SparseHeapRelations.shapeFor (CLPoly.Impl.SparseHeapEqualParent.stateAt s ph) s.n
+        CLPoly.Impl.SparseHeapRelations.Branch.equalParent =
+      Except.ok (CLPoly.Impl.SparseHeapEqualParent.shapeAt s ph) ∧
+    (CLPoly.Impl.SparseHeapEqualParent.stateAt s ph).heapSize = st.heapSize
+'CLPoly.Impl.SparseHeapEqualParent.pc_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.pc_owners_realized {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (ph : CLPoly.Impl.SparseHeapEqualParent.Phase)
+  (ib : Nat × CLPoly.Impl.SparseHeapRelations.Bucket) :
+  ib ∈ (CLPoly.Impl.SparseHeapEqualParent.ledgerAt s ph).owners →
+    ∃ i,
+      i.toNat = ib.fst ∧
+        CLPoly.Impl.SparseHeapStep.readHeap (CLPoly.Impl.SparseHeapEqualParent.stateAt s ph).memory st.heap i =
+            Except.ok ib.snd.head ∧
+          CLPoly.Impl.SparseHeapRelations.BucketRep (CLPoly.Impl.SparseHeapEqualParent.stateAt s ph).memory ib.snd
+'CLPoly.Impl.SparseHeapEqualParent.pc_owners_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.pc_candidate_realized {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (ph : CLPoly.Impl.SparseHeapEqualParent.Phase)
+  (b : CLPoly.Impl.SparseHeapRelations.Bucket) :
+  (CLPoly.Impl.SparseHeapEqualParent.ledgerAt s ph).candidate = some b →
+    CLPoly.Impl.SparseHeapRelations.BucketRep (CLPoly.Impl.SparseHeapEqualParent.stateAt s ph).memory b
+'CLPoly.Impl.SparseHeapEqualParent.pc_candidate_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.pc_guard_preserves {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) {cur : CLPoly.Impl.SparseHeapStep.State}
+  {l : CLPoly.Impl.SparseHeapEqualParent.Ledger}
+  (h : CLPoly.Impl.SparseHeapEqualParent.PCRel s CLPoly.Impl.SparseHeapEqualParent.Phase.equal cur l) :
+  CLPoly.Impl.SparseHeapStep.step cur =
+      CLPoly.Impl.SparseHeapStep.Outcome.next
+        (CLPoly.Impl.SparseHeapEqualParent.stateAt s CLPoly.Impl.SparseHeapEqualParent.Phase.next) ∧
+    CLPoly.Impl.SparseHeapEqualParent.PCRel s CLPoly.Impl.SparseHeapEqualParent.Phase.next
+      (CLPoly.Impl.SparseHeapEqualParent.stateAt s CLPoly.Impl.SparseHeapEqualParent.Phase.next)
+      (CLPoly.Impl.SparseHeapEqualParent.ledgerAt s CLPoly.Impl.SparseHeapEqualParent.Phase.next)
+'CLPoly.Impl.SparseHeapEqualParent.pc_guard_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.pc_link_preserves {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) {cur : CLPoly.Impl.SparseHeapStep.State}
+  {l : CLPoly.Impl.SparseHeapEqualParent.Ledger}
+  (h : CLPoly.Impl.SparseHeapEqualParent.PCRel s CLPoly.Impl.SparseHeapEqualParent.Phase.next cur l) :
+  CLPoly.Impl.SparseHeapStep.step cur =
+      CLPoly.Impl.SparseHeapStep.Outcome.next
+        (CLPoly.Impl.SparseHeapEqualParent.stateAt s CLPoly.Impl.SparseHeapEqualParent.Phase.pending) ∧
+    CLPoly.Impl.SparseHeapEqualParent.PCRel s CLPoly.Impl.SparseHeapEqualParent.Phase.pending
+      (CLPoly.Impl.SparseHeapEqualParent.stateAt s CLPoly.Impl.SparseHeapEqualParent.Phase.pending)
+      (CLPoly.Impl.SparseHeapEqualParent.ledgerAt s CLPoly.Impl.SparseHeapEqualParent.Phase.pending)
+'CLPoly.Impl.SparseHeapEqualParent.pc_link_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.pc_store_preserves {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) {cur : CLPoly.Impl.SparseHeapStep.State}
+  {l : CLPoly.Impl.SparseHeapEqualParent.Ledger}
+  (h : CLPoly.Impl.SparseHeapEqualParent.PCRel s CLPoly.Impl.SparseHeapEqualParent.Phase.pending cur l) :
+  CLPoly.Impl.SparseHeapStep.step cur =
+      CLPoly.Impl.SparseHeapStep.Outcome.returned
+        (CLPoly.Impl.SparseHeapEqualParent.stateAt s CLPoly.Impl.SparseHeapEqualParent.Phase.returned) ∧
+    CLPoly.Impl.SparseHeapEqualParent.PCRel s CLPoly.Impl.SparseHeapEqualParent.Phase.returned
+      (CLPoly.Impl.SparseHeapEqualParent.stateAt s CLPoly.Impl.SparseHeapEqualParent.Phase.returned)
+      (CLPoly.Impl.SparseHeapEqualParent.ledgerAt s CLPoly.Impl.SparseHeapEqualParent.Phase.returned)
+'CLPoly.Impl.SparseHeapEqualParent.pc_store_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.ReturnSpec {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) (out : CLPoly.Impl.SparseHeapStep.State) : Type
+'CLPoly.Impl.SparseHeapEqualParent.ReturnSpec' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.returnSpec {st : CLPoly.Impl.SparseHeapStep.State}
+  (s : CLPoly.Impl.SparseHeapEqualParent.Segment st) :
+  CLPoly.Impl.SparseHeapEqualParent.ReturnSpec s (CLPoly.Impl.SparseHeapEqualParent.afterStore s)
+'CLPoly.Impl.SparseHeapEqualParent.returnSpec' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.equal_index_positive {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal)
+  (hk : e.key = (CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed r.index.toNat ⋯).key) : 0 < r.index.toNat
+'CLPoly.Impl.SparseHeapEqualParent.equal_index_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.segment_of_cursor {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal)
+  (hk : e.key = (CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed r.index.toNat ⋯).key) :
+  ∃ s,
+    s.index = r.index ∧
+      s.n = e.n ∧
+        s.target = CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed r.index.toNat ⋯ ∧ s.old.owners = e.fixed.old.owners
+'CLPoly.Impl.SparseHeapEqualParent.segment_of_cursor' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParent.cursor_three_step_return {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal)
+  (hk : e.key = (CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed r.index.toNat ⋯).key) :
+  ∃ s,
+    s.index = r.index ∧
+      s.n = e.n ∧
+        s.target = CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed r.index.toNat ⋯ ∧
+          s.old.owners = e.fixed.old.owners ∧
+            CLPoly.Impl.SparseHeapStep.step st =
+                CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapEqualParent.afterGuard s) ∧
+              CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapEqualParent.afterGuard s) =
+                  CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapEqualParent.afterLink s) ∧
+                CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapEqualParent.afterLink s) =
+                    CLPoly.Impl.SparseHeapStep.Outcome.returned (CLPoly.Impl.SparseHeapEqualParent.afterStore s) ∧
+                  Nonempty
+                      (CLPoly.Impl.SparseHeapEqualParent.ReturnSpec s
+                        (CLPoly.Impl.SparseHeapEqualParent.afterStore s)) ∧
+                    CLPoly.Impl.SparseHeapRelations.Conserves (CLPoly.Impl.SparseHeapEqualParent.returnedOwnership s) []
+                      (List.flatMap (fun ib => ib.snd.members) e.fixed.old.owners ++ [initial.newNode])
+'CLPoly.Impl.SparseHeapEqualParent.cursor_three_step_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.addr (i : Nat) : CLPoly.Impl.SparseDivState.Address
+'CLPoly.Impl.SparseHeapEqualParentExample.addr' does not depend on any axioms
+CLPoly.Impl.SparseHeapEqualParentExample.degree : Nat → Int64
+'CLPoly.Impl.SparseHeapEqualParentExample.degree' does not depend on any axioms
+CLPoly.Impl.SparseHeapEqualParentExample.node (i : Nat) : CLPoly.Impl.SparseDivState.Node
+'CLPoly.Impl.SparseHeapEqualParentExample.node' does not depend on any axioms
+CLPoly.Impl.SparseHeapEqualParentExample.nodes : CLPoly.Impl.SparseDivState.NodeAllocation
+'CLPoly.Impl.SparseHeapEqualParentExample.nodes' does not depend on any axioms
+CLPoly.Impl.SparseHeapEqualParentExample.pointers : CLPoly.Impl.SparseDivState.PointerAllocation
+'CLPoly.Impl.SparseHeapEqualParentExample.pointers' does not depend on any axioms
+CLPoly.Impl.SparseHeapEqualParentExample.memory : CLPoly.Impl.SparseDivState.HeapMemory
+'CLPoly.Impl.SparseHeapEqualParentExample.memory' does not depend on any axioms
+CLPoly.Impl.SparseHeapEqualParentExample.initial : CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapEqualParentExample.initial' does not depend on any axioms
+CLPoly.Impl.SparseHeapEqualParentExample.distinct :
+  CLPoly.Impl.SparseHeapEmpty.Distinct CLPoly.Impl.SparseHeapEqualParentExample.memory
+'CLPoly.Impl.SparseHeapEqualParentExample.distinct' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.heapFacts :
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts CLPoly.Impl.SparseHeapEqualParentExample.memory
+    CLPoly.Impl.SparseHeapEqualParentExample.initial.heap
+'CLPoly.Impl.SparseHeapEqualParentExample.heapFacts' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.nodeFacts (i : Fin 5) :
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts CLPoly.Impl.SparseHeapEqualParentExample.memory
+    (CLPoly.Impl.SparseHeapEqualParentExample.addr ↑i)
+'CLPoly.Impl.SparseHeapEqualParentExample.nodeFacts' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.root : CLPoly.Impl.SparseHeapRelations.Bucket
+'CLPoly.Impl.SparseHeapEqualParentExample.root' does not depend on any axioms
+CLPoly.Impl.SparseHeapEqualParentExample.target : CLPoly.Impl.SparseHeapRelations.Bucket
+'CLPoly.Impl.SparseHeapEqualParentExample.target' does not depend on any axioms
+CLPoly.Impl.SparseHeapEqualParentExample.other : CLPoly.Impl.SparseHeapRelations.Bucket
+'CLPoly.Impl.SparseHeapEqualParentExample.other' does not depend on any axioms
+CLPoly.Impl.SparseHeapEqualParentExample.root_chain :
+  CLPoly.Impl.SparseHeapRelations.Chain CLPoly.Impl.SparseHeapEqualParentExample.memory 100
+    (CLPoly.Impl.SparseHeapEqualParentExample.addr 0) [CLPoly.Impl.SparseHeapEqualParentExample.addr 0]
+'CLPoly.Impl.SparseHeapEqualParentExample.root_chain' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.tail_chain :
+  CLPoly.Impl.SparseHeapRelations.Chain CLPoly.Impl.SparseHeapEqualParentExample.memory 80
+    (CLPoly.Impl.SparseHeapEqualParentExample.addr 3) [CLPoly.Impl.SparseHeapEqualParentExample.addr 3]
+'CLPoly.Impl.SparseHeapEqualParentExample.tail_chain' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.target_chain :
+  CLPoly.Impl.SparseHeapRelations.Chain CLPoly.Impl.SparseHeapEqualParentExample.memory 80
+    (CLPoly.Impl.SparseHeapEqualParentExample.addr 1)
+    [CLPoly.Impl.SparseHeapEqualParentExample.addr 1, CLPoly.Impl.SparseHeapEqualParentExample.addr 3]
+'CLPoly.Impl.SparseHeapEqualParentExample.target_chain' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.other_chain :
+  CLPoly.Impl.SparseHeapRelations.Chain CLPoly.Impl.SparseHeapEqualParentExample.memory 70
+    (CLPoly.Impl.SparseHeapEqualParentExample.addr 2) [CLPoly.Impl.SparseHeapEqualParentExample.addr 2]
+'CLPoly.Impl.SparseHeapEqualParentExample.other_chain' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.ownership :
+  CLPoly.Impl.SparseHeapRelations.Ownership CLPoly.Impl.SparseHeapEqualParentExample.initial
+    (CLPoly.Impl.SparseHeapFixedMap.fullShape 3)
+'CLPoly.Impl.SparseHeapEqualParentExample.ownership' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.fixed :
+  CLPoly.Impl.SparseHeapFixedMap.FixedHeap CLPoly.Impl.SparseHeapEqualParentExample.initial 3
+'CLPoly.Impl.SparseHeapEqualParentExample.fixed' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.entry :
+  CLPoly.Impl.SparseHeapParent.Entry CLPoly.Impl.SparseHeapEqualParentExample.initial
+'CLPoly.Impl.SparseHeapEqualParentExample.entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.first :
+  CLPoly.Impl.SparseHeapParent.Cursor CLPoly.Impl.SparseHeapEqualParentExample.entry
+    (CLPoly.Impl.SparseHeapParentInit.testState CLPoly.Impl.SparseHeapEqualParentExample.entry)
+    CLPoly.Impl.SparseHeapParent.Phase.test
+'CLPoly.Impl.SparseHeapEqualParentExample.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.equal_key :
+  CLPoly.Impl.SparseHeapEqualParentExample.entry.key =
+    (CLPoly.Impl.SparseHeapFixedMap.bucket CLPoly.Impl.SparseHeapEqualParentExample.entry.fixed
+        CLPoly.Impl.SparseHeapEqualParentExample.first.index.toNat ⋯).key
+'CLPoly.Impl.SparseHeapEqualParentExample.equal_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.not_greater :
+  ¬CLPoly.Impl.SparseHeapEqualParentExample.entry.key >
+      (CLPoly.Impl.SparseHeapFixedMap.bucket CLPoly.Impl.SparseHeapEqualParentExample.entry.fixed
+          CLPoly.Impl.SparseHeapEqualParentExample.first.index.toNat ⋯).key
+'CLPoly.Impl.SparseHeapEqualParentExample.not_greater' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.stoppedCursor :
+  CLPoly.Impl.SparseHeapParent.Cursor CLPoly.Impl.SparseHeapEqualParentExample.entry
+    (CLPoly.Impl.SparseHeapParentRound.equalState CLPoly.Impl.SparseHeapEqualParentExample.first)
+    CLPoly.Impl.SparseHeapParent.Phase.equal
+'CLPoly.Impl.SparseHeapEqualParentExample.stoppedCursor' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.stoppedState : CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapEqualParentExample.stoppedState' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.segment :
+  CLPoly.Impl.SparseHeapEqualParent.Segment CLPoly.Impl.SparseHeapEqualParentExample.stoppedState
+'CLPoly.Impl.SparseHeapEqualParentExample.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.lawful :
+  Nonempty (CLPoly.Impl.SparseHeapParent.Entry CLPoly.Impl.SparseHeapEqualParentExample.initial) ∧
+    Nonempty
+        (CLPoly.Impl.SparseHeapParent.Cursor CLPoly.Impl.SparseHeapEqualParentExample.entry
+          CLPoly.Impl.SparseHeapEqualParentExample.stoppedState CLPoly.Impl.SparseHeapParent.Phase.equal) ∧
+      CLPoly.Impl.SparseHeapEqualParentExample.segment.index = 1 ∧
+        CLPoly.Impl.SparseHeapEqualParentExample.segment.heap.offset = 1 ∧
+          CLPoly.Impl.SparseHeapEqualParentExample.segment.heap.offset.toNat +
+                CLPoly.Impl.SparseHeapEqualParentExample.segment.n =
+              CLPoly.Impl.SparseHeapEqualParentExample.segment.heap.count.toNat ∧
+            CLPoly.Impl.SparseHeapEqualParentExample.segment.target.members.length = 2 ∧
+              CLPoly.Impl.SparseHeapEqualParentExample.segment.newNode.node.next =
+                CLPoly.Impl.SparseDivState.Cell.uninitialized
+'CLPoly.Impl.SparseHeapEqualParentExample.lawful' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.actual_three_steps :
+  CLPoly.Impl.SparseHeapStep.step CLPoly.Impl.SparseHeapEqualParentExample.stoppedState =
+      CLPoly.Impl.SparseHeapStep.Outcome.next
+        (CLPoly.Impl.SparseHeapEqualParent.afterGuard CLPoly.Impl.SparseHeapEqualParentExample.segment) ∧
+    CLPoly.Impl.SparseHeapStep.step
+          (CLPoly.Impl.SparseHeapEqualParent.afterGuard CLPoly.Impl.SparseHeapEqualParentExample.segment) =
+        CLPoly.Impl.SparseHeapStep.Outcome.next
+          (CLPoly.Impl.SparseHeapEqualParent.afterLink CLPoly.Impl.SparseHeapEqualParentExample.segment) ∧
+      CLPoly.Impl.SparseHeapStep.step
+          (CLPoly.Impl.SparseHeapEqualParent.afterLink CLPoly.Impl.SparseHeapEqualParentExample.segment) =
+        CLPoly.Impl.SparseHeapStep.Outcome.returned
+          (CLPoly.Impl.SparseHeapEqualParent.afterStore CLPoly.Impl.SparseHeapEqualParentExample.segment)
+'CLPoly.Impl.SparseHeapEqualParentExample.actual_three_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEqualParentExample.actual_return_spec :
+  Nonempty
+    (CLPoly.Impl.SparseHeapEqualParent.ReturnSpec CLPoly.Impl.SparseHeapEqualParentExample.segment
+      (CLPoly.Impl.SparseHeapEqualParent.afterStore CLPoly.Impl.SparseHeapEqualParentExample.segment))
+'CLPoly.Impl.SparseHeapEqualParentExample.actual_return_spec' depends on axioms: [propext, Classical.choice, Quot.sound]

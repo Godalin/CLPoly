@@ -1,0 +1,1405 @@
+CLPoly.Impl.SparseHeapStep.bind_ok {α β : Type} {v : Except AccessError α} {f : α → Except AccessError β} {b : β}
+  (h : v >>= f = Except.ok b) : ∃ a, v = Except.ok a ∧ f a = Except.ok b
+'CLPoly.Impl.SparseHeapStep.bind_ok' does not depend on any axioms
+theorem CLPoly.Impl.SparseHeapStep.bind_ok : ∀ {α β : Type} {v : Except AccessError α} {f : α → Except AccessError β}
+  {b : β}, v >>= f = Except.ok b → ∃ a, v = Except.ok a ∧ f a = Except.ok b :=
+fun {α β} {v} {f} {b} h =>
+  Except.casesOn (motive := fun t => v = t → ∃ a, v = Except.ok a ∧ f a = Except.ok b) v
+    (fun e h_1 =>
+      Eq.ndrec (motive := fun {v} => v >>= f = Except.ok b → ∃ a, v = Except.ok a ∧ f a = Except.ok b)
+        (fun h =>
+          Eq.casesOn (motive := fun a t =>
+            Except.ok b = a → h ≍ t → ∃ a, Except.error e = Except.ok a ∧ f a = Except.ok b) h
+            (fun h_2 => False.elim (noConfusion_of_Nat Except.ctorIdx h_2)) (Eq.refl (Except.ok b)) (HEq.refl h))
+        (Eq.symm h_1) h)
+    (fun a h_1 =>
+      Eq.ndrec (motive := fun {v} => v >>= f = Except.ok b → ∃ a, v = Except.ok a ∧ f a = Except.ok b)
+        (fun h => Exists.intro a ⟨rfl, h⟩) (Eq.symm h_1) h)
+    (Eq.refl v)
+CLPoly.Impl.SparseHeapStep.getAt_success {α : Type} {xs : Array α} {i : Nat} {x : α} (h : getAt xs i = Except.ok x) :
+  ∃ hi, xs[i] = x
+'CLPoly.Impl.SparseHeapStep.getAt_success' depends on axioms: [propext]
+theorem CLPoly.Impl.SparseHeapStep.getAt_success : ∀ {α : Type} {xs : Array α} {i : Nat} {x : α},
+  getAt xs i = Except.ok x → ∃ hi, xs[i] = x :=
+fun {α} {xs} {i} {x} h =>
+  CLPoly.Impl.SparseHeapStep.getAt.match_1.splitter✝
+    (fun x_1 =>
+      xs[i]? = x_1 →
+        (match xs[i]? with
+            | some x => Except.ok x
+            | none => Except.error AccessError.outOfBounds) =
+            Except.ok x →
+          ∃ hi, xs[i] = x)
+    xs[i]?
+    (fun x_1 h =>
+      Eq.ndrec (motive := fun x_2 =>
+        xs[i]? = x_2 →
+          (match x_2 with
+              | some x => Except.ok x
+              | none => Except.error AccessError.outOfBounds) =
+              Except.ok x →
+            ∃ hi, xs[i] = x)
+        (fun heq =>
+          id fun h =>
+            Eq.casesOn (motive := fun a t => Except.ok x = a → h ≍ t → ∃ hi, xs[i] = x) h
+              (fun h_1 =>
+                Except.ok.noConfusion h_1 fun a_eq =>
+                  Eq.ndrec (motive := fun y =>
+                    xs[i]? = some y → ∀ (h : Except.ok y = Except.ok x), h ≍ Eq.refl (Except.ok y) → ∃ hi, xs[i] = x)
+                    (fun hy h h_2 => Array.getElem?_eq_some_iff.mp hy) (eq_of_heq a_eq) heq h)
+              (Eq.refl (Except.ok x)) (HEq.refl h))
+        (Eq.symm h) (Eq.refl xs[i]?))
+    (fun a h =>
+      Eq.ndrec (motive := fun x_1 =>
+        xs[i]? = x_1 →
+          (match x_1 with
+              | some x => Except.ok x
+              | none => Except.error AccessError.outOfBounds) =
+              Except.ok x →
+            ∃ hi, xs[i] = x)
+        (fun heq =>
+          id fun h =>
+            Eq.casesOn (motive := fun a t => Except.ok x = a → h ≍ t → ∃ hi, xs[i] = x) h
+              (fun h_1 => False.elim (noConfusion_of_Nat Except.ctorIdx h_1)) (Eq.refl (Except.ok x)) (HEq.refl h))
+        (Eq.symm h) (Eq.refl xs[i]?))
+    (Eq.refl xs[i]?) h
+CLPoly.Impl.SparseHeapStep.putAt_success {α : Type} {xs ys : Array α} {i : Nat} {x : α}
+  (h : putAt xs i x = Except.ok ys) :
+  i < xs.size ∧ ys = Array.mapIdx (fun j old => if (j == i) = true then x else old) xs
+'CLPoly.Impl.SparseHeapStep.putAt_success' depends on axioms: [propext, Classical.choice]
+theorem CLPoly.Impl.SparseHeapStep.putAt_success : ∀ {α : Type} {xs ys : Array α} {i : Nat} {x : α},
+  putAt xs i x = Except.ok ys → i < xs.size ∧ ys = Array.mapIdx (fun j old => if (j == i) = true then x else old) xs :=
+fun {α} {xs ys} {i} {x} h =>
+  Exists.casesOn (bind_ok h) fun old h =>
+    And.casesOn h fun hg hr => ⟨Exists.choose (getAt_success hg), Eq.symm (Except.ok.inj hr)⟩
+CLPoly.Impl.SparseHeapStep.putAt_size {α : Type} {xs ys : Array α} {i : Nat} {x : α} (h : putAt xs i x = Except.ok ys) :
+  ys.size = xs.size
+'CLPoly.Impl.SparseHeapStep.putAt_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.putAt_size : ∀ {α : Type} {xs ys : Array α} {i : Nat} {x : α},
+  putAt xs i x = Except.ok ys → ys.size = xs.size :=
+fun {α} {xs ys} {i} {x} h =>
+  Eq.mpr (id (congrArg (fun _a => _a.size = xs.size) (putAt_success h).right))
+    (of_eq_true
+      (Eq.trans
+        (congrFun'
+          (congrArg Eq
+            (Eq.trans
+              (congrArg Array.size
+                (congrFun'
+                  (congrArg Array.mapIdx
+                    (funext fun j =>
+                      funext fun old => ite_congr beq_iff_eq._simp_1 (fun a => Eq.refl x) fun a => Eq.refl old))
+                  xs))
+              Array.size_mapIdx))
+          xs.size)
+        (eq_self xs.size)))
+CLPoly.Impl.SparseHeapStep.putAt_target {α : Type} {xs ys : Array α} {i : Nat} {x : α}
+  (h : putAt xs i x = Except.ok ys) : ys[i]? = some x
+'CLPoly.Impl.SparseHeapStep.putAt_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.putAt_target : ∀ {α : Type} {xs ys : Array α} {i : Nat} {x : α},
+  putAt xs i x = Except.ok ys → ys[i]? = some x :=
+fun {α} {xs ys} {i} {x} h =>
+  And.casesOn (putAt_success h) fun hi right =>
+    Eq.ndrec (motive := fun {ys} => putAt xs i x = Except.ok ys → ys[i]? = some x)
+      (fun h =>
+        of_eq_true
+          (Eq.trans
+            (congrFun'
+              (congrArg Eq
+                (Eq.trans
+                  (Eq.trans
+                    (congrFun'
+                      (congrArg getElem?
+                        (congrFun'
+                          (congrArg Array.mapIdx
+                            (funext fun j =>
+                              funext fun old => ite_congr beq_iff_eq._simp_1 (fun a => Eq.refl x) fun a => Eq.refl old))
+                          xs))
+                      i)
+                    Array.getElem?_mapIdx)
+                  (congr (congrArg Option.map (funext fun old => ite_cond_eq_true x old (eq_self i)))
+                    (Array.getElem?_eq_getElem hi))))
+              (some x))
+            (eq_self (some x))))
+      (Eq.symm right) h
+CLPoly.Impl.SparseHeapStep.putAt_other {α : Type} {xs ys : Array α} {i j : Nat} {x : α}
+  (h : putAt xs i x = Except.ok ys) (hne : j ≠ i) : ys[j]? = xs[j]?
+'CLPoly.Impl.SparseHeapStep.putAt_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.putAt_other : ∀ {α : Type} {xs ys : Array α} {i j : Nat} {x : α},
+  putAt xs i x = Except.ok ys → j ≠ i → ys[j]? = xs[j]? :=
+fun {α} {xs ys} {i j} {x} h hne =>
+  Eq.mpr (id (congrArg (fun _a => _a[j]? = xs[j]?) (putAt_success h).right))
+    (Eq.mpr (id (congrFun' (congrArg Eq Array.getElem?_mapIdx) xs[j]?))
+      (Option.casesOn (motive := fun t =>
+        xs[j]? = t → Option.map (fun old => if (j == i) = true then x else old) xs[j]? = xs[j]?) xs[j]?
+        (fun h =>
+          Eq.symm h ▸
+            of_eq_true
+              (Eq.trans
+                (congrFun'
+                  (congrArg Eq
+                    (congrFun'
+                      (congrArg Option.map
+                        (funext fun old => ite_cond_eq_false x old (Eq.trans beq_iff_eq._simp_1 (eq_false hne))))
+                      none))
+                  none)
+                (eq_self none)))
+        (fun val h =>
+          Eq.symm h ▸
+            of_eq_true
+              (Eq.trans
+                (congrFun'
+                  (congrArg Eq
+                    (congrFun'
+                      (congrArg Option.map
+                        (funext fun old => ite_cond_eq_false x old (Eq.trans beq_iff_eq._simp_1 (eq_false hne))))
+                      (some val)))
+                  (some val))
+                (eq_self (some val))))
+        (Eq.refl xs[j]?)))
+CLPoly.Impl.SparseHeapStep.putAt_empty {α : Type} (i : Nat) (x : α) (ys : Array α) : putAt #[] i x ≠ Except.ok ys
+'CLPoly.Impl.SparseHeapStep.putAt_empty' depends on axioms: [propext, Classical.choice]
+theorem CLPoly.Impl.SparseHeapStep.putAt_empty : ∀ {α : Type} (i : Nat) (x : α) (ys : Array α),
+  putAt #[] i x ≠ Except.ok ys :=
+fun {α} i x ys h =>
+  have this := (putAt_success h).left;
+  False.elim (Eq.mp (Eq.trans (congrArg (LT.lt i) List.size_toArray) (Nat.not_lt_zero._simp_1 i)) this)
+CLPoly.Impl.SparseHeapStep.putAt_map {α β : Type} {xs ys : Array α} {i : Nat} {x : α} (f : α → β)
+  (h : putAt xs i x = Except.ok ys) (hx : ∀ (old : α), xs[i]? = some old → f x = f old) :
+  Array.map f ys = Array.map f xs
+'CLPoly.Impl.SparseHeapStep.putAt_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.putAt_map : ∀ {α β : Type} {xs ys : Array α} {i : Nat} {x : α} (f : α → β),
+  putAt xs i x = Except.ok ys → (∀ (old : α), xs[i]? = some old → f x = f old) → Array.map f ys = Array.map f xs :=
+fun {α β} {xs ys} {i} {x} f h hx =>
+  Array.ext
+    (of_eq_true
+      (Eq.trans (congr (congrArg Eq (Eq.trans Array.size_map (putAt_size h))) Array.size_map) (eq_self xs.size)))
+    fun j hj hy =>
+    have hj' := Eq.mp (congrArg (LT.lt j) Array.size_map) hj;
+    have hy' := Eq.mp (congrArg (LT.lt j) Array.size_map) hy;
+    Eq.mpr (id (congr (congrArg Eq (Array.getElem_map f hj)) (Array.getElem_map f hy)))
+      (if he : j = i then
+        Eq.ndrec (motive := fun j =>
+          ∀ (hj : j < (Array.map f ys).size) (hy : j < (Array.map f xs).size),
+            j < ys.size → j < xs.size → f ys[j] = f xs[j])
+          (fun hj hy hj' hy' =>
+            have ht := putAt_target h;
+            have hv := Exists.choose_spec (Array.getElem?_eq_some_iff.mp ht);
+            Eq.mpr (id (congrArg (fun _a => f _a = f xs[i]) hv))
+              (hx xs[i] (Array.getElem?_eq_getElem (putAt_success h).left)))
+          (Eq.symm he) hj hy hj' hy'
+      else
+        have heq := putAt_other h he;
+        congrArg f
+          (Option.some.inj
+            (Eq.mp (congrArg (fun _a => some ys[j] = _a) (Array.getElem?_eq_getElem hy'))
+              (Eq.mp (congrArg (fun _a => _a = xs[j]?) (Array.getElem?_eq_getElem hj')) heq))))
+CLPoly.Impl.SparseHeapStep.pointerObject_slot {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} {idx : Nat} {obj : CLPoly.Impl.SparseDivState.PointerAllocation}
+  {offset : UInt64} (h : pointerObject m a = Except.ok (idx, obj, offset)) : getAt m.pointerArrays idx = Except.ok obj
+'CLPoly.Impl.SparseHeapStep.pointerObject_slot' depends on axioms: [propext]
+theorem CLPoly.Impl.SparseHeapStep.pointerObject_slot : ∀ {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} {idx : Nat} {obj : CLPoly.Impl.SparseDivState.PointerAllocation}
+  {offset : UInt64}, pointerObject m a = Except.ok (idx, obj, offset) → getAt m.pointerArrays idx = Except.ok obj :=
+fun {m} {a} {idx} {obj} {offset} h =>
+  Exists.casesOn (bind_ok h) fun w h =>
+    And.casesOn h fun left h =>
+      Exists.casesOn (bind_ok h) fun w h =>
+        Prod.casesOn (motive := fun x =>
+          splitAddress a = Except.ok x ∧
+              (match x with
+                | (id, offset) =>
+                  have __do_jp := fun y => do
+                    let idx ← uniqueIndex m.pointerArrays CLPoly.Impl.SparseDivState.PointerAllocation.objectId id
+                    let obj ← getAt m.pointerArrays idx
+                    live obj.life
+                    pure (idx, obj, offset);
+                  if ((m.nodes.any fun x => x.objectId == id) || m.vectors.any fun x => x.objectId == id) = true then do
+                    let y ← throw AccessError.wrongObjectKind
+                    __do_jp y
+                  else do
+                    let y ← pure PUnit.unit
+                    __do_jp y) =
+                Except.ok (idx, obj, offset) →
+            getAt m.pointerArrays idx = Except.ok obj)
+          w
+          (fun id off h =>
+            And.casesOn h fun left h =>
+              Decidable.casesOn
+                (instDecidableEqBool
+                  ((m.nodes.any fun x => x.objectId == id) || m.vectors.any fun x => x.objectId == id) true)
+                (fun h_1 =>
+                  Exists.casesOn
+                    (bind_ok (Eq.mp (congrFun' (congrArg Eq (if_neg h_1)) (Except.ok (idx, obj, offset))) h))
+                    fun w h_2 =>
+                    And.casesOn h_2 fun left_1 h_3 =>
+                      Exists.casesOn (bind_ok h_3) fun ix h_4 =>
+                        And.casesOn h_4 fun left_2 h_5 =>
+                          Exists.casesOn (bind_ok h_5) fun ob h_6 =>
+                            And.casesOn h_6 fun hg h_7 =>
+                              Exists.casesOn (bind_ok h_7) fun w h_8 =>
+                                And.casesOn h_8 fun left_3 h_9 =>
+                                  Eq.casesOn (motive := fun a t =>
+                                    Except.ok (idx, obj, offset) = a →
+                                      h_9 ≍ t → getAt m.pointerArrays idx = Except.ok obj)
+                                    h_9
+                                    (fun h_10 =>
+                                      Except.ok.noConfusion h_10 fun a_eq =>
+                                        Prod.mk.noConfusion (eq_of_heq a_eq) fun fst_eq =>
+                                          Eq.ndrec (motive := fun ix =>
+                                            uniqueIndex m.pointerArrays
+                                                  CLPoly.Impl.SparseDivState.PointerAllocation.objectId id =
+                                                Except.ok ix →
+                                              (do
+                                                    let obj ← getAt m.pointerArrays ix
+                                                    live obj.life
+                                                    pure (ix, obj, off)) =
+                                                  Except.ok (idx, obj, offset) →
+                                                getAt m.pointerArrays ix = Except.ok ob →
+                                                  (do
+                                                        live ob.life
+                                                        pure (ix, ob, off)) =
+                                                      Except.ok (idx, obj, offset) →
+                                                    ∀ (h : pure (ix, ob, off) = Except.ok (idx, obj, offset)),
+                                                      (obj, offset) ≍ (ob, off) →
+                                                        h ≍ Eq.refl (pure (ix, ob, off)) →
+                                                          getAt m.pointerArrays idx = Except.ok obj)
+                                            (fun left_4 h_11 hg h_12 h_13 snd_eq =>
+                                              Prod.mk.noConfusion (eq_of_heq snd_eq) fun fst_eq =>
+                                                Eq.ndrec (motive := fun ob =>
+                                                  live ob.life = Except.ok w →
+                                                    getAt m.pointerArrays idx = Except.ok ob →
+                                                      (do
+                                                            live ob.life
+                                                            pure (idx, ob, off)) =
+                                                          Except.ok (idx, obj, offset) →
+                                                        ∀ (h : pure (idx, ob, off) = Except.ok (idx, obj, offset)),
+                                                          offset ≍ off →
+                                                            h ≍ Eq.refl (pure (idx, ob, off)) →
+                                                              getAt m.pointerArrays idx = Except.ok obj)
+                                                  (fun left_5 hg h_14 h_15 snd_eq =>
+                                                    Eq.ndrec (motive := fun off =>
+                                                      splitAddress a = Except.ok (id, off) →
+                                                        (do
+                                                              pure PUnit.unit
+                                                              let idx ←
+                                                                uniqueIndex m.pointerArrays
+                                                                    CLPoly.Impl.SparseDivState.PointerAllocation.objectId
+                                                                    id
+                                                              let obj ← getAt m.pointerArrays idx
+                                                              live obj.life
+                                                              pure (idx, obj, off)) =
+                                                            Except.ok (idx, obj, offset) →
+                                                          (do
+                                                                let idx ←
+                                                                  uniqueIndex m.pointerArrays
+                                                                      CLPoly.Impl.SparseDivState.PointerAllocation.objectId
+                                                                      id
+                                                                let obj ← getAt m.pointerArrays idx
+                                                                live obj.life
+                                                                pure (idx, obj, off)) =
+                                                              Except.ok (idx, obj, offset) →
+                                                            (do
+                                                                  let obj ← getAt m.pointerArrays idx
+                                                                  live obj.life
+                                                                  pure (idx, obj, off)) =
+                                                                Except.ok (idx, obj, offset) →
+                                                              (do
+                                                                    live obj.life
+                                                                    pure (idx, obj, off)) =
+                                                                  Except.ok (idx, obj, offset) →
+                                                                ∀
+                                                                  (h :
+                                                                    pure (idx, obj, off) =
+                                                                      Except.ok (idx, obj, offset)),
+                                                                  h ≍ Eq.refl (pure (idx, obj, off)) →
+                                                                    getAt m.pointerArrays idx = Except.ok obj)
+                                                      (fun left h h_16 h_17 h_18 h_19 h_20 => hg) (eq_of_heq snd_eq)
+                                                      left
+                                                      (Eq.mp
+                                                        (congrFun' (congrArg Eq (if_neg h_1))
+                                                          (Except.ok (idx, obj, offset)))
+                                                        h)
+                                                      h_3 h_11 h_14 h_15)
+                                                  (eq_of_heq fst_eq) left_3 hg h_12 h_13)
+                                            (eq_of_heq fst_eq) left_2 h_5 hg h_7 h_9)
+                                    (Eq.refl (Except.ok (idx, obj, offset))) (HEq.refl h_9))
+                fun h_1 =>
+                Eq.casesOn (motive := fun a t =>
+                  Except.ok (idx, obj, offset) = a →
+                    Eq.mp (congrFun' (congrArg Eq (if_pos h_1)) (Except.ok (idx, obj, offset))) h ≍ t →
+                      getAt m.pointerArrays idx = Except.ok obj)
+                  (Eq.mp (congrFun' (congrArg Eq (if_pos h_1)) (Except.ok (idx, obj, offset))) h)
+                  (fun h_2 => False.elim (noConfusion_of_Nat Except.ctorIdx h_2))
+                  (Eq.refl (Except.ok (idx, obj, offset)))
+                  (HEq.refl (Eq.mp (congrFun' (congrArg Eq (if_pos h_1)) (Except.ok (idx, obj, offset))) h)))
+          h
+CLPoly.Impl.SparseHeapStep.nodeObject_slot {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} {idx position : Nat} {obj : CLPoly.Impl.SparseDivState.NodeAllocation}
+  {n : CLPoly.Impl.SparseDivState.Node} (h : nodeObject m a = Except.ok (idx, obj, position, n)) :
+  getAt m.nodes idx = Except.ok obj ∧ getAt obj.slots position = Except.ok (CLPoly.Impl.SparseDivState.Cell.value n)
+'CLPoly.Impl.SparseHeapStep.nodeObject_slot' depends on axioms: [propext]
+theorem CLPoly.Impl.SparseHeapStep.nodeObject_slot : ∀ {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} {idx position : Nat} {obj : CLPoly.Impl.SparseDivState.NodeAllocation}
+  {n : CLPoly.Impl.SparseDivState.Node},
+  nodeObject m a = Except.ok (idx, obj, position, n) →
+    getAt m.nodes idx = Except.ok obj ∧
+      getAt obj.slots position = Except.ok (CLPoly.Impl.SparseDivState.Cell.value n) :=
+fun {m} {a} {idx position} {obj} {n} h =>
+  Exists.casesOn (bind_ok h) fun w h =>
+    And.casesOn h fun left h =>
+      Exists.casesOn (bind_ok h) fun w h =>
+        Prod.casesOn (motive := fun x =>
+          splitAddress a = Except.ok x ∧
+              (match x with
+                | (id, offset) =>
+                  have __do_jp := fun y => do
+                    let idx ← uniqueIndex m.nodes CLPoly.Impl.SparseDivState.NodeAllocation.objectId id
+                    let obj ← getAt m.nodes idx
+                    live obj.life
+                    let count ← value obj.count
+                    let position ← physicalIndex offset 0 count obj.slots.size
+                    let cell ← getAt obj.slots position
+                    let n ← value cell
+                    pure (idx, obj, position, n);
+                  if
+                      ((m.pointerArrays.any fun x => x.objectId == id) || m.vectors.any fun x => x.objectId == id) =
+                        true then
+                    do
+                    let y ← throw AccessError.wrongObjectKind
+                    __do_jp y
+                  else do
+                    let y ← pure PUnit.unit
+                    __do_jp y) =
+                Except.ok (idx, obj, position, n) →
+            getAt m.nodes idx = Except.ok obj ∧
+              getAt obj.slots position = Except.ok (CLPoly.Impl.SparseDivState.Cell.value n))
+          w
+          (fun id off h =>
+            And.casesOn h fun left h =>
+              Decidable.casesOn
+                (instDecidableEqBool
+                  ((m.pointerArrays.any fun x => x.objectId == id) || m.vectors.any fun x => x.objectId == id) true)
+                (fun h_1 =>
+                  Exists.casesOn
+                    (bind_ok (Eq.mp (congrFun' (congrArg Eq (if_neg h_1)) (Except.ok (idx, obj, position, n))) h))
+                    fun w h =>
+                    And.casesOn h fun left h =>
+                      Exists.casesOn (bind_ok h) fun ix h =>
+                        And.casesOn h fun left h =>
+                          Exists.casesOn (bind_ok h) fun ob h_2 =>
+                            And.casesOn h_2 fun hg h_3 =>
+                              Exists.casesOn (bind_ok h_3) fun w h_4 =>
+                                And.casesOn h_4 fun left_1 h_5 =>
+                                  Exists.casesOn (bind_ok h_5) fun count h_6 =>
+                                    And.casesOn h_6 fun left_2 h_7 =>
+                                      Exists.casesOn (bind_ok h_7) fun pos h_8 =>
+                                        And.casesOn h_8 fun left_3 h_9 =>
+                                          Exists.casesOn (bind_ok h_9) fun cell h_10 =>
+                                            And.casesOn h_10 fun hc h_11 =>
+                                              Exists.casesOn (bind_ok h_11) fun nn h_12 =>
+                                                And.casesOn h_12 fun hv h_13 =>
+                                                  Eq.casesOn (motive := fun a t =>
+                                                    Except.ok (idx, obj, position, n) = a →
+                                                      h_13 ≍ t →
+                                                        getAt m.nodes idx = Except.ok obj ∧
+                                                          getAt obj.slots position =
+                                                            Except.ok (CLPoly.Impl.SparseDivState.Cell.value n))
+                                                    h_13
+                                                    (fun h_14 =>
+                                                      Except.ok.noConfusion h_14 fun a_eq =>
+                                                        Prod.mk.noConfusion (eq_of_heq a_eq) fun fst_eq => ⋯)
+                                                    (Eq.refl (Except.ok (idx, obj, position, n))) (HEq.refl h_13))
+                fun h_1 =>
+                Eq.casesOn (motive := fun a t =>
+                  Except.ok (idx, obj, position, n) = a →
+                    Eq.mp (congrFun' (congrArg Eq (if_pos h_1)) (Except.ok (idx, obj, position, n))) h ≍ t →
+                      getAt m.nodes idx = Except.ok obj ∧
+                        getAt obj.slots position = Except.ok (CLPoly.Impl.SparseDivState.Cell.value n))
+                  (Eq.mp (congrFun' (congrArg Eq (if_pos h_1)) (Except.ok (idx, obj, position, n))) h)
+                  (fun h_2 => False.elim (noConfusion_of_Nat Except.ctorIdx h_2))
+                  (Eq.refl (Except.ok (idx, obj, position, n)))
+                  (HEq.refl (Eq.mp (congrFun' (congrArg Eq (if_pos h_1)) (Except.ok (idx, obj, position, n))) h)))
+          h
+CLPoly.Impl.SparseHeapStep.writeHeap_success {m out : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} {i : UInt64} {p : CLPoly.Impl.SparseDivState.Address}
+  (h : writeHeap m a i p = Except.ok out) :
+  ∃ idx obj offset count pos slots objects,
+    pointerObject m a = Except.ok (idx, obj, offset) ∧
+      value obj.count = Except.ok count ∧
+        physicalIndex offset i count obj.slots.size = Except.ok pos ∧
+          putAt obj.slots pos (CLPoly.Impl.SparseDivState.Cell.value p) = Except.ok slots ∧
+            putAt m.pointerArrays idx
+                  { objectId := obj.objectId, count := obj.count, life := obj.life, slots := slots } =
+                Except.ok objects ∧
+              out = { vectors := m.vectors, nodes := m.nodes, pointerArrays := objects, currentPrime := m.currentPrime }
+'CLPoly.Impl.SparseHeapStep.writeHeap_success' depends on axioms: [propext]
+theorem CLPoly.Impl.SparseHeapStep.writeHeap_success : ∀ {m out : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} {i : UInt64} {p : CLPoly.Impl.SparseDivState.Address},
+  writeHeap m a i p = Except.ok out →
+    ∃ idx obj offset count pos slots objects,
+      pointerObject m a = Except.ok (idx, obj, offset) ∧
+        value obj.count = Except.ok count ∧
+          physicalIndex offset i count obj.slots.size = Except.ok pos ∧
+            putAt obj.slots pos (CLPoly.Impl.SparseDivState.Cell.value p) = Except.ok slots ∧
+              putAt m.pointerArrays idx
+                    { objectId := obj.objectId, count := obj.count, life := obj.life, slots := slots } =
+                  Except.ok objects ∧
+                out =
+                  { vectors := m.vectors, nodes := m.nodes, pointerArrays := objects,
+                    currentPrime := m.currentPrime } :=
+fun {m out} {a} {i} {p} h =>
+  Exists.casesOn (bind_ok h) fun w h_1 =>
+    Prod.casesOn (motive := fun x =>
+      pointerObject m a = Except.ok x ∧
+          (match x with
+            | (idx, obj, offset) => do
+              let count ← value obj.count
+              let position ← physicalIndex offset i count obj.slots.size
+              let slots ← putAt obj.slots position (CLPoly.Impl.SparseDivState.Cell.value p)
+              let objects ←
+                putAt m.pointerArrays idx
+                    { objectId := obj.objectId, count := obj.count, life := obj.life, slots := slots }
+              pure
+                  { vectors := m.vectors, nodes := m.nodes, pointerArrays := objects,
+                    currentPrime := m.currentPrime }) =
+            Except.ok out →
+        ∃ idx obj offset count pos slots objects,
+          pointerObject m a = Except.ok (idx, obj, offset) ∧
+            value obj.count = Except.ok count ∧
+              physicalIndex offset i count obj.slots.size = Except.ok pos ∧
+                putAt obj.slots pos (CLPoly.Impl.SparseDivState.Cell.value p) = Except.ok slots ∧
+                  putAt m.pointerArrays idx
+                        { objectId := obj.objectId, count := obj.count, life := obj.life, slots := slots } =
+                      Except.ok objects ∧
+                    out =
+                      { vectors := m.vectors, nodes := m.nodes, pointerArrays := objects,
+                        currentPrime := m.currentPrime })
+      w
+      (fun idx snd h_2 =>
+        Prod.casesOn (motive := fun x =>
+          pointerObject m a = Except.ok (idx, x) ∧
+              (match (idx, x) with
+                | (idx, obj, offset) => do
+                  let count ← value obj.count
+                  let position ← physicalIndex offset i count obj.slots.size
+                  let slots ← putAt obj.slots position (CLPoly.Impl.SparseDivState.Cell.value p)
+                  let objects ←
+                    putAt m.pointerArrays idx
+                        { objectId := obj.objectId, count := obj.count, life := obj.life, slots := slots }
+                  pure
+                      { vectors := m.vectors, nodes := m.nodes, pointerArrays := objects,
+                        currentPrime := m.currentPrime }) =
+                Except.ok out →
+            ∃ idx obj offset count pos slots objects,
+              pointerObject m a = Except.ok (idx, obj, offset) ∧
+                value obj.count = Except.ok count ∧
+                  physicalIndex offset i count obj.slots.size = Except.ok pos ∧
+                    putAt obj.slots pos (CLPoly.Impl.SparseDivState.Cell.value p) = Except.ok slots ∧
+                      putAt m.pointerArrays idx
+                            { objectId := obj.objectId, count := obj.count, life := obj.life, slots := slots } =
+                          Except.ok objects ∧
+                        out =
+                          { vectors := m.vectors, nodes := m.nodes, pointerArrays := objects,
+                            currentPrime := m.currentPrime })
+          snd
+          (fun obj offset h_3 =>
+            And.casesOn h_3 fun hp h_4 =>
+              Exists.casesOn (bind_ok h_4) fun count h_5 =>
+                And.casesOn h_5 fun hc h_6 =>
+                  Exists.casesOn (bind_ok h_6) fun pos h_7 =>
+                    And.casesOn h_7 fun hi h_8 =>
+                      Exists.casesOn (bind_ok h_8) fun slots h_9 =>
+                        And.casesOn h_9 fun hs h_10 =>
+                          Exists.casesOn (bind_ok h_10) fun objects h_11 =>
+                            And.casesOn h_11 fun ho h_12 =>
+                              Eq.casesOn (motive := fun a_1 t =>
+                                Except.ok out = a_1 →
+                                  h_12 ≍ t →
+                                    ∃ idx obj offset count pos slots objects,
+                                      pointerObject m a = Except.ok (idx, obj, offset) ∧
+                                        value obj.count = Except.ok count ∧
+                                          physicalIndex offset i count obj.slots.size = Except.ok pos ∧
+                                            putAt obj.slots pos (CLPoly.Impl.SparseDivState.Cell.value p) =
+                                                Except.ok slots ∧
+                                              putAt m.pointerArrays idx
+                                                    { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                                      slots := slots } =
+                                                  Except.ok objects ∧
+                                                out =
+                                                  { vectors := m.vectors, nodes := m.nodes, pointerArrays := objects,
+                                                    currentPrime := m.currentPrime })
+                                h_12
+                                (fun h_13 =>
+                                  Except.ok.noConfusion h_13 fun a_eq =>
+                                    Eq.ndrec (motive := fun {out} =>
+                                      (do
+                                            let __discr ← pointerObject m a
+                                            match __discr with
+                                              | (idx, obj, offset) => do
+                                                let count ← value obj.count
+                                                let position ← physicalIndex offset i count obj.slots.size
+                                                let slots ←
+                                                  putAt obj.slots position (CLPoly.Impl.SparseDivState.Cell.value p)
+                                                let objects ←
+                                                  putAt m.pointerArrays idx
+                                                      { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                                        slots := slots }
+                                                pure
+                                                    { vectors := m.vectors, nodes := m.nodes, pointerArrays := objects,
+                                                      currentPrime := m.currentPrime }) =
+                                          Except.ok out →
+                                        (match (idx, obj, offset) with
+                                            | (idx, obj, offset) => do
+                                              let count ← value obj.count
+                                              let position ← physicalIndex offset i count obj.slots.size
+                                              let slots ←
+                                                putAt obj.slots position (CLPoly.Impl.SparseDivState.Cell.value p)
+                                              let objects ←
+                                                putAt m.pointerArrays idx
+                                                    { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                                      slots := slots }
+                                              pure
+                                                  { vectors := m.vectors, nodes := m.nodes, pointerArrays := objects,
+                                                    currentPrime := m.currentPrime }) =
+                                            Except.ok out →
+                                          (do
+                                                let position ← physicalIndex offset i count obj.slots.size
+                                                let slots ←
+                                                  putAt obj.slots position (CLPoly.Impl.SparseDivState.Cell.value p)
+                                                let objects ←
+                                                  putAt m.pointerArrays idx
+                                                      { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                                        slots := slots }
+                                                pure
+                                                    { vectors := m.vectors, nodes := m.nodes, pointerArrays := objects,
+                                                      currentPrime := m.currentPrime }) =
+                                              Except.ok out →
+                                            (do
+                                                  let slots ←
+                                                    putAt obj.slots pos (CLPoly.Impl.SparseDivState.Cell.value p)
+                                                  let objects ←
+                                                    putAt m.pointerArrays idx
+                                                        { objectId := obj.objectId, count := obj.count,
+                                                          life := obj.life, slots := slots }
+                                                  pure
+                                                      { vectors := m.vectors, nodes := m.nodes,
+                                                        pointerArrays := objects, currentPrime := m.currentPrime }) =
+                                                Except.ok out →
+                                              (do
+                                                    let objects ←
+                                                      putAt m.pointerArrays idx
+                                                          { objectId := obj.objectId, count := obj.count,
+                                                            life := obj.life, slots := slots }
+                                                    pure
+                                                        { vectors := m.vectors, nodes := m.nodes,
+                                                          pointerArrays := objects, currentPrime := m.currentPrime }) =
+                                                  Except.ok out →
+                                                ∀
+                                                  (h :
+                                                    pure
+                                                        { vectors := m.vectors, nodes := m.nodes,
+                                                          pointerArrays := objects, currentPrime := m.currentPrime } =
+                                                      Except.ok out),
+                                                  h ≍
+                                                      Eq.refl
+                                                        (pure
+                                                          { vectors := m.vectors, nodes := m.nodes,
+                                                            pointerArrays := objects,
+                                                            currentPrime := m.currentPrime }) →
+                                                    ∃ idx obj offset count pos slots, Exists ⋯)
+                                      (fun h h_14 h_15 h_16 h_17 h_18 h_19 =>
+                                        Exists.intro idx
+                                          (Exists.intro obj
+                                            (Exists.intro offset
+                                              (Exists.intro count
+                                                (Exists.intro pos
+                                                  (Exists.intro slots
+                                                    (Exists.intro objects ⟨hp, ⟨hc, ⟨hi, ⟨hs, ⟨ho, rfl⟩⟩⟩⟩⟩)))))))
+                                      (Eq.symm (eq_of_heq a_eq)) h h_4 h_6 h_8 h_10 h_12)
+                                (Eq.refl (Except.ok out)) (HEq.refl h_12))
+          h_2)
+      h_1
+CLPoly.Impl.SparseHeapStep.setNext_success {m out : CLPoly.Impl.SparseDivState.HeapMemory}
+  {p next : CLPoly.Impl.SparseDivState.Address} (h : setNext m p next = Except.ok out) :
+  ∃ idx obj pos n slots objects,
+    nodeObject m p = Except.ok (idx, obj, pos, n) ∧
+      putAt obj.slots pos
+            (CLPoly.Impl.SparseDivState.Cell.value
+              { mono := n.mono, quotientIndex := n.quotientIndex, divisorIterator := n.divisorIterator,
+                next := CLPoly.Impl.SparseDivState.Cell.value next }) =
+          Except.ok slots ∧
+        putAt m.nodes idx { objectId := obj.objectId, count := obj.count, life := obj.life, slots := slots } =
+            Except.ok objects ∧
+          out =
+            { vectors := m.vectors, nodes := objects, pointerArrays := m.pointerArrays, currentPrime := m.currentPrime }
+'CLPoly.Impl.SparseHeapStep.setNext_success' depends on axioms: [propext]
+theorem CLPoly.Impl.SparseHeapStep.setNext_success : ∀ {m out : CLPoly.Impl.SparseDivState.HeapMemory}
+  {p next : CLPoly.Impl.SparseDivState.Address},
+  setNext m p next = Except.ok out →
+    ∃ idx obj pos n slots objects,
+      nodeObject m p = Except.ok (idx, obj, pos, n) ∧
+        putAt obj.slots pos
+              (CLPoly.Impl.SparseDivState.Cell.value
+                { mono := n.mono, quotientIndex := n.quotientIndex, divisorIterator := n.divisorIterator,
+                  next := CLPoly.Impl.SparseDivState.Cell.value next }) =
+            Except.ok slots ∧
+          putAt m.nodes idx { objectId := obj.objectId, count := obj.count, life := obj.life, slots := slots } =
+              Except.ok objects ∧
+            out =
+              { vectors := m.vectors, nodes := objects, pointerArrays := m.pointerArrays,
+                currentPrime := m.currentPrime } :=
+fun {m out} {p next} h =>
+  Exists.casesOn (bind_ok h) fun w h_1 =>
+    Prod.casesOn (motive := fun x =>
+      nodeObject m p = Except.ok x ∧
+          (match x with
+            | (idx, obj, position, n) => do
+              let slots ←
+                putAt obj.slots position
+                    (CLPoly.Impl.SparseDivState.Cell.value
+                      { mono := n.mono, quotientIndex := n.quotientIndex, divisorIterator := n.divisorIterator,
+                        next := CLPoly.Impl.SparseDivState.Cell.value next })
+              let objects ←
+                putAt m.nodes idx { objectId := obj.objectId, count := obj.count, life := obj.life, slots := slots }
+              pure
+                  { vectors := m.vectors, nodes := objects, pointerArrays := m.pointerArrays,
+                    currentPrime := m.currentPrime }) =
+            Except.ok out →
+        ∃ idx obj pos n slots objects,
+          nodeObject m p = Except.ok (idx, obj, pos, n) ∧
+            putAt obj.slots pos
+                  (CLPoly.Impl.SparseDivState.Cell.value
+                    { mono := n.mono, quotientIndex := n.quotientIndex, divisorIterator := n.divisorIterator,
+                      next := CLPoly.Impl.SparseDivState.Cell.value next }) =
+                Except.ok slots ∧
+              putAt m.nodes idx { objectId := obj.objectId, count := obj.count, life := obj.life, slots := slots } =
+                  Except.ok objects ∧
+                out =
+                  { vectors := m.vectors, nodes := objects, pointerArrays := m.pointerArrays,
+                    currentPrime := m.currentPrime })
+      w
+      (fun idx snd h_2 =>
+        Prod.casesOn (motive := fun x =>
+          nodeObject m p = Except.ok (idx, x) ∧
+              (match (idx, x) with
+                | (idx, obj, position, n) => do
+                  let slots ←
+                    putAt obj.slots position
+                        (CLPoly.Impl.SparseDivState.Cell.value
+                          { mono := n.mono, quotientIndex := n.quotientIndex, divisorIterator := n.divisorIterator,
+                            next := CLPoly.Impl.SparseDivState.Cell.value next })
+                  let objects ←
+                    putAt m.nodes idx { objectId := obj.objectId, count := obj.count, life := obj.life, slots := slots }
+                  pure
+                      { vectors := m.vectors, nodes := objects, pointerArrays := m.pointerArrays,
+                        currentPrime := m.currentPrime }) =
+                Except.ok out →
+            ∃ idx obj pos n slots objects,
+              nodeObject m p = Except.ok (idx, obj, pos, n) ∧
+                putAt obj.slots pos
+                      (CLPoly.Impl.SparseDivState.Cell.value
+                        { mono := n.mono, quotientIndex := n.quotientIndex, divisorIterator := n.divisorIterator,
+                          next := CLPoly.Impl.SparseDivState.Cell.value next }) =
+                    Except.ok slots ∧
+                  putAt m.nodes idx { objectId := obj.objectId, count := obj.count, life := obj.life, slots := slots } =
+                      Except.ok objects ∧
+                    out =
+                      { vectors := m.vectors, nodes := objects, pointerArrays := m.pointerArrays,
+                        currentPrime := m.currentPrime })
+          snd
+          (fun obj snd h_3 =>
+            Prod.casesOn (motive := fun x =>
+              nodeObject m p = Except.ok (idx, obj, x) ∧
+                  (match (idx, obj, x) with
+                    | (idx, obj, position, n) => do
+                      let slots ←
+                        putAt obj.slots position
+                            (CLPoly.Impl.SparseDivState.Cell.value
+                              { mono := n.mono, quotientIndex := n.quotientIndex, divisorIterator := n.divisorIterator,
+                                next := CLPoly.Impl.SparseDivState.Cell.value next })
+                      let objects ←
+                        putAt m.nodes idx
+                            { objectId := obj.objectId, count := obj.count, life := obj.life, slots := slots }
+                      pure
+                          { vectors := m.vectors, nodes := objects, pointerArrays := m.pointerArrays,
+                            currentPrime := m.currentPrime }) =
+                    Except.ok out →
+                ∃ idx obj pos n slots objects,
+                  nodeObject m p = Except.ok (idx, obj, pos, n) ∧
+                    putAt obj.slots pos
+                          (CLPoly.Impl.SparseDivState.Cell.value
+                            { mono := n.mono, quotientIndex := n.quotientIndex, divisorIterator := n.divisorIterator,
+                              next := CLPoly.Impl.SparseDivState.Cell.value next }) =
+                        Except.ok slots ∧
+                      putAt m.nodes idx
+                            { objectId := obj.objectId, count := obj.count, life := obj.life, slots := slots } =
+                          Except.ok objects ∧
+                        out =
+                          { vectors := m.vectors, nodes := objects, pointerArrays := m.pointerArrays,
+                            currentPrime := m.currentPrime })
+              snd
+              (fun pos n h_4 =>
+                And.casesOn h_4 fun hp h_5 =>
+                  Exists.casesOn (bind_ok h_5) fun slots h_6 =>
+                    And.casesOn h_6 fun hs h_7 =>
+                      Exists.casesOn (bind_ok h_7) fun objects h_8 =>
+                        And.casesOn h_8 fun ho h_9 =>
+                          Eq.casesOn (motive := fun a t =>
+                            Except.ok out = a →
+                              h_9 ≍ t →
+                                ∃ idx obj pos n slots objects,
+                                  nodeObject m p = Except.ok (idx, obj, pos, n) ∧
+                                    putAt obj.slots pos
+                                          (CLPoly.Impl.SparseDivState.Cell.value
+                                            { mono := n.mono, quotientIndex := n.quotientIndex,
+                                              divisorIterator := n.divisorIterator,
+                                              next := CLPoly.Impl.SparseDivState.Cell.value next }) =
+                                        Except.ok slots ∧
+                                      putAt m.nodes idx
+                                            { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                              slots := slots } =
+                                          Except.ok objects ∧
+                                        out =
+                                          { vectors := m.vectors, nodes := objects, pointerArrays := m.pointerArrays,
+                                            currentPrime := m.currentPrime })
+                            h_9
+                            (fun h_10 =>
+                              Except.ok.noConfusion h_10 fun a_eq =>
+                                Eq.ndrec (motive := fun {out} =>
+                                  (do
+                                        let __discr ← nodeObject m p
+                                        match __discr with
+                                          | (idx, obj, position, n) => do
+                                            let slots ←
+                                              putAt obj.slots position
+                                                  (CLPoly.Impl.SparseDivState.Cell.value
+                                                    { mono := n.mono, quotientIndex := n.quotientIndex,
+                                                      divisorIterator := n.divisorIterator,
+                                                      next := CLPoly.Impl.SparseDivState.Cell.value next })
+                                            let objects ←
+                                              putAt m.nodes idx
+                                                  { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                                    slots := slots }
+                                            pure
+                                                { vectors := m.vectors, nodes := objects,
+                                                  pointerArrays := m.pointerArrays, currentPrime := m.currentPrime }) =
+                                      Except.ok out →
+                                    (match (idx, obj, pos, n) with
+                                        | (idx, obj, position, n) => do
+                                          let slots ←
+                                            putAt obj.slots position
+                                                (CLPoly.Impl.SparseDivState.Cell.value
+                                                  { mono := n.mono, quotientIndex := n.quotientIndex,
+                                                    divisorIterator := n.divisorIterator,
+                                                    next := CLPoly.Impl.SparseDivState.Cell.value next })
+                                          let objects ←
+                                            putAt m.nodes idx
+                                                { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                                  slots := slots }
+                                          pure
+                                              { vectors := m.vectors, nodes := objects,
+                                                pointerArrays := m.pointerArrays, currentPrime := m.currentPrime }) =
+                                        Except.ok out →
+                                      (do
+                                            let objects ←
+                                              putAt m.nodes idx
+                                                  { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                                    slots := slots }
+                                            pure
+                                                { vectors := m.vectors, nodes := objects,
+                                                  pointerArrays := m.pointerArrays, currentPrime := m.currentPrime }) =
+                                          Except.ok out →
+                                        ∀
+                                          (h :
+                                            pure
+                                                { vectors := m.vectors, nodes := objects,
+                                                  pointerArrays := m.pointerArrays, currentPrime := m.currentPrime } =
+                                              Except.ok out),
+                                          h ≍
+                                              Eq.refl
+                                                (pure
+                                                  { vectors := m.vectors, nodes := objects,
+                                                    pointerArrays := m.pointerArrays,
+                                                    currentPrime := m.currentPrime }) →
+                                            ∃ idx obj pos n slots objects,
+                                              nodeObject m p = Except.ok (idx, obj, pos, n) ∧
+                                                putAt obj.slots pos
+                                                      (CLPoly.Impl.SparseDivState.Cell.value
+                                                        { mono := n.mono, quotientIndex := n.quotientIndex,
+                                                          divisorIterator := n.divisorIterator,
+                                                          next := CLPoly.Impl.SparseDivState.Cell.value next }) =
+                                                    Except.ok slots ∧
+                                                  putAt m.nodes idx
+                                                        { objectId := obj.objectId, count := obj.count,
+                                                          life := obj.life, slots := slots } =
+                                                      Except.ok objects ∧
+                                                    out =
+                                                      { vectors := m.vectors, nodes := objects,
+                                                        pointerArrays := m.pointerArrays,
+                                                        currentPrime := m.currentPrime })
+                                  (fun h h_11 h_12 h_13 h_14 =>
+                                    Exists.intro idx
+                                      (Exists.intro obj
+                                        (Exists.intro pos
+                                          (Exists.intro n
+                                            (Exists.intro slots (Exists.intro objects ⟨hp, ⟨hs, ⟨ho, rfl⟩⟩⟩))))))
+                                  (Eq.symm (eq_of_heq a_eq)) h h_5 h_7 h_9)
+                            (Eq.refl (Except.ok out)) (HEq.refl h_9))
+              h_3)
+          h_2)
+      h_1
+CLPoly.Impl.SparseHeapStep.writeHeap_frame {m out : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} {i : UInt64} {p : CLPoly.Impl.SparseDivState.Address}
+  (h : writeHeap m a i p = Except.ok out) :
+  out.nodes = m.nodes ∧
+    out.vectors = m.vectors ∧
+      out.currentPrime = m.currentPrime ∧
+        Array.map (fun o => (o.objectId, o.count, o.life)) out.pointerArrays =
+          Array.map (fun o => (o.objectId, o.count, o.life)) m.pointerArrays
+'CLPoly.Impl.SparseHeapStep.writeHeap_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.writeHeap_frame : ∀ {m out : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} {i : UInt64} {p : CLPoly.Impl.SparseDivState.Address},
+  writeHeap m a i p = Except.ok out →
+    out.nodes = m.nodes ∧
+      out.vectors = m.vectors ∧
+        out.currentPrime = m.currentPrime ∧
+          Array.map (fun o => (o.objectId, o.count, o.life)) out.pointerArrays =
+            Array.map (fun o => (o.objectId, o.count, o.life)) m.pointerArrays :=
+fun {m out} {a} {i} {p} h =>
+  Exists.casesOn (writeHeap_success h) fun idx h_1 =>
+    Exists.casesOn h_1 fun obj h_2 =>
+      Exists.casesOn h_2 fun off h_3 =>
+        Exists.casesOn h_3 fun count h_4 =>
+          Exists.casesOn h_4 fun pos h_5 =>
+            Exists.casesOn h_5 fun slots h_6 =>
+              Exists.casesOn h_6 fun objects h_7 =>
+                And.casesOn h_7 fun hp right =>
+                  And.casesOn right fun left right =>
+                    And.casesOn right fun left right =>
+                      And.casesOn right fun left right =>
+                        And.casesOn right fun ho right =>
+                          Eq.ndrec (motive := fun {out} =>
+                            writeHeap m a i p = Except.ok out →
+                              out.nodes = m.nodes ∧
+                                out.vectors = m.vectors ∧
+                                  out.currentPrime = m.currentPrime ∧
+                                    Array.map (fun o => (o.objectId, o.count, o.life)) out.pointerArrays =
+                                      Array.map (fun o => (o.objectId, o.count, o.life)) m.pointerArrays)
+                            (fun h =>
+                              ⟨rfl,
+                                ⟨rfl,
+                                  ⟨rfl,
+                                    putAt_map (fun o => (o.objectId, o.count, o.life)) ho fun old hg =>
+                                      have he :=
+                                        have hget := pointerObject_slot hp;
+                                        Except.ok.inj
+                                          (Eq.mp
+                                            (congrArg
+                                              (fun _a =>
+                                                (match _a with
+                                                  | some x => Except.ok x
+                                                  | none => Except.error AccessError.outOfBounds) =
+                                                  Except.ok obj)
+                                              hg)
+                                            hget);
+                                      Eq.ndrec (motive := fun old =>
+                                        m.pointerArrays[idx]? = some old →
+                                          ({ objectId := obj.objectId, count := obj.count, life := obj.life,
+                                                  slots := slots }.objectId,
+                                              { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                                  slots := slots }.count,
+                                              { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                                  slots := slots }.life) =
+                                            (old.objectId, old.count, old.life))
+                                        (fun hg =>
+                                          Eq.refl
+                                            ({ objectId := obj.objectId, count := obj.count, life := obj.life,
+                                                  slots := slots }.objectId,
+                                              { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                                  slots := slots }.count,
+                                              { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                                  slots := slots }.life))
+                                        (Eq.symm he) hg⟩⟩⟩)
+                            (Eq.symm right) h
+CLPoly.Impl.SparseHeapStep.setNext_frame {m out : CLPoly.Impl.SparseDivState.HeapMemory}
+  {p next : CLPoly.Impl.SparseDivState.Address} (h : setNext m p next = Except.ok out) :
+  out.pointerArrays = m.pointerArrays ∧
+    out.vectors = m.vectors ∧
+      out.currentPrime = m.currentPrime ∧
+        Array.map (fun o => (o.objectId, o.count, o.life)) out.nodes =
+          Array.map (fun o => (o.objectId, o.count, o.life)) m.nodes
+'CLPoly.Impl.SparseHeapStep.setNext_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.setNext_frame : ∀ {m out : CLPoly.Impl.SparseDivState.HeapMemory}
+  {p next : CLPoly.Impl.SparseDivState.Address},
+  setNext m p next = Except.ok out →
+    out.pointerArrays = m.pointerArrays ∧
+      out.vectors = m.vectors ∧
+        out.currentPrime = m.currentPrime ∧
+          Array.map (fun o => (o.objectId, o.count, o.life)) out.nodes =
+            Array.map (fun o => (o.objectId, o.count, o.life)) m.nodes :=
+fun {m out} {p next} h =>
+  Exists.casesOn (setNext_success h) fun idx h_1 =>
+    Exists.casesOn h_1 fun obj h_2 =>
+      Exists.casesOn h_2 fun pos h_3 =>
+        Exists.casesOn h_3 fun n h_4 =>
+          Exists.casesOn h_4 fun slots h_5 =>
+            Exists.casesOn h_5 fun objects h_6 =>
+              And.casesOn h_6 fun hp right =>
+                And.casesOn right fun left right =>
+                  And.casesOn right fun ho right =>
+                    Eq.ndrec (motive := fun {out} =>
+                      setNext m p next = Except.ok out →
+                        out.pointerArrays = m.pointerArrays ∧
+                          out.vectors = m.vectors ∧
+                            out.currentPrime = m.currentPrime ∧
+                              Array.map (fun o => (o.objectId, o.count, o.life)) out.nodes =
+                                Array.map (fun o => (o.objectId, o.count, o.life)) m.nodes)
+                      (fun h =>
+                        ⟨rfl,
+                          ⟨rfl,
+                            ⟨rfl,
+                              putAt_map (fun o => (o.objectId, o.count, o.life)) ho fun old hg =>
+                                have he :=
+                                  have hget := (nodeObject_slot hp).left;
+                                  Except.ok.inj
+                                    (Eq.mp
+                                      (congrArg
+                                        (fun _a =>
+                                          (match _a with
+                                            | some x => Except.ok x
+                                            | none => Except.error AccessError.outOfBounds) =
+                                            Except.ok obj)
+                                        hg)
+                                      hget);
+                                Eq.ndrec (motive := fun old =>
+                                  m.nodes[idx]? = some old →
+                                    ({ objectId := obj.objectId, count := obj.count, life := obj.life,
+                                            slots := slots }.objectId,
+                                        { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                            slots := slots }.count,
+                                        { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                            slots := slots }.life) =
+                                      (old.objectId, old.count, old.life))
+                                  (fun hg =>
+                                    Eq.refl
+                                      ({ objectId := obj.objectId, count := obj.count, life := obj.life,
+                                            slots := slots }.objectId,
+                                        { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                            slots := slots }.count,
+                                        { objectId := obj.objectId, count := obj.count, life := obj.life,
+                                            slots := slots }.life))
+                                  (Eq.symm he) hg⟩⟩⟩)
+                      (Eq.symm right) h
+CLPoly.Impl.SparseHeapStep.writeHeap_identities {m out : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} {i : UInt64} {p : CLPoly.Impl.SparseDivState.Address}
+  (h : writeHeap m a i p = Except.ok out) : identities out = identities m
+'CLPoly.Impl.SparseHeapStep.writeHeap_identities' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.writeHeap_identities : ∀ {m out : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} {i : UInt64} {p : CLPoly.Impl.SparseDivState.Address},
+  writeHeap m a i p = Except.ok out → identities out = identities m :=
+fun {m out} {a} {i} {p} h =>
+  And.casesOn (writeHeap_frame h) fun hn right =>
+    And.casesOn right fun hv right =>
+      And.casesOn right fun left hp =>
+        have hp' := congrArg (fun xs => Array.map (fun x => x.fst.serial) xs) hp;
+        of_eq_true
+          (Eq.trans
+            (congrFun'
+              (congrArg Eq
+                (congrArg Array.toList
+                  (congr
+                    (congrArg HAppend.hAppend
+                      (congr (congrArg HAppend.hAppend (congrArg (Array.map fun x => x.objectId.serial) hv))
+                        (congrArg (Array.map fun x => x.objectId.serial) hn)))
+                    (Eq.mp (congr (congrArg Eq Array.map_map) Array.map_map) hp'))))
+              (Array.map (fun x => x.objectId.serial) m.vectors ++ Array.map (fun x => x.objectId.serial) m.nodes ++
+                  Array.map (fun x => x.objectId.serial) m.pointerArrays).toList)
+            (eq_self
+              (Array.map (fun x => x.objectId.serial) m.vectors ++ Array.map (fun x => x.objectId.serial) m.nodes ++
+                  Array.map (fun x => x.objectId.serial) m.pointerArrays).toList))
+CLPoly.Impl.SparseHeapStep.setNext_identities {m out : CLPoly.Impl.SparseDivState.HeapMemory}
+  {p next : CLPoly.Impl.SparseDivState.Address} (h : setNext m p next = Except.ok out) : identities out = identities m
+'CLPoly.Impl.SparseHeapStep.setNext_identities' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.setNext_identities : ∀ {m out : CLPoly.Impl.SparseDivState.HeapMemory}
+  {p next : CLPoly.Impl.SparseDivState.Address}, setNext m p next = Except.ok out → identities out = identities m :=
+fun {m out} {p next} h =>
+  And.casesOn (setNext_frame h) fun hp right =>
+    And.casesOn right fun hv right =>
+      And.casesOn right fun left hn =>
+        have hn' := congrArg (fun xs => Array.map (fun x => x.fst.serial) xs) hn;
+        of_eq_true
+          (Eq.trans
+            (congrFun'
+              (congrArg Eq
+                (congrArg Array.toList
+                  (congr
+                    (congrArg HAppend.hAppend
+                      (congr (congrArg HAppend.hAppend (congrArg (Array.map fun x => x.objectId.serial) hv))
+                        (Eq.mp (congr (congrArg Eq Array.map_map) Array.map_map) hn')))
+                    (congrArg (Array.map fun x => x.objectId.serial) hp))))
+              (Array.map (fun x => x.objectId.serial) m.vectors ++ Array.map (fun x => x.objectId.serial) m.nodes ++
+                  Array.map (fun x => x.objectId.serial) m.pointerArrays).toList)
+            (eq_self
+              (Array.map (fun x => x.objectId.serial) m.vectors ++ Array.map (fun x => x.objectId.serial) m.nodes ++
+                  Array.map (fun x => x.objectId.serial) m.pointerArrays).toList))
+CLPoly.Impl.SparseHeapStep.validate_success {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  (h : validate m = Except.ok ()) : (identities m).eraseDups.length = (identities m).length
+'CLPoly.Impl.SparseHeapStep.validate_success' depends on axioms: [propext, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.validate_success : ∀ {m : CLPoly.Impl.SparseDivState.HeapMemory},
+  validate m = Except.ok () → (identities m).eraseDups.length = (identities m).length :=
+fun {m} h =>
+  Decidable.casesOn (instDecidableEqBool ((identities m).eraseDups.length == (identities m).length) true)
+    (fun h_1 =>
+      Eq.casesOn (motive := fun a t =>
+        Except.ok () = a →
+          Eq.mp (congrFun' (congrArg Eq (if_neg h_1)) (Except.ok ())) h ≍ t →
+            (identities m).eraseDups.length = (identities m).length)
+        (Eq.mp (congrFun' (congrArg Eq (if_neg h_1)) (Except.ok ())) h)
+        (fun h_2 => False.elim (noConfusion_of_Nat Except.ctorIdx h_2)) (Eq.refl (Except.ok ()))
+        (HEq.refl (Eq.mp (congrFun' (congrArg Eq (if_neg h_1)) (Except.ok ())) h)))
+    fun h => Eq.mp beq_iff_eq._simp_1 h
+CLPoly.Impl.SparseHeapStep.uniqueIndex_matches {α : Type} {xs : Array α} {id : α → CLPoly.Impl.SparseDivState.ObjectId}
+  {wanted : CLPoly.Impl.SparseDivState.ObjectId} {i : Nat} (h : uniqueIndex xs id wanted = Except.ok i) :
+  List.filter
+      (fun j =>
+        match xs[j]? with
+        | some x => id x == wanted
+        | none => false)
+      (List.range xs.size) =
+    [i]
+'CLPoly.Impl.SparseHeapStep.uniqueIndex_matches' depends on axioms: [propext]
+theorem CLPoly.Impl.SparseHeapStep.uniqueIndex_matches : ∀ {α : Type} {xs : Array α}
+  {id : α → CLPoly.Impl.SparseDivState.ObjectId} {wanted : CLPoly.Impl.SparseDivState.ObjectId} {i : Nat},
+  uniqueIndex xs id wanted = Except.ok i →
+    List.filter
+        (fun j =>
+          match xs[j]? with
+          | some x => id x == wanted
+          | none => false)
+        (List.range xs.size) =
+      [i] :=
+fun {α} {xs} {id} {wanted} {i} h =>
+  CLPoly.Impl.SparseHeapStep.uniqueIndex.match_1.splitter✝
+    (fun found =>
+      List.filter
+            (fun i =>
+              match xs[i]? with
+              | some x => id x == wanted
+              | none => false)
+            (List.range xs.size) =
+          found →
+        (match
+              List.filter
+                (fun i =>
+                  match xs[i]? with
+                  | some x => id x == wanted
+                  | none => false)
+                (List.range xs.size) with
+            | [i] => Except.ok i
+            | [] => Except.error AccessError.missingObject
+            | x => Except.error AccessError.duplicateIdentity) =
+            Except.ok i →
+          List.filter
+              (fun j =>
+                match xs[j]? with
+                | some x => id x == wanted
+                | none => false)
+              (List.range xs.size) =
+            [i])
+    (List.filter
+      (fun i =>
+        match xs[i]? with
+        | some x => id x == wanted
+        | none => false)
+      (List.range xs.size))
+    (fun i_1 h =>
+      Eq.ndrec (motive := fun found =>
+        List.filter
+              (fun i =>
+                match xs[i]? with
+                | some x => id x == wanted
+                | none => false)
+              (List.range xs.size) =
+            found →
+          (match found with
+              | [i] => Except.ok i
+              | [] => Except.error AccessError.missingObject
+              | x => Except.error AccessError.duplicateIdentity) =
+              Except.ok i →
+            List.filter
+                (fun j =>
+                  match xs[j]? with
+                  | some x => id x == wanted
+                  | none => false)
+                (List.range xs.size) =
+              [i])
+        (fun heq =>
+          _root_.id fun h =>
+            Eq.mp
+              (congrArg
+                (Eq
+                  (List.filter
+                    (fun i =>
+                      match xs[i]? with
+                      | some x => id x == wanted
+                      | none => false)
+                    (List.range xs.size)))
+                (congrFun' (congrArg List.cons (_root_.id (Eq.mp (Except.ok.injEq i_1 i) h))) []))
+              heq)
+        (Eq.symm h)
+        (Eq.refl
+          (List.filter
+            (fun i =>
+              match xs[i]? with
+              | some x => id x == wanted
+              | none => false)
+            (List.range xs.size))))
+    (fun a h =>
+      Eq.ndrec (motive := fun found =>
+        List.filter
+              (fun i =>
+                match xs[i]? with
+                | some x => id x == wanted
+                | none => false)
+              (List.range xs.size) =
+            found →
+          (match found with
+              | [i] => Except.ok i
+              | [] => Except.error AccessError.missingObject
+              | x => Except.error AccessError.duplicateIdentity) =
+              Except.ok i →
+            List.filter
+                (fun j =>
+                  match xs[j]? with
+                  | some x => id x == wanted
+                  | none => false)
+                (List.range xs.size) =
+              [i])
+        (fun heq =>
+          _root_.id fun h => False.elim (Eq.mp (eq_false' fun h => False.elim (noConfusion_of_Nat Except.ctorIdx h)) h))
+        (Eq.symm h)
+        (Eq.refl
+          (List.filter
+            (fun i =>
+              match xs[i]? with
+              | some x => id x == wanted
+              | none => false)
+            (List.range xs.size))))
+    (fun x x_1 x_2 h =>
+      Eq.ndrec (motive := fun x =>
+        (∀ (i : Nat), x = [i] → False) →
+          (x = [] → False) →
+            (match
+                  List.filter
+                    (fun i =>
+                      match xs[i]? with
+                      | some x => id x == wanted
+                      | none => false)
+                    (List.range xs.size) with
+                | [i] => Except.ok i
+                | [] => Except.error AccessError.missingObject
+                | x => Except.error AccessError.duplicateIdentity) =
+                Except.ok i →
+              List.filter
+                  (fun j =>
+                    match xs[j]? with
+                    | some x => id x == wanted
+                    | none => false)
+                  (List.range xs.size) =
+                [i])
+        (fun x x_3 =>
+          Eq.ndrec (motive := fun found =>
+            (∀ (i : Nat), found = [i] → False) →
+              (found = [] → False) →
+                (match found with
+                    | [i] => Except.ok i
+                    | [] => Except.error AccessError.missingObject
+                    | x => Except.error AccessError.duplicateIdentity) =
+                    Except.ok i →
+                  List.filter
+                      (fun j =>
+                        match xs[j]? with
+                        | some x => id x == wanted
+                        | none => false)
+                      (List.range xs.size) =
+                    [i])
+            (fun x x_4 =>
+              Eq.mpr
+                (_root_.id
+                  (implies_congr
+                    (congrFun'
+                      (congrArg Eq
+                        (CLPoly.Impl.SparseHeapStep.uniqueIndex.match_1.eq_3✝ (fun found => Except AccessError Nat)
+                          (List.filter
+                            (fun i =>
+                              match xs[i]? with
+                              | some x => id x == wanted
+                              | none => false)
+                            (List.range xs.size))
+                          (fun i => Except.ok i) (fun _ => Except.error AccessError.missingObject)
+                          (fun x => Except.error AccessError.duplicateIdentity) x x_4))
+                      (Except.ok i))
+                    (Eq.refl
+                      (List.filter
+                          (fun j =>
+                            match xs[j]? with
+                            | some x => id x == wanted
+                            | none => false)
+                          (List.range xs.size) =
+                        [i]))))
+                fun h => False.elim (Eq.mp (eq_false' fun h => False.elim (noConfusion_of_Nat Except.ctorIdx h)) h))
+            (Eq.refl
+              (List.filter
+                (fun i =>
+                  match xs[i]? with
+                  | some x => id x == wanted
+                  | none => false)
+                (List.range xs.size)))
+            x x_3)
+        h x_1 x_2)
+    (Eq.refl
+      (List.filter
+        (fun i =>
+          match xs[i]? with
+          | some x => id x == wanted
+          | none => false)
+        (List.range xs.size)))
+    h
+CLPoly.Impl.SparseHeapStep.uniqueIndex_bound {α : Type} {xs : Array α} {id : α → CLPoly.Impl.SparseDivState.ObjectId}
+  {wanted : CLPoly.Impl.SparseDivState.ObjectId} {i : Nat} (h : uniqueIndex xs id wanted = Except.ok i) : i < xs.size
+'CLPoly.Impl.SparseHeapStep.uniqueIndex_bound' depends on axioms: [propext, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.uniqueIndex_bound : ∀ {α : Type} {xs : Array α}
+  {id : α → CLPoly.Impl.SparseDivState.ObjectId} {wanted : CLPoly.Impl.SparseDivState.ObjectId} {i : Nat},
+  uniqueIndex xs id wanted = Except.ok i → i < xs.size :=
+fun {α} {xs} {id} {wanted} {i} h =>
+  have hm :=
+    Eq.mpr (_root_.id (congrArg (fun _a => i ∈ _a) (uniqueIndex_matches h)))
+      (of_eq_true
+        (Eq.trans List.mem_cons._simp_1
+          (Eq.trans (congr (congrArg Or (eq_self i)) List.not_mem_nil._simp_1) (or_false True))));
+  List.mem_range.mp (List.mem_filter.mp hm).left
+CLPoly.Impl.SparseHeapStep.uniqueIndex_match_iff {α : Type} {xs : Array α}
+  {id : α → CLPoly.Impl.SparseDivState.ObjectId} {wanted : CLPoly.Impl.SparseDivState.ObjectId} {i j : Nat}
+  (h : uniqueIndex xs id wanted = Except.ok i) : (∃ x, xs[j]? = some x ∧ id x = wanted) ↔ j = i
+'CLPoly.Impl.SparseHeapStep.uniqueIndex_match_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.uniqueIndex_match_iff : ∀ {α : Type} {xs : Array α}
+  {id : α → CLPoly.Impl.SparseDivState.ObjectId} {wanted : CLPoly.Impl.SparseDivState.ObjectId} {i j : Nat},
+  uniqueIndex xs id wanted = Except.ok i → ((∃ x, xs[j]? = some x ∧ id x = wanted) ↔ j = i) :=
+fun {α} {xs} {id} {wanted} {i j} h =>
+  have hm := uniqueIndex_matches h;
+  have he :=
+    Eq.mpr (_root_.id (congrArg (fun _a => j ∈ _a ↔ j = i) hm))
+      (of_eq_true
+        (Eq.trans
+          (congrFun'
+            (congrArg Iff
+              (Eq.trans List.mem_cons._simp_1
+                (Eq.trans (congrArg (Or (j = i)) List.not_mem_nil._simp_1) (or_false (j = i)))))
+            (j = i))
+          (iff_self (j = i))));
+  Eq.mpr (_root_.id (congrArg (fun _a => (∃ x, xs[j]? = some x ∧ id x = wanted) ↔ _a) (Eq.symm (propext he))))
+    (Eq.mpr (_root_.id (congrArg (fun _a => (∃ x, xs[j]? = some x ∧ id x = wanted) ↔ _a) (propext List.mem_filter)))
+      {
+        mp := fun a =>
+          Exists.casesOn a fun x h =>
+            And.casesOn h fun hx hid =>
+              ⟨List.mem_range.mpr (Exists.choose (Array.getElem?_eq_some_iff.mp hx)),
+                of_eq_true
+                  (Eq.trans
+                    (congrFun'
+                      (congrArg Eq
+                        (Eq.trans
+                          (congrArg
+                            (fun x =>
+                              match x with
+                              | some x => id x == wanted
+                              | none => false)
+                            hx)
+                          (Eq.trans (congrFun' (congrArg BEq.beq hid) wanted) BEq.rfl)))
+                      true)
+                    (eq_self true))⟩,
+        mpr := fun a =>
+          And.casesOn a fun left hj =>
+            Option.casesOn (motive := fun t => xs[j]? = t → ∃ x, xs[j]? = some x ∧ id x = wanted) xs[j]?
+              (fun h =>
+                Eq.ndrec (motive := fun x => xs[j]? = x → ∃ x_1, x = some x_1 ∧ id x_1 = wanted)
+                  (fun hx =>
+                    False.elim
+                      (Eq.mp
+                        (Eq.trans
+                          (congrFun'
+                            (congrArg Eq
+                              (congrArg
+                                (fun x =>
+                                  match x with
+                                  | some x => id x == wanted
+                                  | none => false)
+                                hx))
+                            true)
+                          Bool.false_eq_true)
+                        hj))
+                  (Eq.symm h) (Eq.refl xs[j]?))
+              (fun x h =>
+                Eq.ndrec (motive := fun x => xs[j]? = x → ∃ x_1, x = some x_1 ∧ id x_1 = wanted)
+                  (fun hx =>
+                    Exists.intro x
+                      ⟨rfl,
+                        Eq.mp
+                          (Eq.trans
+                            (congrFun'
+                              (congrArg Eq
+                                (congrArg
+                                  (fun x =>
+                                    match x with
+                                    | some x => id x == wanted
+                                    | none => false)
+                                  hx))
+                              true)
+                            beq_iff_eq._simp_1)
+                          hj⟩)
+                  (Eq.symm h) (Eq.refl xs[j]?))
+              (Eq.refl xs[j]?) })
+CLPoly.Impl.SparseHeapStep.parentNat_lt {x : Nat} (hx : 0 < x) : parentNat x < x
+'CLPoly.Impl.SparseHeapStep.parentNat_lt' depends on axioms: [propext, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.parentNat_lt : ∀ {x : Nat}, 0 < x → parentNat x < x :=
+fun {x} hx =>
+  id
+    (have hle := Nat.div_le_self (x - 1) 2;
+    Decidable.byContradiction fun a => parentNat_lt._proof_1_1 hx hle a)
+CLPoly.Impl.SparseHeapStep.parent_machine {x : UInt64} (hx : 0 < x.toNat) : ((x - 1) >>> 1).toNat = parentNat x.toNat
+'CLPoly.Impl.SparseHeapStep.parent_machine' depends on axioms: [propext, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.parent_machine : ∀ {x : UInt64},
+  0 < x.toNat → ((x - 1) >>> 1).toNat = parentNat x.toNat :=
+fun {x} hx =>
+  Eq.mpr (id (congrArg (fun _a => _a = parentNat x.toNat) (UInt64.toNat_shiftRight (x - 1) 1)))
+    (Eq.mpr
+      (id
+        (congrArg (fun _a => _a >>> (UInt64.toNat 1 % 64) = parentNat x.toNat)
+          (UInt64.toNat_sub_of_le x 1 (UInt64.le_iff_toNat_le.mpr (id hx)))))
+      (of_eq_true
+        (Eq.trans
+          (congrFun'
+            (congrArg Eq
+              (Eq.trans
+                (Eq.trans (congrArg (HShiftRight.hShiftRight (x.toNat - 1)) (Nat.one_mod 62))
+                  (Nat.shiftRight_eq_div_pow (x.toNat - 1) 1))
+                (congrArg (HDiv.hDiv (x.toNat - 1)) (Nat.pow_one 2))))
+            ((x.toNat - 1) / 2))
+          (eq_self ((x.toNat - 1) / 2)))))
+CLPoly.Impl.SparseHeapStep.parent_zero_wrap : ((0 - 1) >>> 1).toNat = 2 ^ 63 - 1
+'CLPoly.Impl.SparseHeapStep.parent_zero_wrap' depends on axioms: [propext]
+theorem CLPoly.Impl.SparseHeapStep.parent_zero_wrap : ((0 - 1) >>> 1).toNat = 2 ^ 63 - 1 :=
+of_decide_eq_true (id (Eq.refl true))
+CLPoly.Impl.SparseHeapStep.slot_rank_lt {x a : Nat} (hxa : a < x) (hpa : a ≤ parentNat x) : parentNat x - a < x - a
+'CLPoly.Impl.SparseHeapStep.slot_rank_lt' depends on axioms: [propext, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.slot_rank_lt : ∀ {x a : Nat}, a < x → a ≤ parentNat x → parentNat x - a < x - a :=
+fun {x a} hxa hpa =>
+  have this := parentNat_lt (Decidable.byContradiction fun a_1 => slot_rank_lt._proof_1_1 hxa a_1);
+  Decidable.byContradiction fun a_1 => slot_rank_lt._proof_1_2 hxa hpa this a_1
+CLPoly.Impl.SparseHeapStep.extract_rank_lt {i j s : Nat} (hij : i < j) (hjs : j ≤ s) : s - j < s - i
+'CLPoly.Impl.SparseHeapStep.extract_rank_lt' depends on axioms: [propext, Quot.sound]
+theorem CLPoly.Impl.SparseHeapStep.extract_rank_lt : ∀ {i j s : Nat}, i < j → j ≤ s → s - j < s - i :=
+fun {i j s} hij hjs => Decidable.byContradiction fun a => extract_rank_lt._proof_1_1 hij hjs a
+'CLPoly.Impl.SparseHeapRelations.shapeFor' does not depend on any axioms
+'CLPoly.Impl.SparseHeapRelations.Chain' depends on axioms: [propext]

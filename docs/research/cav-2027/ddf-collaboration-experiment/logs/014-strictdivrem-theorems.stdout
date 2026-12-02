@@ -1,0 +1,338 @@
+FILE proof/lean/CLPoly/Impl/StrictDivremRefinement.lean
+195:`i+d < lenW3` implies `i+j < lenW3`, so the accumulator is readable and
+196:writable.  The multiplication and carry routines are total word operations.
+197:The W3 write preserves both B and W3 allocation invariants; recurse at `j+1`
+198:with the strictly smaller measure `d+1-j`.  At `j>d`, the source loop exits. -/
+199:theorem addMulLoop_ok (heap : RawHeap) (B : RawPtr UInt64)
+200:    (W3 : RawPtr Word3) (lenW3 i d j : Nat) (c : UInt64)
+201:    (other : RawPtr UInt64) (otherLen : Nat)
+202:    (hB : heap.ValidU64Slice B (d + 1))
+203:    (hW3 : heap.ValidWord3Slice W3 lenW3)
+204:    (hOther : heap.ValidU64Slice other otherLen)
+205:    (htop : i + d < lenW3) (hj : j ≤ d + 1) :
+206:    ∃ heap', addMulLoop heap B W3 i d j c = .ok heap' ∧
+207:      heap'.ValidU64Slice B (d + 1) ∧
+208:      heap'.ValidWord3Slice W3 lenW3 ∧
+209:      heap'.ValidU64Slice other otherLen ∧
+210:      RawHeap.SameLayout heap heap' := by
+211:  rw [addMulLoop]
+212:  split
+213:  next hle =>
+214:    have hjB : j < d + 1 := by omega
+215:    have hijW : i + j < lenW3 := by omega
+216:    rcases heap.readU64_of_valid B (d + 1) j hB hjB with ⟨bj, hreadB⟩
+217:    simp only [hreadB]
+218:    rcases heap.readWord3_of_valid W3 lenW3 (i + j) hW3 hijW with
+219:      ⟨accum, hreadW⟩
+220:    simp only [hreadW]
+221:    let product := Generated.StrictGCD.dense_upoly_zp__umul128_ir 0 0 c bj
+222:    let accum' := Generated.StrictGCD.dense_upoly_zp__add_carry3_ir
+223:      accum product.fst product.snd
+224:    rcases heap.writeWord3_of_valid W3 lenW3 (i + j) accum' hW3 hijW with
+225:      ⟨heap1, hwrite⟩
+226:    dsimp [product, accum'] at hwrite ⊢
+227:    simp only [hwrite]
+228:    have hB1 : heap1.ValidU64Slice B (d + 1) :=
+229:      (RawHeap.writeWord3_preserves_valid heap heap1 W3 (i + j) accum'
+230:        hwrite B (d + 1)).mp hB
+231:    have hW31 : heap1.ValidWord3Slice W3 lenW3 :=
+232:      (RawHeap.writeWord3_preserves_valid heap heap1 W3 (i + j) accum'
+233:        hwrite (RawPtr.reinterpret W3) (3 * lenW3)).mp hW3
+234:    have hOther1 : heap1.ValidU64Slice other otherLen :=
+235:      (RawHeap.writeWord3_preserves_valid heap heap1 W3 (i + j) accum'
+236:        hwrite other otherLen).mp hOther
+237:    have hlayout1 := RawHeap.writeWord3_sameLayout heap heap1 W3 (i + j)
+238:      accum' hwrite
+239:    rcases addMulLoop_ok heap1 B W3 lenW3 i d (j + 1) c other otherLen
+240:      hB1 hW31 hOther1 htop (by omega) with
+241:      ⟨heap2, hloop, hB2, hW32, hOther2, hlayout2⟩
+242:    refine ⟨heap2, hloop, hB2, hW32, hOther2, ?_⟩
+243:    intro ptr length
+244:    exact (hlayout1 ptr length).trans (hlayout2 ptr length)
+245:  next hnot =>
+246:    exact ⟨heap, rfl, hB, hW3, hOther, fun _ _ => Iff.rfl⟩
+247:termination_by d + 1 - j
+248:decreasing_by omega
+249:
+250:/-- The descending quotient loop cannot fault when Q, B and W3 have the
+251:capacities documented by the C++ raw API.  Its induction variable is exactly
+252:the source `ii`: the successor case processes coefficient `i = ii-1`, then
+253:recurses on the predecessor. -/
+254:theorem quotientLoop_ok (this : DenseUPolyZp) (Q B : RawPtr UInt64)
+255:    (W3 : RawPtr Word3) (qLen d lenW3 : Nat) (invLc : UInt64)
+256:    (heap : RawHeap) (ii : Nat)
+257:    (hQ : heap.ValidU64Slice Q qLen)
+258:    (hB : heap.ValidU64Slice B (d + 1))
+259:    (hW3 : heap.ValidWord3Slice W3 lenW3)
+260:    (hii : ii ≤ qLen) (hspan : qLen + d ≤ lenW3) :
+261:    ∃ heap', quotientLoop this Q B W3 d invLc heap ii = .ok heap' ∧
+262:      heap'.ValidU64Slice Q qLen ∧
+263:      heap'.ValidU64Slice B (d + 1) ∧
+264:      heap'.ValidWord3Slice W3 lenW3 ∧
+265:      RawHeap.SameLayout heap heap' := by
+266:  cases ii with
+267:  | zero => exact ⟨heap, rfl, hQ, hB, hW3, fun _ _ => Iff.rfl⟩
+268:  | succ i =>
+269:    have hiQ : i < qLen := by omega
+270:    have hiW : i + d < lenW3 := by omega
+271:    simp only [quotientLoop]
+272:    rcases heap.readWord3_of_valid W3 lenW3 (i + d) hW3 hiW with
+273:      ⟨accum, hread⟩
+274:    simp only [hread]
+275:    let r := Generated.StrictGCD.dense_upoly_zp__lll_mod_preinv_ir
+276:      accum.hi accum.mid accum.lo this._p this._ninv this._norm
+277:    let qi := Generated.StrictGCD.dense_upoly_zp_nmod_mul_ir this r invLc
+278:    rcases heap.writeU64_of_valid Q qLen i qi hQ hiQ with ⟨heap1, hwrite⟩
+279:    dsimp [r, qi] at hwrite ⊢
+280:    simp only [hwrite]
+281:    have hQ1 : heap1.ValidU64Slice Q qLen :=
+282:      (RawHeap.writeU64_preserves_valid heap heap1 Q i _ hwrite Q qLen).mp hQ
+283:    have hB1 : heap1.ValidU64Slice B (d + 1) :=
+284:      (RawHeap.writeU64_preserves_valid heap heap1 Q i _ hwrite B (d + 1)).mp hB
+285:    have hW31 : heap1.ValidWord3Slice W3 lenW3 :=
+286:      (RawHeap.writeU64_preserves_valid heap heap1 Q i _ hwrite
+287:        (RawPtr.reinterpret W3) (3 * lenW3)).mp hW3
+288:    have hlayout1 := RawHeap.writeU64_sameLayout heap heap1 Q i _ hwrite
+289:    split
+290:    next hnonzero =>
+291:      rcases addMulLoop_ok heap1 B W3 lenW3 i d 0 (this._p -
+292:          Generated.StrictGCD.dense_upoly_zp_nmod_mul_ir this
+293:            (Generated.StrictGCD.dense_upoly_zp__lll_mod_preinv_ir
+294:              accum.hi accum.mid accum.lo this._p this._ninv this._norm) invLc)
+295:          Q qLen hB1 hW31 hQ1 hiW (by omega) with
+296:        ⟨heap2, hadd, hB2, hW32, hQ2, hlayout2⟩
+297:      simp only [hadd]
+298:      rcases quotientLoop_ok this Q B W3 qLen d lenW3 invLc heap2 i
+299:        hQ2 hB2 hW32 (by omega) hspan with
+300:        ⟨heap3, hloop, hQ3, hB3, hW33, hlayout3⟩
+301:      refine ⟨heap3, hloop, hQ3, hB3, hW33, ?_⟩
+302:      intro ptr length
+303:      exact (hlayout1 ptr length).trans
+304:        ((hlayout2 ptr length).trans (hlayout3 ptr length))
+305:    next hzero =>
+306:      rcases quotientLoop_ok this Q B W3 qLen d lenW3 invLc heap1 i
+307:        hQ1 hB1 hW31 (by omega) hspan with
+308:        ⟨heap2, hloop, hQ2, hB2, hW32, hlayout2⟩
+309:      refine ⟨heap2, hloop, hQ2, hB2, hW32, ?_⟩
+310:      intro ptr length
+311:      exact (hlayout1 ptr length).trans (hlayout2 ptr length)
+312:
+313:/-- The final C++ remainder loop reads exactly W3[0..d) and writes R[0..d).
+314:Both layouts are preserved at each iteration, and `d-i` decreases. -/
+315:theorem remainderLoop_ok (this : DenseUPolyZp) (R : RawPtr UInt64)
+316:    (W3 : RawPtr Word3) (d lenW3 i : Nat) (heap : RawHeap)
+317:    (hR : heap.ValidU64Slice R d)
+318:    (hW3 : heap.ValidWord3Slice W3 lenW3)
+319:    (hdW : d ≤ lenW3) (hi : i ≤ d) :
+320:    ∃ heap', remainderLoop this R W3 d i heap = .ok heap' ∧
+321:      heap'.ValidU64Slice R d ∧ heap'.ValidWord3Slice W3 lenW3 ∧
+322:      RawHeap.SameLayout heap heap' := by
+323:  rw [remainderLoop]
+324:  split
+325:  next hlt =>
+326:    have hiW : i < lenW3 := by omega
+327:    rcases heap.readWord3_of_valid W3 lenW3 i hW3 hiW with ⟨accum, hread⟩
+328:    simp only [hread]
+329:    let value := Generated.StrictGCD.dense_upoly_zp__lll_mod_preinv_ir
+330:      accum.hi accum.mid accum.lo this._p this._ninv this._norm
+331:    rcases heap.writeU64_of_valid R d i value hR hlt with ⟨heap1, hwrite⟩
+332:    dsimp [value] at hwrite ⊢
+333:    simp only [hwrite]
+334:    have hR1 : heap1.ValidU64Slice R d :=
+335:      (RawHeap.writeU64_preserves_valid heap heap1 R i _ hwrite R d).mp hR
+336:    have hW31 : heap1.ValidWord3Slice W3 lenW3 :=
+337:      (RawHeap.writeU64_preserves_valid heap heap1 R i _ hwrite
+338:        (RawPtr.reinterpret W3) (3 * lenW3)).mp hW3
+339:    have hlayout1 := RawHeap.writeU64_sameLayout heap heap1 R i _ hwrite
+340:    rcases remainderLoop_ok this R W3 d lenW3 (i + 1) heap1
+341:      hR1 hW31 hdW (by omega) with
+342:      ⟨heap2, hloop, hR2, hW32, hlayout2⟩
+343:    refine ⟨heap2, hloop, hR2, hW32, ?_⟩
+344:    intro ptr length
+345:    exact (hlayout1 ptr length).trans (hlayout2 ptr length)
+346:  next hnot => exact ⟨heap, rfl, hR, hW3, fun _ _ => Iff.rfl⟩
+347:termination_by d - i
+348:decreasing_by omega
+349:
+350:/-- Under exactly the capacities documented on the C++ raw API,
+351:`_poly_divrem` cannot take `RawFault`.  This theorem is only the termination
+352:and memory-safety bridge; the quotient/remainder algebraic invariant is the
+353:next refinement obligation. -/
+354:theorem polyDivrem_ok (this : DenseUPolyZp) (Q R A B : RawPtr UInt64)
+355:    (lenA lenB : Nat) (W3 : RawPtr Word3) (heap : RawHeap)
+356:    (hlenB : 0 < lenB)
+357:    (hA : heap.ValidU64Slice A lenA)
+358:    (hB : heap.ValidU64Slice B lenB)
+359:    (hQ : heap.ValidU64Slice Q (lenA - (lenB - 1)))
+360:    (hR : heap.ValidU64Slice R (Nat.min lenA (lenB - 1)))
+361:    (hW3 : heap.ValidWord3Slice W3 lenA) :
+362:    ∃ heap' lenQ lenR,
+363:      dense_upoly_zp__poly_divrem_ir this Q R A lenA B lenB W3 heap =
+364:        .ok (heap', lenQ, lenR) ∧
+365:      lenQ ≤ lenA - (lenB - 1) ∧
+366:      lenR ≤ Nat.min lenA (lenB - 1) := by
+367:  cases lenB with
+368:  | zero => omega
+369:  | succ d =>
+370:    simp only [dense_upoly_zp__poly_divrem_ir]
+371:    split
+372:    next hshort =>
+373:      have hlenAd : lenA ≤ d := by omega
+374:      have hRfull : heap.ValidU64Slice R lenA := by
+375:        simpa [Nat.min_eq_left hlenAd] using hR
+376:      rcases copyU64_ok heap R A lenA hRfull hA with
+377:        ⟨heap1, hcopy, hlayout⟩
+378:      simp only [hcopy]
+379:      exact ⟨heap1, 0, lenA, rfl, by omega, by simpa [Nat.min_eq_left hlenAd]⟩
+380:    next hlong =>
+381:      have hdA : d < lenA := by omega
+382:      have hdleA : d ≤ lenA := Nat.le_of_lt hdA
+383:      have hRfull : heap.ValidU64Slice R d := by
+384:        simpa [Nat.min_eq_right hdleA] using hR
+385:      rcases heap.readU64_of_valid B (d + 1) d hB (by omega) with
+386:        ⟨lead, hlead⟩
+387:      simp only [hlead]
+388:      let invLc := Generated.StrictGCD.dense_upoly_zp_nmod_inv_ir this lead
+389:      rcases initW3Loop_ok heap A W3 lenA 0 hA hW3 (by omega) with
+390:        ⟨heap1, hinit, hA1, hW31, hlayout1⟩
+391:      simp only [hinit]
+392:      have hQ1 : heap1.ValidU64Slice Q (lenA - d) :=
+393:        (hlayout1 Q (lenA - d)).mp (by simpa using hQ)
+394:      have hB1 : heap1.ValidU64Slice B (d + 1) :=
+395:        (hlayout1 B (d + 1)).mp hB
+396:      have hR1 : heap1.ValidU64Slice R d := (hlayout1 R d).mp hRfull
+397:      rcases quotientLoop_ok this Q B W3 (lenA - d) d lenA invLc heap1
+398:        (lenA - d) hQ1 hB1 hW31 (Nat.le_refl _) (by omega) with
+399:        ⟨heap2, hquot, hQ2, hB2, hW32, hlayout2⟩
+400:      dsimp [invLc] at hquot ⊢
+401:      simp only [hquot]
+402:      have hR2 : heap2.ValidU64Slice R d := (hlayout2 R d).mp hR1
+403:      rcases remainderLoop_ok this R W3 d lenA 0 heap2 hR2 hW32
+404:        (by omega) (by omega) with
+405:        ⟨heap3, hrem, hR3, hW33, hlayout3⟩
+406:      simp only [hrem]
+407:      have hQ3 : heap3.ValidU64Slice Q (lenA - d) :=
+408:        (hlayout3 Q (lenA - d)).mp ((hlayout2 Q (lenA - d)).mp hQ1)
+409:      rcases normaliseU64_ok heap3 Q (lenA - d) hQ3 with
+410:        ⟨lenQ, hnormQ, hlenQ⟩
+411:      simp only [hnormQ]
+412:      rcases normaliseU64_ok heap3 R d hR3 with ⟨lenR, hnormR, hlenR⟩
+413:      simp only [hnormR]
+414:      refine ⟨heap3, lenQ, lenR, rfl, ?_, ?_⟩
+415:      · simpa using hlenQ
+416:      · simpa [Nat.min_eq_right hdleA] using hlenR
+417:
+418:end CLPoly.Impl.StrictDivremRefinement
+FILE proof/lean/CLPoly/Generated/StrictDivrem.lean
+1:-- AST-validated specialized lowering of dense_upoly_zp::_poly_divrem.
+2:import CLPoly.Generated.StrictGCD
+3:
+4:namespace Generated.StrictDivrem
+5:
+6:open Generated.StrictGCD
+7:
+8:def initW3Loop (heap : RawHeap) (A : RawPtr UInt64) (W3 : RawPtr Word3)
+9:    (lenA i : Nat) : RawExec RawHeap :=
+10:  if h : i < lenA then
+11:    match heap.readU64 A i with
+12:    | .error fault => .error fault
+13:    | .ok value =>
+14:      match heap.writeWord3 W3 i { lo := value, mid := 0, hi := 0 } with
+15:      | .error fault => .error fault
+16:      | .ok heap' => initW3Loop heap' A W3 lenA (i + 1)
+17:  else
+18:    .ok heap
+19:termination_by lenA - i
+20:decreasing_by omega
+21:
+22:def addMulLoop (heap : RawHeap) (B : RawPtr UInt64) (W3 : RawPtr Word3)
+23:    (i d j : Nat) (c : UInt64) : RawExec RawHeap :=
+24:  if h : j ≤ d then
+25:    match heap.readU64 B j with
+26:    | .error fault => .error fault
+27:    | .ok bj =>
+28:      let product := dense_upoly_zp__umul128_ir 0 0 c bj
+29:      match heap.readWord3 W3 (i + j) with
+30:      | .error fault => .error fault
+31:      | .ok accum =>
+32:        let accum' := dense_upoly_zp__add_carry3_ir accum product.fst product.snd
+33:        match heap.writeWord3 W3 (i + j) accum' with
+34:        | .error fault => .error fault
+35:        | .ok heap' => addMulLoop heap' B W3 i d (j + 1) c
+36:  else
+37:    .ok heap
+38:termination_by d + 1 - j
+39:decreasing_by omega
+40:
+41:def quotientLoop (this : DenseUPolyZp) (Q : RawPtr UInt64)
+42:    (B : RawPtr UInt64) (W3 : RawPtr Word3) (d : Nat) (invLc : UInt64) :
+43:    (heap : RawHeap) → (ii : Nat) → RawExec RawHeap
+44:  | heap, 0 => .ok heap
+45:  | heap, ii + 1 =>
+46:    let i := ii
+47:    match heap.readWord3 W3 (i + d) with
+48:    | .error fault => .error fault
+49:    | .ok accum =>
+50:      let r := dense_upoly_zp__lll_mod_preinv_ir
+51:        accum.hi accum.mid accum.lo this._p this._ninv this._norm
+52:      let qi := dense_upoly_zp_nmod_mul_ir this r invLc
+53:      match heap.writeU64 Q i qi with
+54:      | .error fault => .error fault
+55:      | .ok heap' =>
+56:        if qi != 0 then
+57:          match addMulLoop heap' B W3 i d 0 (this._p - qi) with
+58:          | .error fault => .error fault
+59:          | .ok heap'' => quotientLoop this Q B W3 d invLc heap'' ii
+60:        else
+61:          quotientLoop this Q B W3 d invLc heap' ii
+62:
+63:def remainderLoop (this : DenseUPolyZp) (R : RawPtr UInt64)
+64:    (W3 : RawPtr Word3) (d i : Nat) (heap : RawHeap) : RawExec RawHeap :=
+65:  if h : i < d then
+66:    match heap.readWord3 W3 i with
+67:    | .error fault => .error fault
+68:    | .ok accum =>
+69:      let value := dense_upoly_zp__lll_mod_preinv_ir
+70:        accum.hi accum.mid accum.lo this._p this._ninv this._norm
+71:      match heap.writeU64 R i value with
+72:      | .error fault => .error fault
+73:      | .ok heap' => remainderLoop this R W3 d (i + 1) heap'
+74:  else
+75:    .ok heap
+76:termination_by d - i
+77:decreasing_by omega
+78:
+79:def dense_upoly_zp__poly_divrem_ir (this : DenseUPolyZp)
+80:    (Q R : RawPtr UInt64) (A : RawPtr UInt64) (lenA : Nat)
+81:    (B : RawPtr UInt64) (lenB : Nat) (W3 : RawPtr Word3)
+82:    (heap : RawHeap) : RawExec (RawHeap × Nat × Nat) :=
+83:  match lenB with
+84:  | 0 => .error .assertionFailure
+85:  | d + 1 =>
+86:    if lenA < d + 1 then
+87:      match heap.copyU64 R A lenA with
+88:      | .error fault => .error fault
+89:      | .ok heap' => .ok (heap', 0, lenA)
+90:    else
+91:      let qLen := lenA - d
+92:      match heap.readU64 B d with
+93:      | .error fault => .error fault
+94:      | .ok lead =>
+95:        let invLc := dense_upoly_zp_nmod_inv_ir this lead
+96:        match initW3Loop heap A W3 lenA 0 with
+97:        | .error fault => .error fault
+98:        | .ok heap1 =>
+99:          match quotientLoop this Q B W3 d invLc heap1 qLen with
+100:          | .error fault => .error fault
+101:          | .ok heap2 =>
+102:            match remainderLoop this R W3 d 0 heap2 with
+103:            | .error fault => .error fault
+104:            | .ok heap3 =>
+105:              match heap3.normaliseU64 Q qLen with
+106:              | .error fault => .error fault
+107:              | .ok lenQ =>
+108:                match heap3.normaliseU64 R d with
+109:                | .error fault => .error fault
+110:                | .ok lenR => .ok (heap3, lenQ, lenR)
+111:
+112:end Generated.StrictDivrem

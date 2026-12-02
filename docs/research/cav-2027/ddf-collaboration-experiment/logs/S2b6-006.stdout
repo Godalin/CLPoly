@@ -1,0 +1,24 @@
+✖ [13/13] Building CLPoly.Impl.SparseHeapRootInvariant (3.4s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapRootInvariant.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootInvariant.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootInvariant.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootInvariant.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootInvariant.setup.json --json
+error: CLPoly/Impl/SparseHeapRootInvariant.lean:44:44: `simp` made no progress
+error: CLPoly/Impl/SparseHeapRootInvariant.lean:79:21: unexpected token 'prefix'; expected ','
+error: CLPoly/Impl/SparseHeapRootInvariant.lean:79:28: unexpected token ','; expected ':'
+error: CLPoly/Impl/SparseHeapRootInvariant.lean:81:60: unexpected token '++'; expected ':'
+error: CLPoly/Impl/SparseHeapRootInvariant.lean:142:6: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ownedIndices { limit := ?n, hole := some ?h, candidateIndex := none, pendingNew := none }
+in the target expression
+  ownedIndices (SparseHeapRootRound.holeShape (n + 1) n) = List.range n
+
+n : Nat
+⊢ ownedIndices (SparseHeapRootRound.holeShape (n + 1) n) = List.range n
+error: CLPoly/Impl/SparseHeapRootInvariant.lean:179:18: Type mismatch: After simplification, term
+  List.Perm.refl
+ has type
+  ∀ (l : List ?m.81), l.Perm l
+but is expected to have type
+  (List.flatMap (fun ib => ib.snd.members) (initialOwners e hm hh).owners ++ [initial.newNode]).Perm
+    (List.flatMap (fun ib => ib.snd.members) e.fixed.old.owners ++ [initial.newNode])
+error: CLPoly/Impl/SparseHeapRootInvariant.lean:180:4: unexpected token '('; expected command
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapRootInvariant

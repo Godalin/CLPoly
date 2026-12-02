@@ -1,0 +1,13 @@
+{
+  "label": "013-model-boundaries",
+  "start_utc": "2026-12-01T14:50:42.719703+00:00",
+  "end_utc": "2026-12-01T14:50:42.724457+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "cat",
+    "proof/lean/CLPoly/Impl/RawPolynomialRep.lean",
+    "proof/lean/CLPoly/Impl/StrictWordArithmetic.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.004557290999999998
+}

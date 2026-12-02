@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "clang++",
+    "-std=c++17",
+    "-I.",
+    "-I/opt/homebrew/Cellar/boost/1.92.0_1/include",
+    "-I/opt/homebrew/Cellar/gmp/6.3.0/include",
+    "-Xclang",
+    "-ast-dump=json",
+    "-Xclang",
+    "-ast-dump-filter=clpoly::pair_vec_div",
+    "-fsyntax-only",
+    "proof/cpp2lean_v2/tests/fixtures/instantiate.cc"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "exit_code": 0
+}

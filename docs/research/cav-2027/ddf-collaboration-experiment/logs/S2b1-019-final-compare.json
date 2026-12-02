@@ -1,0 +1,12 @@
+{
+  "label": "S2b1-019-final-compare",
+  "start_utc": "2026-12-02T05:00:03.986373+00:00",
+  "end_utc": "2026-12-02T05:00:04.021862+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/compare_traces.py"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.035362541
+}

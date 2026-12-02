@@ -1,0 +1,14 @@
+{
+  "label": "038-api-signatures",
+  "start_utc": "2026-12-02T04:29:25.202885+00:00",
+  "end_utc": "2026-12-02T04:29:25.207435+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "sed",
+    "-n",
+    "335,355p",
+    "proof/lean/.lake/packages/mathlib/Mathlib/Algebra/Polynomial/Div.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.004435542000000001
+}

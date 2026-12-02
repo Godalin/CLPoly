@@ -1,0 +1,74 @@
+Int64.le_iff_toInt_le {x y : Int64} : x ≤ y ↔ x.toInt ≤ y.toInt
+Int64.lt_iff_toInt_lt {x y : Int64} : x < y ↔ x.toInt < y.toInt
+Int64.toInt_inj {x y : Int64} : x.toInt = y.toInt ↔ x = y
+UInt64.toNat_lt (n : UInt64) : n.toNat < 2 ^ 64
+UInt64.toNat_add (a b : UInt64) : (a + b).toNat = (a.toNat + b.toNat) % 2 ^ 64
+Nat.mod_eq_of_lt {a b : Nat} (h : a < b) : a % b = a
+CLPoly.Impl.SparseHeapPath.adjacent {x a c d : Nat} {xs pre post : List Nat}
+  (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs) (he : xs = pre ++ c :: d :: post) :
+  0 < c ∧ CLPoly.Impl.SparseHeapStep.parentNat c = d ∧ CLPoly.Impl.SparseHeapRelations.UpPath d a (d :: post)
+CLPoly.Impl.SparseHeapPath.descending {x a : Nat} {xs : List Nat} (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs) :
+  List.Pairwise (fun x1 x2 => x1 > x2) xs
+CLPoly.Impl.SparseHeapPath.endpoint_le {x a : Nat} {xs : List Nat} (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs) :
+  a ≤ x
+CLPoly.Impl.SparseHeapRootInvariant.initial_domain (n : Nat) :
+  CLPoly.Impl.SparseHeapRelations.ownedIndices (CLPoly.Impl.SparseHeapRootRound.holeShape (n + 1) n) = List.range n
+CLPoly.Impl.SparseHeapSlotFirst.first_parent_path {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  CLPoly.Impl.SparseHeapRelations.UpPath (CLPoly.Impl.SparseHeapStep.parentNat e.n) r.index.toNat
+    (r.passed ++ [r.index.toNat])
+CLPoly.Impl.SparseHeapPath.split_member {x a k : Nat} {xs : List Nat}
+  (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs) (hk : k ∈ xs) :
+  ∃ pre post,
+    xs = pre ++ k :: post ∧
+      CLPoly.Impl.SparseHeapRelations.UpPath x k (pre ++ [k]) ∧ CLPoly.Impl.SparseHeapRelations.UpPath k a (k :: post)
+CLPoly.Impl.SparseHeapPath.prefix_parent_ge {x a c t : Nat} {pre post : List Nat}
+  (h : CLPoly.Impl.SparseHeapRelations.UpPath x a (pre ++ c :: post)) (ht : t ∈ pre) :
+  c ≤ CLPoly.Impl.SparseHeapStep.parentNat t
+CLPoly.Impl.SparseHeapPath.side_child_not_moved {x a c d t : Nat} {pre post : List Nat}
+  (h : CLPoly.Impl.SparseHeapRelations.UpPath x a (pre ++ c :: d :: post))
+  (ht : CLPoly.Impl.SparseHeapStep.parentNat t = d) (hne : t ≠ c) : ¬t ∈ pre ++ [c]
+CLPoly.Impl.SparseHeapFixedMap.lookup_eq {st : CLPoly.Impl.SparseHeapStep.State} {n k : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (hk : k < n) {b : CLPoly.Impl.SparseHeapRelations.Bucket}
+  (hb : (k, b) ∈ h.old.owners) : b = CLPoly.Impl.SparseHeapFixedMap.bucket h k hk
+CLPoly.Impl.SparseHeapFixedMap.bucket_unique {st : CLPoly.Impl.SparseHeapStep.State} {n k : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) {b c : CLPoly.Impl.SparseHeapRelations.Bucket}
+  (hb : (k, b) ∈ h.old.owners) (hc : (k, c) ∈ h.old.owners) : b = c
+CLPoly.Impl.SparseHeapFixedMap.actual_slot {st : CLPoly.Impl.SparseHeapStep.State} {n : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (k : Nat) (hk : k < n) :
+  ∃ u,
+    u.toNat = k ∧
+      CLPoly.Impl.SparseHeapStep.readHeap st.memory st.heap u =
+        Except.ok (CLPoly.Impl.SparseHeapFixedMap.bucket h k hk).head
+CLPoly.Impl.SparseHeapFixedMap.actual_chain {st : CLPoly.Impl.SparseHeapStep.State} {n : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (k : Nat) (hk : k < n) :
+  CLPoly.Impl.SparseHeapRelations.BucketRep st.memory (CLPoly.Impl.SparseHeapFixedMap.bucket h k hk)
+CLPoly.Impl.SparseHeapFixedMap.parent_key {st : CLPoly.Impl.SparseHeapStep.State} {n k : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (hk : k < n) (hp : 0 < k) :
+  (CLPoly.Impl.SparseHeapFixedMap.bucket h (CLPoly.Impl.SparseHeapStep.parentNat k) ⋯).key ≥
+    (CLPoly.Impl.SparseHeapFixedMap.bucket h k hk).key
+CLPoly.Impl.SparseHeapOwnerRelocate.relocate_domain {owners : List (Nat × CLPoly.Impl.SparseHeapRelations.Bucket)}
+  {n i j : Nat} (hd : List.map Prod.fst owners = CLPoly.Impl.SparseHeapOwnerRelocate.indices n i) (hi : i < n)
+  (hj : j < i) :
+  List.map Prod.fst (CLPoly.Impl.SparseHeapOwnerRelocate.relocate i j owners) =
+    CLPoly.Impl.SparseHeapOwnerRelocate.indices n j
+CLPoly.Impl.SparseHeapOwnerRelocate.relocate_inventory (owners : List (Nat × CLPoly.Impl.SparseHeapRelations.Bucket))
+  (i j : Nat) :
+  (List.flatMap (fun ib => ib.snd.members) (CLPoly.Impl.SparseHeapOwnerRelocate.relocate i j owners)).Perm
+    (List.flatMap (fun ib => ib.snd.members) owners)
+CLPoly.Impl.SparseHeapAt.read_value {m : CLPoly.Impl.SparseDivState.HeapMemory} {a : CLPoly.Impl.SparseDivState.Address}
+  (hd : CLPoly.Impl.SparseHeapEmpty.Distinct m) (p : CLPoly.Impl.SparseHeapEmpty.PointerFacts m a) (i : UInt64)
+  (v : CLPoly.Impl.SparseDivState.Address) (hb : p.offset.toNat + i.toNat < p.count.toNat)
+  (hs : p.obj.slots[p.offset.toNat + i.toNat]? = some (CLPoly.Impl.SparseDivState.Cell.value v)) :
+  CLPoly.Impl.SparseHeapStep.readHeap m a i = Except.ok v
+CLPoly.Impl.SparseHeapAt.write_ok {m : CLPoly.Impl.SparseDivState.HeapMemory} {a : CLPoly.Impl.SparseDivState.Address}
+  (hd : CLPoly.Impl.SparseHeapEmpty.Distinct m) (p : CLPoly.Impl.SparseHeapEmpty.PointerFacts m a) (i : UInt64)
+  (v : CLPoly.Impl.SparseDivState.Address) (hb : p.offset.toNat + i.toNat < p.count.toNat) :
+  CLPoly.Impl.SparseHeapStep.writeHeap m a i v = Except.ok (CLPoly.Impl.SparseHeapAt.writeAt p i v)
+CLPoly.Impl.SparseHeapNext.chain_writeNext {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a head : CLPoly.Impl.SparseDivState.Address} {key : Int64} {members : List CLPoly.Impl.SparseDivState.Address}
+  (hd : CLPoly.Impl.SparseHeapEmpty.Distinct m) (p : CLPoly.Impl.SparseHeapEmpty.NodeFacts m a)
+  (next : CLPoly.Impl.SparseDivState.Address) (fresh : ¬a ∈ members)
+  (h : CLPoly.Impl.SparseHeapRelations.Chain m key head members) :
+  CLPoly.Impl.SparseHeapRelations.Chain (CLPoly.Impl.SparseHeapNext.writeNext p next) key head members

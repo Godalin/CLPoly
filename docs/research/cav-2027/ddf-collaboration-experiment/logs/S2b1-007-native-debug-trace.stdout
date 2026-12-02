@@ -1,0 +1,18 @@
+(lldb) target create "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/native-driver"
+Current executable set to '/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/native-driver' (arm64).
+(lldb) command script import docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/lldb_trace.py
+(lldb) vhctrace
+CASE 0 RETURN 1
+CASE 1 RETURN 1
+CASE 2 RETURN 8
+CASE 3 RETURN 7
+CASE 4 RETURN 8
+CASE 5 RETURN 16
+CASE 6 RETURN 0
+CASE 7 RETURN 6
+CASE 8 RETURN 3
+CASE 9 RETURN 6
+CASE 10 RETURN 3
+CASE 11 RETURN 1
+OBSERVED production helper calls 12 source stops 110 native exit 0
+native-trace.json written

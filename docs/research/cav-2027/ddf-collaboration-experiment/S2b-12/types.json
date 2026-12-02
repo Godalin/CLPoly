@@ -1,0 +1,20 @@
+[
+  {
+    "name": "CLPoly.Impl.SparseHeapParent.Entry",
+    "kind": "structure",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapParentState.lean",
+    "line": 8
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapParent.Phase",
+    "kind": "inductive",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapParentState.lean",
+    "line": 22
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapParent.Cursor",
+    "kind": "structure",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapParentState.lean",
+    "line": 33
+  }
+]

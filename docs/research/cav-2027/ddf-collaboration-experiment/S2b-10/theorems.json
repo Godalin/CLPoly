@@ -1,0 +1,102 @@
+[
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRank.package_of",
+    "file": "SparseHeapRootRank.lean",
+    "line": 31
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRank.package_state",
+    "file": "SparseHeapRootRank.lean",
+    "line": 53
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRank.before_wf",
+    "file": "SparseHeapRootRank.lean",
+    "line": 62
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRank.drop_index",
+    "file": "SparseHeapRootRank.lean",
+    "line": 69
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRank.drop_weight",
+    "file": "SparseHeapRootRank.lean",
+    "line": 75
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRank.invalid_cell",
+    "file": "SparseHeapRootRank.lean",
+    "line": 81
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootValid.final_index",
+    "file": "SparseHeapRootValid.lean",
+    "line": 32
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootValid.progress",
+    "file": "SparseHeapRootValid.lean",
+    "line": 39
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootValid.next_valid",
+    "file": "SparseHeapRootValid.lean",
+    "line": 81
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootValid.returned_final",
+    "file": "SparseHeapRootValid.lean",
+    "line": 88
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootValid.not_invalid",
+    "file": "SparseHeapRootValid.lean",
+    "line": 95
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootValid.initialized",
+    "file": "SparseHeapRootValid.lean",
+    "line": 100
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootValid.active_fields",
+    "file": "SparseHeapRootValid.lean",
+    "line": 104
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootValid.actual_fields",
+    "file": "SparseHeapRootValid.lean",
+    "line": 116
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootValid.packaged",
+    "file": "SparseHeapRootValid.lean",
+    "line": 123
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootValid.initialized_package",
+    "file": "SparseHeapRootValid.lean",
+    "line": 128
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootValid.actual_next_rank",
+    "file": "SparseHeapRootValid.lean",
+    "line": 133
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootValid.certified_wf",
+    "file": "SparseHeapRootValid.lean",
+    "line": 145
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootValid.active_not_terminal",
+    "file": "SparseHeapRootValid.lean",
+    "line": 148
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootValid.final_valid",
+    "file": "SparseHeapRootValid.lean",
+    "line": 162
+  }
+]

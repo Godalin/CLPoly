@@ -1,0 +1,39 @@
+Array.ext_getElem?.{u_1} {α : Type u_1} {xs ys : Array α} (h : ∀ (i : Nat), xs[i]? = ys[i]?) : xs = ys
+WellFounded.induction.{u} {α : Sort u} {r : α → α → Prop} (hwf : WellFounded r) {C : α → Prop} (a : α)
+  (h : ∀ (x : α), (∀ (y : α), r y x → C y) → C x) : C a
+CLPoly.Impl.SparseHeapRootRank.before_wf : WellFounded CLPoly.Impl.SparseHeapRootRank.Before
+CLPoly.Impl.SparseHeapRootValid.actual_next_rank {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) {st out : CLPoly.Impl.SparseHeapStep.State}
+  {a b : CLPoly.Impl.SparseHeapRootRank.Ranked} (hs : CLPoly.Impl.SparseHeapRootValid.Active e st)
+  (ht : CLPoly.Impl.SparseHeapStep.step st = CLPoly.Impl.SparseHeapStep.Outcome.next out)
+  (ha : CLPoly.Impl.SparseHeapRootRank.package st = Except.ok a)
+  (hb : CLPoly.Impl.SparseHeapRootRank.package out = Except.ok b) : CLPoly.Impl.SparseHeapRootRank.Before b a
+theorem CLPoly.Impl.SparseHeapRootRun.run.eq_def : ∀ {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) (p : CLPoly.Impl.SparseHeapRootRank.Ranked)
+  (ha : CLPoly.Impl.SparseHeapRootValid.Active e p.state),
+  CLPoly.Impl.SparseHeapRootRun.run e p ha =
+    match hs : CLPoly.Impl.SparseHeapStep.step p.state with
+    | CLPoly.Impl.SparseHeapStep.Outcome.next out =>
+      match hq : CLPoly.Impl.SparseHeapRootRank.package out with
+      | Except.ok q => CLPoly.Impl.SparseHeapRootRun.run e q ⋯
+      | Except.error a => ⋯.elim
+    | CLPoly.Impl.SparseHeapStep.Outcome.returned out => CLPoly.Impl.SparseHeapStep.Outcome.returned out
+    | CLPoly.Impl.SparseHeapStep.Outcome.invalidModel bad err =>
+      CLPoly.Impl.SparseHeapStep.Outcome.invalidModel bad err :=
+fun {initial} e p ha => id (CLPoly.Impl.SparseHeapRootRun.run._unary.eq_def e ⟨p, ha⟩)
+def CLPoly.Impl.SparseHeapRootEntryRun.root : {initial : CLPoly.Impl.SparseHeapStep.State} →
+  CLPoly.Impl.SparseHeapRootInvariant.Entry initial →
+    initial.point = CLPoly.Impl.SparseHeapStep.PC.insertEnter → CLPoly.Impl.SparseHeapStep.Outcome :=
+fun {initial} e he =>
+  match hs : CLPoly.Impl.SparseHeapRootEntryRun.sixCalls initial with
+  | CLPoly.Impl.SparseHeapStep.Outcome.next st =>
+    match hp : CLPoly.Impl.SparseHeapRootRank.package st with
+    | Except.ok p => CLPoly.Impl.SparseHeapRootRun.run e p ⋯
+    | Except.error a => ⋯.elim
+  | CLPoly.Impl.SparseHeapStep.Outcome.returned out => CLPoly.Impl.SparseHeapStep.Outcome.returned out
+  | CLPoly.Impl.SparseHeapStep.Outcome.invalidModel bad err => CLPoly.Impl.SparseHeapStep.Outcome.invalidModel bad err
+@[irreducible] def CLPoly.Impl.SparseHeapRootRun.run : {initial : CLPoly.Impl.SparseHeapStep.State} →
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) →
+    (p : CLPoly.Impl.SparseHeapRootRank.Ranked) →
+      CLPoly.Impl.SparseHeapRootValid.Active e p.state → CLPoly.Impl.SparseHeapStep.Outcome :=
+fun {initial} e p ha => CLPoly.Impl.SparseHeapRootRun.run._unary e ⟨p, ha⟩

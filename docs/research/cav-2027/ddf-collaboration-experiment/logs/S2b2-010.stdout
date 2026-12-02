@@ -1,0 +1,46 @@
+✖ [5/5] Building CLPoly.Impl.SparseHeapRelations (3.6s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapRelations.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRelations.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRelations.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRelations.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRelations.setup.json --json
+error: CLPoly/Impl/SparseHeapRelations.lean:42:19: Ambiguous term
+  State
+Possible interpretations:
+  SparseHeapStep.State : Type
+  
+  SparseDivState.State : Type
+error: CLPoly/Impl/SparseHeapRelations.lean:46:4: Invalid dotted identifier notation: The expected type of `.insertEnter` could not be determined
+
+Hint: Using `PC.insertEnter would be unambiguous:
+  [apply] `PC.insertEnter`
+error: CLPoly/Impl/SparseHeapRelations.lean:86:26: Ambiguous term
+  State
+Possible interpretations:
+  SparseHeapStep.State : Type
+  
+  SparseDivState.State : Type
+error: CLPoly/Impl/SparseHeapRelations.lean:121:28: Ambiguous term
+  State
+Possible interpretations:
+  SparseHeapStep.State : Type
+  
+  SparseDivState.State : Type
+error: CLPoly/Impl/SparseHeapRelations.lean:125:62: Application type mismatch: The argument
+  offset
+has type
+  ?m.1 → UInt64
+but is expected to have type
+  UInt64
+in the application
+  (obj, offset)
+error: CLPoly/Impl/SparseHeapRelations.lean:126:33: Unknown identifier `count`
+
+Note: It is not possible to treat `count` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: CLPoly/Impl/SparseHeapRelations.lean:129:38: Unknown identifier `count`
+
+Note: It is not possible to treat `count` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: CLPoly/Impl/SparseHeapRelations.lean:130:14: Unknown identifier `count.toNat`
+error: CLPoly/Impl/SparseHeapRelations.lean:131:23: Invalid field `toNat`: The environment does not contain `Function.toNat`, so it is not possible to project the field `toNat` from an expression
+  offset
+of type `?m.1 → UInt64`
+error: CLPoly/Impl/SparseHeapRelations.lean:131:51: Unknown identifier `count.toNat`
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapRelations

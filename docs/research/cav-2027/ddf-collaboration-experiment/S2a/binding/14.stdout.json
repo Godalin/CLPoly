@@ -1,0 +1,1416 @@
+{
+  "id": "0xc9e1cd858",
+  "kind": "CXXRecordDecl",
+  "loc": {
+    "offset": 1606,
+    "file": "./clpoly/upolynomial.hh",
+    "line": 51,
+    "col": 12,
+    "tokLen": 5,
+    "includedFrom": {
+      "file": "./clpoly/polynomial_factorize_zp.hh"
+    }
+  },
+  "range": {
+    "begin": {
+      "offset": 1599,
+      "col": 5,
+      "tokLen": 6,
+      "includedFrom": {
+        "file": "./clpoly/polynomial_factorize_zp.hh"
+      }
+    },
+    "end": {
+      "offset": 2053,
+      "line": 64,
+      "col": 5,
+      "tokLen": 1,
+      "includedFrom": {
+        "file": "./clpoly/polynomial_factorize_zp.hh"
+      }
+    }
+  },
+  "isReferenced": true,
+  "name": "uless",
+  "tagUsed": "struct",
+  "completeDefinition": true,
+  "definitionData": {
+    "canConstDefaultInit": true,
+    "canPassInRegisters": true,
+    "copyAssign": {
+      "hasConstParam": true,
+      "implicitHasConstParam": true,
+      "needsImplicit": true,
+      "simple": true,
+      "trivial": true
+    },
+    "copyCtor": {
+      "hasConstParam": true,
+      "implicitHasConstParam": true,
+      "simple": true,
+      "trivial": true
+    },
+    "defaultCtor": {
+      "defaultedIsConstexpr": true,
+      "exists": true,
+      "isConstexpr": true,
+      "trivial": true
+    },
+    "dtor": {
+      "irrelevant": true,
+      "simple": true,
+      "trivial": true
+    },
+    "hasConstexprNonCopyMoveConstructor": true,
+    "isAggregate": true,
+    "isEmpty": true,
+    "isLiteral": true,
+    "isPOD": true,
+    "isStandardLayout": true,
+    "isTrivial": true,
+    "isTriviallyCopyable": true,
+    "moveAssign": {
+      "exists": true,
+      "needsImplicit": true,
+      "simple": true,
+      "trivial": true
+    },
+    "moveCtor": {
+      "exists": true,
+      "simple": true,
+      "trivial": true
+    }
+  },
+  "inner": [
+    {
+      "id": "0xc9e1cd978",
+      "kind": "CXXRecordDecl",
+      "loc": {
+        "offset": 1606,
+        "line": 51,
+        "col": 12,
+        "tokLen": 5,
+        "includedFrom": {
+          "file": "./clpoly/polynomial_factorize_zp.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 1599,
+          "col": 5,
+          "tokLen": 6,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        },
+        "end": {
+          "offset": 1606,
+          "col": 12,
+          "tokLen": 5,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        }
+      },
+      "isImplicit": true,
+      "isReferenced": true,
+      "name": "uless",
+      "tagUsed": "struct"
+    },
+    {
+      "id": "0xc9e1cda50",
+      "kind": "VarDecl",
+      "loc": {
+        "offset": 1639,
+        "line": 53,
+        "col": 22,
+        "tokLen": 4,
+        "includedFrom": {
+          "file": "./clpoly/polynomial_factorize_zp.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 1626,
+          "col": 9,
+          "tokLen": 6,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        },
+        "end": {
+          "offset": 1639,
+          "col": 22,
+          "tokLen": 4,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        }
+      },
+      "isUsed": true,
+      "name": "init",
+      "mangledName": "__ZN6clpoly5uless4initE",
+      "type": {
+        "desugaredQualType": "clpoly::uless",
+        "qualType": "uless"
+      },
+      "storageClass": "static"
+    },
+    {
+      "id": "0xc9e1cdc20",
+      "kind": "CXXMethodDecl",
+      "loc": {
+        "offset": 1668,
+        "line": 54,
+        "col": 24,
+        "tokLen": 8,
+        "includedFrom": {
+          "file": "./clpoly/polynomial_factorize_zp.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 1653,
+          "col": 9,
+          "tokLen": 9,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        },
+        "end": {
+          "offset": 1773,
+          "line": 57,
+          "col": 9,
+          "tokLen": 1,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        }
+      },
+      "name": "operator()",
+      "mangledName": "__ZNK6clpoly5ulessclERKNS_8variableES3_",
+      "type": {
+        "qualType": "bool (const variable &, const variable &) const"
+      },
+      "constexpr": true,
+      "inner": [
+        {
+          "id": "0xc9e1cdad0",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1696,
+            "line": 54,
+            "col": 52,
+            "tokLen": 2,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_factorize_zp.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1679,
+              "col": 35,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            },
+            "end": {
+              "offset": 1696,
+              "col": 52,
+              "tokLen": 2,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            }
+          },
+          "isUsed": true,
+          "name": "v1",
+          "type": {
+            "qualType": "const variable &"
+          }
+        },
+        {
+          "id": "0xc9e1cdb50",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1716,
+            "col": 72,
+            "tokLen": 2,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_factorize_zp.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1699,
+              "col": 55,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            },
+            "end": {
+              "offset": 1716,
+              "col": 72,
+              "tokLen": 2,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            }
+          },
+          "isUsed": true,
+          "name": "v2",
+          "type": {
+            "qualType": "const variable &"
+          }
+        },
+        {
+          "id": "0xc9e1ce380",
+          "kind": "CompoundStmt",
+          "range": {
+            "begin": {
+              "offset": 1735,
+              "line": 55,
+              "col": 9,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            },
+            "end": {
+              "offset": 1773,
+              "line": 57,
+              "col": 9,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            }
+          },
+          "inner": [
+            {
+              "id": "0xc9e1ce370",
+              "kind": "ReturnStmt",
+              "range": {
+                "begin": {
+                  "offset": 1749,
+                  "line": 56,
+                  "col": 13,
+                  "tokLen": 6,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_factorize_zp.hh"
+                  }
+                },
+                "end": {
+                  "offset": 1760,
+                  "col": 24,
+                  "tokLen": 2,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_factorize_zp.hh"
+                  }
+                }
+              },
+              "inner": [
+                {
+                  "id": "0xc9e1ce338",
+                  "kind": "CXXOperatorCallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1757,
+                      "col": 21,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_factorize_zp.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1760,
+                      "col": 24,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_factorize_zp.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "bool"
+                  },
+                  "valueCategory": "prvalue",
+                  "inner": [
+                    {
+                      "id": "0xc9e1ce320",
+                      "kind": "ImplicitCastExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1759,
+                          "col": 23,
+                          "tokLen": 1,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_factorize_zp.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1759,
+                          "col": 23,
+                          "tokLen": 1,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_factorize_zp.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "bool (*)(const variable &) const"
+                      },
+                      "valueCategory": "prvalue",
+                      "castKind": "FunctionToPointerDecay",
+                      "inner": [
+                        {
+                          "id": "0xc9e1ce300",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1759,
+                              "col": 23,
+                              "tokLen": 1,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_factorize_zp.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1759,
+                              "col": 23,
+                              "tokLen": 1,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_factorize_zp.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "bool (const variable &) const"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0xc9d60d698",
+                            "kind": "CXXMethodDecl",
+                            "name": "operator<",
+                            "type": {
+                              "qualType": "bool (const variable &) const"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "0xc9e1ce2c0",
+                      "kind": "DeclRefExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1757,
+                          "col": 21,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_factorize_zp.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1757,
+                          "col": 21,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_factorize_zp.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "desugaredQualType": "const clpoly::variable",
+                        "qualType": "const variable"
+                      },
+                      "valueCategory": "lvalue",
+                      "referencedDecl": {
+                        "id": "0xc9e1cdad0",
+                        "kind": "ParmVarDecl",
+                        "name": "v1",
+                        "type": {
+                          "qualType": "const variable &"
+                        }
+                      }
+                    },
+                    {
+                      "id": "0xc9e1ce2e0",
+                      "kind": "DeclRefExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1760,
+                          "col": 24,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_factorize_zp.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1760,
+                          "col": 24,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_factorize_zp.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "desugaredQualType": "const clpoly::variable",
+                        "qualType": "const variable"
+                      },
+                      "valueCategory": "lvalue",
+                      "referencedDecl": {
+                        "id": "0xc9e1cdb50",
+                        "kind": "ParmVarDecl",
+                        "name": "v2",
+                        "type": {
+                          "qualType": "const variable &"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0xc9e1cde90",
+      "kind": "CXXMethodDecl",
+      "loc": {
+        "offset": 1798,
+        "line": 58,
+        "col": 24,
+        "tokLen": 8,
+        "includedFrom": {
+          "file": "./clpoly/polynomial_factorize_zp.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 1783,
+          "col": 9,
+          "tokLen": 9,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        },
+        "end": {
+          "offset": 1917,
+          "line": 61,
+          "col": 9,
+          "tokLen": 1,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        }
+      },
+      "isUsed": true,
+      "name": "operator()",
+      "mangledName": "__ZNK6clpoly5ulessclERKNS_9umonomialES3_",
+      "type": {
+        "qualType": "bool (const umonomial &, const umonomial &) const"
+      },
+      "constexpr": true,
+      "inner": [
+        {
+          "id": "0xc9e1cdcf0",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1827,
+            "line": 58,
+            "col": 53,
+            "tokLen": 2,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_factorize_zp.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1809,
+              "col": 35,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            },
+            "end": {
+              "offset": 1827,
+              "col": 53,
+              "tokLen": 2,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            }
+          },
+          "isUsed": true,
+          "name": "v1",
+          "type": {
+            "qualType": "const umonomial &"
+          }
+        },
+        {
+          "id": "0xc9e1cdd70",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1848,
+            "col": 74,
+            "tokLen": 2,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_factorize_zp.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1830,
+              "col": 56,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            },
+            "end": {
+              "offset": 1848,
+              "col": 74,
+              "tokLen": 2,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            }
+          },
+          "isUsed": true,
+          "name": "v2",
+          "type": {
+            "qualType": "const umonomial &"
+          }
+        },
+        {
+          "id": "0xc9e1ce5a0",
+          "kind": "CompoundStmt",
+          "range": {
+            "begin": {
+              "offset": 1867,
+              "line": 59,
+              "col": 9,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            },
+            "end": {
+              "offset": 1917,
+              "line": 61,
+              "col": 9,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            }
+          },
+          "inner": [
+            {
+              "id": "0xc9e1ce590",
+              "kind": "ReturnStmt",
+              "range": {
+                "begin": {
+                  "offset": 1881,
+                  "line": 60,
+                  "col": 13,
+                  "tokLen": 6,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_factorize_zp.hh"
+                  }
+                },
+                "end": {
+                  "offset": 1905,
+                  "col": 37,
+                  "tokLen": 1,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_factorize_zp.hh"
+                  }
+                }
+              },
+              "inner": [
+                {
+                  "id": "0xc9e1ce570",
+                  "kind": "BinaryOperator",
+                  "range": {
+                    "begin": {
+                      "offset": 1889,
+                      "col": 21,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_factorize_zp.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1905,
+                      "col": 37,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_factorize_zp.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "bool"
+                  },
+                  "valueCategory": "prvalue",
+                  "opcode": ">",
+                  "inner": [
+                    {
+                      "id": "0xc9e1ce448",
+                      "kind": "CXXMemberCallExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1889,
+                          "col": 21,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_factorize_zp.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1896,
+                          "col": 28,
+                          "tokLen": 1,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_factorize_zp.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "desugaredQualType": "long long",
+                        "qualType": "int64_t",
+                        "typeAliasDeclId": "0xc9b37c960"
+                      },
+                      "valueCategory": "prvalue",
+                      "inner": [
+                        {
+                          "id": "0xc9e1ce418",
+                          "kind": "MemberExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1889,
+                              "col": 21,
+                              "tokLen": 2,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_factorize_zp.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1892,
+                              "col": 24,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_factorize_zp.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "<bound member function type>"
+                          },
+                          "valueCategory": "prvalue",
+                          "name": "deg",
+                          "isArrow": false,
+                          "referencedMemberDecl": "0xc9e1c2380",
+                          "inner": [
+                            {
+                              "id": "0xc9e1ce398",
+                              "kind": "DeclRefExpr",
+                              "range": {
+                                "begin": {
+                                  "offset": 1889,
+                                  "col": 21,
+                                  "tokLen": 2,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_factorize_zp.hh"
+                                  }
+                                },
+                                "end": {
+                                  "offset": 1889,
+                                  "col": 21,
+                                  "tokLen": 2,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_factorize_zp.hh"
+                                  }
+                                }
+                              },
+                              "type": {
+                                "desugaredQualType": "const clpoly::umonomial",
+                                "qualType": "const umonomial"
+                              },
+                              "valueCategory": "lvalue",
+                              "referencedDecl": {
+                                "id": "0xc9e1cdcf0",
+                                "kind": "ParmVarDecl",
+                                "name": "v1",
+                                "type": {
+                                  "qualType": "const umonomial &"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "0xc9e1ce550",
+                      "kind": "CXXMemberCallExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1898,
+                          "col": 30,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_factorize_zp.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1905,
+                          "col": 37,
+                          "tokLen": 1,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_factorize_zp.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "desugaredQualType": "long long",
+                        "qualType": "int64_t",
+                        "typeAliasDeclId": "0xc9b37c960"
+                      },
+                      "valueCategory": "prvalue",
+                      "inner": [
+                        {
+                          "id": "0xc9e1ce520",
+                          "kind": "MemberExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1898,
+                              "col": 30,
+                              "tokLen": 2,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_factorize_zp.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1901,
+                              "col": 33,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_factorize_zp.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "<bound member function type>"
+                          },
+                          "valueCategory": "prvalue",
+                          "name": "deg",
+                          "isArrow": false,
+                          "referencedMemberDecl": "0xc9e1c2380",
+                          "inner": [
+                            {
+                              "id": "0xc9e1ce4a0",
+                              "kind": "DeclRefExpr",
+                              "range": {
+                                "begin": {
+                                  "offset": 1898,
+                                  "col": 30,
+                                  "tokLen": 2,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_factorize_zp.hh"
+                                  }
+                                },
+                                "end": {
+                                  "offset": 1898,
+                                  "col": 30,
+                                  "tokLen": 2,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_factorize_zp.hh"
+                                  }
+                                }
+                              },
+                              "type": {
+                                "desugaredQualType": "const clpoly::umonomial",
+                                "qualType": "const umonomial"
+                              },
+                              "valueCategory": "lvalue",
+                              "referencedDecl": {
+                                "id": "0xc9e1cdd70",
+                                "kind": "ParmVarDecl",
+                                "name": "v2",
+                                "type": {
+                                  "qualType": "const umonomial &"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0xc9e1ce070",
+      "kind": "CXXMethodDecl",
+      "loc": {
+        "offset": 1942,
+        "line": 62,
+        "col": 24,
+        "tokLen": 8,
+        "includedFrom": {
+          "file": "./clpoly/polynomial_factorize_zp.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 1927,
+          "col": 9,
+          "tokLen": 9,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        },
+        "end": {
+          "offset": 1982,
+          "col": 64,
+          "tokLen": 1,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        }
+      },
+      "isUsed": true,
+      "name": "operator==",
+      "mangledName": "__ZNK6clpoly5ulesseqES0_",
+      "type": {
+        "qualType": "bool (uless) const"
+      },
+      "constexpr": true,
+      "inner": [
+        {
+          "id": "0xc9e1cdf68",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1960,
+            "col": 42,
+            "tokLen": 2,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_factorize_zp.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1954,
+              "col": 36,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            },
+            "end": {
+              "offset": 1960,
+              "col": 42,
+              "tokLen": 2,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            }
+          },
+          "name": "g1",
+          "type": {
+            "desugaredQualType": "clpoly::uless",
+            "qualType": "uless"
+          }
+        },
+        {
+          "id": "0xc9e1ce5d8",
+          "kind": "CompoundStmt",
+          "range": {
+            "begin": {
+              "offset": 1969,
+              "col": 51,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            },
+            "end": {
+              "offset": 1982,
+              "col": 64,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            }
+          },
+          "inner": [
+            {
+              "id": "0xc9e1ce5c8",
+              "kind": "ReturnStmt",
+              "range": {
+                "begin": {
+                  "offset": 1970,
+                  "col": 52,
+                  "tokLen": 6,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_factorize_zp.hh"
+                  }
+                },
+                "end": {
+                  "offset": 1977,
+                  "col": 59,
+                  "tokLen": 4,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_factorize_zp.hh"
+                  }
+                }
+              },
+              "inner": [
+                {
+                  "id": "0xc9e1ce5b8",
+                  "kind": "CXXBoolLiteralExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1977,
+                      "col": 59,
+                      "tokLen": 4,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_factorize_zp.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1977,
+                      "col": 59,
+                      "tokLen": 4,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_factorize_zp.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "bool"
+                  },
+                  "valueCategory": "prvalue",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0xc9e1ce1c0",
+      "kind": "CXXMethodDecl",
+      "loc": {
+        "offset": 2007,
+        "line": 63,
+        "col": 24,
+        "tokLen": 8,
+        "includedFrom": {
+          "file": "./clpoly/polynomial_factorize_zp.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 1992,
+          "col": 9,
+          "tokLen": 9,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        },
+        "end": {
+          "offset": 2047,
+          "col": 64,
+          "tokLen": 1,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        }
+      },
+      "name": "operator!=",
+      "mangledName": "__ZNK6clpoly5ulessneES0_",
+      "type": {
+        "qualType": "bool (uless) const"
+      },
+      "constexpr": true,
+      "inner": [
+        {
+          "id": "0xc9e1ce130",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 2024,
+            "col": 41,
+            "tokLen": 2,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_factorize_zp.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 2018,
+              "col": 35,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            },
+            "end": {
+              "offset": 2024,
+              "col": 41,
+              "tokLen": 2,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            }
+          },
+          "name": "g1",
+          "type": {
+            "desugaredQualType": "clpoly::uless",
+            "qualType": "uless"
+          }
+        },
+        {
+          "id": "0xc9e1ce610",
+          "kind": "CompoundStmt",
+          "range": {
+            "begin": {
+              "offset": 2033,
+              "col": 50,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            },
+            "end": {
+              "offset": 2047,
+              "col": 64,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            }
+          },
+          "inner": [
+            {
+              "id": "0xc9e1ce600",
+              "kind": "ReturnStmt",
+              "range": {
+                "begin": {
+                  "offset": 2034,
+                  "col": 51,
+                  "tokLen": 6,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_factorize_zp.hh"
+                  }
+                },
+                "end": {
+                  "offset": 2041,
+                  "col": 58,
+                  "tokLen": 5,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_factorize_zp.hh"
+                  }
+                }
+              },
+              "inner": [
+                {
+                  "id": "0xc9e1ce5f0",
+                  "kind": "CXXBoolLiteralExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 2041,
+                      "col": 58,
+                      "tokLen": 5,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_factorize_zp.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 2041,
+                      "col": 58,
+                      "tokLen": 5,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_factorize_zp.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "bool"
+                  },
+                  "valueCategory": "prvalue",
+                  "value": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0xca0a83e88",
+      "kind": "CXXConstructorDecl",
+      "loc": {
+        "offset": 1606,
+        "line": 51,
+        "col": 12,
+        "tokLen": 5,
+        "includedFrom": {
+          "file": "./clpoly/polynomial_factorize_zp.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 1606,
+          "col": 12,
+          "tokLen": 5,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        },
+        "end": {
+          "offset": 1606,
+          "col": 12,
+          "tokLen": 5,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        }
+      },
+      "isImplicit": true,
+      "name": "uless",
+      "mangledName": "__ZN6clpoly5ulessC1Ev",
+      "type": {
+        "qualType": "void ()"
+      },
+      "inline": true,
+      "constexpr": true,
+      "explicitlyDefaulted": "default"
+    },
+    {
+      "id": "0xca0a83fb0",
+      "kind": "CXXConstructorDecl",
+      "loc": {
+        "offset": 1606,
+        "col": 12,
+        "tokLen": 5,
+        "includedFrom": {
+          "file": "./clpoly/polynomial_factorize_zp.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 1606,
+          "col": 12,
+          "tokLen": 5,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        },
+        "end": {
+          "offset": 1606,
+          "col": 12,
+          "tokLen": 5,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        }
+      },
+      "isImplicit": true,
+      "isUsed": true,
+      "name": "uless",
+      "mangledName": "__ZN6clpoly5ulessC1ERKS0_",
+      "type": {
+        "qualType": "void (const uless &) noexcept"
+      },
+      "inline": true,
+      "constexpr": true,
+      "explicitlyDefaulted": "default",
+      "inner": [
+        {
+          "id": "0xca0a840e0",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1606,
+            "col": 12,
+            "tokLen": 5,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_factorize_zp.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1606,
+              "col": 12,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            },
+            "end": {
+              "offset": 1606,
+              "col": 12,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            }
+          },
+          "type": {
+            "qualType": "const uless &"
+          }
+        },
+        {
+          "id": "0xca0a843e8",
+          "kind": "CompoundStmt",
+          "range": {
+            "begin": {
+              "offset": 1606,
+              "col": 12,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            },
+            "end": {
+              "offset": 1606,
+              "col": 12,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "0xca0a841c0",
+      "kind": "CXXConstructorDecl",
+      "loc": {
+        "offset": 1606,
+        "col": 12,
+        "tokLen": 5,
+        "includedFrom": {
+          "file": "./clpoly/polynomial_factorize_zp.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 1606,
+          "col": 12,
+          "tokLen": 5,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        },
+        "end": {
+          "offset": 1606,
+          "col": 12,
+          "tokLen": 5,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        }
+      },
+      "isImplicit": true,
+      "name": "uless",
+      "mangledName": "__ZN6clpoly5ulessC1EOS0_",
+      "type": {
+        "qualType": "void (uless &&)"
+      },
+      "inline": true,
+      "constexpr": true,
+      "explicitlyDefaulted": "default",
+      "inner": [
+        {
+          "id": "0xca0a842f0",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1606,
+            "col": 12,
+            "tokLen": 5,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_factorize_zp.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1606,
+              "col": 12,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            },
+            "end": {
+              "offset": 1606,
+              "col": 12,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_factorize_zp.hh"
+              }
+            }
+          },
+          "type": {
+            "qualType": "uless &&"
+          }
+        }
+      ]
+    },
+    {
+      "id": "0xca0a84428",
+      "kind": "CXXDestructorDecl",
+      "loc": {
+        "offset": 1606,
+        "col": 12,
+        "tokLen": 5,
+        "includedFrom": {
+          "file": "./clpoly/polynomial_factorize_zp.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 1606,
+          "col": 12,
+          "tokLen": 5,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        },
+        "end": {
+          "offset": 1606,
+          "col": 12,
+          "tokLen": 5,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_factorize_zp.hh"
+          }
+        }
+      },
+      "isImplicit": true,
+      "isReferenced": true,
+      "name": "~uless",
+      "mangledName": "__ZN6clpoly5ulessD1Ev",
+      "type": {
+        "qualType": "void () noexcept"
+      },
+      "inline": true,
+      "explicitlyDefaulted": "default"
+    }
+  ]
+}

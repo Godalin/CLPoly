@@ -1,0 +1,134 @@
+CLPoly.Impl.SparseHeapRootRank.package_of {st : CLPoly.Impl.SparseHeapStep.State} {i : UInt64} {w : Nat}
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value i)
+  (hw : CLPoly.Impl.SparseHeapRootRank.pcWeight st.point = Except.ok w) :
+  CLPoly.Impl.SparseHeapRootRank.package st =
+    Except.ok { state := st, index := i, iCell := hi, weight := w, pcCell := hw }
+'CLPoly.Impl.SparseHeapRootRank.package_of' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapRootRank.package_state {st : CLPoly.Impl.SparseHeapStep.State}
+  {p : CLPoly.Impl.SparseHeapRootRank.Ranked} (hp : CLPoly.Impl.SparseHeapRootRank.package st = Except.ok p) :
+  p.state = st
+'CLPoly.Impl.SparseHeapRootRank.package_state' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapRootRank.before_wf : WellFounded CLPoly.Impl.SparseHeapRootRank.Before
+'CLPoly.Impl.SparseHeapRootRank.before_wf' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapRootRank.drop_index {st out : CLPoly.Impl.SparseHeapStep.State} {i j : UInt64} {w v : Nat}
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value i) (hj : out.i = CLPoly.Impl.SparseDivState.Cell.value j)
+  (hw : CLPoly.Impl.SparseHeapRootRank.pcWeight st.point = Except.ok w)
+  (hv : CLPoly.Impl.SparseHeapRootRank.pcWeight out.point = Except.ok v) (hlt : j.toNat < i.toNat) :
+  CLPoly.Impl.SparseHeapRootRank.Drops st out
+'CLPoly.Impl.SparseHeapRootRank.drop_index' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapRootRank.drop_weight {st out : CLPoly.Impl.SparseHeapStep.State} {i : UInt64} {w v : Nat}
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value i) (hj : out.i = CLPoly.Impl.SparseDivState.Cell.value i)
+  (hw : CLPoly.Impl.SparseHeapRootRank.pcWeight st.point = Except.ok w)
+  (hv : CLPoly.Impl.SparseHeapRootRank.pcWeight out.point = Except.ok v) (hlt : v < w) :
+  CLPoly.Impl.SparseHeapRootRank.Drops st out
+'CLPoly.Impl.SparseHeapRootRank.drop_weight' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapRootRank.invalid_cell {st : CLPoly.Impl.SparseHeapStep.State}
+  {err : CLPoly.Impl.SparseHeapStep.AccessError} (hv : CLPoly.Impl.SparseHeapStep.value st.i = Except.error err) :
+  CLPoly.Impl.SparseHeapRootRank.package st = Except.error err
+'CLPoly.Impl.SparseHeapRootRank.invalid_cell' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapRootRank.pcWeight :
+  CLPoly.Impl.SparseHeapStep.PC → Except CLPoly.Impl.SparseHeapStep.AccessError Nat
+'CLPoly.Impl.SparseHeapRootRank.pcWeight' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapRootRank.package (st : CLPoly.Impl.SparseHeapStep.State) :
+  Except CLPoly.Impl.SparseHeapStep.AccessError CLPoly.Impl.SparseHeapRootRank.Ranked
+'CLPoly.Impl.SparseHeapRootRank.package' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapRootRank.measure (p : CLPoly.Impl.SparseHeapRootRank.Ranked) : Nat × Nat
+'CLPoly.Impl.SparseHeapRootRank.measure' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapRootRank.Before (a b : CLPoly.Impl.SparseHeapRootRank.Ranked) : Prop
+'CLPoly.Impl.SparseHeapRootRank.Before' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapRootRank.Drops (before after : CLPoly.Impl.SparseHeapStep.State) : Prop
+'CLPoly.Impl.SparseHeapRootRank.Drops' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapRootValid.final_index {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) {out : CLPoly.Impl.SparseHeapStep.State}
+  (hf : CLPoly.Impl.SparseHeapRootValid.Final e out) :
+  out.i = CLPoly.Impl.SparseDivState.Cell.value 0 ∧ out.point = CLPoly.Impl.SparseHeapStep.PC.returned
+'CLPoly.Impl.SparseHeapRootValid.final_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.progress {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) {st : CLPoly.Impl.SparseHeapStep.State}
+  (hs : CLPoly.Impl.SparseHeapRootValid.Active e st) :
+  (∃ out,
+      CLPoly.Impl.SparseHeapStep.step st = CLPoly.Impl.SparseHeapStep.Outcome.next out ∧
+        CLPoly.Impl.SparseHeapRootValid.Active e out ∧ CLPoly.Impl.SparseHeapRootRank.Drops st out) ∨
+    ∃ out,
+      CLPoly.Impl.SparseHeapStep.step st = CLPoly.Impl.SparseHeapStep.Outcome.returned out ∧
+        CLPoly.Impl.SparseHeapRootValid.Final e out
+'CLPoly.Impl.SparseHeapRootValid.progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.next_valid {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) {st out : CLPoly.Impl.SparseHeapStep.State}
+  (hs : CLPoly.Impl.SparseHeapRootValid.Active e st)
+  (ht : CLPoly.Impl.SparseHeapStep.step st = CLPoly.Impl.SparseHeapStep.Outcome.next out) :
+  CLPoly.Impl.SparseHeapRootValid.Active e out ∧ CLPoly.Impl.SparseHeapRootRank.Drops st out
+'CLPoly.Impl.SparseHeapRootValid.next_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.returned_final {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) {st out : CLPoly.Impl.SparseHeapStep.State}
+  (hs : CLPoly.Impl.SparseHeapRootValid.Active e st)
+  (ht : CLPoly.Impl.SparseHeapStep.step st = CLPoly.Impl.SparseHeapStep.Outcome.returned out) :
+  CLPoly.Impl.SparseHeapRootValid.Final e out
+'CLPoly.Impl.SparseHeapRootValid.returned_final' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.not_invalid {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) {st bad : CLPoly.Impl.SparseHeapStep.State}
+  (hs : CLPoly.Impl.SparseHeapRootValid.Active e st) (err : CLPoly.Impl.SparseHeapStep.AccessError) :
+  CLPoly.Impl.SparseHeapStep.step st ≠ CLPoly.Impl.SparseHeapStep.Outcome.invalidModel bad err
+'CLPoly.Impl.SparseHeapRootValid.not_invalid' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.initialized {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial)
+  (he : initial.point = CLPoly.Impl.SparseHeapStep.PC.insertEnter) :
+  CLPoly.Impl.SparseHeapRootValid.Active e (CLPoly.Impl.SparseHeapRootInit.testState e)
+'CLPoly.Impl.SparseHeapRootValid.initialized' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.active_fields {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) {st : CLPoly.Impl.SparseHeapStep.State}
+  (hs : CLPoly.Impl.SparseHeapRootValid.Active e st) :
+  ∃ i w, st.i = CLPoly.Impl.SparseDivState.Cell.value i ∧ CLPoly.Impl.SparseHeapRootRank.pcWeight st.point = Except.ok w
+'CLPoly.Impl.SparseHeapRootValid.active_fields' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.actual_fields {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) {st : CLPoly.Impl.SparseHeapStep.State}
+  (hs : CLPoly.Impl.SparseHeapRootValid.Valid e st) :
+  ∃ i w, st.i = CLPoly.Impl.SparseDivState.Cell.value i ∧ CLPoly.Impl.SparseHeapRootRank.pcWeight st.point = Except.ok w
+'CLPoly.Impl.SparseHeapRootValid.actual_fields' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.packaged {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) {st : CLPoly.Impl.SparseHeapStep.State}
+  (hs : CLPoly.Impl.SparseHeapRootValid.Valid e st) : ∃ p, CLPoly.Impl.SparseHeapRootRank.package st = Except.ok p
+'CLPoly.Impl.SparseHeapRootValid.packaged' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.initialized_package {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial)
+  (he : initial.point = CLPoly.Impl.SparseHeapStep.PC.insertEnter) :
+  ∃ p,
+    CLPoly.Impl.SparseHeapRootRank.package (CLPoly.Impl.SparseHeapRootInit.testState e) = Except.ok p ∧
+      CLPoly.Impl.SparseHeapRootValid.Active e p.state
+'CLPoly.Impl.SparseHeapRootValid.initialized_package' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.actual_next_rank {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) {st out : CLPoly.Impl.SparseHeapStep.State}
+  {a b : CLPoly.Impl.SparseHeapRootRank.Ranked} (hs : CLPoly.Impl.SparseHeapRootValid.Active e st)
+  (ht : CLPoly.Impl.SparseHeapStep.step st = CLPoly.Impl.SparseHeapStep.Outcome.next out)
+  (ha : CLPoly.Impl.SparseHeapRootRank.package st = Except.ok a)
+  (hb : CLPoly.Impl.SparseHeapRootRank.package out = Except.ok b) : CLPoly.Impl.SparseHeapRootRank.Before b a
+'CLPoly.Impl.SparseHeapRootValid.actual_next_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.certified_wf {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) :
+  WellFounded (CLPoly.Impl.SparseHeapRootValid.CertifiedBefore e)
+'CLPoly.Impl.SparseHeapRootValid.certified_wf' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.active_not_terminal {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) {st : CLPoly.Impl.SparseHeapStep.State}
+  (hs : CLPoly.Impl.SparseHeapRootValid.Active e st) : st.point ≠ CLPoly.Impl.SparseHeapStep.PC.returned
+'CLPoly.Impl.SparseHeapRootValid.active_not_terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.final_valid {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) {out : CLPoly.Impl.SparseHeapStep.State}
+  (hf : CLPoly.Impl.SparseHeapRootValid.Final e out) : CLPoly.Impl.SparseHeapRootValid.Valid e out
+'CLPoly.Impl.SparseHeapRootValid.final_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.Final {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) (out : CLPoly.Impl.SparseHeapStep.State) : Prop
+'CLPoly.Impl.SparseHeapRootValid.Final' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.Valid {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) (st : CLPoly.Impl.SparseHeapStep.State) : Prop
+'CLPoly.Impl.SparseHeapRootValid.Valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.Certified {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) : Type
+'CLPoly.Impl.SparseHeapRootValid.Certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootValid.CertifiedBefore {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) (a b : CLPoly.Impl.SparseHeapRootValid.Certified e) : Prop
+'CLPoly.Impl.SparseHeapRootValid.CertifiedBefore' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootRank.Ranked : Type
+'CLPoly.Impl.SparseHeapRootRank.Ranked' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapRootValid.Active {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) : CLPoly.Impl.SparseHeapStep.State → Prop
+'CLPoly.Impl.SparseHeapRootValid.Active' depends on axioms: [propext, Classical.choice, Quot.sound]

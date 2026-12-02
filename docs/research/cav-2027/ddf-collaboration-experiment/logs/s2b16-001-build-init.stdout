@@ -1,0 +1,27 @@
+✖ [23/23] Building CLPoly.Impl.SparseHeapSlotInit (3.5s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapSlotInit.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapSlotInit.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapSlotInit.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapSlotInit.setup.json --json
+error: CLPoly/Impl/SparseHeapSlotInit.lean:39:80: unexpected identifier; expected '}'
+error: CLPoly/Impl/SparseHeapSlotInit.lean:61:53: unsolved goals
+initial st : SparseHeapStep.State
+e : Entry initial
+r : Cursor e st Phase.equal
+⊢ Except.ok
+      { memory := initial.memory, heap := initial.heap, heapSize := initial.heapSize + 1, newNode := initial.newNode,
+        point := PC.slotTest, i := Cell.value initial.heapSize, j := Cell.value ((initial.heapSize - 1) >>> 1),
+        s := initial.s, i1 := Cell.value r.index, frame := initial.frame } =
+    Except.ok
+      { memory := initial.memory, heap := initial.heap, heapSize := initial.heapSize + 1, newNode := initial.newNode,
+        point := PC.slotTest, i := Cell.value initial.heapSize, j := initial.j, s := initial.s,
+        i1 := Cell.value r.index, frame := initial.frame }
+error: CLPoly/Impl/SparseHeapSlotInit.lean:89:94: Application type mismatch: The argument
+  rfl
+has type
+  ?m.149 = ?m.149
+but is expected to have type
+  ((testState r).heapSize, (testState r).i, (testState r).j, (testState r).i1) =
+    (st.heapSize + 1, Cell.value st.heapSize, Cell.value ((st.heapSize - 1) >>> 1), st.i1)
+in the application
+  ⟨rfl, rfl⟩
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapSlotInit

@@ -1,0 +1,207 @@
+[
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotInit.growth_bound",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean",
+    "line": 12
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotInit.increment_nat",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean",
+    "line": 17
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotInit.strict_key",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean",
+    "line": 23
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotInit.dispatch_transition",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean",
+    "line": 45
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotInit.initI_transition",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean",
+    "line": 53
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotInit.increment_transition",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean",
+    "line": 58
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotInit.initJ_transition",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean",
+    "line": 63
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotInit.four_steps",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean",
+    "line": 68
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotInit.parent_nat",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean",
+    "line": 75
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotInit.all_memory_frame",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean",
+    "line": 79
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotInit.local_timing",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean",
+    "line": 84
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotFirst.first_domain",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean",
+    "line": 11
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotFirst.first_order",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean",
+    "line": 23
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotFirst.first_inventory",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean",
+    "line": 25
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotFirst.first_nodup",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean",
+    "line": 32
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotFirst.first_parent_path",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean",
+    "line": 44
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotFirst.first_parent_empty",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean",
+    "line": 54
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotFirst.first_parent_cons",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean",
+    "line": 59
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotFirst.first_guard_zero",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean",
+    "line": 67
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotFirst.first_guard_move",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean",
+    "line": 72
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotFirst.four_steps_initialized",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean",
+    "line": 118
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotFirst.first_frame",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean",
+    "line": 126
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotFirst.first_domain_view",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean",
+    "line": 133
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotFirst.first_new_node",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean",
+    "line": 138
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotZeroExample.distinct",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotZeroExample.lean",
+    "line": 22
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotZeroExample.chain",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotZeroExample.lean",
+    "line": 66
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotZeroExample.growth",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotZeroExample.lean",
+    "line": 152
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotZeroExample.stop_guard",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotZeroExample.lean",
+    "line": 155
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotZeroExample.unequal",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotZeroExample.lean",
+    "line": 163
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotZeroExample.zero_move",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotZeroExample.lean",
+    "line": 169
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotZeroExample.lawful",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotZeroExample.lean",
+    "line": 171
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotZeroExample.initialized",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotZeroExample.lean",
+    "line": 180
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotMoveExample.distinct",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotMoveExample.lean",
+    "line": 22
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotMoveExample.chain",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotMoveExample.lean",
+    "line": 66
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotMoveExample.growth",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotMoveExample.lean",
+    "line": 152
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotMoveExample.positive_guard",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotMoveExample.lean",
+    "line": 155
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotMoveExample.stop_guard",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotMoveExample.lean",
+    "line": 164
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotMoveExample.unequal",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotMoveExample.lean",
+    "line": 172
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotMoveExample.needs_move",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotMoveExample.lean",
+    "line": 178
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotMoveExample.lawful",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotMoveExample.lean",
+    "line": 181
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapSlotMoveExample.initialized",
+    "file": "proof/lean/CLPoly/Impl/SparseHeapSlotMoveExample.lean",
+    "line": 190
+  }
+]

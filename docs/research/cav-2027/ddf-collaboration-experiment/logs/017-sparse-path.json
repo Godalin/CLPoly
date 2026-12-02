@@ -1,0 +1,13 @@
+{
+  "label": "017-sparse-path",
+  "start_utc": "2026-12-01T14:50:54.664762+00:00",
+  "end_utc": "2026-12-01T14:50:54.693076+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path; parts=[(\"clpoly/upolynomial.hh\",1,100),(\"clpoly/basic.hh\",330,455),(\"clpoly/basic.hh\",817,862),(\"clpoly/number.hh\",160,355),(\"proof/lean/CLPoly/Generated/StrictDDF.lean\",1,47),(\"proof/lean/CLPoly/Refinement/ZpArith.lean\",1,140)]; [(print(\"FILE\",f),*[print(str(i)+\":\"+s) for i,s in enumerate(Path(f).read_text().splitlines(),1) if a<=i<=b]) for f,a,b in parts]"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.028178082999999996
+}

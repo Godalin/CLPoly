@@ -1,0 +1,13 @@
+{
+  "label": "029-external-deps",
+  "start_utc": "2026-12-01T14:51:48.274286+00:00",
+  "end_utc": "2026-12-01T14:51:49.950617+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "-c",
+    "import pathlib,shutil,subprocess; paths=[\"/opt/homebrew/include/boost/container_hash/hash.hpp\",\"/opt/homebrew/opt/boost/include/boost/version.hpp\",\"/opt/homebrew/opt/gmp/include/gmp.h\",\"/Users/godalin/.nix-profile/include/boost/version.hpp\",\"/Users/godalin/.nix-profile/include/gmp.h\",\"/nix/store/6ykbczwj77apyp4ja4c4ny6a0231rwhm-boost-1.87.0-dev/include\",\"/nix/store/1mi9ngqny23syw2kkrbcp7l9k0ywk951-gmp-with-cxx-6.3.0-dev/include\"]; [print(x,pathlib.Path(x).exists(),str(pathlib.Path(x).resolve())) for x in paths]; [(print(a,subprocess.run(a,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True).stdout)) for a in [[\"pkg-config\",\"--modversion\",\"gmp\"],[\"pkg-config\",\"--cflags\",\"gmp\"],[\"lean\",\"--version\"],[\"lake\",\"--version\"]] if shutil.which(a[0])]"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 1.676088209
+}

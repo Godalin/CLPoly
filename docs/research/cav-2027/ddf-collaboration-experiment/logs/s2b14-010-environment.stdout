@@ -1,0 +1,46 @@
+{
+  "utc": "2026-12-02T09:20:22.480264+00:00",
+  "python": "3.9.6 (default, Jan  9 2026, 11:03:41) \n[Clang 17.0.0 (clang-1700.6.4.2)]",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "agent_visible": "Codex; generic developer description based on GPT-6; not precise model identity",
+  "model_user_report": "5.6 manually selected by user; not independently verified",
+  "actual_model_id": "unknown",
+  "snapshot": "unknown",
+  "variant": "unknown",
+  "reasoning_setting": "unknown",
+  "permissions_visible": {
+    "sandbox_mode": "danger-full-access",
+    "approval_policy": "never",
+    "network": "enabled"
+  },
+  "configuration_change_this_stage": false,
+  "commands": [
+    {
+      "argv": [
+        "lake",
+        "--version"
+      ],
+      "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+      "exit": 0,
+      "stdout": "Lake version 5.0.0-src+98dc76e (Lean version 4.29.0)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "lake",
+        "env",
+        "lean",
+        "--version"
+      ],
+      "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+      "exit": 0,
+      "stdout": "Lean (version 4.29.0, arm64-apple-darwin24.6.0, commit 98dc76e3c0a9b856c9b98726b713fb04fab16740, Release)\n",
+      "stderr": ""
+    }
+  ],
+  "locked_files": {
+    "proof/lean/lean-toolchain": "85b71aa934e019c03eac6ec5ed97526956b4dff51b54c5d558fca8a5b34703e6",
+    "proof/lean/lake-manifest.json": "9fb1edc0505c1a499a754f94d7902f128caf1939f088d946602d71e40e58598f",
+    "proof/lean/lakefile.lean": "e4abe7591f5ac11dca9017302271615c520bc1d8900d12e2f75d14eeb74e591e"
+  }
+}

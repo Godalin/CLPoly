@@ -1,0 +1,15 @@
+import CLPoly.Impl.SparseHeapJointRound
+#check Int64.le_of_lt
+#check Int64.le_iff_toInt_le
+#check Int64.lt_iff_toInt_lt
+#check Int64.le_trans
+#check List.range_succ_eq_map
+#check List.range'_succ
+#check List.range_succ
+#check List.filter_map
+#check List.perm_append_comm
+#check CLPoly.Impl.SparseHeapNext.chain_writeNext
+#check CLPoly.Impl.SparseHeapNext.node_observation_other
+#check CLPoly.Impl.SparseHeapNext.readHeap_writeNext
+#check CLPoly.Impl.SparseHeapEmpty.pointerFacts_transport
+#check CLPoly.Impl.SparseHeapNext.afterWrite

@@ -1,0 +1,20 @@
+{
+  "label": "S2b1-001-debugger-probe",
+  "start_utc": "2026-12-02T04:51:14.340697+00:00",
+  "end_utc": "2026-12-02T04:51:31.330039+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "lldb",
+    "--batch",
+    "-o",
+    "breakpoint set --name main",
+    "-o",
+    "run",
+    "-o",
+    "frame info",
+    "--",
+    "docs/research/cav-2027/ddf-collaboration-experiment/S2a/abi-probe"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 16.989219291999998
+}

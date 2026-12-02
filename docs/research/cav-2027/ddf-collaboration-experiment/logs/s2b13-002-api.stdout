@@ -1,0 +1,39 @@
+List.mem_iff_append.{u_1} {α : Type u_1} {a : α} {l : List α} : a ∈ l ↔ ∃ s t, l = s ++ a :: t
+List.perm_append_comm.{u_1} {α : Type u_1} {l₁ l₂ : List α} : (l₁ ++ l₂).Perm (l₂ ++ l₁)
+List.Perm.append_left.{u_1} {α : Type u_1} {t₁ t₂ : List α} (l : List α) : t₁.Perm t₂ → (l ++ t₁).Perm (l ++ t₂)
+List.Perm.append_right.{u_1} {α : Type u_1} {l₁ l₂ : List α} (t₁ : List α) (p : l₁.Perm l₂) : (l₁ ++ t₁).Perm (l₂ ++ t₁)
+List.Perm.nodup_iff.{u_1} {α : Type u_1} {l₁ l₂ : List α} : l₁.Perm l₂ → (l₁.Nodup ↔ l₂.Nodup)
+List.nodup_append.{u_1} {α : Type u_1} {l₁ l₂ : List α} :
+  (l₁ ++ l₂).Nodup ↔ l₁.Nodup ∧ l₂.Nodup ∧ ∀ (a : α), a ∈ l₁ → ∀ (b : α), b ∈ l₂ → a ≠ b
+List.pairwise_append.{u_1} {α : Type u_1} {R : α → α → Prop} {l₁ l₂ : List α} :
+  List.Pairwise R (l₁ ++ l₂) ↔ List.Pairwise R l₁ ∧ List.Pairwise R l₂ ∧ ∀ (a : α), a ∈ l₁ → ∀ (b : α), b ∈ l₂ → R a b
+CLPoly.Impl.SparseHeapAt.read_target {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} (hd : CLPoly.Impl.SparseHeapEmpty.Distinct m)
+  (p : CLPoly.Impl.SparseHeapEmpty.PointerFacts m a) (i : UInt64) (v : CLPoly.Impl.SparseDivState.Address)
+  (hb : p.offset.toNat + i.toNat < p.count.toNat) :
+  CLPoly.Impl.SparseHeapStep.readHeap (CLPoly.Impl.SparseHeapAt.writeAt p i v) a i = Except.ok v
+CLPoly.Impl.SparseHeapAt.read_other {m : CLPoly.Impl.SparseDivState.HeapMemory} {a : CLPoly.Impl.SparseDivState.Address}
+  (hd : CLPoly.Impl.SparseHeapEmpty.Distinct m) (p : CLPoly.Impl.SparseHeapEmpty.PointerFacts m a) (i k : UInt64)
+  (v : CLPoly.Impl.SparseDivState.Address) (hne : k ≠ i) (hb : p.offset.toNat + i.toNat < p.count.toNat) :
+  CLPoly.Impl.SparseHeapStep.readHeap (CLPoly.Impl.SparseHeapAt.writeAt p i v) a k =
+    CLPoly.Impl.SparseHeapStep.readHeap m a k
+CLPoly.Impl.SparseHeapAt.node_preserved {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a b : CLPoly.Impl.SparseDivState.Address} (hd : CLPoly.Impl.SparseHeapEmpty.Distinct m)
+  (p : CLPoly.Impl.SparseHeapEmpty.PointerFacts m a) (i : UInt64) (v : CLPoly.Impl.SparseDivState.Address)
+  {idx pos : Nat} {obj : CLPoly.Impl.SparseDivState.NodeAllocation} {n : CLPoly.Impl.SparseDivState.Node}
+  (hr : CLPoly.Impl.SparseHeapStep.nodeObject m b = Except.ok (idx, obj, pos, n)) :
+  CLPoly.Impl.SparseHeapStep.nodeObject (CLPoly.Impl.SparseHeapAt.writeAt p i v) b = Except.ok (idx, obj, pos, n)
+CLPoly.Impl.SparseHeapAt.chain_preserved {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a head : CLPoly.Impl.SparseDivState.Address} {key : Int64} {members : List CLPoly.Impl.SparseDivState.Address}
+  (hd : CLPoly.Impl.SparseHeapEmpty.Distinct m) (p : CLPoly.Impl.SparseHeapEmpty.PointerFacts m a) (i : UInt64)
+  (v : CLPoly.Impl.SparseDivState.Address) (hc : CLPoly.Impl.SparseHeapRelations.Chain m key head members) :
+  CLPoly.Impl.SparseHeapRelations.Chain (CLPoly.Impl.SparseHeapAt.writeAt p i v) key head members
+CLPoly.Impl.SparseHeapNext.chain_writeNext {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a head : CLPoly.Impl.SparseDivState.Address} {key : Int64} {members : List CLPoly.Impl.SparseDivState.Address}
+  (hd : CLPoly.Impl.SparseHeapEmpty.Distinct m) (p : CLPoly.Impl.SparseHeapEmpty.NodeFacts m a)
+  (next : CLPoly.Impl.SparseDivState.Address) (fresh : ¬a ∈ members)
+  (h : CLPoly.Impl.SparseHeapRelations.Chain m key head members) :
+  CLPoly.Impl.SparseHeapRelations.Chain (CLPoly.Impl.SparseHeapNext.writeNext p next) key head members
+CLPoly.Impl.SparseHeapOwnerRelocate.index_unique {owners : List (Nat × CLPoly.Impl.SparseHeapRelations.Bucket)}
+  (hn : (List.map Prod.fst owners).Nodup) {a b : Nat × CLPoly.Impl.SparseHeapRelations.Bucket} (ha : a ∈ owners)
+  (hb : b ∈ owners) (he : a.fst = b.fst) : a = b

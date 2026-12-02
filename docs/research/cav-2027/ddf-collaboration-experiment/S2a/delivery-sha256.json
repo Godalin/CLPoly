@@ -1,0 +1,550 @@
+[
+  {
+    "path": "docs/devlog/2026-12-02-ddf-experiment-s2a.md",
+    "sha256": "daa20c84aa1d3a0fd1f1a762efcf4c06c403514e5270c64d5c499c37a924b5aa"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/README.md",
+    "sha256": "b4e9536d5d3f208acb3a36d0c94e5e294d3595232e569ff1845de07486dd08aa"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/abi-probe",
+    "sha256": "1b9d4fa3486d3d0ec239ccccbbeab3682a00bbd87794efdde79a0c20c2f9dc7a"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/abi-probe.cc",
+    "sha256": "9d801576217601076d5ce549247e3beaeb070435ab2de0d807ce5ac7dcd22cfe"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/00.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/00.stdout.json",
+    "sha256": "71a6d181122c4264da5edd15530b11adcc120707f87b58a4a5ea7c99f5124627"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/01.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/01.stdout.json",
+    "sha256": "d0358f7c36ab82af824f79942e5acc7a544baaae35b31812d592efeba47e1201"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/02.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/02.stdout.json",
+    "sha256": "9933e1ff939d88318cfd5a1c4775a124c8dc1ddb6676282078e8bb4ef61c8d59"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/03.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/03.stdout.json",
+    "sha256": "1462dcb6278056b2171c64eef0010f029c20dad7c381bd282257ee187a2d2bdf"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/04.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/04.stdout.json",
+    "sha256": "a1f2201d72f5b3c4f7df2dbf1fd972e873db3ad8ff82d38374424094c97843f3"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/05.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/05.stdout.json",
+    "sha256": "c055306a297cf18fed7ae12c416baed6c99f07a9f73a70787472740c94230bbd"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/06.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/06.stdout.json",
+    "sha256": "1aa2c12385420428a43bc042a639377f7d06aa255f7289fd5311643f2ace2636"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/07.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/07.stdout.json",
+    "sha256": "80138c890c79a22e7fdae6e72cd38803fdcce7242868afcc839995b5cd376506"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/08.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/08.stdout.json",
+    "sha256": "cdac0d1a86574afa74661918921dfa1d953dbc545fa45f3ea587eaf21768acc8"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/09.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/09.stdout.json",
+    "sha256": "c0e81a863d8920529d16aadaad178da8035f157a829497a00176e9a4a2a456fa"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/10.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/10.stdout.json",
+    "sha256": "9c91f071c55aa440b6fe6eaaebaa8132d8c7956f529c082f31438eaa8f7d5c54"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/11.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/11.stdout.json",
+    "sha256": "4553a07efb1232faf9e125c3ab7ad09404da8f78f53917f4d66fad6356fe5f1e"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/12.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/12.stdout.json",
+    "sha256": "24bf6bc81335a55613cbabf0b867d3e20e6857765e5e3178c43dc461bea50283"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/13.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/13.stdout.json",
+    "sha256": "7d34dd644c5af2cffee473fc50669bb9ff7101d8a11cef420f0911fcd5d8cb23"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/14.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/14.stdout.json",
+    "sha256": "283cd635e997892b1f940fa6ad7a2da96c8e2325e75ff967c2a3f77a6cec2a15"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/candidate.json",
+    "sha256": "90753ed5b2972a8d43ce8ed6934c3626589ff9bf23b73ed3645dab3f49eb0f16"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/dependencies.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding/dependencies.stdout",
+    "sha256": "12c67fe91d3f2625488bd3e8ada1923c3ff0210326645f69e193c449cb9038f8"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-report.md",
+    "sha256": "ab42f7a3dcc768f9b7b5aa98a280eae16bf06178cb757f7ea60dc3bce3b03bea"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/00.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/00.stdout.json",
+    "sha256": "70289cc70eac641055d64d30cdb9ebcc4aae4e27bcd8e8ce66bd90517cc764c4"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/01.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/01.stdout.json",
+    "sha256": "0e0e4a8d8618a4a8dc1d8b1cd5d8320484154cd852fa2ea5b0634237c5d56005"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/02.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/02.stdout.json",
+    "sha256": "4934c06cf57ebc197ff1bef34c69d5b221baa476f60f4496b8c561c95780eef0"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/03.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/03.stdout.json",
+    "sha256": "c91f2e2210878b659b4c356b6a9c35d476f1cf222882f44e5fec7269cdb1c45f"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/04.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/04.stdout.json",
+    "sha256": "b0328985e7bc5747f5c186d679b26c8059de834111489dc833d9b5683028f5ad"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/05.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/05.stdout.json",
+    "sha256": "2d55b17d9d90b4009c4d56a208e56916bc65a33e4c7a7874890200cf83d71229"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/06.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/06.stdout.json",
+    "sha256": "295efea9cc7cde5fed8386e8116526d3547a15650bf8a0e076d39aa1d977b9a2"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/07.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/07.stdout.json",
+    "sha256": "6d39beaccebdf4691b29b9e9c4240478fc4a5ceb59b69c64ad91d0ae338d4deb"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/08.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/08.stdout.json",
+    "sha256": "74d1e7b875495458cf95e71f4f5b571a945ac72cad7473ac905fe022f7102870"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/09.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/09.stdout.json",
+    "sha256": "81d49c625140a7310ff27614f603253831198ee6e9caed739995bcdb3a397801"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/10.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/10.stdout.json",
+    "sha256": "cc439f5dbdda8aa4dff37c1f5e9069c53b3e74096554b4379726ff041ca65158"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/11.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/11.stdout.json",
+    "sha256": "d91a280ae45967a0db74ebeb21032c44c2004d043e2afe0afeeb5b3cc2839b9c"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/12.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/12.stdout.json",
+    "sha256": "370ca10678edc3f09ccdd5e03aeffb969b0c6d5d09ca3c4e2453e0e30cef32c5"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/13.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/13.stdout.json",
+    "sha256": "028fe04c111be360cf9db624605b07755d2d67814a141d3ce9fb52f8444d74c7"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/14.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/14.stdout.json",
+    "sha256": "b7258545e289b6c951c929ce33bbd33527b2be061c5ac4c259cb60e05c27f304"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/candidate.json",
+    "sha256": "d0b44602ce51136865ee24701bd981fbf98e37e11495a34e9a1c77f7b9641098"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/dependencies.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2/dependencies.stdout",
+    "sha256": "12c67fe91d3f2625488bd3e8ada1923c3ff0210326645f69e193c449cb9038f8"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/command-index.md",
+    "sha256": "c723538e42e6f1575a90815b838322925524ed5caea4383f04d57b4d97f4aa46"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/control-coverage.json",
+    "sha256": "4a9e4a2314b9e2aa560cfdfdae9f4a07dac2994812b8612e48cc373bf4695f73"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/control-points.md",
+    "sha256": "246287032752b032103010b6598c31d9b09fc5b1f79db917297e11d1d905d44e"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/dependency-inventory.json",
+    "sha256": "198029310c7e37b8a2f5e6d8fe1e95b57753d29905b84f8bde9a0aa20baee5cd"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/diff-index.json",
+    "sha256": "6b98965dba935780a7fd425e23559503981c0fade05b173f26057cb225d86f2e"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/nl-proof-v2.md",
+    "sha256": "3665b2c78d65f0767d2de3d423b92fac517f26b7698ca20c70d40385d66440b8"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/obligations-delta.md",
+    "sha256": "c800e8ca8cb5b638510a83afefdec74390867b40661cb8898bec7c05c70479fb"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/source-diff.patch",
+    "sha256": "7bb773c914cc9f4026e03d5cc67cbcdd969eae8e42d736c777a667fefa482bee"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/stability-probe.stderr",
+    "sha256": "4f521664e9d74b9ec10eb81067c646ca3a3dc38843718a11378808c867aa0d21"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/stability-probe.stdout.json",
+    "sha256": "27c8a3d2dde0e7e0665aa196fca99a90eaff7bc69fde6f7d421beb0565916223"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-001-capture.json",
+    "sha256": "ab0c595ae7cf02f17cfb880d0de8547da60be55a5b0944c4122ad55d37c5e365"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-001-capture.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-001-capture.stdout",
+    "sha256": "8569244ba464bdaf4e4048c050224b1c04805b912d03f822584867018164017b"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-002-state-build.json",
+    "sha256": "9712315cdfe96962731d476aea2fffcb291a7ad7ebdf32fe77216a6a1b64dac6"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-002-state-build.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-002-state-build.stdout",
+    "sha256": "9152354c79a95afcb95cf2102f615d679ecec864a5e533ea586dd3edf1e92f0c"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-003-binding-fresh.json",
+    "sha256": "742d98f087e8feffc2f07fef2496693ae3a9730699b75ee9f8ae593664e1a985"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-003-binding-fresh.stderr",
+    "sha256": "7a2a9fc93944a3f0eca7d064743361db83c204be3dc183083ff952a44e94a5c9"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-003-binding-fresh.stdout",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-004-binding-negative.json",
+    "sha256": "6e6471f78066cb3f1694ec532e97306e29370cf336ade1583f22b7c3f2097c4d"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-004-binding-negative.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-004-binding-negative.stdout",
+    "sha256": "b3a7876cac6a0198bef7ef29009f063dbc9da332faf6ed35aca65975f93eae81"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-005-diagnose-stability.json",
+    "sha256": "de8dd1b2ced7175bb0c74d48bc4ea6d15367d984ceadac33671d69f8274cef58"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-005-diagnose-stability.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-005-diagnose-stability.stdout",
+    "sha256": "59bf3a997d407313e0177090a804ad56b0a9df978aeaad62a97f0976486a0e89"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-006-capture-v2.json",
+    "sha256": "9aaa19ac896f86e374db4ec070ae80dfaa4a6484d8b187439c3b48c8fe809444"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-006-capture-v2.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-006-capture-v2.stdout",
+    "sha256": "4ce1dcc083b044aca6f77fff357638411b2beed9cbc257ebf23c8b472dc84cfe"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-007-abi-compile.json",
+    "sha256": "2245636c8fb5940e908cd3b5a67772db3a74c1f9ccdc79837053c4288839ce4f"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-007-abi-compile.stderr",
+    "sha256": "5ccefa7bb1c01ce0296fc504cd57a07cef8b5cdb67183dbab78aa3087b3b1b2d"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-007-abi-compile.stdout",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-008-abi-run.json",
+    "sha256": "30ed1409bd28b21b09d313ad5063a53b81e7254698473958676ffcbb12962d3b"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-008-abi-run.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-008-abi-run.stdout",
+    "sha256": "e68fcfa325a16fad3e701abb620e32082aacb2dacefd77995da1c4a1d1bcbc49"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-009-binding-v2-fresh.json",
+    "sha256": "3bbc5048f1e7e411ee2768527b80a415113a1b62347c16ca56652120830577a4"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-009-binding-v2-fresh.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-009-binding-v2-fresh.stdout",
+    "sha256": "3c5ae9f3f6371052d7aac7dca327ca837e34ae949e22c49c6920047004878e4c"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-010-binding-v2-negative.json",
+    "sha256": "39060471299a76ad15a16f9e44072ac3d56b5c8d011444d4fe651a5c29df7a9f"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-010-binding-v2-negative.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-010-binding-v2-negative.stdout",
+    "sha256": "b3a7876cac6a0198bef7ef29009f063dbc9da332faf6ed35aca65975f93eae81"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-011-state-final-build.json",
+    "sha256": "9dab92d2ad818139c40ca33182326b2f45db3f6487a8810304759e1c96345728"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-011-state-final-build.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-011-state-final-build.stdout",
+    "sha256": "87fb1d78e42ef544bf86d6eebe5766954cb0f58f51d47e16823ed7abb71ebe5f"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-012-seven-negative.json",
+    "sha256": "9a1fc399b64f90ba88c0292c9b0700b2dcfee0cb4a18225899cf81bd69c19b16"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-012-seven-negative.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-012-seven-negative.stdout",
+    "sha256": "41b8e20aec503da1274e70c75e5189e17aa79bc268c53d61880d402653512a75"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-013-pin-negative.json",
+    "sha256": "acb0ad464d00d3f818ef52fecebc5f7f2d0f1b255bcc6758876ed2ec21e8c00b"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-013-pin-negative.stderr",
+    "sha256": "c48003e1eaef0f2f30b21e927dae041ff4c509b7bbfde84ce728165e64862ea0"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-013-pin-negative.stdout",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-014-final-negative.json",
+    "sha256": "e827e1d4e31bde7399a347e9d069acc8bbf15428f83da8b3b40d57d74d9c8d68"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-014-final-negative.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-014-final-negative.stdout",
+    "sha256": "c364dd511dffa1c83f1cbe44bf760a2c0ef2c9430feb9a01cc876ab868a1aec3"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-015-final-fresh.json",
+    "sha256": "4a4195959c49566ba163125e91e4ffd0aa65cc2c275fea54d08479d399bee190"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-015-final-fresh.stderr",
+    "sha256": "b168ad080856343057b2f464502ff99a9a40caa70e1b56e96a4f9a5006dc2193"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-015-final-fresh.stdout",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-016-final-fresh.json",
+    "sha256": "56eaebf341d95d3922d45ad13c9c3b6f5fe7407ee4a75bcfac405a667dcd47de"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-016-final-fresh.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-016-final-fresh.stdout",
+    "sha256": "3c5ae9f3f6371052d7aac7dca327ca837e34ae949e22c49c6920047004878e4c"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-017-integrity.json",
+    "sha256": "c7549a7d2598dd73cfc6d704fcd01351f90f51b7eaddf671e3565de2a42f60ad"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-017-integrity.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-017-integrity.stdout",
+    "sha256": "384dd89e6e0b900d0037d8ebede63575a73dfb3e6e79266393bfebb76edb2be8"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-018-no-placeholder.json",
+    "sha256": "543e77e4271f086bf8fd12d2e01617c3fff0d420c83b94acc6bad0ab8748e464"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-018-no-placeholder.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/logs/S2a-018-no-placeholder.stdout",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "proof/cpp2lean_v2/tests/sparse_div_binding.py",
+    "sha256": "d1ed765a48be0a13f9d06ad07c463d8a693260e98e0b81e62f369ad274f8bd55"
+  },
+  {
+    "path": "proof/lean/CLPoly/Impl/SparseDivState.lean",
+    "sha256": "68bec1270807967dbaa7a3334dc9b94a798779583fcaac8cd04a6d20444c216f"
+  }
+]

@@ -1,0 +1,8 @@
+REJECTED unknown-kind : unknown construct
+REJECTED callee-change : AST body/type/callee/reference drift: clpoly::pair_vec_div
+REJECTED operator-change : AST body/type/callee/reference drift: clpoly::pair_vec_div
+REJECTED implicit-cast-change : AST body/type/callee/reference drift: clpoly::pair_vec_div
+REJECTED compression-body-change : AST body/type/callee/reference drift: clpoly::__pair_vec_div_compression
+REJECTED source-drift : source/header drift: /var/folders/3q/654xm_6x2m7f6qt50nghq1cr0000gn/T/vscode-agent-codex-sandbox-0do4m7/sparse-binding-negative-1d5q86qm/changed-basic.hh
+REJECTED cache-bytes : consumed cache bytes drift: clpoly::pair_vec_div
+PASS: all seven rejection cases

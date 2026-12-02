@@ -1,0 +1,32 @@
+✖ [4/4] Building CLPoly.Impl.SparseHeapAccessLemmas (3.6s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapAccessLemmas.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapAccessLemmas.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapAccessLemmas.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapAccessLemmas.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapAccessLemmas.setup.json --json
+error: CLPoly/Impl/SparseHeapAccessLemmas.lean:65:20: Application type mismatch: The argument
+  hj
+has type
+  i < (Array.map f ys).size
+but is expected to have type
+  i < ys.size
+in the application
+  ys[i]
+error: CLPoly/Impl/SparseHeapAccessLemmas.lean:69:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (Array.map f ys)[j]?
+in the target expression
+  ys[j]? = xs[j]?
+
+case neg
+α β : Type
+xs ys : Array α
+i : Nat
+x : α
+f : α → β
+h : putAt xs i x = Except.ok ys
+hx : ∀ (old : α), xs[i]? = some old → f x = f old
+j : Nat
+hj : j < (Array.map f ys).size
+hy : j < (Array.map f xs).size
+he : ¬j = i
+heq : ys[j]? = xs[j]?
+⊢ f ys[j] = f xs[j]
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapAccessLemmas

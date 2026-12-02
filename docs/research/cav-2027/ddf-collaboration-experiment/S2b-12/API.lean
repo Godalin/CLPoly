@@ -1,0 +1,11 @@
+import CLPoly.Impl.SparseHeapRootInit
+#check CLPoly.Impl.SparseHeapStep.parent_machine
+#check CLPoly.Impl.SparseHeapStep.parentNat_lt
+#check CLPoly.Impl.SparseHeapRelations.UpPath.step
+#check CLPoly.Impl.SparseHeapFixedMap.actual_slot
+#check CLPoly.Impl.SparseHeapFixedMap.actual_chain
+#check CLPoly.Impl.SparseHeapFixedMap.lookup_eq
+#check Int64.lt_iff_toInt_lt
+#check Int64.le_iff_toInt_le
+#check Int64.not_lt
+#check UInt64.toNat_inj

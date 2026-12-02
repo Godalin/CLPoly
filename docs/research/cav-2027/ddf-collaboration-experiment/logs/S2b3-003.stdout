@@ -1,0 +1,210 @@
+✖ [6/6] Building CLPoly.Impl.SparseHeapEmptyAccess (3.8s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapEmptyAccess.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEmptyAccess.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEmptyAccess.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEmptyAccess.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEmptyAccess.setup.json --json
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:94:15: Invalid dotted identifier notation: The expected type of `.ok` could not be determined
+
+Hint: Using one of these would be unambiguous:
+  [apply] `Except.ok`
+  [apply] `EST.Out.ok`
+  [apply] `EStateM.Result.ok`
+  [apply] `Lean.Meta.DefEqArgsFirstPassResult.ok`
+  [apply] `Lean.Meta.Grind.CheckCoverageResult.ok`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:94:29: Invalid dotted identifier notation: The expected type of `.error` could not be determined
+
+Hint: Using one of these would be unambiguous:
+  [apply] `Except.error`
+  [apply] `MessageType.error`
+  [apply] `EST.Out.error`
+  [apply] `EStateM.Result.error`
+  [apply] `Lean.Exception.error`
+  [apply] `Lean.MessageSeverity.error`
+  [apply] `Lean.Parser.error`
+  [apply] `Lean.TraceResult.error`
+  [apply] `Lean.Lsp.DiagnosticSeverity.error`
+  [apply] `Lean.Macro.Exception.error`
+  [apply] `Lean.Server.FileWorker.FileSetupResult.error`
+  [apply] `Std.Internal.Parsec.ParseResult.error`
+  [apply] `Lean.Meta.Tactic.TryThis.SuggestionStyle.error`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:94:58: Invalid dotted identifier notation: The expected type of `.error` could not be determined
+
+Hint: Using one of these would be unambiguous:
+  [apply] `Except.error`
+  [apply] `MessageType.error`
+  [apply] `EST.Out.error`
+  [apply] `EStateM.Result.error`
+  [apply] `Lean.Exception.error`
+  [apply] `Lean.MessageSeverity.error`
+  [apply] `Lean.Parser.error`
+  [apply] `Lean.TraceResult.error`
+  [apply] `Lean.Lsp.DiagnosticSeverity.error`
+  [apply] `Lean.Macro.Exception.error`
+  [apply] `Lean.Server.FileWorker.FileSetupResult.error`
+  [apply] `Std.Internal.Parsec.ParseResult.error`
+  [apply] `Lean.Meta.Tactic.TryThis.SuggestionStyle.error`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:97:85: This simp argument is unused:
+  except_map_ok
+
+Hint: Omit it from the simp argument list.
+  simp only [pointerObject, validate_of_distinct hd, p.address, splitAddress,
+  ̵  ̵ ̵ ̵p.noNodes,
+  ̲  ̲ ̲ ̲p.noVectors, hu, getAt_of_slot p.slot, p.alive, live, except_bind_ok, except_m̵a̵p_̵o̵k̵u̲r̲e̲,
+  ̲ e̵x̵c̵e̵p̵t̵_̵p̵u̵r̵e̵,̵  ̲ ̲Bool.false_or, Bool.false_eq_true, if_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:103:15: Invalid dotted identifier notation: The expected type of `.ok` could not be determined
+
+Hint: Using one of these would be unambiguous:
+  [apply] `Except.ok`
+  [apply] `EST.Out.ok`
+  [apply] `EStateM.Result.ok`
+  [apply] `Lean.Meta.DefEqArgsFirstPassResult.ok`
+  [apply] `Lean.Meta.Grind.CheckCoverageResult.ok`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:103:29: Invalid dotted identifier notation: The expected type of `.error` could not be determined
+
+Hint: Using one of these would be unambiguous:
+  [apply] `Except.error`
+  [apply] `MessageType.error`
+  [apply] `EST.Out.error`
+  [apply] `EStateM.Result.error`
+  [apply] `Lean.Exception.error`
+  [apply] `Lean.MessageSeverity.error`
+  [apply] `Lean.Parser.error`
+  [apply] `Lean.TraceResult.error`
+  [apply] `Lean.Lsp.DiagnosticSeverity.error`
+  [apply] `Lean.Macro.Exception.error`
+  [apply] `Lean.Server.FileWorker.FileSetupResult.error`
+  [apply] `Std.Internal.Parsec.ParseResult.error`
+  [apply] `Lean.Meta.Tactic.TryThis.SuggestionStyle.error`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:103:58: Invalid dotted identifier notation: The expected type of `.error` could not be determined
+
+Hint: Using one of these would be unambiguous:
+  [apply] `Except.error`
+  [apply] `MessageType.error`
+  [apply] `EST.Out.error`
+  [apply] `EStateM.Result.error`
+  [apply] `Lean.Exception.error`
+  [apply] `Lean.MessageSeverity.error`
+  [apply] `Lean.Parser.error`
+  [apply] `Lean.TraceResult.error`
+  [apply] `Lean.Lsp.DiagnosticSeverity.error`
+  [apply] `Lean.Macro.Exception.error`
+  [apply] `Lean.Server.FileWorker.FileSetupResult.error`
+  [apply] `Std.Internal.Parsec.ParseResult.error`
+  [apply] `Lean.Meta.Tactic.TryThis.SuggestionStyle.error`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:105:86: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : NodeFacts m a
+hu : uniqueIndex m.nodes NodeAllocation.objectId p.obj.objectId = Except.ok p.idx
+⊢ p.offset.toNat < p.obj.slots.size
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:106:35: This simp argument is unused:
+  p.writable
+
+Hint: Omit it from the simp argument list.
+  simp [physicalIndex, p.extent,̵ ̵p̵.̵w̵r̵i̵t̵a̵b̵l̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:109:46: This simp argument is unused:
+  except_map_ok
+
+Hint: Omit it from the simp argument list.
+  simp only [nodeObject, validate_of_distinct hd, p.address, splitAddress, p.noPointers,
+      p.noVectors, hu, getAt_of_slot p.slot, p.alive, live, p.countCell, value, hi,
+      getAt_of_slot p.nodeSlot, except_bind_ok, except_m̵a̵p_̵o̵k̵,̵ ̵e̵x̵c̵e̵p̵t̵_̵p̵ure, Bool.false_or, Bool.false_eq_true,
+  ̲  ̲ ̲ ̲if_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:154:88: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : PointerFacts m a
+new : Address
+hs : p.offset.toNat < p.obj.slots.size
+hi : p.idx < m.pointerArrays.size
+⊢ p.offset.toNat < p.obj.slots.size
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:155:35: This simp argument is unused:
+  p.writable
+
+Hint: Omit it from the simp argument list.
+  simp [physicalIndex, p.extent,̵ ̵p̵.̵w̵r̵i̵t̵a̵b̵l̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:157:69: This simp argument is unused:
+  except_map_ok
+
+Hint: Omit it from the simp argument list.
+  s̵i̵m̵p̵ ̵o̵n̵l̵y̵ ̵[̵w̵r̵i̵t̵e̵H̵e̵a̵p̵,̵ ̵p̵o̵i̵n̵t̵e̵r̵_̵r̵e̵s̵o̵l̵v̵e̵s̵ ̵h̵d̵ ̵p̵,̵ ̵p̵.̵c̵o̵u̵n̵t̵C̵e̵l̵l̵,̵ ̵v̵a̵l̵u̵e̵,̵ ̵h̵p̵o̵s̵,̵
+  ̵ ̵ ̵ ̵ ̵p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵h̵s̵,̵ ̵p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵h̵i̵,̵ ̵h̵e̵a̵p̵W̵r̵i̵t̵e̵,̵ ̵e̵x̵c̵e̵p̵t̵_̵b̵i̵n̵d̵_̵o̵k̵,̵ ̵e̵x̵c̵e̵p̵t̵_̵m̵a̵p̵_̵o̵k̵,̵ ̵e̵x̵c̵e̵p̵t̵_̵p̵u̵r̵e̵,̵ ̵B̵o̵o̵l̵.̵f̵a̵l̵s̵e̵_̵o̵r̵,̵ ̵B̵o̵o̵l̵.̵f̵a̵l̵s̵e̵_̵e̵q̵_̵t̵r̵u̵e̵,̵ ̵i̵f̵_̵f̵a̵l̵s̵e̵]̵s̲i̲m̲p̲ ̲o̲n̲l̲y̲ ̲[̲w̲r̲i̲t̲e̲H̲e̲a̲p̲,̲ ̲p̲o̲i̲n̲t̲e̲r̲_̲r̲e̲s̲o̲l̲v̲e̲s̲ ̲h̲d̲ ̲p̲,̲ ̲p̲.̲c̲o̲u̲n̲t̲C̲e̲l̲l̲,̲ ̲v̲a̲l̲u̲e̲,̲ ̲h̲p̲o̲s̲,̲ ̲p̲u̲t̲A̲t̲_̲o̲f̲_̲b̲o̲u̲n̲d̲ ̲h̲s̲,̲
+  ̲ ̲ ̲ ̲ ̲p̲u̲t̲A̲t̲_̲o̲f̲_̲b̲o̲u̲n̲d̲ ̲h̲i̲,̲ ̲h̲e̲a̲p̲W̲r̲i̲t̲e̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲b̲i̲n̲d̲_̲o̲k̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲p̲u̲r̲e̲,̲ ̲B̲o̲o̲l̲.̲f̲a̲l̲s̲e̲_̲o̲r̲,̲ ̲B̲o̲o̲l̲.̲f̲a̲l̲s̲e̲_̲e̲q̲_̲t̲r̲u̲e̲,̲
+  ̲ ̲ ̲ ̲ ̲i̲f̲_̲f̲a̲l̲s̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:157:97: This simp argument is unused:
+  Bool.false_or
+
+Hint: Omit it from the simp argument list.
+  s̵i̵m̵p̵ ̵o̵n̵l̵y̵ ̵[̵w̵r̵i̵t̵e̵H̵e̵a̵p̵,̵ ̵p̵o̵i̵n̵t̵e̵r̵_̵r̵e̵s̵o̵l̵v̵e̵s̵ ̵h̵d̵ ̵p̵,̵ ̵p̵.̵c̵o̵u̵n̵t̵C̵e̵l̵l̵,̵ ̵v̵a̵l̵u̵e̵,̵ ̵h̵p̵o̵s̵,̵
+  ̵ ̵ ̵ ̵ ̵p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵h̵s̵,̵ ̵p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵h̵i̵,̵ ̵h̵e̵a̵p̵W̵r̵i̵t̵e̵,̵ ̵e̵x̵c̵e̵p̵t̵_̵b̵i̵n̵d̵_̵o̵k̵,̵ ̵e̵x̵c̵e̵p̵t̵_̵m̵a̵p̵_̵o̵k̵,̵ ̵e̵x̵c̵e̵p̵t̵_̵p̵u̵r̵e̵,̵ ̵B̵o̵o̵l̵.̵f̵a̵l̵s̵e̵_̵o̵r̵,̵ ̵B̵o̵o̵l̵.̵f̵a̵l̵s̵e̵_̵e̵q̵_̵t̵r̵u̵e̵,̵ ̵i̵f̵_̵f̵a̵l̵s̵e̵]̵s̲i̲m̲p̲ ̲o̲n̲l̲y̲ ̲[̲w̲r̲i̲t̲e̲H̲e̲a̲p̲,̲ ̲p̲o̲i̲n̲t̲e̲r̲_̲r̲e̲s̲o̲l̲v̲e̲s̲ ̲h̲d̲ ̲p̲,̲ ̲p̲.̲c̲o̲u̲n̲t̲C̲e̲l̲l̲,̲ ̲v̲a̲l̲u̲e̲,̲ ̲h̲p̲o̲s̲,̲ ̲p̲u̲t̲A̲t̲_̲o̲f̲_̲b̲o̲u̲n̲d̲ ̲h̲s̲,̲
+  ̲ ̲ ̲ ̲ ̲p̲u̲t̲A̲t̲_̲o̲f̲_̲b̲o̲u̲n̲d̲ ̲h̲i̲,̲ ̲h̲e̲a̲p̲W̲r̲i̲t̲e̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲b̲i̲n̲d̲_̲o̲k̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲m̲a̲p̲_̲o̲k̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲p̲u̲r̲e̲,̲ ̲B̲o̲o̲l̲.̲f̲a̲l̲s̲e̲_̲e̲q̲_̲t̲r̲u̲e̲,̲
+  ̲ ̲ ̲ ̲ ̲i̲f̲_̲f̲a̲l̲s̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:157:112: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  s̵i̵m̵p̵ ̵o̵n̵l̵y̵ ̵[̵w̵r̵i̵t̵e̵H̵e̵a̵p̵,̵ ̵p̵o̵i̵n̵t̵e̵r̵_̵r̵e̵s̵o̵l̵v̵e̵s̵ ̵h̵d̵ ̵p̵,̵ ̵p̵.̵c̵o̵u̵n̵t̵C̵e̵l̵l̵,̵ ̵v̵a̵l̵u̵e̵,̵ ̵h̵p̵o̵s̵,̵
+  ̵ ̵ ̵ ̵ ̵p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵h̵s̵,̵ ̵p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵h̵i̵,̵ ̵h̵e̵a̵p̵W̵r̵i̵t̵e̵,̵ ̵e̵x̵c̵e̵p̵t̵_̵b̵i̵n̵d̵_̵o̵k̵,̵ ̵e̵x̵c̵e̵p̵t̵_̵m̵a̵p̵_̵o̵k̵,̵ ̵e̵x̵c̵e̵p̵t̵_̵p̵u̵r̵e̵,̵ ̵B̵o̵o̵l̵.̵f̵a̵l̵s̵e̵_̵o̵r̵,̵ ̵B̵o̵o̵l̵.̵f̵a̵l̵s̵e̵_̵e̵q̵_̵t̵r̵u̵e̵,̵ ̵i̵f̵_̵f̵a̵l̵s̵e̵]̵s̲i̲m̲p̲ ̲o̲n̲l̲y̲ ̲[̲w̲r̲i̲t̲e̲H̲e̲a̲p̲,̲ ̲p̲o̲i̲n̲t̲e̲r̲_̲r̲e̲s̲o̲l̲v̲e̲s̲ ̲h̲d̲ ̲p̲,̲ ̲p̲.̲c̲o̲u̲n̲t̲C̲e̲l̲l̲,̲ ̲v̲a̲l̲u̲e̲,̲ ̲h̲p̲o̲s̲,̲ ̲p̲u̲t̲A̲t̲_̲o̲f̲_̲b̲o̲u̲n̲d̲ ̲h̲s̲,̲
+  ̲ ̲ ̲ ̲ ̲p̲u̲t̲A̲t̲_̲o̲f̲_̲b̲o̲u̲n̲d̲ ̲h̲i̲,̲ ̲h̲e̲a̲p̲W̲r̲i̲t̲e̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲b̲i̲n̲d̲_̲o̲k̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲m̲a̲p̲_̲o̲k̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲p̲u̲r̲e̲,̲ ̲B̲o̲o̲l̲.̲f̲a̲l̲s̲e̲_̲o̲r̲,̲
+  ̲ ̲ ̲ ̲ ̲i̲f̲_̲f̲a̲l̲s̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:157:132: This simp argument is unused:
+  if_false
+
+Hint: Omit it from the simp argument list.
+  s̵i̵m̵p̵ ̵o̵n̵l̵y̵ ̵[̵w̵r̵i̵t̵e̵H̵e̵a̵p̵,̵ ̵p̵o̵i̵n̵t̵e̵r̵_̵r̵e̵s̵o̵l̵v̵e̵s̵ ̵h̵d̵ ̵p̵,̵ ̵p̵.̵c̵o̵u̵n̵t̵C̵e̵l̵l̵,̵ ̵v̵a̵l̵u̵e̵,̵ ̵h̵p̵o̵s̵,̵
+  ̵ ̵ ̵ ̵ ̵p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵h̵s̵,̵ ̵p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵h̵i̵,̵ ̵h̵e̵a̵p̵W̵r̵i̵t̵e̵,̵ ̵e̵x̵c̵e̵p̵t̵_̵b̵i̵n̵d̵_̵o̵k̵,̵ ̵e̵x̵c̵e̵p̵t̵_̵m̵a̵p̵_̵o̵k̵,̵ ̵e̵x̵c̵e̵p̵t̵_̵p̵u̵r̵e̵,̵ ̵B̵o̵o̵l̵.̵f̵a̵l̵s̵e̵_̵o̵r̵,̵ ̵B̵o̵o̵l̵.̵f̵a̵l̵s̵e̵_̵e̵q̵_̵t̵r̵u̵e̵,̵ ̵i̵f̵_̵f̵a̵l̵s̵e̵]̵s̲i̲m̲p̲ ̲o̲n̲l̲y̲ ̲[̲w̲r̲i̲t̲e̲H̲e̲a̲p̲,̲ ̲p̲o̲i̲n̲t̲e̲r̲_̲r̲e̲s̲o̲l̲v̲e̲s̲ ̲h̲d̲ ̲p̲,̲ ̲p̲.̲c̲o̲u̲n̲t̲C̲e̲l̲l̲,̲ ̲v̲a̲l̲u̲e̲,̲ ̲h̲p̲o̲s̲,̲ ̲p̲u̲t̲A̲t̲_̲o̲f̲_̲b̲o̲u̲n̲d̲ ̲h̲s̲,̲
+  ̲ ̲ ̲ ̲ ̲p̲u̲t̲A̲t̲_̲o̲f̲_̲b̲o̲u̲n̲d̲ ̲h̲i̲,̲ ̲h̲e̲a̲p̲W̲r̲i̲t̲e̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲b̲i̲n̲d̲_̲o̲k̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲m̲a̲p̲_̲o̲k̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲p̲u̲r̲e̲,̲ ̲B̲o̲o̲l̲.̲f̲a̲l̲s̲e̲_̲o̲r̲,̲
+  ̲ ̲ ̲ ̲ ̲B̲o̲o̲l̲.̲f̲a̲l̲s̲e̲_̲e̲q̲_̲t̲r̲u̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:159:55: unused variable `hd`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:196:107: This simp argument is unused:
+  except_map_ok
+
+Hint: Omit it from the simp argument list.
+  simp only [setNext, node_resolves hd p, putAt_of_bound hs, putAt_of_bound hi, nodeWrite,
+  ̲  ̲ ̲ ̲except_bind_ok, except_m̵a̵p_̵o̵k̵,̵ ̵e̵x̵c̵e̵p̵t̵_̵p̵ure, Bool.false_or, Bool.false_eq_true, if_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:196:135: This simp argument is unused:
+  Bool.false_or
+
+Hint: Omit it from the simp argument list.
+  simp only [setNext, node_resolves hd p, putAt_of_bound hs, putAt_of_bound hi, nodeWrite,
+  ̲  ̲ ̲ ̲except_bind_ok, except_map_ok, except_pure, Bool.false_o̵r̵,̵ ̵B̵o̵o̵l̵.̵f̵a̵l̵s̵e_̵e̵q_true, if_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:196:150: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  simp only [setNext, node_resolves hd p, putAt_of_bound hs, putAt_of_bound hi, nodeWrite,
+  ̲  ̲ ̲ ̲except_bind_ok, except_map_ok, except_pure, Bool.false_or, B̵o̵o̵l̵.̵f̵a̵l̵s̵e̵_̵e̵q̵_̵t̵r̵u̵e̵,̵ ̵if_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:196:170: This simp argument is unused:
+  if_false
+
+Hint: Omit it from the simp argument list.
+  simp only [setNext, node_resolves hd p, putAt_of_bound hs, putAt_of_bound hi, nodeWrite,
+  ̲  ̲ ̲ ̲except_bind_ok, except_map_ok, except_pure, Bool.false_or, Bool.false_eq_true,̵ ̵i̵f̵_̵f̵a̵l̵s̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapEmptyAccess

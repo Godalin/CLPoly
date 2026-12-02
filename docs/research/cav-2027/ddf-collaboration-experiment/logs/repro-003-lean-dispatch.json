@@ -1,0 +1,14 @@
+{
+  "label": "repro-003-lean-dispatch",
+  "start_utc": "2026-12-02T10:21:55.501186+00:00",
+  "end_utc": "2026-12-02T10:21:59.368131+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+  "argv": [
+    "lake",
+    "env",
+    "lean",
+    "../../docs/research/cav-2027/ddf-collaboration-experiment/reproduction/DispatchCheck.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 3.866816292
+}

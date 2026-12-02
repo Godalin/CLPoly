@@ -1,0 +1,188 @@
+✖ [25/25] Building CLPoly.Impl.SparseHeapRootRunExample (4.1s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapRootRunExample.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootRunExample.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootRunExample.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRunExample.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRunExample.setup.json --json
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:22:58: Tactic `decide` failed for proposition
+  (identities memory).eraseDups.length = (identities memory).length
+because its `Decidable` instance
+  instDecidableEqNat (identities memory).eraseDups.length (identities memory).length
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `instDecidableEqBool`, `instDecidableEqNat`, `Bool.decEq`, `Nat.decEq`, and `Nat.decLe`, reduction got stuck at the `Decidable` instance
+  match h : (identities memory).eraseDups.length.beq (identities memory).length with
+  | true => isTrue ⋯
+  | false => isFalse ⋯
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:32:16: Tactic `decide` failed for proposition
+  (memory.nodes.any fun o => o.objectId == pointers.objectId) = false
+because its `Decidable` instance
+  instDecidableEqBool (memory.nodes.any fun o => o.objectId == pointers.objectId) false
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `instDecidableEqBool`, `Bool.decEq`, and `Nat.decLe`, reduction got stuck at the `Decidable` instance
+  match memory.nodes.any fun o => o.objectId == pointers.objectId, false with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:33:18: Tactic `decide` failed for proposition
+  (memory.vectors.any fun o => o.objectId == pointers.objectId) = false
+because its `Decidable` instance
+  instDecidableEqBool (memory.vectors.any fun o => o.objectId == pointers.objectId) false
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `instDecidableEqBool`, `Bool.decEq`, and `Nat.decLe`, reduction got stuck at the `Decidable` instance
+  match memory.vectors.any fun o => o.objectId == pointers.objectId, false with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:48:19: Tactic `decide` failed for proposition
+  (memory.pointerArrays.any fun o => o.objectId == nodes.objectId) = false
+because its `Decidable` instance
+  instDecidableEqBool (memory.pointerArrays.any fun o => o.objectId == nodes.objectId) false
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `instDecidableEqBool`, `Bool.decEq`, and `Nat.decLe`, reduction got stuck at the `Decidable` instance
+  match memory.pointerArrays.any fun o => o.objectId == nodes.objectId, false with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:49:18: Tactic `decide` failed for proposition
+  (memory.vectors.any fun o => o.objectId == nodes.objectId) = false
+because its `Decidable` instance
+  instDecidableEqBool (memory.vectors.any fun o => o.objectId == nodes.objectId) false
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `instDecidableEqBool`, `Bool.decEq`, and `Nat.decLe`, reduction got stuck at the `Decidable` instance
+  match memory.vectors.any fun o => o.objectId == nodes.objectId, false with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:56:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨0, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:56:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨1, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:56:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨2, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:56:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨3, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:56:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨4, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:56:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨5, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:56:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨6, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:56:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨7, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:67:4: Type mismatch: After simplification, term
+  node_resolves distinct (nodeFacts ⟨↑i, Decidable.byContradiction fun a => chain._proof_1_1 i a⟩)
+ has type
+  nodeObject memory (addr ↑i) =
+    Except.ok
+      ((nodeFacts ⟨↑i, ⋯⟩).idx, (nodeFacts ⟨↑i, ⋯⟩).obj, (nodeFacts ⟨↑i, ⋯⟩).offset.toNat, (nodeFacts ⟨↑i, ⋯⟩).node)
+but is expected to have type
+  nodeObject memory (addr ↑i) = Except.ok (0, nodes, ↑i, node ↑i)
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:79:66: Expected type must not contain metavariables
+  heapFacts.offset.toNat + UInt64.toNat ?m.138 < heapFacts.count.toNat
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:79:66: Expected type must not contain metavariables
+  heapFacts.offset.toNat + UInt64.toNat ?m.138 < heapFacts.count.toNat
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:79:66: Expected type must not contain metavariables
+  heapFacts.offset.toNat + UInt64.toNat ?m.138 < heapFacts.count.toNat
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:79:66: Expected type must not contain metavariables
+  heapFacts.offset.toNat + UInt64.toNat ?m.138 < heapFacts.count.toNat
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:79:66: Expected type must not contain metavariables
+  heapFacts.offset.toNat + UInt64.toNat ?m.138 < heapFacts.count.toNat
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:79:66: Expected type must not contain metavariables
+  heapFacts.offset.toNat + UInt64.toNat ?m.138 < heapFacts.count.toNat
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:79:66: Expected type must not contain metavariables
+  heapFacts.offset.toNat + UInt64.toNat ?m.138 < heapFacts.count.toNat
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:38: Application type mismatch: The argument
+  chain ⟨?m.249, ?m.250⟩
+has type
+  Chain memory (degree ↑⟨?m.249, ?m.250⟩) (addr ↑⟨?m.249, ?m.250⟩) [addr ↑⟨?m.249, ?m.250⟩]
+but is expected to have type
+  Chain initial.memory (0, bucket 0).snd.key (0, bucket 0).snd.head (0, bucket 0).snd.members
+in the application
+  ⟨?m.247, chain ⟨?m.249, ?m.250⟩⟩
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:50: Expected type must not contain metavariables
+  ?m.249 < 7
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:38: Application type mismatch: The argument
+  chain ⟨?m.255, ?m.256⟩
+has type
+  Chain memory (degree ↑⟨?m.255, ?m.256⟩) (addr ↑⟨?m.255, ?m.256⟩) [addr ↑⟨?m.255, ?m.256⟩]
+but is expected to have type
+  Chain initial.memory (1, bucket 1).snd.key (1, bucket 1).snd.head (1, bucket 1).snd.members
+in the application
+  ⟨?m.253, chain ⟨?m.255, ?m.256⟩⟩
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:50: Expected type must not contain metavariables
+  ?m.255 < 7
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:38: Application type mismatch: The argument
+  chain ⟨?m.261, ?m.262⟩
+has type
+  Chain memory (degree ↑⟨?m.261, ?m.262⟩) (addr ↑⟨?m.261, ?m.262⟩) [addr ↑⟨?m.261, ?m.262⟩]
+but is expected to have type
+  Chain initial.memory (2, bucket 2).snd.key (2, bucket 2).snd.head (2, bucket 2).snd.members
+in the application
+  ⟨?m.259, chain ⟨?m.261, ?m.262⟩⟩
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:50: Expected type must not contain metavariables
+  ?m.261 < 7
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:38: Application type mismatch: The argument
+  chain ⟨?m.267, ?m.268⟩
+has type
+  Chain memory (degree ↑⟨?m.267, ?m.268⟩) (addr ↑⟨?m.267, ?m.268⟩) [addr ↑⟨?m.267, ?m.268⟩]
+but is expected to have type
+  Chain initial.memory (3, bucket 3).snd.key (3, bucket 3).snd.head (3, bucket 3).snd.members
+in the application
+  ⟨?m.265, chain ⟨?m.267, ?m.268⟩⟩
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:50: Expected type must not contain metavariables
+  ?m.267 < 7
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:38: Application type mismatch: The argument
+  chain ⟨?m.273, ?m.274⟩
+has type
+  Chain memory (degree ↑⟨?m.273, ?m.274⟩) (addr ↑⟨?m.273, ?m.274⟩) [addr ↑⟨?m.273, ?m.274⟩]
+but is expected to have type
+  Chain initial.memory (4, bucket 4).snd.key (4, bucket 4).snd.head (4, bucket 4).snd.members
+in the application
+  ⟨?m.271, chain ⟨?m.273, ?m.274⟩⟩
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:50: Expected type must not contain metavariables
+  ?m.273 < 7
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:38: Application type mismatch: The argument
+  chain ⟨?m.279, ?m.280⟩
+has type
+  Chain memory (degree ↑⟨?m.279, ?m.280⟩) (addr ↑⟨?m.279, ?m.280⟩) [addr ↑⟨?m.279, ?m.280⟩]
+but is expected to have type
+  Chain initial.memory (5, bucket 5).snd.key (5, bucket 5).snd.head (5, bucket 5).snd.members
+in the application
+  ⟨?m.277, chain ⟨?m.279, ?m.280⟩⟩
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:50: Expected type must not contain metavariables
+  ?m.279 < 7
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:38: Application type mismatch: The argument
+  chain ⟨?m.285, ?m.286⟩
+has type
+  Chain memory (degree ↑⟨?m.285, ?m.286⟩) (addr ↑⟨?m.285, ?m.286⟩) [addr ↑⟨?m.285, ?m.286⟩]
+but is expected to have type
+  Chain initial.memory (6, bucket 6).snd.key (6, bucket 6).snd.head (6, bucket 6).snd.members
+in the application
+  ⟨?m.283, chain ⟨?m.285, ?m.286⟩⟩
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:50: Expected type must not contain metavariables
+  ?m.285 < 7
+warning: CLPoly/Impl/SparseHeapRootRunExample.lean:113:83: declaration uses `sorry`
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapRootRunExample

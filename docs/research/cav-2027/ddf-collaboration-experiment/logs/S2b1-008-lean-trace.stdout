@@ -1,0 +1,27 @@
+/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean:38:83: error: unexpected identifier; expected '}'
+/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean:16:41: error: Ambiguous term
+  State
+Possible interpretations:
+  CLPoly.Impl.SparseHeapStep.State : Type
+  
+  CLPoly.Impl.SparseDivState.State : Type
+/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean:54:19: error: Ambiguous term
+  State
+Possible interpretations:
+  CLPoly.Impl.SparseHeapStep.State : Type
+  
+  CLPoly.Impl.SparseDivState.State : Type
+/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean:62:11: error(lean.invalidField): Invalid field notation: Type of
+  no
+is not known; cannot resolve field `slots`
+
+Hint: Consider replacing the field projection with a call to one of the following:
+  • `NodeAllocation.slots`
+  • `PointerAllocation.slots`
+  • `VectorObject.slots`
+/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean:62:2: error: failed to construct 'ForIn' instance for collection
+  ?m.211
+and monad
+  Except String
+/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean:93:4: warning: declaration uses `sorry`
+/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean:82:4: warning: declaration uses `sorry`

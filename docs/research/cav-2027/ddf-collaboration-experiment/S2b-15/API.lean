@@ -1,0 +1,9 @@
+import CLPoly.Impl.SparseHeapParentSearchEntryRun
+#check List.nodup_append
+#check List.nodup_cons
+#check List.perm_append_comm
+#check CLPoly.Impl.SparseHeapParentSearchRun.run.eq_def
+#check CLPoly.Impl.SparseHeapParent.cursor_inventory
+#check CLPoly.Impl.SparseHeapEmpty.node_resolves
+#check CLPoly.Impl.SparseHeapParentSearchRank.before_wf
+#check WellFounded.induction

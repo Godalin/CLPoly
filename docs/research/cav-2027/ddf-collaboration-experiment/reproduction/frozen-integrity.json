@@ -1,0 +1,116 @@
+[
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/baseline-sha256.json",
+    "sha256": "969b9965341a2f54839429fed492445433634a01c37a56e9aaf98dbc88efd9ff",
+    "entries": 308,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S1-delivery-sha256.json",
+    "sha256": "d64396c8988c1f2a46da08c70b08f44a058f6c11880ca52e77757508f8fce10b",
+    "entries": 142,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/delivery-sha256.json",
+    "sha256": "5beefddb5f09e35b74e2951929825042d6f414daf2f81ae625ce67e614f2a699",
+    "entries": 137,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/delivery-sha256.json",
+    "sha256": "c32dc77b538d29a9fc3febb5132d920c3f5880a8863815900fe6bc338c1b7f55",
+    "entries": 92,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-2/delivery-sha256.json",
+    "sha256": "5232290c50b8fa03192c9fcbc1239eece08827c278012afc0de0eec1f0e02dce",
+    "entries": 56,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-3/delivery-sha256.json",
+    "sha256": "93e27fb317a43901c8a5a924791dbebfb2de7ddf04d1b00d4c07dbfd3fe7a5d0",
+    "entries": 71,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-4/delivery-sha256.json",
+    "sha256": "5d984c90b3402c8770d3e143e4f22377ebe9d359b95d46a62e48ab423ea03307",
+    "entries": 74,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-5/delivery-sha256.json",
+    "sha256": "97ddea74d0d07690d922acc5b6b1ac7effd96396dbe81173344ef4dd3e85a272",
+    "entries": 74,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-6/delivery-sha256.json",
+    "sha256": "d68e95a77e1052122d034412c016f4e31917cf691c8759c88c9a4b549f044e60",
+    "entries": 61,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-7/delivery-sha256.json",
+    "sha256": "4c8a7af7393d502597d1bebc96cfa03d2e86accab5a687ab9c18df682fd3273b",
+    "entries": 68,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-8/delivery-sha256.json",
+    "sha256": "ecadade1e7dbf00f08f8786a610197721e9cfeb4d850ef97493bd05b2fa247b7",
+    "entries": 49,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-9/delivery-sha256.json",
+    "sha256": "4284c888c3e69031ba95fb6f6bae2656c933f129484f57fe739a99a4df3e18ae",
+    "entries": 47,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-10/delivery-sha256.json",
+    "sha256": "4df213ba57c991d8f00869cad13c7779494d2f99afe47c5beefb20eda5a5f17d",
+    "entries": 70,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-11/delivery-sha256.json",
+    "sha256": "4631d532a45c783a7fda9df75c5b5056dddc3ee261f07c3d27b60ac82b170507",
+    "entries": 110,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-12/delivery-sha256.json",
+    "sha256": "29b5af70f939650ec78f81d61a41c513553100e443851d3168097700d6c9d106",
+    "entries": 58,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-13/delivery-sha256.json",
+    "sha256": "f756e03c5ffc1886aadd7f242dddb2e523a93ad42ff676aeec73b5f2a5f66152",
+    "entries": 67,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-14/delivery-sha256.json",
+    "sha256": "17a16a553e9eb95e1c5b2ac9a6557d326c69f8a89d10b9c94fe79e7ce97cadf9",
+    "entries": 59,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-15/delivery-sha256.json",
+    "sha256": "4f341fa609c34de8a6bcbab39103105b7e005053f440d5ebfa7c0c84ed5e9c05",
+    "entries": 81,
+    "mismatches": 0
+  },
+  {
+    "manifest": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-16/delivery-sha256.json",
+    "sha256": "d21f3d6e969854e27ad32d8cafee3d3f66f9f51f4f20310eb31d2948fb440774",
+    "entries": 73,
+    "mismatches": 0
+  }
+]

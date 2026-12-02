@@ -1,0 +1,590 @@
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapRootRun.lean b/proof/lean/CLPoly/Impl/SparseHeapRootRun.lean
+new file mode 100644
+index 00000000..46ae883c
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapRootRun.lean
+@@ -0,0 +1,55 @@
++/- S2b-11 executable root core. Ghost witnesses are proof-only. -/
++import CLPoly.Impl.SparseHeapRootValid
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapRootRun
++open SparseDivState SparseHeapStep SparseHeapRootInvariant SparseHeapRootRank SparseHeapRootValid
++variable {initial : SparseHeapStep.State} (e : Entry initial)
++
++/-- The actual package, not a ghost-selected successor. -/
++theorem next_active {p q : Ranked} (ha : Active e p.state) {out : SparseHeapStep.State}
++    (hs : step p.state = .next out) (hq : package out = .ok q) : Active e q.state := by
++  rw [package_state hq]
++  exact (next_valid e ha hs).1
++
++theorem no_package_error {p : Ranked} (ha : Active e p.state) {out : SparseHeapStep.State}
++    (hs : step p.state = .next out) {err : AccessError} (he : package out = .error err) : False := by
++  obtain ⟨q,hq⟩ := packaged e (Or.inl (next_valid e ha hs).1)
++  cases he.symm.trans hq
++
++/-- Only step and package supply runtime successor data. -/
++def run (p : Ranked) (ha : Active e p.state) : Outcome :=
++  match hs : step p.state with
++  | .next out => match hq : package out with
++    | .ok q => run q (next_active e ha hs hq)
++    | .error _ => False.elim (no_package_error e ha hs hq)
++  | .returned out => .returned out
++  | .invalidModel bad err => .invalidModel bad err
++termination_by (p.index.toNat, p.weight)
++decreasing_by
++  exact actual_next_rank e ha hs (package_of p.iCell p.pcCell) hq
++
++/-- Exact finite frozen-step execution. Terminal output is never stepped again. -/
++inductive Executes : SparseHeapStep.State → SparseHeapStep.State → Prop
++  | returned {st out} (hs : step st = .returned out) : Executes st out
++  | next {st mid out} (hs : step st = .next mid) (tail : Executes mid out) : Executes st out
++
++theorem run_correct (p : Ranked) (ha : Active e p.state) :
++    ∃ out, run e p ha = .returned out ∧ Final e out ∧ Executes p.state out := by
++  induction p using before_wf.induction with
++  | h p ih =>
++    rw [run]
++    split
++    · rename_i out hs
++      split
++      · rename_i q hq
++        obtain ⟨final,hr,hf,hx⟩ := ih q (actual_next_rank e ha hs (package_of p.iCell p.pcCell) hq)
++          (next_active e ha hs hq)
++        exact ⟨final,hr,hf,Executes.next hs (by simpa only [package_state hq] using hx)⟩
++      · rename_i err he
++        exact False.elim (no_package_error e ha hs he)
++    · rename_i out hs
++      exact ⟨out,rfl,returned_final e ha hs,Executes.returned hs⟩
++    · rename_i bad err hs
++      exact False.elim (not_invalid e ha err hs)
++
++end CLPoly.Impl.SparseHeapRootRun
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapRootEntryRun.lean b/proof/lean/CLPoly/Impl/SparseHeapRootEntryRun.lean
+new file mode 100644
+index 00000000..6bdd6fb7
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapRootEntryRun.lean
+@@ -0,0 +1,82 @@
++/- S2b-11 actual six-call prefix and executable root entry. -/
++import CLPoly.Impl.SparseHeapRootRun
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapRootEntryRun
++open SparseDivState SparseHeapStep SparseHeapRootInvariant SparseHeapRootRank SparseHeapRootValid
++open SparseHeapRootRun
++
++/-- One real call only on next. Other Outcomes are propagated unchanged. -/
++def advance : Outcome → Outcome
++  | .next st => step st
++  | other => other
++
++/-- Six fixed calls; this is not a budgeted loop runner. -/
++def sixCalls (st : SparseHeapStep.State) : Outcome :=
++  advance (advance (advance (advance (advance (advance (.next st))))))
++
++variable {initial : SparseHeapStep.State} (e : Entry initial)
++include e
++
++theorem prefix_actual (he : initial.point = .insertEnter) :
++    sixCalls initial = .next (SparseHeapRootInit.testState e) := by
++  obtain ⟨h1,h2,h3,h4,h5,h6⟩ := SparseHeapRootInit.six_steps e he
++  simp only [sixCalls, advance, h1,h2,h3,h4,h5,h6]
++
++theorem prefix_active (he : initial.point = .insertEnter) {st : SparseHeapStep.State}
++    (hs : sixCalls initial = .next st) : Active e st := by
++  have hst := Outcome.next.inj ((prefix_actual e he).symm.trans hs)
++  rw [← hst]
++  exact initialized e he
++
++theorem prefix_not_returned (he : initial.point = .insertEnter) {out : SparseHeapStep.State}
++    (hs : sixCalls initial = .returned out) : False := by
++  cases (prefix_actual e he).symm.trans hs
++
++theorem prefix_not_invalid (he : initial.point = .insertEnter) {bad : SparseHeapStep.State} {err : AccessError}
++    (hs : sixCalls initial = .invalidModel bad err) : False := by
++  cases (prefix_actual e he).symm.trans hs
++
++theorem prefix_package_active (he : initial.point = .insertEnter) {st : SparseHeapStep.State}
++    (hs : sixCalls initial = .next st) {p : Ranked} (hp : package st = .ok p) : Active e p.state := by
++  rw [package_state hp]
++  exact prefix_active e he hs
++
++theorem prefix_no_package_error (he : initial.point = .insertEnter) {st : SparseHeapStep.State}
++    (hs : sixCalls initial = .next st) {err : AccessError} (hp : package st = .error err) : False := by
++  obtain ⟨p,hp'⟩ := packaged e (Or.inl (prefix_active e he hs))
++  cases hp.symm.trans hp'
++
++/-- Ordinary executable entry. All State/Ranked data come from prefix/package. -/
++def root (he : initial.point = .insertEnter) : Outcome :=
++  match hs : sixCalls initial with
++  | .next st => match hp : package st with
++    | .ok p => run e p (prefix_package_active e he hs hp)
++    | .error _ => False.elim (prefix_no_package_error e he hs hp)
++  | .returned out => .returned out
++  | .invalidModel bad err => .invalidModel bad err
++
++theorem prefix_execution (he : initial.point = .insertEnter) {out : SparseHeapStep.State}
++    (hx : Executes (SparseHeapRootInit.testState e) out) : Executes initial out := by
++  obtain ⟨h1,h2,h3,h4,h5,h6⟩ := SparseHeapRootInit.six_steps e he
++  exact Executes.next h1 (Executes.next h2 (Executes.next h3 (Executes.next h4
++    (Executes.next h5 (Executes.next h6 hx)))))
++
++theorem root_correct (he : initial.point = .insertEnter) :
++    ∃ out, root e he = .returned out ∧ Final e out ∧ Executes initial out := by
++  unfold root
++  split
++  · rename_i st hs
++    split
++    · rename_i p hp
++      obtain ⟨out,hr,hf,hx⟩ := run_correct e p (prefix_package_active e he hs hp)
++      refine ⟨out,hr,hf,prefix_execution e he ?_⟩
++      have hst := Outcome.next.inj ((prefix_actual e he).symm.trans hs)
++      simpa only [package_state hp, ← hst] using hx
++    · rename_i err hp
++      exact False.elim (prefix_no_package_error e he hs hp)
++  · rename_i out hs
++    exact False.elim (prefix_not_returned e he hs)
++  · rename_i bad err hs
++    exact False.elim (prefix_not_invalid e he hs)
++
++end CLPoly.Impl.SparseHeapRootEntryRun
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean b/proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean
+new file mode 100644
+index 00000000..289c0694
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean
+@@ -0,0 +1,126 @@
++/- S2b-11 endpoint model specification tied to the original entry. -/
++import CLPoly.Impl.SparseHeapRootEntryRun
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapRootRunSpec
++open SparseDivState SparseHeapStep SparseHeapEmpty SparseHeapNext SparseHeapRelations
++open SparseHeapRootInvariant SparseHeapRootReturned SparseHeapRootFinish SparseHeapRootValid
++variable {initial st out : SparseHeapStep.State} {e : Entry initial}
++
++/-- Joint's exact table frame implies full ID projection preservation. -/
++theorem joint_tags (h : Joint e st .test) : SameTags initial.memory st.memory := by
++  refine ⟨?_,by rw [h.nodesSame],by rw [h.vectorsSame]⟩
++  apply Array.ext_getElem?
++  intro k
++  simp only [Array.getElem?_map]
++  by_cases hk : k = e.heap.idx
++  · subst k
++    have hs : st.memory.pointerArrays[e.heap.idx]? = some h.heap.obj := by
++      simpa only [h.sameHeapIndex] using h.heap.slot
++    rw [hs,e.heap.slot]
++    simp only [Option.map_some]
++    exact congrArg some h.sameAllocation
++  · rw [h.otherPointerObjects k hk]
++
++theorem original_node_at_endpoint (h : Joint e st .test) {a : Address} {idx pos : Nat}
++    {obj : NodeAllocation} {n : Node} (hr : nodeObject initial.memory a = .ok (idx,obj,pos,n)) :
++    nodeObject st.memory a = .ok (idx,obj,pos,n) := by
++  obtain ⟨p,hidx,hobj,hpos,hn⟩ := facts_of_resolution hr
++  have hh := node_resolves h.distinct (nodeFacts_transport (joint_tags h) h.nodesSame p)
++  simpa only [nodeFacts_transport,hidx,hobj,hpos,hn] using hh
++
++theorem final_old_node (hf : Final e out) {a : Address} (hne : a ≠ initial.newNode)
++    {idx pos : Nat} {obj : NodeAllocation} {n : Node}
++    (hr : nodeObject initial.memory a = .ok (idx,obj,pos,n)) :
++    ∃ ob, nodeObject out.memory a = .ok (idx,ob,pos,n) := by
++  obtain ⟨prior,h,hi,⟨rv⟩⟩ := hf
++  rw [rv.actual]
++  exact old_node_full h (by simpa only [h.newSame] using hne) (original_node_at_endpoint h hr)
++
++/-- Caller fields and unmodified tables are related to initial, not an arbitrary endpoint. -/
++theorem final_frame (hf : Final e out) :
++    out.heap = initial.heap ∧ out.newNode = initial.newNode ∧ out.frame = initial.frame ∧
++    out.s = initial.s ∧ out.i1 = initial.i1 ∧ out.memory.vectors = initial.memory.vectors ∧
++    out.memory.currentPrime = initial.memory.currentPrime ∧
++    identities out.memory = identities initial.memory ∧ out.heapSize.toNat = e.n+1 ∧
++    out.i = .value 0 ∧ out.point = .returned := by
++  obtain ⟨prior,h,hi,⟨rv⟩⟩ := hf
++  rw [rv.actual]
++  refine ⟨h.heapSame,h.newSame,h.frame,h.sSame,h.i1Same,h.vectorsSame,h.primeSame,?_,h.size,hi,rfl⟩
++  exact (returned_frame h).2.trans (sameTags_identities (joint_tags h))
++
++theorem final_new_node (hf : Final e out) :
++    ∃ p : NodeFacts out.memory initial.newNode,
++      p.node = {e.newNode.node with next := .value .null} := by
++  obtain ⟨prior,h,hi,⟨rv⟩⟩ := hf
++  have hmono : h.newNode.node.mono = e.newNode.node.mono := h.mono.trans e.mono.symm
++  have node_ext : ∀ a b : Node, a.mono = b.mono → a.quotientIndex = b.quotientIndex →
++      a.divisorIterator = b.divisorIterator → a.next = b.next → a = b := by
++    intro a b
++    cases a; cases b
++    intro h1 h2 h3 h4
++    cases h1; cases h2; cases h3; cases h4
++    rfl
++  have hn := node_ext h.newNode.node e.newNode.node hmono h.quotientSame h.iteratorSame h.nextUnchanged
++  refine ⟨{rv.node with address := h.newSame.symm.trans rv.node.address}, ?_⟩
++  simpa only [hn] using rv.onlyNext
++
++theorem final_ownership (hf : Final e out) :
++    ∃ o : Ownership out (SparseHeapFixedMap.fullShape (e.n+1)),
++      o.candidate = none ∧ OrderedOutside o [] ∧
++      Conserves o [] ((e.fixed.old.owners.flatMap fun ib => ib.2.members) ++ [initial.newNode]) := by
++  obtain ⟨prior,h,hi,⟨rv⟩⟩ := hf
++  exact ⟨rv.owners,rv.noCandidate,rv.order,rv.inventory⟩
++
++/-- Endpoint new lookup is exactly the initial allocation/slot/node. -/
++theorem endpoint_new_layout (h : Joint e st .test) :
++    h.newNode.idx = e.newNode.idx ∧ h.newNode.obj = e.newNode.obj ∧
++    h.newNode.offset = e.newNode.offset ∧ h.newNode.node = e.newNode.node := by
++  have ha := original_node_at_endpoint h (node_resolves e.distinct e.newNode)
++  have hb := node_resolves h.distinct h.newNode
++  have hb' := (congrArg (nodeObject st.memory) h.newSame).symm.trans hb
++  have hh := Except.ok.inj (hb'.symm.trans ha)
++  have hidx := congrArg (fun t : Nat × NodeAllocation × Nat × Node => t.1) hh
++  have hobj := congrArg (fun t : Nat × NodeAllocation × Nat × Node => t.2.1) hh
++  have hoff := congrArg (fun t : Nat × NodeAllocation × Nat × Node => t.2.2.1) hh
++  have hn := congrArg (fun t : Nat × NodeAllocation × Nat × Node => t.2.2.2) hh
++  exact ⟨hidx,hobj,UInt64.toNat_inj.mp hoff,hn⟩
++
++theorem final_nodes_exact (hf : Final e out) :
++    out.memory.nodes = (writeNext e.newNode .null).nodes := by
++  obtain ⟨prior,h,hi,⟨rv⟩⟩ := hf
++  obtain ⟨hi',ho,hoff,hn⟩ := endpoint_new_layout h
++  simp only [rv.actual,returnedState,writeNext,pendingNode,nodeFacts_transport,pendingState,
++    SparseHeapAt.writeAt,h.nodesSame,hi',ho,hoff,hn]
++
++theorem final_other_pointer_object (hf : Final e out) (k : Nat) (hk : k ≠ e.heap.idx) :
++    out.memory.pointerArrays[k]? = initial.memory.pointerArrays[k]? := by
++  obtain ⟨prior,h,hi,⟨rv⟩⟩ := hf
++  rw [rv.actual]
++  exact (other_pointer_object h k (by simpa only [h.sameHeapIndex] using hk)).trans
++    (h.otherPointerObjects k hk)
++
++theorem final_heap_layout (hf : Final e out) :
++    ∃ p : PointerFacts out.memory initial.heap,
++      p.idx = e.heap.idx ∧ p.offset = e.heap.offset ∧ p.count = e.heap.count ∧
++      p.obj.objectId = e.heap.obj.objectId ∧ p.obj.life = e.heap.obj.life ∧
++      p.obj.count = e.heap.obj.count := by
++  obtain ⟨prior,h,hi,⟨rv⟩⟩ := hf
++  rw [rv.actual]
++  let p := finalHeap h
++  refine ⟨{p with address := h.heapSame.symm.trans p.address},h.sameHeapIndex,h.sameOffset,
++    h.sameCount,h.sameAllocation,?_,?_⟩
++  · exact h.heap.alive.trans e.heap.alive.symm
++  · exact h.heap.countCell.trans ((congrArg Cell.value h.sameCount).trans e.heap.countCell.symm)
++
++/-- Same actual returned out, exact execution and original-entry model contract. -/
++theorem root_model_correct (he : initial.point = .insertEnter) :
++    ∃ out, SparseHeapRootEntryRun.root e he = .returned out ∧
++      SparseHeapRootRun.Executes initial out ∧ Final e out ∧
++      (∃ o : Ownership out (SparseHeapFixedMap.fullShape (e.n+1)), o.candidate = none ∧
++        OrderedOutside o [] ∧ Conserves o []
++        ((e.fixed.old.owners.flatMap fun ib => ib.2.members) ++ [initial.newNode])) ∧
++      (∃ p : NodeFacts out.memory initial.newNode,
++        p.node = {e.newNode.node with next := .value .null}) := by
++  obtain ⟨out,hr,hf,hx⟩ := SparseHeapRootEntryRun.root_correct e he
++  exact ⟨out,hr,hx,hf,final_ownership hf,final_new_node hf⟩
++end CLPoly.Impl.SparseHeapRootRunSpec
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapRootRunFrame.lean b/proof/lean/CLPoly/Impl/SparseHeapRootRunFrame.lean
+new file mode 100644
+index 00000000..e47a016b
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapRootRunFrame.lean
+@@ -0,0 +1,142 @@
++/- S2b-11 frame composed over actual finite execution, including unused heap slots. -/
++import CLPoly.Impl.SparseHeapRootRunSpec
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapRootRunFrame
++open SparseDivState SparseHeapStep SparseHeapEmpty SparseHeapAt SparseHeapNext
++open SparseHeapRootRank
++open SparseHeapRootInvariant SparseHeapJointRound SparseHeapRootValid SparseHeapRootRun
++open SparseHeapRootFinish SparseHeapRootReturned
++variable {initial st out : SparseHeapStep.State} {e : Entry initial}
++
++def observe (m : HeapMemory) (obj slot : Nat) : Option (Cell Address) :=
++  m.pointerArrays[obj]?.bind fun p => p.slots[slot]?
++
++theorem observe_write {m : HeapMemory} {a : Address} (p : PointerFacts m a)
++    (i : UInt64) (v : Address) (k : Nat) (hb : p.offset.toNat+i.toNat < p.count.toNat)
++    (hk : k ≠ p.offset.toNat+i.toNat) :
++    observe (writeAt p i v) p.idx k = observe m p.idx k := by
++  have ht := putAt_target (putAt_of_bound (Array.getElem?_eq_some_iff.mp p.slot).choose
++    ({p.obj with slots := replace p.obj.slots (p.offset.toNat+i.toNat) (.value v)}))
++  change (replace m.pointerArrays p.idx _)[p.idx]?.bind _ = _
++  rw [ht]
++  simp only [observe,p.slot,Option.bind_some]
++  exact putAt_other (putAt_of_bound (by simpa only [p.extent] using hb) _) hk
++
++/-- Physical slots outside the entry's active-plus-growth interval. -/
++def Outside (e : Entry initial) (k : Nat) : Prop :=
++  k < e.heap.offset.toNat ∨ e.heap.offset.toNat+(e.n+1) ≤ k
++
++theorem round_observe {prior : SparseHeapStep.State} (h : Joint e prior .test)
++    (i : UInt64) (hi : prior.i = .value i) (hp : 0 < i.toNat) (k : Nat) (hk : Outside e k) :
++    observe (SparseHeapRootRound.afterCopy (roundEntry h i hi hp)).memory e.heap.idx k =
++    observe prior.memory e.heap.idx k := by
++  let r := roundEntry h i hi hp
++  have hb : r.i.toNat ≤ e.n := by
++    change i.toNat ≤ e.n
++    have hl := h.locals
++    obtain ⟨ii,hii,hole,_⟩ := hl
++    have heq := Cell.value.inj (hii.symm.trans hi)
++    subst ii
++    have hh := progress_hole_bound h.progress
++    omega
++  have hs : r.heap.idx = e.heap.idx := h.sameHeapIndex
++  have ho : r.heap.offset = e.heap.offset := h.sameOffset
++  change observe (writeAt r.heap r.i r.source.head) e.heap.idx k = _
++  rw [← hs]
++  apply observe_write r.heap r.i r.source.head k r.destination
++  unfold Outside at hk
++  rw [ho]
++  omega
++
++theorem store_observe {prior : SparseHeapStep.State} (h : Joint e prior .test)
++    (k : Nat) (hk : Outside e k) :
++    observe (pendingState h).memory e.heap.idx k = observe prior.memory e.heap.idx k := by
++  change observe (writeAt h.heap 0 prior.newNode) e.heap.idx k = _
++  rw [← h.sameHeapIndex]
++  apply observe_write h.heap 0 prior.newNode k (by simpa using h.heap.writable)
++  unfold Outside at hk
++  rw [h.sameOffset]
++  simp only [UInt64.toNat_zero,Nat.add_zero]
++  omega
++
++theorem next_slot (ha : Active e st) (ht : step st = .next out) (k : Nat) (hk : Outside e k) :
++    observe out.memory e.heap.idx k = observe st.memory e.heap.idx k := by
++  cases ha with
++  | test hn =>
++    obtain ⟨h⟩ := hn
++    obtain ⟨i,hi,_,_⟩ := h.locals
++    by_cases hz : i = 0
++    · subst i
++      have heq := Outcome.next.inj ((zero_step h hi).symm.trans ht)
++      rw [← heq]; rfl
++    · have hp : 0 < i.toNat := by
++        have hne : i.toNat ≠ 0 := by intro he; exact hz (UInt64.toNat_inj.mp he)
++        omega
++      have heq := Outcome.next.inj ((SparseHeapRootRound.guard_step (roundEntry h i hi hp)).symm.trans ht)
++      rw [← heq]; rfl
++  | move h i hi hp =>
++    have heq := Outcome.next.inj ((SparseHeapRootRound.copy_step (roundEntry h i hi hp)).symm.trans ht)
++    rw [← heq]
++    exact round_observe h i hi hp k hk
++  | setI h i hi hp =>
++    have heq := Outcome.next.inj ((SparseHeapRootRound.setI_step (roundEntry h i hi hp)).symm.trans ht)
++    rw [← heq]; rfl
++  | setJ h i hi hp =>
++    have heq := Outcome.next.inj ((SparseHeapRootRound.setJ_step (roundEntry h i hi hp)).symm.trans ht)
++    rw [← heq]; rfl
++  | store h hi =>
++    have heq := Outcome.next.inj ((store_step h).symm.trans ht)
++    rw [← heq]
++    exact store_observe h k hk
++  | pending h hi => cases (next_step h).symm.trans ht
++
++theorem returned_slot (ha : Active e st) (ht : step st = .returned out) (k : Nat) :
++    observe out.memory e.heap.idx k = observe st.memory e.heap.idx k := by
++  rcases progress e ha with ⟨cur,hc,_,_⟩ | ⟨cur,hc,hf⟩
++  · cases hc.symm.trans ht
++  · cases ha with
++    | pending h hi =>
++      have heq := Outcome.returned.inj ((next_step h).symm.trans ht)
++      rw [← heq]; rfl
++    | test hn =>
++      obtain ⟨h⟩ := hn
++      obtain ⟨i,hi,_,_⟩ := h.locals
++      by_cases hz : i = 0
++      · subst i
++        cases (zero_step h hi).symm.trans ht
++      · have hp : 0 < i.toNat := by
++          have hne : i.toNat ≠ 0 := by intro he; exact hz (UInt64.toNat_inj.mp he)
++          omega
++        cases (SparseHeapRootRound.guard_step (roundEntry h i hi hp)).symm.trans ht
++    | move h i hi hp => cases (SparseHeapRootRound.copy_step (roundEntry h i hi hp)).symm.trans ht
++    | setI h i hi hp => cases (SparseHeapRootRound.setI_step (roundEntry h i hi hp)).symm.trans ht
++    | setJ h i hi hp => cases (SparseHeapRootRound.setJ_step (roundEntry h i hi hp)).symm.trans ht
++    | store h hi => cases (store_step h).symm.trans ht
++
++theorem execution_slot (hx : Executes st out) (ha : Active e st) (k : Nat) (hk : Outside e k) :
++    observe out.memory e.heap.idx k = observe st.memory e.heap.idx k := by
++  induction hx with
++  | returned ht => exact returned_slot ha ht k
++  | next ht tail ih => exact (ih (next_valid e ha ht).1).trans (next_slot ha ht k hk)
++
++theorem root_outside_slots (he : initial.point = .insertEnter) {out : SparseHeapStep.State}
++    (hr : SparseHeapRootEntryRun.root e he = .returned out) (k : Nat) (hk : Outside e k) :
++    observe out.memory e.heap.idx k = observe initial.memory e.heap.idx k := by
++  unfold SparseHeapRootEntryRun.root at hr
++  split at hr
++  · rename_i st hs
++    split at hr
++    · rename_i p hp
++      obtain ⟨final,hfinal,_,hx⟩ := run_correct e p (SparseHeapRootEntryRun.prefix_package_active e he hs hp)
++      have heq := Outcome.returned.inj (hfinal.symm.trans hr)
++      subst final
++      have hh := execution_slot hx (SparseHeapRootEntryRun.prefix_package_active e he hs hp) k hk
++      have hs' := Outcome.next.inj ((SparseHeapRootEntryRun.prefix_actual e he).symm.trans hs)
++      simpa only [package_state hp,← hs',SparseHeapRootInit.testState] using hh
++    · rename_i err hp
++      exact False.elim (SparseHeapRootEntryRun.prefix_no_package_error e he hs hp)
++  · rename_i bad hs
++    exact False.elim (SparseHeapRootEntryRun.prefix_not_returned e he hs)
++  · rename_i bad err hs
++    exact False.elim (SparseHeapRootEntryRun.prefix_not_invalid e he hs)
++end CLPoly.Impl.SparseHeapRootRunFrame
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapRootRunExample.lean b/proof/lean/CLPoly/Impl/SparseHeapRootRunExample.lean
+new file mode 100644
+index 00000000..d937b1f8
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapRootRunExample.lean
+@@ -0,0 +1,155 @@
++/- Lawful multi-round root example: offset1, old new.next uninitialized. -/
++import CLPoly.Impl.SparseHeapRootRunSpec
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapRootRunExample
++open SparseDivState SparseHeapStep SparseHeapEmpty SparseHeapRelations SparseHeapAt SparseHeapFixedMap
++
++def addr (i : Nat) : Address := .at ⟨2⟩ (UInt64.ofNat i)
++def degree : Nat → Int64
++  | 0 => 100 | 1 => 80 | 2 => 70 | 3 => 60 | 4 => 50 | 5 => 40 | 6 => 30 | _ => 200
++def node (i : Nat) : Node := ⟨.value (degree i),.value (UInt64.ofNat (1000+i)),
++  .value ⟨⟨20⟩,.null,0⟩,if i = 7 then .uninitialized else .value .null⟩
++def nodes : NodeAllocation := ⟨⟨2⟩,.value 8,.live,
++  #[.value (node 0),.value (node 1),.value (node 2),.value (node 3),
++    .value (node 4),.value (node 5),.value (node 6),.value (node 7)]⟩
++def pointers : PointerAllocation := ⟨⟨1⟩,.value 9,.live,
++  #[.uninitialized,.value (addr 0),.value (addr 1),.value (addr 2),.value (addr 3),
++    .value (addr 4),.value (addr 5),.value (addr 6),.uninitialized]⟩
++def memory : HeapMemory := ⟨#[],#[nodes],#[pointers],.value 0⟩
++def initial : SparseHeapStep.State :=
++  {memory := memory,heap := .at ⟨1⟩ 1,heapSize := 7,
++   newNode := addr 7,point := .insertEnter,frame := ⟨.outerGuard,1311768467463790320⟩}
++theorem distinct : Distinct memory := by
++  simp [Distinct,identities,memory,nodes,pointers,List.eraseDups_cons]
++
++def heapFacts : PointerFacts memory initial.heap where
++  idx := 0
++  obj := pointers
++  offset := 1
++  count := 9
++  address := rfl
++  slot := rfl
++  unique := by decide
++  noNodes := by simp [memory,nodes,pointers]
++  noVectors := by simp [memory]
++  alive := rfl
++  countCell := rfl
++  extent := rfl
++  writable := by decide
++
++def nodeFacts (i : Fin 8) : NodeFacts memory (addr i.val) where
++  idx := 0
++  obj := nodes
++  offset := UInt64.ofNat i.val
++  count := 8
++  node := node i.val
++  address := rfl
++  slot := rfl
++  unique := by decide
++  noPointers := by simp [memory,nodes,pointers]
++  noVectors := by simp [memory]
++  alive := rfl
++  countCell := rfl
++  extent := rfl
++  writable := by
++    rcases i with ⟨k,hk⟩
++    have hh : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 := by omega
++    rcases hh with h|h|h|h|h|h|h|h <;> subst k <;> dsimp only <;> decide
++  nodeSlot := by
++    rcases i with ⟨k,hk⟩
++    have hh : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 := by omega
++    rcases hh with h|h|h|h|h|h|h|h <;> subst k <;> rfl
++
++def bucket (i : Nat) : Bucket := ⟨addr i,degree i,[addr i]⟩
++def owners : List (Nat × Bucket) := [(0,bucket 0),(1,bucket 1),(2,bucket 2),(3,bucket 3),
++  (4,bucket 4),(5,bucket 5),(6,bucket 6)]
++theorem chain (i : Fin 7) : Chain memory (degree i.val) (addr i.val) [addr i.val] := by
++  rcases i with ⟨k,hk⟩
++  have hh : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 := by omega
++  rcases hh with h|h|h|h|h|h|h <;> subst k
++  · exact Chain.cons (addr 0) .null [] 0 0 nodes (node 0)
++      (node_resolves distinct (nodeFacts (0 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 1) .null [] 0 1 nodes (node 1)
++      (node_resolves distinct (nodeFacts (1 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 2) .null [] 0 2 nodes (node 2)
++      (node_resolves distinct (nodeFacts (2 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 3) .null [] 0 3 nodes (node 3)
++      (node_resolves distinct (nodeFacts (3 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 4) .null [] 0 4 nodes (node 4)
++      (node_resolves distinct (nodeFacts (4 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 5) .null [] 0 5 nodes (node 5)
++      (node_resolves distinct (nodeFacts (5 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 6) .null [] 0 6 nodes (node 6)
++      (node_resolves distinct (nodeFacts (6 : Fin 8))) rfl rfl Chain.nil (by simp)
++
++def ownership : Ownership initial (fullShape 7) where
++  owners := owners
++  domain := by decide
++  slot := by
++    intro ib hi
++    simp only [owners,List.mem_cons,List.not_mem_nil,or_false] at hi
++    rcases hi with h|h|h|h|h|h|h <;> subst ib
++    · exact ⟨0,rfl,read_value distinct heapFacts 0 (addr 0) (by decide) rfl⟩
++    · exact ⟨1,rfl,read_value distinct heapFacts 1 (addr 1) (by decide) rfl⟩
++    · exact ⟨2,rfl,read_value distinct heapFacts 2 (addr 2) (by decide) rfl⟩
++    · exact ⟨3,rfl,read_value distinct heapFacts 3 (addr 3) (by decide) rfl⟩
++    · exact ⟨4,rfl,read_value distinct heapFacts 4 (addr 4) (by decide) rfl⟩
++    · exact ⟨5,rfl,read_value distinct heapFacts 5 (addr 5) (by decide) rfl⟩
++    · exact ⟨6,rfl,read_value distinct heapFacts 6 (addr 6) (by decide) rfl⟩
++  chains := by
++    intro ib hi
++    simp only [owners,List.mem_cons,List.not_mem_nil,or_false] at hi
++    rcases hi with h|h|h|h|h|h|h <;> subst ib
++    · change BucketRep memory (bucket 0)
++      exact ⟨by simp [bucket],chain (0 : Fin 7)⟩
++    · change BucketRep memory (bucket 1)
++      exact ⟨by simp [bucket],chain (1 : Fin 7)⟩
++    · change BucketRep memory (bucket 2)
++      exact ⟨by simp [bucket],chain (2 : Fin 7)⟩
++    · change BucketRep memory (bucket 3)
++      exact ⟨by simp [bucket],chain (3 : Fin 7)⟩
++    · change BucketRep memory (bucket 4)
++      exact ⟨by simp [bucket],chain (4 : Fin 7)⟩
++    · change BucketRep memory (bucket 5)
++      exact ⟨by simp [bucket],chain (5 : Fin 7)⟩
++    · change BucketRep memory (bucket 6)
++      exact ⟨by simp [bucket],chain (6 : Fin 7)⟩
++  candidate := none
++  candidateRep := by intro b h; cases h
++  noDuplicate := by decide
++
++def fixed : FixedHeap initial 7 where
++  old := ownership
++  noCandidate := rfl
++  order := by
++    intro par child hp hc hpos he _
++    change par ∈ owners at hp
++    change child ∈ owners at hc
++    simp only [owners,List.mem_cons,List.not_mem_nil,or_false] at hp hc
++    rcases hp with h|h|h|h|h|h|h <;> subst par
++    all_goals rcases hc with h|h|h|h|h|h|h <;> subst child
++    all_goals first | exact (by decide) | contradiction | (exfalso; exact (by decide) hpos) | (exfalso; exact (by decide) he)
++
++def entry : SparseHeapRootInvariant.Entry initial where
++  n := 7
++  positive := by decide
++  size := rfl
++  fixed := fixed
++  distinct := distinct
++  heap := heapFacts
++  capacity := by decide
++  newNode := nodeFacts ⟨7,by decide⟩
++  key := 200
++  mono := rfl
++  bigger := by
++    have he := lookup_eq fixed (by decide : 0 < 7) (b := bucket 0) (by simp [fixed,ownership,owners])
++    rw [← he]
++    decide
++  fresh := by decide
++
++/-- Executes the real certified root entry, without a runtime budget. -/
++def result : Outcome := SparseHeapRootEntryRun.root entry rfl
++
++theorem lawful : Nonempty (SparseHeapRootInvariant.Entry initial) ∧
++    entry.newNode.node.next = .uninitialized ∧ initial.heap = .at ⟨1⟩ 1 := ⟨⟨entry⟩,rfl,rfl⟩
++end CLPoly.Impl.SparseHeapRootRunExample

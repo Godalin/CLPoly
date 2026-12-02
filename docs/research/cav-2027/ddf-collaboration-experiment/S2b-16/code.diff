@@ -1,0 +1,638 @@
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean b/proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean
+new file mode 100644
+index 00000000..599e0d40
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapSlotInit.lean
+@@ -0,0 +1,94 @@
++/- S2b-16 strict dispatch and four-step slot initialization only. -/
++import CLPoly.Impl.SparseHeapParentRound
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapSlotInit
++open SparseDivState SparseHeapStep SparseHeapParent SparseHeapRelations SparseHeapFixedMap SparseHeapEmpty
++variable {initial st : SparseHeapStep.State} {e : Entry initial}
++
++/-- Local growth layout, NOT a strengthening of the frozen Parent.Entry.
++    Native allocation/caller provenance remains open. -/
++def GrowthLayout (e : Entry initial) : Prop := e.heap.offset.toNat+e.n+1 ≤ e.heap.count.toNat
++
++theorem growth_bound (hg : GrowthLayout e) : e.n+1 < 2^64 := by
++  have hu := UInt64.toNat_lt e.heap.count
++  unfold GrowthLayout at hg
++  omega
++
++theorem increment_nat (hg : GrowthLayout e) : (initial.heapSize+1).toNat = e.n+1 := by
++  rw [UInt64.toNat_add]
++  change (initial.heapSize.toNat+1) % 2^64 = e.n+1
++  rw [e.size]
++  exact Nat.mod_eq_of_lt (growth_bound hg)
++
++theorem strict_key (r : Cursor e st .equal)
++    (hne : e.key ≠ (bucket e.fixed r.index.toNat r.bound).key) :
++    e.key < (bucket e.fixed r.index.toNat r.bound).key := by
++  have hle := Int64.le_iff_toInt_le.mp (r.stopped rfl)
++  have hni : e.key.toInt ≠ (bucket e.fixed r.index.toNat r.bound).key.toInt := by
++    intro he
++    exact hne (Int64.toInt_inj.mp he)
++  apply Int64.lt_iff_toInt_lt.mpr
++  omega
++
++def initIState (_r : Cursor e st .equal) : SparseHeapStep.State := {st with point := .slotInitI}
++def incrementState (_r : Cursor e st .equal) : SparseHeapStep.State :=
++  {st with point := .slotIncrement,i := .value st.heapSize}
++def initJState (_r : Cursor e st .equal) : SparseHeapStep.State :=
++  {st with point := .slotInitJ,i := .value st.heapSize,heapSize := st.heapSize+1}
++def testState (_r : Cursor e st .equal) : SparseHeapStep.State :=
++  {st with
++    point := .slotTest
++    i := .value st.heapSize
++    heapSize := st.heapSize+1
++    j := .value ((st.heapSize-1) >>> 1)}
++
++theorem dispatch_transition (r : Cursor e st .equal)
++    (hne : e.key ≠ (bucket e.fixed r.index.toNat r.bound).key) :
++    transition st = .ok (initIState r) := by
++  have hb : (e.key == (bucket e.fixed r.index.toNat r.bound).key) = false := by simpa using hne
++  simp only [transition,r.actual,cursorState,phasePC,validate_of_distinct e.distinct,
++    except_bind_ok,new_mono e,bucket_mono e r.index r.bound,value,hb,Bool.false_eq_true,
++    if_false,except_pure,SparseHeapStep.advance,initIState]
++
++theorem initI_transition (r : Cursor e st .equal) :
++    transition (initIState r) = .ok (incrementState r) := by
++  simp only [transition,initIState,r.actual,cursorState,validate_of_distinct e.distinct,
++    except_bind_ok,except_pure,incrementState]
++
++theorem increment_transition (r : Cursor e st .equal) :
++    transition (incrementState r) = .ok (initJState r) := by
++  simp only [transition,incrementState,r.actual,cursorState,validate_of_distinct e.distinct,
++    except_bind_ok,except_pure,initJState]
++
++theorem initJ_transition (r : Cursor e st .equal) :
++    transition (initJState r) = .ok (testState r) := by
++  simp only [transition,initJState,r.actual,cursorState,validate_of_distinct e.distinct,
++    except_bind_ok,value,except_pure,testState]
++
++theorem four_steps (r : Cursor e st .equal)
++    (hne : e.key ≠ (bucket e.fixed r.index.toNat r.bound).key) :
++    step st = .next (initIState r) ∧ step (initIState r) = .next (incrementState r) ∧
++    step (incrementState r) = .next (initJState r) ∧ step (initJState r) = .next (testState r) := by
++  simp only [step,dispatch_transition r hne,initI_transition r,increment_transition r,initJ_transition r]
++  exact ⟨rfl,rfl,rfl,rfl⟩
++
++theorem parent_nat (r : Cursor e st .equal) :
++    ((st.heapSize-1) >>> 1).toNat = parentNat e.n := by
++  simpa only [r.actual,cursorState] using SparseHeapParentInit.parent_nat e
++
++theorem all_memory_frame (r : Cursor e st .equal) :
++    (initIState r).memory = st.memory ∧ (incrementState r).memory = st.memory ∧
++    (initJState r).memory = st.memory ∧ (testState r).memory = st.memory ∧
++    st.memory = initial.memory := ⟨rfl,rfl,rfl,rfl,(cursor_frame r).1⟩
++
++theorem local_timing (r : Cursor e st .equal) :
++    ((initIState r).heapSize,(initIState r).i,(initIState r).j,(initIState r).i1) =
++      (st.heapSize,st.i,st.j,st.i1) ∧
++    ((incrementState r).heapSize,(incrementState r).i,(incrementState r).j,(incrementState r).i1) =
++      (st.heapSize,.value st.heapSize,st.j,st.i1) ∧
++    ((initJState r).heapSize,(initJState r).i,(initJState r).j,(initJState r).i1) =
++      (st.heapSize+1,.value st.heapSize,st.j,st.i1) ∧
++    ((testState r).heapSize,(testState r).i,(testState r).j,(testState r).i1) =
++      (st.heapSize+1,.value st.heapSize,.value ((st.heapSize-1) >>> 1),st.i1) := ⟨rfl,rfl,rfl,rfl⟩
++
++end CLPoly.Impl.SparseHeapSlotInit
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean b/proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean
+new file mode 100644
+index 00000000..52ae7fd1
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapSlotFirst.lean
+@@ -0,0 +1,146 @@
++/- S2b-16 first slotTest ledger and ancestry only; no slotTest execution. -/
++import CLPoly.Impl.SparseHeapSlotInit
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapSlotFirst
++open SparseDivState SparseHeapStep SparseHeapParent SparseHeapRelations SparseHeapFixedMap SparseHeapEmpty
++open SparseHeapSlotInit SparseHeapPath
++variable {initial st : SparseHeapStep.State} {e : Entry initial}
++
++def firstShape (n : Nat) : Shape := ⟨n+1,some n,none,none⟩
++
++theorem first_domain (n : Nat) : ownedIndices (firstShape n) = List.range n :=
++  SparseHeapRootInvariant.initial_domain n
++
++def firstOwners (r : Cursor e st .equal) : Ownership (testState r) (firstShape e.n) where
++  owners := e.fixed.old.owners
++  domain := (domain e.fixed).trans (first_domain e.n).symm
++  slot := by intro ib hi; simpa only [testState,r.actual,cursorState] using e.fixed.old.slot ib hi
++  chains := by intro ib hi; simpa only [testState,r.actual,cursorState] using e.fixed.old.chains ib hi
++  candidate := none
++  candidateRep := by intro b hb; cases hb
++  noDuplicate := by simpa only [e.fixed.noCandidate] using e.fixed.old.noDuplicate
++
++theorem first_order (r : Cursor e st .equal) : OrderedOutside (firstOwners r) [] := e.fixed.order
++
++theorem first_inventory (r : Cursor e st .equal) :
++    Conserves (firstOwners r) [(testState r).newNode]
++      ((e.fixed.old.owners.flatMap fun ib => ib.2.members) ++ [initial.newNode]) := by
++  simp only [Conserves,firstOwners,Option.toList_none,List.flatMap_nil,List.append_nil,
++    testState,r.actual,cursorState]
++  exact List.Perm.refl _
++
++theorem first_nodup (r : Cursor e st .equal) :
++    ((firstOwners r).owners.flatMap (fun ib => ib.2.members) ++ [(testState r).newNode]).Nodup := by
++  apply List.nodup_append.mpr
++  refine ⟨?_,by simp,?_⟩
++  · simpa only [firstOwners,Option.toList_none,List.flatMap_nil,List.append_nil] using
++      (firstOwners r).noDuplicate
++  · intro a ha b hb he
++    have hb' : b = (testState r).newNode := by simpa only [List.mem_singleton] using hb
++    apply e.fresh
++    simpa only [firstOwners,he,hb',testState,r.actual,cursorState] using ha
++
++/-- The path begins with the actual first parent. No virtual bucket lookup. -/
++theorem first_parent_path (r : Cursor e st .equal) :
++    UpPath (parentNat e.n) r.index.toNat (r.passed ++ [r.index.toNat]) := by
++  cases hp : r.passed with
++  | nil =>
++    have hh := adjacent (pre := []) (c := e.n) (d := r.index.toNat) (post := []) r.path (by simp [hp])
++    simpa only [hh.2.1,hp,List.nil_append] using hh.2.2
++  | cons b bs =>
++    have hh := adjacent (pre := []) (c := e.n) (d := b) (post := bs ++ [r.index.toNat]) r.path (by simp [hp])
++    simpa only [hh.2.1,hp,List.cons_append] using hh.2.2
++
++theorem first_parent_empty (r : Cursor e st .equal) (hp : r.passed = []) :
++    parentNat e.n = r.index.toNat := by
++  have hh := adjacent (pre := []) (c := e.n) (d := r.index.toNat) (post := []) r.path (by simp [hp])
++  exact hh.2.1
++
++theorem first_parent_cons (r : Cursor e st .equal) {b : Nat} {bs : List Nat}
++    (hp : r.passed = b :: bs) : parentNat e.n = b ∧ r.index.toNat < b ∧
++      ∃ hb : b < e.n, (bucket e.fixed b hb).key < e.key := by
++  have hh := adjacent (pre := []) (c := e.n) (d := b) (post := bs ++ [r.index.toNat]) r.path (by simp [hp])
++  have hd := descending hh.2.2
++  have hlt := (List.pairwise_cons.mp hd).1 r.index.toNat (by simp)
++  exact ⟨hh.2.1,hlt,r.crossed b (by simp [hp])⟩
++
++theorem first_guard_zero (r : Cursor e st .equal) (hp : r.passed = []) :
++    ((st.heapSize-1) >>> 1) = r.index := by
++  apply UInt64.toNat_inj.mp
++  rw [parent_nat r,first_parent_empty r hp]
++
++theorem first_guard_move (r : Cursor e st .equal) {b : Nat} {bs : List Nat}
++    (hp : r.passed = b :: bs) : ((st.heapSize-1) >>> 1) ≠ r.index := by
++  intro he
++  have hn := congrArg UInt64.toNat he
++  rw [parent_nat r,(first_parent_cons r hp).1] at hn
++  have := (first_parent_cons r hp).2.1
++  omega
++
++/-- Constructed only AFTER the real four-step initialization. -/
++structure First (r : Cursor e st .equal) (out : SparseHeapStep.State) where
++  actual : out = testState r
++  strict : e.key < (bucket e.fixed r.index.toNat r.bound).key
++  size : out.heapSize.toNat = e.n+1
++  i : out.i = .value st.heapSize
++  iNat : st.heapSize.toNat = e.n
++  j : out.j = .value ((st.heapSize-1) >>> 1)
++  jNat : ((st.heapSize-1) >>> 1).toNat = parentNat e.n
++  ancestor : out.i1 = .value r.index
++  path : UpPath (parentNat e.n) r.index.toNat (r.passed ++ [r.index.toNat])
++  owners : Ownership out (firstShape e.n)
++  oldOwners : owners.owners = e.fixed.old.owners
++  noCandidate : owners.candidate = none
++  order : OrderedOutside owners []
++  inventory : Conserves owners [out.newNode]
++    ((e.fixed.old.owners.flatMap fun ib => ib.2.members) ++ [initial.newNode])
++  noDuplicate : (owners.owners.flatMap (fun ib => ib.2.members) ++ [out.newNode]).Nodup
++
++/-- No store or new.next write has occurred; hole n has no bucket. -/
++def first (r : Cursor e st .equal) (hg : GrowthLayout e)
++    (hne : e.key ≠ (bucket e.fixed r.index.toNat r.bound).key) : First r (testState r) where
++  actual := rfl
++  strict := strict_key r hne
++  size := by simpa only [testState,r.actual,cursorState] using increment_nat hg
++  i := rfl
++  iNat := by simpa only [r.actual,cursorState] using e.size
++  j := rfl
++  jNat := parent_nat r
++  ancestor := by simp [testState,r.actual,cursorState]
++  path := first_parent_path r
++  owners := firstOwners r
++  oldOwners := rfl
++  noCandidate := rfl
++  order := first_order r
++  inventory := first_inventory r
++  noDuplicate := first_nodup r
++
++theorem four_steps_initialized (r : Cursor e st .equal) (hg : GrowthLayout e)
++    (hne : e.key ≠ (bucket e.fixed r.index.toNat r.bound).key) :
++    step st = .next (initIState r) ∧ step (initIState r) = .next (incrementState r) ∧
++    step (incrementState r) = .next (initJState r) ∧ step (initJState r) = .next (testState r) ∧
++    Nonempty (First r (testState r)) := by
++  obtain ⟨h1,h2,h3,h4⟩ := four_steps r hne
++  exact ⟨h1,h2,h3,h4,⟨first r hg hne⟩⟩
++
++theorem first_frame (r : Cursor e st .equal) {out : SparseHeapStep.State} (h : First r out) :
++    out.memory = initial.memory ∧ out.point = .slotTest ∧
++    (out.heap,out.newNode,out.s,out.frame,out.i1) =
++      (st.heap,st.newNode,st.s,st.frame,st.i1) := by
++  rw [h.actual]
++  exact ⟨by simpa only [testState] using (cursor_frame r).1,rfl,rfl⟩
++
++theorem first_domain_view (r : Cursor e st .equal) {out : SparseHeapStep.State} (h : First r out) :
++    h.owners.owners.map Prod.fst = List.range e.n := by
++  rw [h.oldOwners]
++  exact domain e.fixed
++
++theorem first_new_node (r : Cursor e st .equal) {out : SparseHeapStep.State} (h : First r out) :
++    ∃ p : NodeFacts out.memory out.newNode,
++      p.node = e.newNode.node ∧ p.node.next = e.newNode.node.next := by
++  have hm := (first_frame r h).1
++  have hn : out.newNode = initial.newNode := by simp [h.actual,testState,r.actual,cursorState]
++  rw [hm,hn]
++  exact ⟨e.newNode,rfl,rfl⟩
++
++end CLPoly.Impl.SparseHeapSlotFirst
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapSlotZeroExample.lean b/proof/lean/CLPoly/Impl/SparseHeapSlotZeroExample.lean
+new file mode 100644
+index 00000000..7f52565a
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapSlotZeroExample.lean
+@@ -0,0 +1,182 @@
++/- S2b-16 independent slot fixture: growth slot uninitialized, offset1, new.next uninitialized. -/
++import CLPoly.Impl.SparseHeapSlotFirst
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapSlotZeroExample
++open SparseDivState SparseHeapStep SparseHeapEmpty SparseHeapRelations SparseHeapAt SparseHeapFixedMap
++
++def addr (i : Nat) : Address := .at ⟨2⟩ (UInt64.ofNat i)
++def degree : Nat → Int64
++  | 0 => 100 | 1 => 80 | 2 => 70 | 3 => 60 | 4 => 50 | 5 => 40 | 6 => 30 | _ => 50
++def node (i : Nat) : Node := ⟨.value (degree i),.value (UInt64.ofNat (1000+i)),
++  .value ⟨⟨20⟩,.null,0⟩,if i = 7 then .uninitialized else .value .null⟩
++def nodes : NodeAllocation := ⟨⟨2⟩,.value 8,.live,
++  #[.value (node 0),.value (node 1),.value (node 2),.value (node 3),
++    .value (node 4),.value (node 5),.value (node 6),.value (node 7)]⟩
++def pointers : PointerAllocation := ⟨⟨1⟩,.value 9,.live,
++  #[.uninitialized,.value (addr 0),.value (addr 1),.value (addr 2),.value (addr 3),
++    .value (addr 4),.value (addr 5),.value (addr 6),.uninitialized]⟩
++def memory : HeapMemory := ⟨#[],#[nodes],#[pointers],.value 0⟩
++def initial : SparseHeapStep.State :=
++  {memory := memory,heap := .at ⟨1⟩ 1,heapSize := 7,
++   newNode := addr 7,point := .insertEnter,frame := ⟨.outerGuard,1311768467463790320⟩}
++theorem distinct : Distinct memory := by
++  simp [Distinct,identities,memory,nodes,pointers,List.eraseDups_cons]
++
++def heapFacts : PointerFacts memory initial.heap where
++  idx := 0
++  obj := pointers
++  offset := 1
++  count := 9
++  address := rfl
++  slot := rfl
++  unique := by decide
++  noNodes := by simp [memory,nodes,pointers]
++  noVectors := by simp [memory]
++  alive := rfl
++  countCell := rfl
++  extent := rfl
++  writable := by decide
++
++def nodeFacts (i : Fin 8) : NodeFacts memory (addr i.val) where
++  idx := 0
++  obj := nodes
++  offset := UInt64.ofNat i.val
++  count := 8
++  node := node i.val
++  address := rfl
++  slot := rfl
++  unique := by decide
++  noPointers := by simp [memory,nodes,pointers]
++  noVectors := by simp [memory]
++  alive := rfl
++  countCell := rfl
++  extent := rfl
++  writable := by
++    rcases i with ⟨k,hk⟩
++    have hh : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 := by omega
++    rcases hh with h|h|h|h|h|h|h|h <;> subst k <;> dsimp only <;> decide
++  nodeSlot := by
++    rcases i with ⟨k,hk⟩
++    have hh : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 := by omega
++    rcases hh with h|h|h|h|h|h|h|h <;> subst k <;> rfl
++
++def bucket (i : Nat) : Bucket := ⟨addr i,degree i,[addr i]⟩
++def owners : List (Nat × Bucket) := [(0,bucket 0),(1,bucket 1),(2,bucket 2),(3,bucket 3),
++  (4,bucket 4),(5,bucket 5),(6,bucket 6)]
++theorem chain (i : Fin 7) : Chain memory (degree i.val) (addr i.val) [addr i.val] := by
++  rcases i with ⟨k,hk⟩
++  have hh : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 := by omega
++  rcases hh with h|h|h|h|h|h|h <;> subst k
++  · exact Chain.cons (addr 0) .null [] 0 0 nodes (node 0)
++      (node_resolves distinct (nodeFacts (0 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 1) .null [] 0 1 nodes (node 1)
++      (node_resolves distinct (nodeFacts (1 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 2) .null [] 0 2 nodes (node 2)
++      (node_resolves distinct (nodeFacts (2 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 3) .null [] 0 3 nodes (node 3)
++      (node_resolves distinct (nodeFacts (3 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 4) .null [] 0 4 nodes (node 4)
++      (node_resolves distinct (nodeFacts (4 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 5) .null [] 0 5 nodes (node 5)
++      (node_resolves distinct (nodeFacts (5 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 6) .null [] 0 6 nodes (node 6)
++      (node_resolves distinct (nodeFacts (6 : Fin 8))) rfl rfl Chain.nil (by simp)
++
++def ownership : Ownership initial (fullShape 7) where
++  owners := owners
++  domain := by decide
++  slot := by
++    intro ib hi
++    simp only [owners,List.mem_cons,List.not_mem_nil,or_false] at hi
++    rcases hi with h|h|h|h|h|h|h <;> subst ib
++    · exact ⟨0,rfl,read_value distinct heapFacts 0 (addr 0) (by decide) rfl⟩
++    · exact ⟨1,rfl,read_value distinct heapFacts 1 (addr 1) (by decide) rfl⟩
++    · exact ⟨2,rfl,read_value distinct heapFacts 2 (addr 2) (by decide) rfl⟩
++    · exact ⟨3,rfl,read_value distinct heapFacts 3 (addr 3) (by decide) rfl⟩
++    · exact ⟨4,rfl,read_value distinct heapFacts 4 (addr 4) (by decide) rfl⟩
++    · exact ⟨5,rfl,read_value distinct heapFacts 5 (addr 5) (by decide) rfl⟩
++    · exact ⟨6,rfl,read_value distinct heapFacts 6 (addr 6) (by decide) rfl⟩
++  chains := by
++    intro ib hi
++    simp only [owners,List.mem_cons,List.not_mem_nil,or_false] at hi
++    rcases hi with h|h|h|h|h|h|h <;> subst ib
++    · change BucketRep memory (bucket 0)
++      exact ⟨by simp [bucket],chain (0 : Fin 7)⟩
++    · change BucketRep memory (bucket 1)
++      exact ⟨by simp [bucket],chain (1 : Fin 7)⟩
++    · change BucketRep memory (bucket 2)
++      exact ⟨by simp [bucket],chain (2 : Fin 7)⟩
++    · change BucketRep memory (bucket 3)
++      exact ⟨by simp [bucket],chain (3 : Fin 7)⟩
++    · change BucketRep memory (bucket 4)
++      exact ⟨by simp [bucket],chain (4 : Fin 7)⟩
++    · change BucketRep memory (bucket 5)
++      exact ⟨by simp [bucket],chain (5 : Fin 7)⟩
++    · change BucketRep memory (bucket 6)
++      exact ⟨by simp [bucket],chain (6 : Fin 7)⟩
++  candidate := none
++  candidateRep := by intro b h; cases h
++  noDuplicate := by decide
++
++def fixed : FixedHeap initial 7 where
++  old := ownership
++  noCandidate := rfl
++  order := by
++    intro par child hp hc hpos he _
++    change par ∈ owners at hp
++    change child ∈ owners at hc
++    simp only [owners,List.mem_cons,List.not_mem_nil,or_false] at hp hc
++    rcases hp with h|h|h|h|h|h|h <;> subst par
++    all_goals rcases hc with h|h|h|h|h|h|h <;> subst child
++    all_goals first | exact (by decide) | contradiction | (exfalso; exact (by decide) hpos) | (exfalso; exact (by decide) he)
++
++def entry : SparseHeapParent.Entry initial where
++  n := 7
++  positive := by decide
++  size := rfl
++  fixed := fixed
++  distinct := distinct
++  heap := heapFacts
++  extent := by decide
++  newNode := nodeFacts (7 : Fin 8)
++  key := 50
++  mono := rfl
++  smaller := by
++    have he := lookup_eq fixed (by decide : 0 < 7) (b := bucket 0) (by simp [fixed,ownership,owners])
++    rw [← he]
++    decide
++  fresh := by decide
++
++open SparseHeapParent SparseHeapParentRound SparseHeapSlotInit SparseHeapSlotFirst
++
++theorem growth : GrowthLayout entry := by unfold GrowthLayout; decide
++
++def start := SparseHeapParentInit.firstCursor entry
++theorem stop_guard : ¬entry.key > (SparseHeapFixedMap.bucket entry.fixed start.index.toNat start.bound).key := by
++  change ¬(50 : Int64) > (SparseHeapFixedMap.bucket fixed 3 (by decide)).key
++  have he := lookup_eq fixed (by decide : 3 < 7) (b := bucket 3) (by simp [fixed,ownership,owners])
++  rw [← he]
++  decide
++
++def stopped := equalCursor start stop_guard
++
++theorem unequal : entry.key ≠ (SparseHeapFixedMap.bucket entry.fixed stopped.index.toNat stopped.bound).key := by
++  change (50 : Int64) ≠ (SparseHeapFixedMap.bucket fixed 3 (by decide)).key
++  have he := lookup_eq fixed (by decide : 3 < 7) (b := bucket 3) (by simp [fixed,ownership,owners])
++  rw [← he]
++  decide
++
++theorem zero_move : ((equalState start).heapSize-1) >>> 1 = stopped.index := first_guard_zero stopped rfl
++
++theorem lawful : Nonempty (Entry initial) ∧ GrowthLayout entry ∧
++    entry.newNode.node.next = .uninitialized ∧ initial.heap = .at ⟨1⟩ 1 ∧
++    pointers.slots[8]? = some .uninitialized := ⟨⟨entry⟩,growth,rfl,rfl,rfl⟩
++
++/-- Actual runtime fixture State, certified by the already built cursor. -/
++def stoppedState : SparseHeapStep.State :=
++  {initial with point := .parentEqual,i1 := .value 3}
++def atStop : Cursor entry stoppedState .equal := stopped
++
++theorem initialized :
++    Nonempty (First atStop (testState atStop)) := ⟨first atStop growth unequal⟩
++end CLPoly.Impl.SparseHeapSlotZeroExample
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapSlotMoveExample.lean b/proof/lean/CLPoly/Impl/SparseHeapSlotMoveExample.lean
+new file mode 100644
+index 00000000..189ac599
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapSlotMoveExample.lean
+@@ -0,0 +1,192 @@
++/- S2b-16 independent slot fixture: growth slot uninitialized, offset1, new.next uninitialized. -/
++import CLPoly.Impl.SparseHeapSlotFirst
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapSlotMoveExample
++open SparseDivState SparseHeapStep SparseHeapEmpty SparseHeapRelations SparseHeapAt SparseHeapFixedMap
++
++def addr (i : Nat) : Address := .at ⟨2⟩ (UInt64.ofNat i)
++def degree : Nat → Int64
++  | 0 => 100 | 1 => 80 | 2 => 70 | 3 => 60 | 4 => 50 | 5 => 40 | 6 => 30 | _ => 65
++def node (i : Nat) : Node := ⟨.value (degree i),.value (UInt64.ofNat (1000+i)),
++  .value ⟨⟨20⟩,.null,0⟩,if i = 7 then .uninitialized else .value .null⟩
++def nodes : NodeAllocation := ⟨⟨2⟩,.value 8,.live,
++  #[.value (node 0),.value (node 1),.value (node 2),.value (node 3),
++    .value (node 4),.value (node 5),.value (node 6),.value (node 7)]⟩
++def pointers : PointerAllocation := ⟨⟨1⟩,.value 9,.live,
++  #[.uninitialized,.value (addr 0),.value (addr 1),.value (addr 2),.value (addr 3),
++    .value (addr 4),.value (addr 5),.value (addr 6),.uninitialized]⟩
++def memory : HeapMemory := ⟨#[],#[nodes],#[pointers],.value 0⟩
++def initial : SparseHeapStep.State :=
++  {memory := memory,heap := .at ⟨1⟩ 1,heapSize := 7,
++   newNode := addr 7,point := .insertEnter,frame := ⟨.outerGuard,1311768467463790320⟩}
++theorem distinct : Distinct memory := by
++  simp [Distinct,identities,memory,nodes,pointers,List.eraseDups_cons]
++
++def heapFacts : PointerFacts memory initial.heap where
++  idx := 0
++  obj := pointers
++  offset := 1
++  count := 9
++  address := rfl
++  slot := rfl
++  unique := by decide
++  noNodes := by simp [memory,nodes,pointers]
++  noVectors := by simp [memory]
++  alive := rfl
++  countCell := rfl
++  extent := rfl
++  writable := by decide
++
++def nodeFacts (i : Fin 8) : NodeFacts memory (addr i.val) where
++  idx := 0
++  obj := nodes
++  offset := UInt64.ofNat i.val
++  count := 8
++  node := node i.val
++  address := rfl
++  slot := rfl
++  unique := by decide
++  noPointers := by simp [memory,nodes,pointers]
++  noVectors := by simp [memory]
++  alive := rfl
++  countCell := rfl
++  extent := rfl
++  writable := by
++    rcases i with ⟨k,hk⟩
++    have hh : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 := by omega
++    rcases hh with h|h|h|h|h|h|h|h <;> subst k <;> dsimp only <;> decide
++  nodeSlot := by
++    rcases i with ⟨k,hk⟩
++    have hh : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 := by omega
++    rcases hh with h|h|h|h|h|h|h|h <;> subst k <;> rfl
++
++def bucket (i : Nat) : Bucket := ⟨addr i,degree i,[addr i]⟩
++def owners : List (Nat × Bucket) := [(0,bucket 0),(1,bucket 1),(2,bucket 2),(3,bucket 3),
++  (4,bucket 4),(5,bucket 5),(6,bucket 6)]
++theorem chain (i : Fin 7) : Chain memory (degree i.val) (addr i.val) [addr i.val] := by
++  rcases i with ⟨k,hk⟩
++  have hh : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 := by omega
++  rcases hh with h|h|h|h|h|h|h <;> subst k
++  · exact Chain.cons (addr 0) .null [] 0 0 nodes (node 0)
++      (node_resolves distinct (nodeFacts (0 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 1) .null [] 0 1 nodes (node 1)
++      (node_resolves distinct (nodeFacts (1 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 2) .null [] 0 2 nodes (node 2)
++      (node_resolves distinct (nodeFacts (2 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 3) .null [] 0 3 nodes (node 3)
++      (node_resolves distinct (nodeFacts (3 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 4) .null [] 0 4 nodes (node 4)
++      (node_resolves distinct (nodeFacts (4 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 5) .null [] 0 5 nodes (node 5)
++      (node_resolves distinct (nodeFacts (5 : Fin 8))) rfl rfl Chain.nil (by simp)
++  · exact Chain.cons (addr 6) .null [] 0 6 nodes (node 6)
++      (node_resolves distinct (nodeFacts (6 : Fin 8))) rfl rfl Chain.nil (by simp)
++
++def ownership : Ownership initial (fullShape 7) where
++  owners := owners
++  domain := by decide
++  slot := by
++    intro ib hi
++    simp only [owners,List.mem_cons,List.not_mem_nil,or_false] at hi
++    rcases hi with h|h|h|h|h|h|h <;> subst ib
++    · exact ⟨0,rfl,read_value distinct heapFacts 0 (addr 0) (by decide) rfl⟩
++    · exact ⟨1,rfl,read_value distinct heapFacts 1 (addr 1) (by decide) rfl⟩
++    · exact ⟨2,rfl,read_value distinct heapFacts 2 (addr 2) (by decide) rfl⟩
++    · exact ⟨3,rfl,read_value distinct heapFacts 3 (addr 3) (by decide) rfl⟩
++    · exact ⟨4,rfl,read_value distinct heapFacts 4 (addr 4) (by decide) rfl⟩
++    · exact ⟨5,rfl,read_value distinct heapFacts 5 (addr 5) (by decide) rfl⟩
++    · exact ⟨6,rfl,read_value distinct heapFacts 6 (addr 6) (by decide) rfl⟩
++  chains := by
++    intro ib hi
++    simp only [owners,List.mem_cons,List.not_mem_nil,or_false] at hi
++    rcases hi with h|h|h|h|h|h|h <;> subst ib
++    · change BucketRep memory (bucket 0)
++      exact ⟨by simp [bucket],chain (0 : Fin 7)⟩
++    · change BucketRep memory (bucket 1)
++      exact ⟨by simp [bucket],chain (1 : Fin 7)⟩
++    · change BucketRep memory (bucket 2)
++      exact ⟨by simp [bucket],chain (2 : Fin 7)⟩
++    · change BucketRep memory (bucket 3)
++      exact ⟨by simp [bucket],chain (3 : Fin 7)⟩
++    · change BucketRep memory (bucket 4)
++      exact ⟨by simp [bucket],chain (4 : Fin 7)⟩
++    · change BucketRep memory (bucket 5)
++      exact ⟨by simp [bucket],chain (5 : Fin 7)⟩
++    · change BucketRep memory (bucket 6)
++      exact ⟨by simp [bucket],chain (6 : Fin 7)⟩
++  candidate := none
++  candidateRep := by intro b h; cases h
++  noDuplicate := by decide
++
++def fixed : FixedHeap initial 7 where
++  old := ownership
++  noCandidate := rfl
++  order := by
++    intro par child hp hc hpos he _
++    change par ∈ owners at hp
++    change child ∈ owners at hc
++    simp only [owners,List.mem_cons,List.not_mem_nil,or_false] at hp hc
++    rcases hp with h|h|h|h|h|h|h <;> subst par
++    all_goals rcases hc with h|h|h|h|h|h|h <;> subst child
++    all_goals first | exact (by decide) | contradiction | (exfalso; exact (by decide) hpos) | (exfalso; exact (by decide) he)
++
++def entry : SparseHeapParent.Entry initial where
++  n := 7
++  positive := by decide
++  size := rfl
++  fixed := fixed
++  distinct := distinct
++  heap := heapFacts
++  extent := by decide
++  newNode := nodeFacts (7 : Fin 8)
++  key := 65
++  mono := rfl
++  smaller := by
++    have he := lookup_eq fixed (by decide : 0 < 7) (b := bucket 0) (by simp [fixed,ownership,owners])
++    rw [← he]
++    decide
++  fresh := by decide
++
++open SparseHeapParent SparseHeapParentRound SparseHeapSlotInit SparseHeapSlotFirst
++
++theorem growth : GrowthLayout entry := by unfold GrowthLayout; decide
++
++def start := SparseHeapParentInit.firstCursor entry
++theorem positive_guard : entry.key > (SparseHeapFixedMap.bucket entry.fixed start.index.toNat start.bound).key := by
++  change (65 : Int64) > (SparseHeapFixedMap.bucket fixed 3 (by decide)).key
++  have he := lookup_eq fixed (by decide : 3 < 7) (b := bucket 3) (by simp [fixed,ownership,owners])
++  rw [← he]
++  decide
++
++def updated := updateCursor start positive_guard
++def second := nextCursor updated
++
++theorem stop_guard : ¬entry.key > (SparseHeapFixedMap.bucket entry.fixed second.index.toNat second.bound).key := by
++  change ¬(65 : Int64) > (SparseHeapFixedMap.bucket fixed 1 (by decide)).key
++  have he := lookup_eq fixed (by decide : 1 < 7) (b := bucket 1) (by simp [fixed,ownership,owners])
++  rw [← he]
++  decide
++
++def stopped := equalCursor second stop_guard
++
++theorem unequal : entry.key ≠ (SparseHeapFixedMap.bucket entry.fixed stopped.index.toNat stopped.bound).key := by
++  change (65 : Int64) ≠ (SparseHeapFixedMap.bucket fixed 1 (by decide)).key
++  have he := lookup_eq fixed (by decide : 1 < 7) (b := bucket 1) (by simp [fixed,ownership,owners])
++  rw [← he]
++  decide
++
++theorem needs_move : ((equalState second).heapSize-1) >>> 1 ≠ stopped.index :=
++  first_guard_move stopped (b := 3) (bs := []) rfl
++
++theorem lawful : Nonempty (Entry initial) ∧ GrowthLayout entry ∧
++    entry.newNode.node.next = .uninitialized ∧ initial.heap = .at ⟨1⟩ 1 ∧
++    pointers.slots[8]? = some .uninitialized := ⟨⟨entry⟩,growth,rfl,rfl,rfl⟩
++
++/-- Actual runtime fixture State, certified by the already built cursor. -/
++def stoppedState : SparseHeapStep.State :=
++  {initial with point := .parentEqual,i1 := .value 1}
++def atStop : Cursor entry stoppedState .equal := stopped
++
++theorem initialized :
++    Nonempty (First atStop (testState atStop)) := ⟨first atStop growth unequal⟩
++end CLPoly.Impl.SparseHeapSlotMoveExample

@@ -1,0 +1,254 @@
+✖ [6/6] Building CLPoly.Impl.SparseHeapEmptyAccess (3.5s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapEmptyAccess.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEmptyAccess.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEmptyAccess.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEmptyAccess.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEmptyAccess.setup.json --json
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:9:3: unexpected token 'matches'; expected identifier
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:16:88: unsolved goals
+m : HeapMemory
+h : (identities m).eraseDups.length = (identities m).length
+⊢ (identities m).eraseDups.length = (identities m).length
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:26:43: unsolved goals
+α : Type
+xs : Array α
+i : Nat
+hi : i < xs.size
+x : α
+⊢ (fun a => Array.mapIdx (fun j old => if j = i then x else old) xs) <$> Except.ok xs[i] =
+    Except.ok (Array.mapIdx (fun j old => if j = i then x else old) xs)
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:30:85: unexpected token 'matches'; expected term
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:56:10: unexpected token 'matches'; expected term
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:72:10: unexpected token 'matches'; expected term
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:84:29: unexpected token 'matches'; expected term
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:83:97: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : PointerFacts m a
+⊢ (match
+      List.filter
+        (fun i =>
+          match m.pointerArrays[i]? with
+          | some x => x.objectId == p.obj.objectId
+          | none => false)
+        (List.range m.pointerArrays.size) with
+    | [i] => Except.ok i
+    | [] => Except.error AccessError.missingObject
+    | x => Except.error AccessError.duplicateIdentity) =
+    Except.ok p.idx
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:82:81: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : PointerFacts m a
+hu : uniqueIndex m.pointerArrays PointerAllocation.objectId p.obj.objectId = Except.ok p.idx
+⊢ pointerObject m a = Except.ok (p.idx, p.obj, p.offset)
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:91:29: unexpected token 'matches'; expected term
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:90:86: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : NodeFacts m a
+⊢ (match
+      List.filter
+        (fun i =>
+          match m.nodes[i]? with
+          | some x => x.objectId == p.obj.objectId
+          | none => false)
+        (List.range m.nodes.size) with
+    | [i] => Except.ok i
+    | [] => Except.error AccessError.missingObject
+    | x => Except.error AccessError.duplicateIdentity) =
+    Except.ok p.idx
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:89:89: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : NodeFacts m a
+hu : uniqueIndex m.nodes NodeAllocation.objectId p.obj.objectId = Except.ok p.idx
+⊢ nodeObject m a = Except.ok (p.idx, p.obj, p.offset.toNat, p.node)
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:120:4: `noPointers` is not a field of structure `NodeFacts`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:121:4: `noVectors` is not a field of structure `NodeFacts`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:114:0: type of theorem `CLPoly.Impl.SparseHeapEmpty.nodeFacts_transport` is not a proposition
+  {m out : HeapMemory} → {a : Address} → SameTags m out → out.nodes = m.nodes → NodeFacts m a → NodeFacts out a
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:129:4: `noNodes` is not a field of structure `PointerFacts`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:130:4: `noVectors` is not a field of structure `PointerFacts`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:123:0: type of theorem `CLPoly.Impl.SparseHeapEmpty.pointerFacts_transport` is not a proposition
+  {m out : HeapMemory} →
+    {a : Address} → SameTags m out → out.pointerArrays = m.pointerArrays → PointerFacts m a → PointerFacts out a
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:134:56: unexpected token '{'; expected '}'
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:139:60: Invalid field `extent`: The environment does not contain `CLPoly.Impl.SparseHeapEmpty.PointerFacts.extent`, so it is not possible to project the field `extent` from an expression
+  p
+of type `PointerFacts m a`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:142:27: Invalid field `extent`: The environment does not contain `CLPoly.Impl.SparseHeapEmpty.PointerFacts.extent`, so it is not possible to project the field `extent` from an expression
+  p
+of type `PointerFacts m a`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:142:37: Invalid field `writable`: The environment does not contain `CLPoly.Impl.SparseHeapEmpty.PointerFacts.writable`, so it is not possible to project the field `writable` from an expression
+  p
+of type `PointerFacts m a`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:141:88: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : PointerFacts m a
+new : Address
+hs : p.offset.toNat < p.obj.slots.size
+hi : p.idx < m.pointerArrays.size
+⊢ (if p.count.toNat = p.obj.slots.size then
+      if p.offset.toNat < p.count.toNat then Except.ok p.offset.toNat else Except.error AccessError.outOfBounds
+    else Except.error AccessError.inconsistentExtent) =
+    Except.ok p.offset.toNat
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:143:44: Invalid field `countCell`: The environment does not contain `CLPoly.Impl.SparseHeapEmpty.PointerFacts.countCell`, so it is not possible to project the field `countCell` from an expression
+  p
+of type `PointerFacts m a`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:138:92: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : PointerFacts m a
+new : Address
+hs : p.offset.toNat < p.obj.slots.size
+hi : p.idx < m.pointerArrays.size
+hpos : physicalIndex p.offset 0 p.count p.obj.slots.size = Except.ok p.offset.toNat
+⊢ (do
+      let __discr ← Except.ok (p.idx, p.obj, p.offset)
+      let count ←
+        match __discr.2.fst.count with
+          | Cell.value x => Except.ok x
+          | Cell.uninitialized => Except.error AccessError.uninitialized
+          | Cell.moved => Except.error AccessError.invalidCell
+          | Cell.released => Except.error AccessError.deadObject
+      let position ← physicalIndex __discr.2.snd 0 count __discr.2.fst.slots.size
+      let slots ← putAt __discr.2.fst.slots position (Cell.value new)
+      (fun a => { vectors := m.vectors, nodes := m.nodes, pointerArrays := a, currentPrime := m.currentPrime }) <$>
+          putAt m.pointerArrays __discr.fst
+            { objectId := __discr.2.fst.objectId, count := __discr.2.fst.count, life := __discr.2.fst.life,
+              slots := slots }) =
+    Except.ok { vectors := m.vectors, nodes := m.nodes, pointerArrays := sorry (), currentPrime := m.currentPrime }
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:144:42: declaration uses `sorry`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:143:62: This simp argument is unused:
+  hpos
+
+Hint: Omit it from the simp argument list.
+  simp [writeHeap, pointer_resolves hd p, p.countCell, value, h̵po̵s̵,̵
+  ̵ ̵ ̵ ̵ ̵p̵utAt_of_bound hs, putAt_of_bound hi,
+  ̲  ̲ ̲ ̲heapWrite]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:144:4: This simp argument is unused:
+  putAt_of_bound hs
+
+Hint: Omit it from the simp argument list.
+  simp [writeHeap, pointer_resolves hd p, p.countCell, value, hpos, putAt_of_bound h̵s̵,̵ ̵p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵hi, heapWrite]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:144:23: This simp argument is unused:
+  putAt_of_bound hi
+
+Hint: Omit it from the simp argument list.
+  simp [writeHeap, pointer_resolves hd p, p.countCell, value, hpos, putAt_of_bound hs, p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵h̵i̵,̵ ̵heapWrite]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:150:2: Tactic `apply` failed: could not unify the conclusion of `putAt_map PointerAllocation.objectId
+  (putAt_of_bound hi ?m.37)`
+  Array.map PointerAllocation.objectId (replace m.pointerArrays p.idx ?m.37) =
+    Array.map PointerAllocation.objectId m.pointerArrays
+with the goal
+  Array.map PointerAllocation.objectId (heapWrite p new).pointerArrays =
+    Array.map PointerAllocation.objectId m.pointerArrays
+
+Note: The full type of `putAt_map PointerAllocation.objectId (putAt_of_bound hi ?m.37)` is
+  (∀ (old : PointerAllocation), m.pointerArrays[p.idx]? = some old → PointerAllocation.objectId ?m.37 = old.objectId) →
+    Array.map PointerAllocation.objectId (replace m.pointerArrays p.idx ?m.37) =
+      Array.map PointerAllocation.objectId m.pointerArrays
+
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : PointerFacts m a
+new : Address
+hi : p.idx < m.pointerArrays.size
+⊢ Array.map PointerAllocation.objectId (heapWrite p new).pointerArrays =
+    Array.map PointerAllocation.objectId m.pointerArrays
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:161:11: unexpected token 'matches'; expected term
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:161:7: Missing cases:
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:156:40: unsolved goals
+m : HeapMemory
+a : Address
+p : PointerFacts m a
+new : Address
+hi : p.idx < m.pointerArrays.size
+slots : Array (Cell Address) := replace p.obj.slots p.offset.toNat (Cell.value new)
+obj : PointerAllocation :=
+  let __src := p.obj;
+  { objectId := __src.objectId, count := __src.count, life := __src.life, slots := slots }
+hw : putAt m.pointerArrays p.idx obj = Except.ok (replace m.pointerArrays p.idx obj)
+hm : sorry
+⊢ PointerFacts (heapWrite p new) a
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:176:40: unexpected token '{'; expected '}'
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:182:60: Invalid field `extent`: The environment does not contain `CLPoly.Impl.SparseHeapEmpty.NodeFacts.extent`, so it is not possible to project the field `extent` from an expression
+  p
+of type `NodeFacts m a`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:181:67: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : NodeFacts m a
+hs : p.offset.toNat < p.obj.slots.size
+hi : p.idx < m.nodes.size
+⊢ (do
+      let __discr ← Except.ok (p.idx, p.obj, p.offset.toNat, p.node)
+      let slots ←
+        putAt __discr.2.fst.slots __discr.2.2.fst
+            (Cell.value
+              { mono := __discr.2.2.snd.mono, quotientIndex := __discr.2.2.snd.quotientIndex,
+                divisorIterator := __discr.2.2.snd.divisorIterator, next := Cell.value Address.null })
+      (fun a =>
+            { vectors := m.vectors, nodes := a, pointerArrays := m.pointerArrays, currentPrime := m.currentPrime }) <$>
+          putAt m.nodes __discr.fst
+            { objectId := __discr.2.fst.objectId, count := __discr.2.fst.count, life := __discr.2.fst.life,
+              slots := slots }) =
+    Except.ok
+      { vectors := m.vectors, nodes := sorry (), pointerArrays := m.pointerArrays, currentPrime := m.currentPrime }
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:184:75: declaration uses `sorry`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:184:37: This simp argument is unused:
+  putAt_of_bound hs
+
+Hint: Omit it from the simp argument list.
+  simp [setNext, node_resolves hd p, putAt_of_bound hs̵,̵ ̵p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵h̵i, nodeWrite]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:184:56: This simp argument is unused:
+  putAt_of_bound hi
+
+Hint: Omit it from the simp argument list.
+  simp [setNext, node_resolves hd p, putAt_of_bound hs, p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵h̵i̵,̵ ̵nodeWrite]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:189:2: Tactic `apply` failed: could not unify the conclusion of `putAt_map NodeAllocation.objectId (putAt_of_bound hi ?m.33)`
+  Array.map NodeAllocation.objectId (replace m.nodes p.idx ?m.33) = Array.map NodeAllocation.objectId m.nodes
+with the goal
+  Array.map NodeAllocation.objectId (nodeWrite p).nodes = Array.map NodeAllocation.objectId m.nodes
+
+Note: The full type of `putAt_map NodeAllocation.objectId (putAt_of_bound hi ?m.33)` is
+  (∀ (old : NodeAllocation), m.nodes[p.idx]? = some old → NodeAllocation.objectId ?m.33 = old.objectId) →
+    Array.map NodeAllocation.objectId (replace m.nodes p.idx ?m.33) = Array.map NodeAllocation.objectId m.nodes
+
+m : HeapMemory
+a : Address
+p : NodeFacts m a
+hi : p.idx < m.nodes.size
+⊢ Array.map NodeAllocation.objectId (nodeWrite p).nodes = Array.map NodeAllocation.objectId m.nodes
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:196:60: Invalid field `extent`: The environment does not contain `CLPoly.Impl.SparseHeapEmpty.NodeFacts.extent`, so it is not possible to project the field `extent` from an expression
+  p
+of type `NodeFacts m a`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:205:4: `extent` is not a field of structure `NodeFacts`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:206:4: `nodeSlot` is not a field of structure `NodeFacts`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:203:25: Application type mismatch: The argument
+  hw
+has type
+  putAt m.nodes p.idx obj = Except.ok (replace m.nodes p.idx obj)
+but is expected to have type
+  putAt ?m.59 p.idx obj = Except.ok (nodeWrite p).nodes
+in the application
+  putAt_target hw
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapEmptyAccess

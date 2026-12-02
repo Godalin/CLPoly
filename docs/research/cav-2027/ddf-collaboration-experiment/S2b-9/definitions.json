@@ -1,0 +1,11 @@
+[
+  "CLPoly.Impl.SparseHeapRootInit.rootBucket",
+  "CLPoly.Impl.SparseHeapRootInit.equalState",
+  "CLPoly.Impl.SparseHeapRootInit.guardState",
+  "CLPoly.Impl.SparseHeapRootInit.initIState",
+  "CLPoly.Impl.SparseHeapRootInit.incrementState",
+  "CLPoly.Impl.SparseHeapRootInit.initJState",
+  "CLPoly.Impl.SparseHeapRootInit.testState",
+  "CLPoly.Impl.SparseHeapRootInit.firstJoint",
+  "CLPoly.Impl.SparseHeapRootInit.stateAt"
+]

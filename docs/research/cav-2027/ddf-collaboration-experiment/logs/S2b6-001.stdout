@@ -1,0 +1,23 @@
+✖ [11/11] Building CLPoly.Impl.SparseHeapPath (3.4s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapPath.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapPath.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapPath.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapPath.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapPath.setup.json --json
+error: CLPoly/Impl/SparseHeapPath.lean:22:12: Type mismatch: After simplification, term
+  hk
+ has type
+  k = x✝
+but is expected to have type
+  k ≤ x✝
+error: CLPoly/Impl/SparseHeapPath.lean:91:38: Type mismatch: After simplification, term
+  congrArg List.head? ht
+ has type
+  d = parentNat c
+but is expected to have type
+  parentNat c = d
+error: CLPoly/Impl/SparseHeapPath.lean:96:4: Dependent elimination failed: Failed to solve equation
+  pre.append (c :: d :: post) = []
+error: CLPoly/Impl/SparseHeapPath.lean:114:4: Dependent elimination failed: Failed to solve equation
+  mid.append (c :: post) = []
+error: CLPoly/Impl/SparseHeapPath.lean:119:4: Dependent elimination failed: Failed to solve equation
+  pre.append (t :: (mid ++ c :: post)) = []
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapPath

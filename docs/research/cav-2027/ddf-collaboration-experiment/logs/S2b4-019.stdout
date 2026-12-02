@@ -1,0 +1,13 @@
+{
+  "audit_command": "S2b4-017",
+  "exit_code": 0,
+  "theorems": 75,
+  "selected_definitions": 9,
+  "audit_entries": 84,
+  "axiom_union": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "errors_or_warnings": false
+}

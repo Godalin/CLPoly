@@ -1,0 +1,21 @@
+{
+  "label": "010-division-locations",
+  "start_utc": "2026-12-01T14:50:24.090162+00:00",
+  "end_utc": "2026-12-01T14:50:24.115961+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "rg",
+    "-n",
+    "__pair_vec_div_compression|_poly_divrem|VHC_insert|VHC_extract|is_divexact|void __div|divmod_correct|divmod_spec|DivRem|Divmod|divmod_toPoly|toPoly_divmod|RawHeap",
+    "clpoly/basic.hh",
+    "clpoly/umonomial.hh",
+    "clpoly/number.hh",
+    "clpoly/number.hh",
+    "proof/lean/CLPoly/Impl",
+    "proof/lean/CLPoly/Refinement",
+    "proof/lean/CLPoly/Model.lean",
+    "proof/lean/CLPoly/Spec.lean"
+  ],
+  "exit_code": 2,
+  "elapsed_seconds": 0.025609167
+}

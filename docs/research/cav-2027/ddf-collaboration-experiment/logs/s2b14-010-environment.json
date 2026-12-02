@@ -1,0 +1,12 @@
+{
+  "label": "s2b14-010-environment",
+  "start_utc": "2026-12-02T09:20:22.448384+00:00",
+  "end_utc": "2026-12-02T09:20:26.165099+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "docs/research/cav-2027/ddf-collaboration-experiment/S2b-14/environment.py"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 3.716574666
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "path": "proof/cpp2lean_v2/tests/sparse_div_binding.py",
+    "git_diff_no_index_exit": 1,
+    "meaning": "expected differences for new file",
+    "sha256": "d1ed765a48be0a13f9d06ad07c463d8a693260e98e0b81e62f369ad274f8bd55"
+  },
+  {
+    "path": "proof/lean/CLPoly/Impl/SparseDivState.lean",
+    "git_diff_no_index_exit": 1,
+    "meaning": "expected differences for new file",
+    "sha256": "68bec1270807967dbaa7a3334dc9b94a798779583fcaac8cd04a6d20444c216f"
+  },
+  {
+    "path": "docs/devlog/2026-12-02-ddf-experiment-s2a.md",
+    "git_diff_no_index_exit": 1,
+    "meaning": "expected differences for new file",
+    "sha256": "daa20c84aa1d3a0fd1f1a762efcf4c06c403514e5270c64d5c499c37a924b5aa"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/README.md",
+    "git_diff_no_index_exit": 1,
+    "meaning": "expected differences for new file",
+    "sha256": "b4e9536d5d3f208acb3a36d0c94e5e294d3595232e569ff1845de07486dd08aa"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-report.md",
+    "git_diff_no_index_exit": 1,
+    "meaning": "expected differences for new file",
+    "sha256": "ab42f7a3dcc768f9b7b5aa98a280eae16bf06178cb757f7ea60dc3bce3b03bea"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/command-index.md",
+    "git_diff_no_index_exit": 1,
+    "meaning": "expected differences for new file",
+    "sha256": "c723538e42e6f1575a90815b838322925524ed5caea4383f04d57b4d97f4aa46"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/control-points.md",
+    "git_diff_no_index_exit": 1,
+    "meaning": "expected differences for new file",
+    "sha256": "246287032752b032103010b6598c31d9b09fc5b1f79db917297e11d1d905d44e"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/nl-proof-v2.md",
+    "git_diff_no_index_exit": 1,
+    "meaning": "expected differences for new file",
+    "sha256": "3665b2c78d65f0767d2de3d423b92fac517f26b7698ca20c70d40385d66440b8"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2a/obligations-delta.md",
+    "git_diff_no_index_exit": 1,
+    "meaning": "expected differences for new file",
+    "sha256": "c800e8ca8cb5b638510a83afefdec74390867b40661cb8898bec7c05c70479fb"
+  }
+]

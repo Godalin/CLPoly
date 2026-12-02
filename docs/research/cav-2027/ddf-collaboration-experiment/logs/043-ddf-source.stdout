@@ -1,0 +1,48 @@
+
+    // §5.4 DDF: 按度数分组
+    inline std::vector<std::pair<upolynomial_<Zp>, uint64_t>>
+    __ddf_Zp(const upolynomial_<Zp>& f)
+    {
+        assert(!f.empty());
+        uint64_t p = f.front().second.prime();
+        std::vector<std::pair<upolynomial_<Zp>, uint64_t>> result;
+
+        // h = x
+        upolynomial_<Zp> h({std::make_pair(umonomial(1), __make_zp(1, p))});
+        upolynomial_<Zp> f_star = f;
+
+        for (uint64_t d = 1; ; ++d)
+        {
+            if (get_deg(f_star) < (int64_t)(2 * d))
+                break;
+
+            // h = h^p mod f*
+            h = __upoly_powmod(h, ZZ(p), f_star);
+
+            // h - x
+            auto h_minus_x = __upoly_subtract_x(h, p);
+
+            auto gd = polynomial_GCD(h_minus_x, f_star);
+
+            if (!gd.empty() && get_deg(gd) > 0)
+            {
+                __upoly_make_monic(gd);
+                result.push_back({gd, d});
+                // f* = f* / gd
+                upolynomial_<Zp> f_new;
+                pair_vec_div(f_new.data(), f_star.data(), gd.data(), f_star.comp());
+                f_star = std::move(f_new);
+                f_star.normalization();
+                // h = h mod f*
+                h = __upoly_mod(h, f_star);
+            }
+        }
+
+        if (!f_star.empty() && get_deg(f_star) > 0)
+        {
+            __upoly_make_monic(f_star);
+            result.push_back({std::move(f_star), (uint64_t)get_deg(f_star)});
+        }
+
+        return result;
+    }

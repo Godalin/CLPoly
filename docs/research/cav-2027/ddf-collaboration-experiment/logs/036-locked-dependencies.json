@@ -1,0 +1,13 @@
+{
+  "label": "036-locked-dependencies",
+  "start_utc": "2026-12-02T04:29:16.702640+00:00",
+  "end_utc": "2026-12-02T04:29:17.154585+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "-c",
+    "import pathlib,json,subprocess,hashlib; r=pathlib.Path(\"proof/lean\"); m=json.loads((r/\"lake-manifest.json\").read_text()); [(print(x[\"name\"],x[\"rev\"],subprocess.check_output([\"git\",\"-C\",str(r/\".lake/packages\"/x[\"name\"]),\"rev-parse\",\"HEAD\"],text=True).strip())) for x in m[\"packages\"]]; print(\"lake stdout:\"); print(pathlib.Path(\"docs/research/cav-2027/ddf-collaboration-experiment/logs/007-lake-initial.stdout\").read_text()[-3000:]); print(\"toolchain\"); print(subprocess.check_output([\"lean\",\"--version\"],text=True)); print(\"mathlib target API\"); p=r/\".lake/packages/mathlib/Mathlib/Algebra/Polynomial/Div.lean\"; print(p.exists())"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.451785459
+}

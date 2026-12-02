@@ -1,0 +1,17 @@
+{
+  "label": "019-representation-inventory",
+  "start_utc": "2026-12-01T14:51:09.059232+00:00",
+  "end_utc": "2026-12-01T14:51:09.068330+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "rg",
+    "-n",
+    "^((private |protected |noncomputable )*(theorem|def|structure|class)|import)|divmod|modByMonic|%ₘ",
+    "proof/lean/CLPoly/Refinement/SparsePoly.lean",
+    "proof/lean/CLPoly/Refinement/SparsePolyZp.lean",
+    "proof/lean/CLPoly/Algorithm/DDF.lean",
+    "proof/lean/CLPoly/Spec.lean"
+  ],
+  "exit_code": 2,
+  "elapsed_seconds": 0.008969291
+}

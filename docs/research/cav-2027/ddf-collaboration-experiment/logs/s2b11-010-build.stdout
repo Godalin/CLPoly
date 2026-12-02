@@ -1,0 +1,113 @@
+✖ [25/26] Building CLPoly.Impl.SparseHeapRootRunFrame (4.5s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapRootRunFrame.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootRunFrame.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootRunFrame.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRunFrame.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRunFrame.setup.json --json
+error: CLPoly/Impl/SparseHeapRootRunFrame.lean:134:18: Unknown identifier `package_state`
+error: CLPoly/Impl/SparseHeapRootRunFrame.lean:134:6: Type mismatch: After simplification, term
+  hh
+ has type
+  observe out.memory e.heap.idx k = observe p.state.memory e.heap.idx k
+but is expected to have type
+  observe out.memory e.heap.idx k = observe initial.memory e.heap.idx k
+error: Lean exited with code 1
+✖ [26/26] Building CLPoly.Impl.SparseHeapRootRunExample (5.2s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapRootRunExample.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootRunExample.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootRunExample.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRunExample.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRunExample.setup.json --json
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:57:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨0, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:57:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨1, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:57:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨2, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:57:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨3, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:57:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨4, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:57:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨5, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:57:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨6, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:57:51: Expected type must not contain free variables
+  (UInt64.ofNat ↑⟨7, hk⟩).toNat < UInt64.toNat 8
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:68:4: Type mismatch: After simplification, term
+  node_resolves distinct (nodeFacts ⟨↑i, Decidable.byContradiction fun a => chain._proof_1_1 i a⟩)
+ has type
+  nodeObject memory (addr ↑i) =
+    Except.ok
+      ((nodeFacts ⟨↑i, ⋯⟩).idx, (nodeFacts ⟨↑i, ⋯⟩).obj, (nodeFacts ⟨↑i, ⋯⟩).offset.toNat, (nodeFacts ⟨↑i, ⋯⟩).node)
+but is expected to have type
+  nodeObject memory (addr ↑i) = Except.ok (0, nodes, ↑i, node ↑i)
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:91:30: Application type mismatch: The argument
+  chain ⟨0, ?m.370⟩
+has type
+  Chain memory (degree ↑⟨0, ?m.370⟩) (addr ↑⟨0, ?m.370⟩) [addr ↑⟨0, ?m.370⟩]
+but is expected to have type
+  Chain initial.memory (0, bucket 0).snd.key (0, bucket 0).snd.head (0, bucket 0).snd.members
+in the application
+  ⟨?m.366, chain ⟨0, ?m.370⟩⟩
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:92:30: Application type mismatch: The argument
+  chain ⟨1, ?m.377⟩
+has type
+  Chain memory (degree ↑⟨1, ?m.377⟩) (addr ↑⟨1, ?m.377⟩) [addr ↑⟨1, ?m.377⟩]
+but is expected to have type
+  Chain initial.memory (1, bucket 1).snd.key (1, bucket 1).snd.head (1, bucket 1).snd.members
+in the application
+  ⟨?m.373, chain ⟨1, ?m.377⟩⟩
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:93:30: Application type mismatch: The argument
+  chain ⟨2, ?m.384⟩
+has type
+  Chain memory (degree ↑⟨2, ?m.384⟩) (addr ↑⟨2, ?m.384⟩) [addr ↑⟨2, ?m.384⟩]
+but is expected to have type
+  Chain initial.memory (2, bucket 2).snd.key (2, bucket 2).snd.head (2, bucket 2).snd.members
+in the application
+  ⟨?m.380, chain ⟨2, ?m.384⟩⟩
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:94:30: Application type mismatch: The argument
+  chain ⟨3, ?m.391⟩
+has type
+  Chain memory (degree ↑⟨3, ?m.391⟩) (addr ↑⟨3, ?m.391⟩) [addr ↑⟨3, ?m.391⟩]
+but is expected to have type
+  Chain initial.memory (3, bucket 3).snd.key (3, bucket 3).snd.head (3, bucket 3).snd.members
+in the application
+  ⟨?m.387, chain ⟨3, ?m.391⟩⟩
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:95:30: Application type mismatch: The argument
+  chain ⟨4, ?m.398⟩
+has type
+  Chain memory (degree ↑⟨4, ?m.398⟩) (addr ↑⟨4, ?m.398⟩) [addr ↑⟨4, ?m.398⟩]
+but is expected to have type
+  Chain initial.memory (4, bucket 4).snd.key (4, bucket 4).snd.head (4, bucket 4).snd.members
+in the application
+  ⟨?m.394, chain ⟨4, ?m.398⟩⟩
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:96:30: Application type mismatch: The argument
+  chain ⟨5, ?m.405⟩
+has type
+  Chain memory (degree ↑⟨5, ?m.405⟩) (addr ↑⟨5, ?m.405⟩) [addr ↑⟨5, ?m.405⟩]
+but is expected to have type
+  Chain initial.memory (5, bucket 5).snd.key (5, bucket 5).snd.head (5, bucket 5).snd.members
+in the application
+  ⟨?m.401, chain ⟨5, ?m.405⟩⟩
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:97:30: Application type mismatch: The argument
+  chain ⟨6, ?m.412⟩
+has type
+  Chain memory (degree ↑⟨6, ?m.412⟩) (addr ↑⟨6, ?m.412⟩) [addr ↑⟨6, ?m.412⟩]
+but is expected to have type
+  Chain initial.memory (6, bucket 6).snd.key (6, bucket 6).snd.head (6, bucket 6).snd.members
+in the application
+  ⟨?m.408, chain ⟨6, ?m.412⟩⟩
+warning: CLPoly/Impl/SparseHeapRootRunExample.lean:126:83: declaration uses `sorry`
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapRootRunFrame
+- CLPoly.Impl.SparseHeapRootRunExample

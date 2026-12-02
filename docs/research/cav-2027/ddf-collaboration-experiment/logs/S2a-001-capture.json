@@ -1,0 +1,15 @@
+{
+  "label": "S2a-001-capture",
+  "start_utc": "2026-12-02T04:38:44.307943+00:00",
+  "end_utc": "2026-12-02T04:38:57.247253+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "proof/cpp2lean_v2/tests/sparse_div_binding.py",
+    "capture",
+    "--bundle",
+    "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 12.939029709
+}

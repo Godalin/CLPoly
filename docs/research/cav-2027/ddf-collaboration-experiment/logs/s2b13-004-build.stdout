@@ -1,0 +1,20 @@
+✖ [24/24] Building CLPoly.Impl.SparseHeapEqualParentOwnership (3.6s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapEqualParentOwnership.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEqualParentOwnership.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEqualParentOwnership.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEqualParentOwnership.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEqualParentOwnership.setup.json --json
+error: CLPoly/Impl/SparseHeapEqualParentOwnership.lean:76:36: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  List.map ?m.211 (?m.212 :: ?m.213)
+in the target expression
+  List.map Prod.fst s.pre ++ List.map Prod.fst s.post =
+    List.filter (fun k => some s.index.toNat != some k)
+      (List.map Prod.fst (s.pre ++ (s.index.toNat, s.target) :: s.post))
+
+st : SparseHeapStep.State
+s : Segment st
+hd : List.map Prod.fst s.old.owners = List.range s.n
+hp : List.filter (fun k => some s.index.toNat != some k) (List.map Prod.fst s.pre) = List.map Prod.fst s.pre
+ht : List.filter (fun k => some s.index.toNat != some k) (List.map Prod.fst s.post) = List.map Prod.fst s.post
+⊢ List.map Prod.fst s.pre ++ List.map Prod.fst s.post =
+    List.filter (fun k => some s.index.toNat != some k)
+      (List.map Prod.fst (s.pre ++ (s.index.toNat, s.target) :: s.post))
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapEqualParentOwnership

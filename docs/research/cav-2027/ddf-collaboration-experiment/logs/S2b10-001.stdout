@@ -1,0 +1,19 @@
+Prod.Lex.{u, v} {α : Type u} {β : Type v} (ra : α → α → Prop) (rb : β → β → Prop) : α × β → α × β → Prop
+Prod.Lex.left.{u, v} {α : Type u} {β : Type v} {ra : α → α → Prop} {rb : β → β → Prop} {a₁ : α} (b₁ : β) {a₂ : α}
+  (b₂ : β) (h : ra a₁ a₂) : Prod.Lex ra rb (a₁, b₁) (a₂, b₂)
+Prod.Lex.right.{u, v} {α : Type u} {β : Type v} {ra : α → α → Prop} {rb : β → β → Prop} (a : α) {b₁ b₂ : β}
+  (h : rb b₁ b₂) : Prod.Lex ra rb (a, b₁) (a, b₂)
+Prod.lex.{u, v} {α : Type u} {β : Type v} (ha : WellFoundedRelation α) (hb : WellFoundedRelation β) :
+  WellFoundedRelation (α × β)
+InvImage.wf.{u, v} {α : Sort u} {β : Sort v} {r : β → β → Prop} (f : α → β) (h : WellFounded r) :
+  WellFounded (InvImage r f)
+invImage.{u_1, u_2} {α : Sort u_1} {β : Sort u_2} (f : α → β) (h : WellFoundedRelation β) : WellFoundedRelation α
+WellFounded.fix.{u, v} {α : Sort u} {C : α → Sort v} {r : α → α → Prop} (hwf : WellFounded r)
+  (F : (x : α) → ((y : α) → r y x → C y) → C x) (x : α) : C x
+WellFounded.fix_eq.{u, v} {α : Sort u} {C : α → Sort v} {r : α → α → Prop} (hwf : WellFounded r)
+  (F : (x : α) → ((y : α) → r y x → C y) → C x) (x : α) : hwf.fix F x = F x fun y x => hwf.fix F y
+Nat.lt_wfRel : WellFoundedRelation Nat
+CLPoly.Impl.SparseHeapNext.value_cell {α : Type} {c : CLPoly.Impl.SparseDivState.Cell α} {x : α}
+  (h : CLPoly.Impl.SparseHeapStep.value c = Except.ok x) : c = CLPoly.Impl.SparseDivState.Cell.value x
+CLPoly.Impl.SparseHeapRootRound.parent_lt {st : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootRound.Entry st) : e.j.toNat < e.i.toNat

@@ -1,0 +1,17 @@
+(lldb) target create "docs/research/cav-2027/ddf-collaboration-experiment/S2a/abi-probe"
+Current executable set to '/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2a/abi-probe' (arm64).
+(lldb) breakpoint set --name main
+Breakpoint 1: where = abi-probe`main, address = 0x00000001000005d0
+(lldb) run
+Process 19180 launched: '/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2a/abi-probe' (arm64)
+Process 19180 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+    frame #0: 0x00000001000005d0 abi-probe`main
+abi-probe`main:
+->  0x1000005d0 <+0>:  sub    sp, sp, #0xd0
+    0x1000005d4 <+4>:  stp    x29, x30, [sp, #0xc0]
+    0x1000005d8 <+8>:  add    x29, sp, #0xc0
+    0x1000005dc <+12>: adrp   x0, 4
+Target 0: (abi-probe) stopped.
+(lldb) frame info
+frame #0: 0x00000001000005d0 abi-probe`main

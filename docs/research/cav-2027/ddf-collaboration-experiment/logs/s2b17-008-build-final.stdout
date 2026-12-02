@@ -1,0 +1,6 @@
+⚠ [27/28] Built CLPoly.Impl.SparseHeapSlotFirstRound (3.7s)
+warning: CLPoly/Impl/SparseHeapSlotFirstRound.lean:176:2: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+✔ [28/28] Built CLPoly.Impl.SparseHeapSlotRoundExample (735ms)
+Build completed successfully (28 jobs).

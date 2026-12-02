@@ -1,0 +1,13 @@
+PASS invalid-model duplicate-object: CLPoly.Impl.SparseHeapStep.AccessError.duplicateIdentity
+PASS invalid-model wrong-kind: CLPoly.Impl.SparseHeapStep.AccessError.wrongObjectKind
+PASS invalid-model missing-object: CLPoly.Impl.SparseHeapStep.AccessError.missingObject
+PASS invalid-model null-new-node: CLPoly.Impl.SparseHeapStep.AccessError.nullAddress
+PASS invalid-model physical-offset: CLPoly.Impl.SparseHeapStep.AccessError.outOfBounds
+PASS invalid-model full-capacity-store: CLPoly.Impl.SparseHeapStep.AccessError.outOfBounds
+PASS invalid-model uninitialized-local: CLPoly.Impl.SparseHeapStep.AccessError.uninitialized
+PASS invalid-model released-allocation: CLPoly.Impl.SparseHeapStep.AccessError.deadObject
+PASS invalid-model uninitialized-slot: CLPoly.Impl.SparseHeapStep.AccessError.uninitialized
+PASS invalid-model inconsistent-extent: CLPoly.Impl.SparseHeapStep.AccessError.inconsistentExtent
+PASS unfinished-is-next
+PASS alias-self-next-preserved
+PASS unsigned-unused-parent-wrap

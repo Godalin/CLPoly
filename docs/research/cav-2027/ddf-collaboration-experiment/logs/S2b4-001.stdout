@@ -1,0 +1,201 @@
+✖ [7/7] Building CLPoly.Impl.SparseHeapNextTransport (3.8s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapNextTransport.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapNextTransport.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapNextTransport.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapNextTransport.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapNextTransport.setup.json --json
+error: CLPoly/Impl/SparseHeapNextTransport.lean:90:7: unexpected token 'at'; expected '_' or identifier
+error: CLPoly/Impl/SparseHeapNextTransport.lean:83:15: Unknown identifier `ob.objectId`
+error: CLPoly/Impl/SparseHeapNextTransport.lean:84:57: Unknown identifier `ix`
+error: CLPoly/Impl/SparseHeapNextTransport.lean:87:23: Unknown identifier `ob.objectId`
+error: CLPoly/Impl/SparseHeapNextTransport.lean:90:6: Missing alternative name: Expected `at`
+error: CLPoly/Impl/SparseHeapNextTransport.lean:88:6: Alternative `at` has not been provided
+error: CLPoly/Impl/SparseHeapNextTransport.lean:73:2: unsolved goals
+case isFalse.refl
+m : HeapMemory
+a : Address
+idx pos : Nat
+obj : NodeAllocation
+n : Node
+h✝⁸ :
+  (do
+      validate m
+      let __discr ← splitAddress a
+      match __discr with
+        | (id, offset) =>
+          have __do_jp := fun y => do
+            let idx ← uniqueIndex m.nodes NodeAllocation.objectId id
+            let obj ← getAt m.nodes idx
+            live obj.life
+            let count ← value obj.count
+            let position ← physicalIndex offset 0 count obj.slots.size
+            let cell ← getAt obj.slots position
+            let n ← value cell
+            pure (idx, obj, position, n);
+          if ((m.pointerArrays.any fun x => x.objectId == id) || m.vectors.any fun x => x.objectId == id) = true then do
+            let y ← throw AccessError.wrongObjectKind
+            __do_jp y
+          else do
+            let y ← pure PUnit.unit
+            __do_jp y) =
+    Except.ok (idx, obj, pos, n)
+w✝² : Unit
+left✝¹ : validate m = Except.ok w✝²
+h✝⁷ :
+  (do
+      let __discr ← splitAddress a
+      match __discr with
+        | (id, offset) =>
+          have __do_jp := fun y => do
+            let idx ← uniqueIndex m.nodes NodeAllocation.objectId id
+            let obj ← getAt m.nodes idx
+            live obj.life
+            let count ← value obj.count
+            let position ← physicalIndex offset 0 count obj.slots.size
+            let cell ← getAt obj.slots position
+            let n ← value cell
+            pure (idx, obj, position, n);
+          if ((m.pointerArrays.any fun x => x.objectId == id) || m.vectors.any fun x => x.objectId == id) = true then do
+            let y ← throw AccessError.wrongObjectKind
+            __do_jp y
+          else do
+            let y ← pure PUnit.unit
+            __do_jp y) =
+    Except.ok (idx, obj, pos, n)
+id : ObjectId
+off : UInt64
+ha : splitAddress a = Except.ok (id, off)
+hkind : ¬((m.pointerArrays.any fun x => x.objectId == id) || m.vectors.any fun x => x.objectId == id) = true
+h✝⁶ :
+  (do
+      pure PUnit.unit
+      let idx ← uniqueIndex m.nodes NodeAllocation.objectId id
+      let obj ← getAt m.nodes idx
+      live obj.life
+      let count ← value obj.count
+      let position ← physicalIndex off 0 count obj.slots.size
+      let cell ← getAt obj.slots position
+      let n ← value cell
+      pure (idx, obj, position, n)) =
+    Except.ok (idx, obj, pos, n)
+w✝¹ : PUnit
+left✝ : pure PUnit.unit = Except.ok w✝¹
+h✝⁵ :
+  (do
+      let idx ← uniqueIndex m.nodes NodeAllocation.objectId id
+      let obj ← getAt m.nodes idx
+      live obj.life
+      let count ← value obj.count
+      let position ← physicalIndex off 0 count obj.slots.size
+      let cell ← getAt obj.slots position
+      let n ← value cell
+      pure (idx, obj, position, n)) =
+    Except.ok (idx, obj, pos, n)
+w✝ : Unit
+count : UInt64
+cell : Cell Node
+hu : uniqueIndex m.nodes NodeAllocation.objectId id = Except.ok idx
+h✝⁴ :
+  (do
+      let obj ← getAt m.nodes idx
+      live obj.life
+      let count ← value obj.count
+      let position ← physicalIndex off 0 count obj.slots.size
+      let cell ← getAt obj.slots position
+      let n ← value cell
+      pure (idx, obj, position, n)) =
+    Except.ok (idx, obj, pos, n)
+hl : live obj.life = Except.ok w✝
+hc : value obj.count = Except.ok count
+hg : getAt m.nodes idx = Except.ok obj
+h✝³ :
+  (do
+      live obj.life
+      let count ← value obj.count
+      let position ← physicalIndex off 0 count obj.slots.size
+      let cell ← getAt obj.slots position
+      let n ← value cell
+      pure (idx, obj, position, n)) =
+    Except.ok (idx, obj, pos, n)
+h✝² :
+  (do
+      let count ← value obj.count
+      let position ← physicalIndex off 0 count obj.slots.size
+      let cell ← getAt obj.slots position
+      let n ← value cell
+      pure (idx, obj, position, n)) =
+    Except.ok (idx, obj, pos, n)
+h✝¹ :
+  (do
+      let position ← physicalIndex off 0 count obj.slots.size
+      let cell ← getAt obj.slots position
+      let n ← value cell
+      pure (idx, obj, position, n)) =
+    Except.ok (idx, obj, pos, n)
+hi : physicalIndex off 0 count obj.slots.size = Except.ok pos
+hs : getAt obj.slots pos = Except.ok cell
+h✝ :
+  (do
+      let cell ← getAt obj.slots pos
+      let n ← value cell
+      pure (idx, obj, pos, n)) =
+    Except.ok (idx, obj, pos, n)
+h :
+  (do
+      let n ← value cell
+      pure (idx, obj, pos, n)) =
+    Except.ok (idx, obj, pos, n)
+hn : value cell = Except.ok n
+hid : sorry = id
+had : a = Address.at sorry off
+⊢ ∃ p, p.idx = idx ∧ p.obj = obj ∧ p.offset.toNat = pos ∧ p.node = n
+error: CLPoly/Impl/SparseHeapNextTransport.lean:155:10: don't know how to synthesize placeholder for argument `w`
+context:
+m : HeapMemory
+a b : Address
+hd : Distinct m
+p : NodeFacts m a
+next : Address
+hne : b ≠ a
+idx pos : Nat
+obj : NodeAllocation
+n : Node
+h : nodeObject m b = Except.ok (idx, obj, pos, n)
+q : NodeFacts m b
+hidx : q.idx = idx
+left✝ : q.obj = obj
+hpos : q.offset.toNat = pos
+hn : q.node = n
+hr :
+  nodeObject (writeNext p next) b =
+    Except.ok
+      ((transport_other p q hne next).idx, (transport_other p q hne next).obj,
+        (transport_other p q hne next).offset.toNat, (transport_other p q hne next).node)
+⊢ NodeAllocation
+error: CLPoly/Impl/SparseHeapNextTransport.lean:151:69: unsolved goals
+m : HeapMemory
+a b : Address
+hd : Distinct m
+p : NodeFacts m a
+next : Address
+hne : b ≠ a
+idx pos : Nat
+obj : NodeAllocation
+n : Node
+h : nodeObject m b = Except.ok (idx, obj, pos, n)
+q : NodeFacts m b
+hidx : q.idx = idx
+left✝ : q.obj = obj
+hpos : q.offset.toNat = pos
+hn : q.node = n
+hr :
+  nodeObject (writeNext p next) b =
+    Except.ok
+      ((transport_other p q hne next).idx, (transport_other p q hne next).obj,
+        (transport_other p q hne next).offset.toNat, (transport_other p q hne next).node)
+⊢ ∃ ob, nodeObject (writeNext p next) b = Except.ok (idx, ob, pos, n)
+error: CLPoly/Impl/SparseHeapNextTransport.lean:168:60: Type mismatch: After simplification, term
+  fresh
+ has type
+  ¬a = b ∧ ¬a ∈ tail
+but is expected to have type
+  ¬a ∈ tail
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapNextTransport

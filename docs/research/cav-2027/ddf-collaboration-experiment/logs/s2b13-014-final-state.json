@@ -1,0 +1,12 @@
+{
+  "label": "s2b13-014-final-state",
+  "start_utc": "2026-12-02T08:59:52.487179+00:00",
+  "end_utc": "2026-12-02T08:59:52.897192+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "docs/research/cav-2027/ddf-collaboration-experiment/S2b-13/stage-audit.py"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.409896625
+}

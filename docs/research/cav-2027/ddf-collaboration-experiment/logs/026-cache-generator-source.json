@@ -1,0 +1,14 @@
+{
+  "label": "026-cache-generator-source",
+  "start_utc": "2026-12-01T14:51:23.467027+00:00",
+  "end_utc": "2026-12-01T14:51:23.472301+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "sed",
+    "-n",
+    "1,220p",
+    "proof/cpp2lean_v2/tests/smoke_pass1_full.py"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.005033124999999996
+}

@@ -1,0 +1,1 @@
+{"chainIds":[4,1,3],"heap":[0,4,2],"heapOffset":1,"oldNextUninitialized":true,"oldTargetMembers":2,"pcs":["parentEqual","parentNext","parentStore","returned"],"sameActualAndSpecifiedState":true,"sameAllocationDifferentOffsets":true,"size":3,"status":"Checked; three calls next/next/returned, terminal not stepped","targetIndex":1,"unusedSlotAndCallerPreserved":true}

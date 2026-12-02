@@ -1,0 +1,6 @@
+REJECTED unknown-kind : unknown construct
+REJECTED callee-change : AST body/type/callee/reference drift: clpoly::pair_vec_div
+REJECTED operator-change : AST body/type/callee/reference drift: clpoly::pair_vec_div
+REJECTED source-drift : source/header drift: /Library/Developer/CommandLineTools/SDKs/MacOSX26.2.sdk/usr/include/Availability.h
+REJECTED cache-bytes : consumed cache bytes drift: clpoly::pair_vec_div
+PASS: all five rejection cases

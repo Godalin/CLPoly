@@ -1,0 +1,25 @@
+python 3.9.6 (default, Jan  9 2026, 11:03:41) 
+[Clang 17.0.0 (clang-1700.6.4.2)] executable /Library/Developer/CommandLineTools/usr/bin/python3
+platform macOS-26.6.2-arm64-arm-64bit arm64
+PATH /opt/homebrew/bin:/opt/homebrew/sbin:/Users/godalin/Library/Application Support/Code/agent-host/sdk-cache/codex/0.163.0/darwin-arm64/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/codex-path:/Users/godalin/.opam/rocq-cats/bin:/Users/godalin/.elan/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/godalin/.codex/tmp/arg0-macos/codex-arg07fGohY:/Users/godalin/Library/Application Support/Code/agent-host/sdk-cache/codex/0.163.0/darwin-arm64/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/codex-path:/Users/godalin/.nix-profile/bin:/etc/profiles/per-user/godalin/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Users/godalin/.pack/bin:/Users/godalin/Library/Application Support/Coursier/bin:/nix/store/0rrs2ydp7qynml2n29d7v90ra01hxhax-curl-8.20.0-bin/bin:/nix/store/msr6sg7y8j1im01ccx0bcbpz5jirf2km-getconf-system_cmds-1039/bin:/nix/store/l8xcj3frck6mmilr69535n4z4phccllm-unzip-6.0/bin:/Users/godalin/.pack/bin
+LEAN_PATH None
+LAKE_HOME None
+which python3 /usr/bin/python3
+which clang /usr/bin/clang
+which clang++ /usr/bin/clang++
+which lean /etc/profiles/per-user/godalin/bin/lean
+which lake /etc/profiles/per-user/godalin/bin/lake
+which elan /etc/profiles/per-user/godalin/bin/elan
+which git /etc/profiles/per-user/godalin/bin/git
+version ['clang++', '--version'] Apple clang version 17.0.0 (clang-1700.6.4.2)
+Target: arm64-apple-darwin25.6.0
+Thread model: posix
+InstalledDir: /Library/Developer/CommandLineTools/usr/bin
+
+version ['git', '--version'] git version 2.54.0
+
+version ['elan', 'toolchain', 'list'] leanprover/lean4:v4.29.0
+
+python packages []
+local lake exists False
+local build exists False

@@ -1,0 +1,79 @@
+✖ [20/21] Building CLPoly.Impl.SparseHeapRootRank (3.6s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapRootRank.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootRank.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootRank.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRank.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRank.setup.json --json
+error: CLPoly/Impl/SparseHeapRootRank.lean:33:39: unsolved goals
+st : SparseHeapStep.State
+i : UInt64
+w : Nat
+hi : st.i = Cell.value i
+hw : pcWeight st.point = Except.ok w
+⊢ (match hi : st.i with
+    | Cell.value i =>
+      match hw : pcWeight st.point with
+      | Except.ok w => Except.ok { state := st, index := i, iCell := hi, weight := w, pcCell := hw }
+      | Except.error err => Except.error err
+    | Cell.uninitialized => Except.error AccessError.uninitialized
+    | Cell.moved => Except.error AccessError.invalidCell
+    | Cell.released => Except.error AccessError.deadObject) =
+    Except.ok { state := st, index := i, iCell := hi, weight := w, pcCell := hw }
+warning: CLPoly/Impl/SparseHeapRootRank.lean:33:61: This simp argument is unused:
+  hi
+
+Hint: Omit it from the simp argument list.
+  simp only [package, ̲hi̵,̵h̵w]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapRootRank.lean:33:64: This simp argument is unused:
+  hw
+
+Hint: Omit it from the simp argument list.
+  simp only [package, ̲hi,̵h̵w̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapRootRank.lean:64:64: unsolved goals
+case uninitialized
+st : SparseHeapStep.State
+err : AccessError
+hv : AccessError.uninitialized = err
+hc : st.i = Cell.uninitialized
+⊢ (match hi : st.i with
+    | Cell.value i =>
+      match hw : pcWeight st.point with
+      | Except.ok w => Except.ok { state := st, index := i, iCell := hi, weight := w, pcCell := hw }
+      | Except.error err => Except.error err
+    | Cell.uninitialized => Except.error err
+    | Cell.moved => Except.error AccessError.invalidCell
+    | Cell.released => Except.error AccessError.deadObject) =
+    Except.error err
+
+case moved
+st : SparseHeapStep.State
+err : AccessError
+hv : AccessError.invalidCell = err
+hc : st.i = Cell.moved
+⊢ (match hi : st.i with
+    | Cell.value i =>
+      match hw : pcWeight st.point with
+      | Except.ok w => Except.ok { state := st, index := i, iCell := hi, weight := w, pcCell := hw }
+      | Except.error err => Except.error err
+    | Cell.uninitialized => Except.error AccessError.uninitialized
+    | Cell.moved => Except.error err
+    | Cell.released => Except.error AccessError.deadObject) =
+    Except.error err
+
+case released
+st : SparseHeapStep.State
+err : AccessError
+hv : AccessError.deadObject = err
+hc : st.i = Cell.released
+⊢ (match hi : st.i with
+    | Cell.value i =>
+      match hw : pcWeight st.point with
+      | Except.ok w => Except.ok { state := st, index := i, iCell := hi, weight := w, pcCell := hw }
+      | Except.error err => Except.error err
+    | Cell.uninitialized => Except.error AccessError.uninitialized
+    | Cell.moved => Except.error AccessError.invalidCell
+    | Cell.released => Except.error err) =
+    Except.error err
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapRootRank

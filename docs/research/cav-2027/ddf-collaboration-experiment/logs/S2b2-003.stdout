@@ -1,0 +1,64 @@
+✖ [4/4] Building CLPoly.Impl.SparseHeapAccessLemmas (3.3s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapAccessLemmas.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapAccessLemmas.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapAccessLemmas.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapAccessLemmas.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapAccessLemmas.setup.json --json
+error: CLPoly/Impl/SparseHeapAccessLemmas.lean:81:10: Dependent elimination failed: Failed to solve equation
+  Except.ok (idx, obj, offset) =
+    Decidable.rec
+      (fun h =>
+        (fun x => do
+            let y ← pure PUnit.unit
+            (fun y => do
+                  let idx ← uniqueIndex m.pointerArrays PointerAllocation.objectId id✝
+                  let obj ← getAt m.pointerArrays idx
+                  live obj.life
+                  pure (idx, obj, offset✝))
+                y)
+          h)
+      (fun h =>
+        (fun x => do
+            let y ← throw AccessError.wrongObjectKind
+            (fun y => do
+                  let idx ← uniqueIndex m.pointerArrays PointerAllocation.objectId id✝
+                  let obj ← getAt m.pointerArrays idx
+                  live obj.life
+                  pure (idx, obj, offset✝))
+                y)
+          h)
+      (instDecidableEqBool ((m.nodes.any fun x => x.objectId == id✝) || m.vectors.any fun x => x.objectId == id✝) true)
+error: CLPoly/Impl/SparseHeapAccessLemmas.lean:82:7: No goals to be solved
+error: CLPoly/Impl/SparseHeapAccessLemmas.lean:97:10: Dependent elimination failed: Failed to solve equation
+  Except.ok (idx, obj, position, n) =
+    Decidable.rec
+      (fun h =>
+        (fun x => do
+            let y ← pure PUnit.unit
+            (fun y => do
+                  let idx ← uniqueIndex m.nodes NodeAllocation.objectId id✝
+                  let obj ← getAt m.nodes idx
+                  live obj.life
+                  let count ← value obj.count
+                  let position ← physicalIndex offset✝ 0 count obj.slots.size
+                  let cell ← getAt obj.slots position
+                  let n ← value cell
+                  pure (idx, obj, position, n))
+                y)
+          h)
+      (fun h =>
+        (fun x => do
+            let y ← throw AccessError.wrongObjectKind
+            (fun y => do
+                  let idx ← uniqueIndex m.nodes NodeAllocation.objectId id✝
+                  let obj ← getAt m.nodes idx
+                  live obj.life
+                  let count ← value obj.count
+                  let position ← physicalIndex offset✝ 0 count obj.slots.size
+                  let cell ← getAt obj.slots position
+                  let n ← value cell
+                  pure (idx, obj, position, n))
+                y)
+          h)
+      (instDecidableEqBool
+        ((m.pointerArrays.any fun x => x.objectId == id✝) || m.vectors.any fun x => x.objectId == id✝) true)
+error: CLPoly/Impl/SparseHeapAccessLemmas.lean:98:7: No goals to be solved
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapAccessLemmas

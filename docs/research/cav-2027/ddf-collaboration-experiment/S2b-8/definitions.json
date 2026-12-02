@@ -1,0 +1,16 @@
+[
+  "CLPoly.Impl.SparseHeapRootFinish.storeState",
+  "CLPoly.Impl.SparseHeapRootFinish.pendingState",
+  "CLPoly.Impl.SparseHeapRootFinish.pendingNode",
+  "CLPoly.Impl.SparseHeapRootFinish.returnedState",
+  "CLPoly.Impl.SparseHeapRootFinish.storeJoint",
+  "CLPoly.Impl.SparseHeapRootFinish.pendingOwners",
+  "CLPoly.Impl.SparseHeapRootFinish.pendingMap",
+  "CLPoly.Impl.SparseHeapRootFinish.pendingJoint",
+  "CLPoly.Impl.SparseHeapRootFinish.finalNode",
+  "CLPoly.Impl.SparseHeapRootReturned.newBucket",
+  "CLPoly.Impl.SparseHeapRootReturned.oldReturned",
+  "CLPoly.Impl.SparseHeapRootReturned.returnedOwners",
+  "CLPoly.Impl.SparseHeapRootReturned.finalHeap",
+  "CLPoly.Impl.SparseHeapRootReturned.returnView"
+]

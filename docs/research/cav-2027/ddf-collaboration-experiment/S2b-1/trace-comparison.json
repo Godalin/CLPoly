@@ -1,0 +1,770 @@
+[
+  {
+    "case": 0,
+    "name": "empty-insert",
+    "native_stops": 7,
+    "lean_states": 5,
+    "alignment": [
+      {
+        "native_line": 385,
+        "native_phase": "source-line",
+        "lean_step_index": 0,
+        "lean_pc": "insertEnter"
+      },
+      {
+        "native_line": 387,
+        "native_phase": "source-line",
+        "lean_step_index": 1,
+        "lean_pc": "emptyIncrement"
+      },
+      {
+        "native_line": 388,
+        "native_phase": "source-line",
+        "lean_step_index": 2,
+        "lean_pc": "emptyStore"
+      },
+      {
+        "native_line": 389,
+        "native_phase": "source-line",
+        "lean_step_index": 3,
+        "lean_pc": "emptyNext"
+      },
+      {
+        "native_line": 391,
+        "native_phase": "source-line",
+        "lean_step_index": 4,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 416,
+        "native_phase": "source-line",
+        "lean_step_index": 4,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 17,
+        "native_phase": "helper-return",
+        "lean_step_index": 4,
+        "lean_pc": "returned"
+      }
+    ],
+    "status": "Checked; source-line projection only"
+  },
+  {
+    "case": 1,
+    "name": "equal-root",
+    "native_stops": 7,
+    "lean_states": 5,
+    "alignment": [
+      {
+        "native_line": 385,
+        "native_phase": "source-line",
+        "lean_step_index": 0,
+        "lean_pc": "insertEnter"
+      },
+      {
+        "native_line": 393,
+        "native_phase": "source-line",
+        "lean_step_index": 1,
+        "lean_pc": "equalGuard"
+      },
+      {
+        "native_line": 394,
+        "native_phase": "source-line",
+        "lean_step_index": 2,
+        "lean_pc": "equalNext"
+      },
+      {
+        "native_line": 395,
+        "native_phase": "source-line",
+        "lean_step_index": 3,
+        "lean_pc": "equalStore"
+      },
+      {
+        "native_line": 397,
+        "native_phase": "source-line",
+        "lean_step_index": 4,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 416,
+        "native_phase": "source-line",
+        "lean_step_index": 4,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 25,
+        "native_phase": "helper-return",
+        "lean_step_index": 4,
+        "lean_pc": "returned"
+      }
+    ],
+    "status": "Checked; source-line projection only"
+  },
+  {
+    "case": 2,
+    "name": "root-sift-wrap",
+    "native_stops": 8,
+    "lean_states": 22,
+    "alignment": [
+      {
+        "native_line": 385,
+        "native_phase": "source-line",
+        "lean_step_index": 0,
+        "lean_pc": "insertEnter"
+      },
+      {
+        "native_line": 393,
+        "native_phase": "source-line",
+        "lean_step_index": 1,
+        "lean_pc": "equalGuard"
+      },
+      {
+        "native_line": 399,
+        "native_phase": "source-line",
+        "lean_step_index": 2,
+        "lean_pc": "rootGuard"
+      },
+      {
+        "native_line": 400,
+        "native_phase": "source-line",
+        "lean_step_index": 3,
+        "lean_pc": "rootInitI"
+      },
+      {
+        "native_line": 401,
+        "native_phase": "source-line",
+        "lean_step_index": 19,
+        "lean_pc": "rootStore"
+      },
+      {
+        "native_line": 403,
+        "native_phase": "source-line",
+        "lean_step_index": 21,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 416,
+        "native_phase": "source-line",
+        "lean_step_index": 21,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 45,
+        "native_phase": "helper-return",
+        "lean_step_index": 21,
+        "lean_pc": "returned"
+      }
+    ],
+    "status": "Checked; source-line projection only"
+  },
+  {
+    "case": 3,
+    "name": "parent-equal",
+    "native_stops": 10,
+    "lean_states": 9,
+    "alignment": [
+      {
+        "native_line": 385,
+        "native_phase": "source-line",
+        "lean_step_index": 0,
+        "lean_pc": "insertEnter"
+      },
+      {
+        "native_line": 393,
+        "native_phase": "source-line",
+        "lean_step_index": 1,
+        "lean_pc": "equalGuard"
+      },
+      {
+        "native_line": 399,
+        "native_phase": "source-line",
+        "lean_step_index": 2,
+        "lean_pc": "rootGuard"
+      },
+      {
+        "native_line": 405,
+        "native_phase": "source-line",
+        "lean_step_index": 3,
+        "lean_pc": "parentInit"
+      },
+      {
+        "native_line": 406,
+        "native_phase": "source-line",
+        "lean_step_index": 5,
+        "lean_pc": "parentEqual"
+      },
+      {
+        "native_line": 408,
+        "native_phase": "source-line",
+        "lean_step_index": 6,
+        "lean_pc": "parentNext"
+      },
+      {
+        "native_line": 409,
+        "native_phase": "source-line",
+        "lean_step_index": 7,
+        "lean_pc": "parentStore"
+      },
+      {
+        "native_line": 410,
+        "native_phase": "source-line",
+        "lean_step_index": 8,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 416,
+        "native_phase": "source-line",
+        "lean_step_index": 8,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 65,
+        "native_phase": "helper-return",
+        "lean_step_index": 8,
+        "lean_pc": "returned"
+      }
+    ],
+    "status": "Checked; source-line projection only"
+  },
+  {
+    "case": 4,
+    "name": "slot-sift",
+    "native_stops": 9,
+    "lean_states": 19,
+    "alignment": [
+      {
+        "native_line": 385,
+        "native_phase": "source-line",
+        "lean_step_index": 0,
+        "lean_pc": "insertEnter"
+      },
+      {
+        "native_line": 393,
+        "native_phase": "source-line",
+        "lean_step_index": 1,
+        "lean_pc": "equalGuard"
+      },
+      {
+        "native_line": 399,
+        "native_phase": "source-line",
+        "lean_step_index": 2,
+        "lean_pc": "rootGuard"
+      },
+      {
+        "native_line": 405,
+        "native_phase": "source-line",
+        "lean_step_index": 3,
+        "lean_pc": "parentInit"
+      },
+      {
+        "native_line": 406,
+        "native_phase": "source-line",
+        "lean_step_index": 7,
+        "lean_pc": "parentEqual"
+      },
+      {
+        "native_line": 412,
+        "native_phase": "source-line",
+        "lean_step_index": 8,
+        "lean_pc": "slotInitI"
+      },
+      {
+        "native_line": 413,
+        "native_phase": "source-line",
+        "lean_step_index": 16,
+        "lean_pc": "slotStore"
+      },
+      {
+        "native_line": 416,
+        "native_phase": "source-line",
+        "lean_step_index": 18,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 85,
+        "native_phase": "helper-return",
+        "lean_step_index": 18,
+        "lean_pc": "returned"
+      }
+    ],
+    "status": "Checked; source-line projection only"
+  },
+  {
+    "case": 5,
+    "name": "parent-multilevel",
+    "native_stops": 9,
+    "lean_states": 25,
+    "alignment": [
+      {
+        "native_line": 385,
+        "native_phase": "source-line",
+        "lean_step_index": 0,
+        "lean_pc": "insertEnter"
+      },
+      {
+        "native_line": 393,
+        "native_phase": "source-line",
+        "lean_step_index": 1,
+        "lean_pc": "equalGuard"
+      },
+      {
+        "native_line": 399,
+        "native_phase": "source-line",
+        "lean_step_index": 2,
+        "lean_pc": "rootGuard"
+      },
+      {
+        "native_line": 405,
+        "native_phase": "source-line",
+        "lean_step_index": 3,
+        "lean_pc": "parentInit"
+      },
+      {
+        "native_line": 406,
+        "native_phase": "source-line",
+        "lean_step_index": 9,
+        "lean_pc": "parentEqual"
+      },
+      {
+        "native_line": 412,
+        "native_phase": "source-line",
+        "lean_step_index": 10,
+        "lean_pc": "slotInitI"
+      },
+      {
+        "native_line": 413,
+        "native_phase": "source-line",
+        "lean_step_index": 22,
+        "lean_pc": "slotStore"
+      },
+      {
+        "native_line": 416,
+        "native_phase": "source-line",
+        "lean_step_index": 24,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 121,
+        "native_phase": "helper-return",
+        "lean_step_index": 24,
+        "lean_pc": "returned"
+      }
+    ],
+    "status": "Checked; source-line projection only"
+  },
+  {
+    "case": 6,
+    "name": "extract-last-null",
+    "native_stops": 5,
+    "lean_states": 7,
+    "alignment": [
+      {
+        "native_line": 369,
+        "native_phase": "source-line",
+        "lean_step_index": 0,
+        "lean_pc": "extractDecrement"
+      },
+      {
+        "native_line": 370,
+        "native_phase": "source-line",
+        "lean_step_index": 2,
+        "lean_pc": "extractInitI"
+      },
+      {
+        "native_line": 378,
+        "native_phase": "source-line",
+        "lean_step_index": 5,
+        "lean_pc": "extractStore"
+      },
+      {
+        "native_line": 380,
+        "native_phase": "source-line",
+        "lean_step_index": 6,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 128,
+        "native_phase": "helper-return",
+        "lean_step_index": 6,
+        "lean_pc": "returned"
+      }
+    ],
+    "status": "Checked; source-line projection only"
+  },
+  {
+    "case": 7,
+    "name": "extract-descend-left",
+    "native_stops": 15,
+    "lean_states": 19,
+    "alignment": [
+      {
+        "native_line": 369,
+        "native_phase": "source-line",
+        "lean_step_index": 0,
+        "lean_pc": "extractDecrement"
+      },
+      {
+        "native_line": 370,
+        "native_phase": "source-line",
+        "lean_step_index": 2,
+        "lean_pc": "extractInitI"
+      },
+      {
+        "native_line": 371,
+        "native_phase": "source-line",
+        "lean_step_index": 5,
+        "lean_pc": "extractChoose"
+      },
+      {
+        "native_line": 372,
+        "native_phase": "source-line",
+        "lean_step_index": 6,
+        "lean_pc": "extractOrder"
+      },
+      {
+        "native_line": 373,
+        "native_phase": "source-line",
+        "lean_step_index": 7,
+        "lean_pc": "extractMove"
+      },
+      {
+        "native_line": 377,
+        "native_phase": "source-line",
+        "lean_step_index": 8,
+        "lean_pc": "extractSetI"
+      },
+      {
+        "native_line": 370,
+        "native_phase": "source-line",
+        "lean_step_index": 8,
+        "lean_pc": "extractSetI"
+      },
+      {
+        "native_line": 371,
+        "native_phase": "source-line",
+        "lean_step_index": 11,
+        "lean_pc": "extractChoose"
+      },
+      {
+        "native_line": 372,
+        "native_phase": "source-line",
+        "lean_step_index": 12,
+        "lean_pc": "extractOrder"
+      },
+      {
+        "native_line": 373,
+        "native_phase": "source-line",
+        "lean_step_index": 13,
+        "lean_pc": "extractMove"
+      },
+      {
+        "native_line": 377,
+        "native_phase": "source-line",
+        "lean_step_index": 14,
+        "lean_pc": "extractSetI"
+      },
+      {
+        "native_line": 370,
+        "native_phase": "source-line",
+        "lean_step_index": 14,
+        "lean_pc": "extractSetI"
+      },
+      {
+        "native_line": 378,
+        "native_phase": "source-line",
+        "lean_step_index": 17,
+        "lean_pc": "extractStore"
+      },
+      {
+        "native_line": 380,
+        "native_phase": "source-line",
+        "lean_step_index": 18,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 147,
+        "native_phase": "helper-return",
+        "lean_step_index": 18,
+        "lean_pc": "returned"
+      }
+    ],
+    "status": "Checked; source-line projection only"
+  },
+  {
+    "case": 8,
+    "name": "extract-break",
+    "native_stops": 8,
+    "lean_states": 9,
+    "alignment": [
+      {
+        "native_line": 369,
+        "native_phase": "source-line",
+        "lean_step_index": 0,
+        "lean_pc": "extractDecrement"
+      },
+      {
+        "native_line": 370,
+        "native_phase": "source-line",
+        "lean_step_index": 2,
+        "lean_pc": "extractInitI"
+      },
+      {
+        "native_line": 371,
+        "native_phase": "source-line",
+        "lean_step_index": 5,
+        "lean_pc": "extractChoose"
+      },
+      {
+        "native_line": 372,
+        "native_phase": "source-line",
+        "lean_step_index": 6,
+        "lean_pc": "extractOrder"
+      },
+      {
+        "native_line": 375,
+        "native_phase": "source-line",
+        "lean_step_index": 7,
+        "lean_pc": "extractStore"
+      },
+      {
+        "native_line": 378,
+        "native_phase": "source-line",
+        "lean_step_index": 7,
+        "lean_pc": "extractStore"
+      },
+      {
+        "native_line": 380,
+        "native_phase": "source-line",
+        "lean_step_index": 8,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 160,
+        "native_phase": "helper-return",
+        "lean_step_index": 8,
+        "lean_pc": "returned"
+      }
+    ],
+    "status": "Checked; source-line projection only"
+  },
+  {
+    "case": 9,
+    "name": "extract-right",
+    "native_stops": 15,
+    "lean_states": 19,
+    "alignment": [
+      {
+        "native_line": 369,
+        "native_phase": "source-line",
+        "lean_step_index": 0,
+        "lean_pc": "extractDecrement"
+      },
+      {
+        "native_line": 370,
+        "native_phase": "source-line",
+        "lean_step_index": 2,
+        "lean_pc": "extractInitI"
+      },
+      {
+        "native_line": 371,
+        "native_phase": "source-line",
+        "lean_step_index": 5,
+        "lean_pc": "extractChoose"
+      },
+      {
+        "native_line": 372,
+        "native_phase": "source-line",
+        "lean_step_index": 6,
+        "lean_pc": "extractOrder"
+      },
+      {
+        "native_line": 373,
+        "native_phase": "source-line",
+        "lean_step_index": 7,
+        "lean_pc": "extractMove"
+      },
+      {
+        "native_line": 377,
+        "native_phase": "source-line",
+        "lean_step_index": 8,
+        "lean_pc": "extractSetI"
+      },
+      {
+        "native_line": 370,
+        "native_phase": "source-line",
+        "lean_step_index": 8,
+        "lean_pc": "extractSetI"
+      },
+      {
+        "native_line": 371,
+        "native_phase": "source-line",
+        "lean_step_index": 11,
+        "lean_pc": "extractChoose"
+      },
+      {
+        "native_line": 372,
+        "native_phase": "source-line",
+        "lean_step_index": 12,
+        "lean_pc": "extractOrder"
+      },
+      {
+        "native_line": 373,
+        "native_phase": "source-line",
+        "lean_step_index": 13,
+        "lean_pc": "extractMove"
+      },
+      {
+        "native_line": 377,
+        "native_phase": "source-line",
+        "lean_step_index": 14,
+        "lean_pc": "extractSetI"
+      },
+      {
+        "native_line": 370,
+        "native_phase": "source-line",
+        "lean_step_index": 14,
+        "lean_pc": "extractSetI"
+      },
+      {
+        "native_line": 378,
+        "native_phase": "source-line",
+        "lean_step_index": 17,
+        "lean_pc": "extractStore"
+      },
+      {
+        "native_line": 380,
+        "native_phase": "source-line",
+        "lean_step_index": 18,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 179,
+        "native_phase": "helper-return",
+        "lean_step_index": 18,
+        "lean_pc": "returned"
+      }
+    ],
+    "status": "Checked; source-line projection only"
+  },
+  {
+    "case": 10,
+    "name": "extract-tie",
+    "native_stops": 10,
+    "lean_states": 13,
+    "alignment": [
+      {
+        "native_line": 369,
+        "native_phase": "source-line",
+        "lean_step_index": 0,
+        "lean_pc": "extractDecrement"
+      },
+      {
+        "native_line": 370,
+        "native_phase": "source-line",
+        "lean_step_index": 2,
+        "lean_pc": "extractInitI"
+      },
+      {
+        "native_line": 371,
+        "native_phase": "source-line",
+        "lean_step_index": 5,
+        "lean_pc": "extractChoose"
+      },
+      {
+        "native_line": 372,
+        "native_phase": "source-line",
+        "lean_step_index": 6,
+        "lean_pc": "extractOrder"
+      },
+      {
+        "native_line": 373,
+        "native_phase": "source-line",
+        "lean_step_index": 7,
+        "lean_pc": "extractMove"
+      },
+      {
+        "native_line": 377,
+        "native_phase": "source-line",
+        "lean_step_index": 8,
+        "lean_pc": "extractSetI"
+      },
+      {
+        "native_line": 370,
+        "native_phase": "source-line",
+        "lean_step_index": 8,
+        "lean_pc": "extractSetI"
+      },
+      {
+        "native_line": 378,
+        "native_phase": "source-line",
+        "lean_step_index": 11,
+        "lean_pc": "extractStore"
+      },
+      {
+        "native_line": 380,
+        "native_phase": "source-line",
+        "lean_step_index": 12,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 192,
+        "native_phase": "helper-return",
+        "lean_step_index": 12,
+        "lean_pc": "returned"
+      }
+    ],
+    "status": "Checked; source-line projection only"
+  },
+  {
+    "case": 11,
+    "name": "insert-node-alias-root",
+    "native_stops": 7,
+    "lean_states": 5,
+    "alignment": [
+      {
+        "native_line": 385,
+        "native_phase": "source-line",
+        "lean_step_index": 0,
+        "lean_pc": "insertEnter"
+      },
+      {
+        "native_line": 393,
+        "native_phase": "source-line",
+        "lean_step_index": 1,
+        "lean_pc": "equalGuard"
+      },
+      {
+        "native_line": 394,
+        "native_phase": "source-line",
+        "lean_step_index": 2,
+        "lean_pc": "equalNext"
+      },
+      {
+        "native_line": 395,
+        "native_phase": "source-line",
+        "lean_step_index": 3,
+        "lean_pc": "equalStore"
+      },
+      {
+        "native_line": 397,
+        "native_phase": "source-line",
+        "lean_step_index": 4,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 416,
+        "native_phase": "source-line",
+        "lean_step_index": 4,
+        "lean_pc": "returned"
+      },
+      {
+        "native_line": 199,
+        "native_phase": "helper-return",
+        "lean_step_index": 4,
+        "lean_pc": "returned"
+      }
+    ],
+    "status": "Checked; source-line projection only"
+  }
+]

@@ -1,0 +1,13 @@
+import CLPoly.Impl.SparseHeapSlotFirstRound
+#check CLPoly.Impl.SparseHeapOwnerRelocate.relocate_domain
+#check CLPoly.Impl.SparseHeapOwnerRelocate.relocate_inventory
+#check CLPoly.Impl.SparseHeapOwnerRelocate.relocate_members
+#check CLPoly.Impl.SparseHeapOwnerRelocate.mem_indices
+#check CLPoly.Impl.SparseHeapAt.write_ok
+#check CLPoly.Impl.SparseHeapAt.read_other
+#check CLPoly.Impl.SparseHeapAt.chain_preserved
+#check CLPoly.Impl.SparseHeapPath.adjacent
+#check CLPoly.Impl.SparseHeapPath.endpoint_le
+#check CLPoly.Impl.SparseHeapStep.parent_machine
+#check CLPoly.Impl.SparseHeapSlotRound.copied_order
+#check CLPoly.Impl.SparseHeapSlotFirstRound.fromFirst

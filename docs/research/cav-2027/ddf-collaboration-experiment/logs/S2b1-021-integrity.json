@@ -1,0 +1,13 @@
+{
+  "label": "S2b1-021-integrity",
+  "start_utc": "2026-12-02T05:03:07.232949+00:00",
+  "end_utc": "2026-12-02T05:03:07.488235+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "-c",
+    "import pathlib,json,hashlib,subprocess; p=pathlib.Path(\"docs/research/cav-2027/ddf-collaboration-experiment\");\nfor name in [\"baseline-sha256.json\",\"S1-delivery-sha256.json\",\"S2a/delivery-sha256.json\"]:\n rows=json.loads((p/name).read_text()); bad=[r[\"path\"] for r in rows if hashlib.sha256(pathlib.Path(r[\"path\"]).read_bytes()).hexdigest()!=r[\"sha256\"]]; print(name,\"entries\",len(rows),\"mismatches\",bad)\nprint(\"HEAD\",subprocess.check_output([\"git\",\"rev-parse\",\"HEAD\"],text=True).strip()); print(\"status\",subprocess.check_output([\"git\",\"status\",\"--short\"],text=True)); print(\"tracked diff\",subprocess.check_output([\"git\",\"diff\",\"--stat\"],text=True)); print(\"module lines\",len(pathlib.Path(\"proof/lean/CLPoly/Impl/SparseHeapStep.lean\").read_text().splitlines())); data=subprocess.check_output([\"ps\",\"-axo\",\"pid,ppid,etime,args\"],text=True); print(\"active background\", \"\\n\".join(l for l in data.splitlines() if any(s in l for s in [\"lake build CLPoly.Impl.SparseHeapStep\",\"lldb --batch\",\"lake env lean --run\"]) and \"python3 -c\" not in l and \"zsh -c\" not in l))"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.25515224999999997
+}

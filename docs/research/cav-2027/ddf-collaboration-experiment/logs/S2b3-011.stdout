@@ -1,0 +1,44 @@
+✖ [7/8] Building CLPoly.Impl.SparseHeapEmptyInsert (3.2s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapEmptyInsert.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEmptyInsert.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEmptyInsert.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEmptyInsert.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEmptyInsert.setup.json --json
+error: CLPoly/Impl/SparseHeapEmptyInsert.lean:296:9: unsolved goals
+case next
+st : SparseHeapStep.State
+key : Int64
+e : Entry st key
+hd : Distinct (heapWrite e.heap st.newNode)
+hr :
+  nodeObject (heapWrite e.heap st.newNode) st.newNode =
+    Except.ok ((storedNode e).idx, (storedNode e).obj, (storedNode e).offset.toNat, (storedNode e).node)
+⊢ (do
+      let __discr ← nodeObject (afterStore e).memory st.newNode
+      match __discr.2.2.snd.mono with
+        | Cell.value x => Except.ok x
+        | Cell.uninitialized => Except.error AccessError.uninitialized
+        | Cell.moved => Except.error AccessError.invalidCell
+        | Cell.released => Except.error AccessError.deadObject) =
+    Except.ok key
+warning: CLPoly/Impl/SparseHeapEmptyInsert.lean:299:30: This simp argument is unused:
+  hr
+
+Hint: Omit it from the simp argument list.
+  simp only [stateAt, mono, h̵r̵,̵ ̵except_bind_ok,
+  ̲  ̲ ̲ ̲ ̲ ̲show (storedNode e).node.mono = .value key from e.mono, value]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyInsert.lean:299:34: This simp argument is unused:
+  except_bind_ok
+
+Hint: Omit it from the simp argument list.
+  simp only [stateAt, mono, hr, e̵x̵c̵e̵p̵t̵_̵b̵i̵n̵d̵_̵o̵k̵,̵ ̵show (storedNode e).node.mono = .value key from e.mono, value]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyInsert.lean:299:50: This simp argument is unused:
+  show (storedNode e).node.mono = .value key from e.mono
+
+Hint: Omit it from the simp argument list.
+  simp only [stateAt, mono, hr, except_bind_ok, s̵h̵o̵w̵ ̵(̵s̵t̵o̵r̵e̵d̵N̵o̵d̵e̵ ̵e̵)̵.̵n̵o̵d̵e̵.̵m̵o̵n̵o̵ ̵=̵ ̵.̵v̵a̵l̵u̵e̵ ̵k̵e̵y̵ ̵f̵r̵o̵m̵ ̵e̵.̵m̵o̵n̵o̵,̵ ̵value]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapEmptyInsert

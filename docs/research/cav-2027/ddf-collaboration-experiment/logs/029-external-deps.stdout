@@ -1,0 +1,15 @@
+/opt/homebrew/include/boost/container_hash/hash.hpp True /opt/homebrew/Cellar/boost/1.92.0_1/include/boost/container_hash/hash.hpp
+/opt/homebrew/opt/boost/include/boost/version.hpp True /opt/homebrew/Cellar/boost/1.92.0_1/include/boost/version.hpp
+/opt/homebrew/opt/gmp/include/gmp.h True /opt/homebrew/Cellar/gmp/6.3.0/include/gmp.h
+/Users/godalin/.nix-profile/include/boost/version.hpp False /Users/godalin/.local/state/nix/profiles/profile/include/boost/version.hpp
+/Users/godalin/.nix-profile/include/gmp.h False /Users/godalin/.local/state/nix/profiles/profile/include/gmp.h
+/nix/store/6ykbczwj77apyp4ja4c4ny6a0231rwhm-boost-1.87.0-dev/include False /nix/store/6ykbczwj77apyp4ja4c4ny6a0231rwhm-boost-1.87.0-dev/include
+/nix/store/1mi9ngqny23syw2kkrbcp7l9k0ywk951-gmp-with-cxx-6.3.0-dev/include True /nix/store/1mi9ngqny23syw2kkrbcp7l9k0ywk951-gmp-with-cxx-6.3.0-dev/include
+['pkg-config', '--modversion', 'gmp'] 6.3.0
+
+['pkg-config', '--cflags', 'gmp'] -I/opt/homebrew/Cellar/gmp/6.3.0/include
+
+['lean', '--version'] Lean (version 4.29.0, arm64-apple-darwin24.6.0, commit 98dc76e3c0a9b856c9b98726b713fb04fab16740, Release)
+
+['lake', '--version'] Lake version 5.0.0-src+98dc76e (Lean version 4.29.0)
+

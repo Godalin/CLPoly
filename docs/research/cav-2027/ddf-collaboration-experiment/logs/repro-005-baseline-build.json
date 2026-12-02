@@ -1,0 +1,13 @@
+{
+  "label": "repro-005-baseline-build",
+  "start_utc": "2026-12-02T10:22:12.611742+00:00",
+  "end_utc": "2026-12-02T10:22:16.189570+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+  "argv": [
+    "lake",
+    "build",
+    "CLPoly.Generated.StrictDDF"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 3.5777127500000003
+}

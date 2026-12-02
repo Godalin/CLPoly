@@ -1,0 +1,203 @@
+{
+  "utc": "2026-12-02T08:56:02.134534+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "frozen": {
+    "baseline-sha256.json": {
+      "count": 308,
+      "mismatch": [],
+      "manifest_sha256": "969b9965341a2f54839429fed492445433634a01c37a56e9aaf98dbc88efd9ff"
+    },
+    "S1-delivery-sha256.json": {
+      "count": 142,
+      "mismatch": [],
+      "manifest_sha256": "d64396c8988c1f2a46da08c70b08f44a058f6c11880ca52e77757508f8fce10b"
+    },
+    "S2a/delivery-sha256.json": {
+      "count": 137,
+      "mismatch": [],
+      "manifest_sha256": "5beefddb5f09e35b74e2951929825042d6f414daf2f81ae625ce67e614f2a699"
+    },
+    "S2b-1/delivery-sha256.json": {
+      "count": 92,
+      "mismatch": [],
+      "manifest_sha256": "c32dc77b538d29a9fc3febb5132d920c3f5880a8863815900fe6bc338c1b7f55"
+    },
+    "S2b-2/delivery-sha256.json": {
+      "count": 56,
+      "mismatch": [],
+      "manifest_sha256": "5232290c50b8fa03192c9fcbc1239eece08827c278012afc0de0eec1f0e02dce"
+    },
+    "S2b-3/delivery-sha256.json": {
+      "count": 71,
+      "mismatch": [],
+      "manifest_sha256": "93e27fb317a43901c8a5a924791dbebfb2de7ddf04d1b00d4c07dbfd3fe7a5d0"
+    },
+    "S2b-4/delivery-sha256.json": {
+      "count": 74,
+      "mismatch": [],
+      "manifest_sha256": "5d984c90b3402c8770d3e143e4f22377ebe9d359b95d46a62e48ab423ea03307"
+    },
+    "S2b-5/delivery-sha256.json": {
+      "count": 74,
+      "mismatch": [],
+      "manifest_sha256": "97ddea74d0d07690d922acc5b6b1ac7effd96396dbe81173344ef4dd3e85a272"
+    },
+    "S2b-6/delivery-sha256.json": {
+      "count": 61,
+      "mismatch": [],
+      "manifest_sha256": "d68e95a77e1052122d034412c016f4e31917cf691c8759c88c9a4b549f044e60"
+    },
+    "S2b-7/delivery-sha256.json": {
+      "count": 68,
+      "mismatch": [],
+      "manifest_sha256": "4c8a7af7393d502597d1bebc96cfa03d2e86accab5a687ab9c18df682fd3273b"
+    },
+    "S2b-8/delivery-sha256.json": {
+      "count": 49,
+      "mismatch": [],
+      "manifest_sha256": "ecadade1e7dbf00f08f8786a610197721e9cfeb4d850ef97493bd05b2fa247b7"
+    },
+    "S2b-9/delivery-sha256.json": {
+      "count": 47,
+      "mismatch": [],
+      "manifest_sha256": "4284c888c3e69031ba95fb6f6bae2656c933f129484f57fe739a99a4df3e18ae"
+    },
+    "S2b-10/delivery-sha256.json": {
+      "count": 70,
+      "mismatch": [],
+      "manifest_sha256": "4df213ba57c991d8f00869cad13c7779494d2f99afe47c5beefb20eda5a5f17d"
+    },
+    "S2b-11/delivery-sha256.json": {
+      "count": 110,
+      "mismatch": [],
+      "manifest_sha256": "4631d532a45c783a7fda9df75c5b5056dddc3ee261f07c3d27b60ac82b170507"
+    },
+    "S2b-12/delivery-sha256.json": {
+      "count": 58,
+      "mismatch": [],
+      "manifest_sha256": "29b5af70f939650ec78f81d61a41c513553100e443851d3168097700d6c9d106"
+    }
+  },
+  "head": {
+    "argv": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "exit": 0,
+    "stdout": "41b7dfa94d7f02f1f64be8014103a758da78a2e8\n",
+    "stderr": ""
+  },
+  "branch": {
+    "argv": [
+      "git",
+      "branch",
+      "--show-current"
+    ],
+    "exit": 0,
+    "stdout": "experiment/ddf-refinement-collaboration-20261201\n",
+    "stderr": ""
+  },
+  "status": {
+    "argv": [
+      "git",
+      "status",
+      "--short"
+    ],
+    "exit": 0,
+    "stdout": "?? docs/devlog/2026-12-02-ddf-experiment-s2a.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b1.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b10.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b11.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b12.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b2.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b3.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b4.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b5.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b6.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b7.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b8.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b9.md\n?? docs/fixes/ddf-fix-execution-refinement-experiment.md\n?? docs/research/cav-2027/\n?? proof/cpp2lean_v2/tests/sparse_div_binding.py\n?? proof/lean/CLPoly/Impl/SparseDivState.lean\n?? proof/lean/CLPoly/Impl/SparseHeapAccessLemmas.lean\n?? proof/lean/CLPoly/Impl/SparseHeapAtAccess.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEmptyAccess.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEmptyExample.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEmptyInsert.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEqualParent.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEqualParentBridge.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEqualParentOwnership.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEqualParentReturn.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEqualRoot.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEqualRootExample.lean\n?? proof/lean/CLPoly/Impl/SparseHeapFixedMap.lean\n?? proof/lean/CLPoly/Impl/SparseHeapJointRound.lean\n?? proof/lean/CLPoly/Impl/SparseHeapMapOrder.lean\n?? proof/lean/CLPoly/Impl/SparseHeapNextTransport.lean\n?? proof/lean/CLPoly/Impl/SparseHeapOwnerRelocate.lean\n?? proof/lean/CLPoly/Impl/SparseHeapParentExample.lean\n?? proof/lean/CLPoly/Impl/SparseHeapParentInit.lean\n?? proof/lean/CLPoly/Impl/SparseHeapParentRound.lean\n?? proof/lean/CLPoly/Impl/SparseHeapParentState.lean\n?? proof/lean/CLPoly/Impl/SparseHeapPath.lean\n?? proof/lean/CLPoly/Impl/SparseHeapProgress.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRelations.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootEntryRun.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootFinish.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootInit.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootInvariant.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootRank.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootReturned.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootRound.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootRoundExample.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootRun.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootRunExample.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootRunFrame.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootValid.lean\n?? proof/lean/CLPoly/Impl/SparseHeapStep.lean\n",
+    "stderr": ""
+  },
+  "tracked_diff": {
+    "argv": [
+      "git",
+      "diff",
+      "--stat"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "worktrees": {
+    "argv": [
+      "git",
+      "worktree",
+      "list"
+    ],
+    "exit": 0,
+    "stdout": "/Users/godalin/Projects/CLPoly                                              5e53ab4b [research/cav-2027-assessment]\n/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup 41b7dfa9 [experiment/ddf-refinement-collaboration-20261201]\n",
+    "stderr": ""
+  },
+  "pc_count": 44,
+  "theorems": [
+    "target_mem",
+    "target_read",
+    "target_fresh",
+    "writable",
+    "linked_distinct",
+    "final_distinct",
+    "guard_transition",
+    "link_transition",
+    "store_transition",
+    "three_steps",
+    "linked_new_chain",
+    "final_new_chain",
+    "other_member",
+    "other_index",
+    "linked_other_chain",
+    "final_other_chain",
+    "final_target",
+    "final_other_read",
+    "returned_domain",
+    "returned_inventory_list",
+    "returned_nodup",
+    "returned_inventory",
+    "owner_key_origin",
+    "returned_order",
+    "linked_domain",
+    "linked_inventory_list",
+    "linked_inventory",
+    "linked_order",
+    "final_new_only",
+    "final_old_node",
+    "final_frame",
+    "final_nodes_exact",
+    "final_other_pointer_object",
+    "final_other_node_object",
+    "final_other_heap_slot",
+    "final_other_node_slot",
+    "final_metadata",
+    "pc_three_steps",
+    "pc_inventory",
+    "pc_nodup",
+    "pc_domain",
+    "pc_shape",
+    "pc_owners_realized",
+    "pc_candidate_realized",
+    "pc_guard_preserves",
+    "pc_link_preserves",
+    "pc_store_preserves",
+    "equal_index_positive",
+    "segment_of_cursor",
+    "cursor_three_step_return",
+    "distinct",
+    "root_chain",
+    "tail_chain",
+    "target_chain",
+    "other_chain",
+    "equal_key",
+    "not_greater",
+    "lawful",
+    "actual_three_steps",
+    "actual_return_spec"
+  ],
+  "forbidden_declarations": {
+    "SparseHeapEqualParent.lean": [],
+    "SparseHeapEqualParentOwnership.lean": [],
+    "SparseHeapEqualParentReturn.lean": [],
+    "SparseHeapEqualParentBridge.lean": [],
+    "SparseHeapEqualParentExample.lean": []
+  },
+  "process_snapshot_exit": 0,
+  "relevant_process_lines": []
+}

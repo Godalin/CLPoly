@@ -1,0 +1,18 @@
+{
+  "label": "S2b1-007-native-debug-trace",
+  "start_utc": "2026-12-02T04:55:24.207073+00:00",
+  "end_utc": "2026-12-02T04:55:26.760283+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "lldb",
+    "--batch",
+    "-o",
+    "command script import docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/lldb_trace.py",
+    "-o",
+    "vhctrace",
+    "--",
+    "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/native-driver"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 2.553191333
+}

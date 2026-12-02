@@ -1,0 +1,17 @@
+{
+  "label": "S2a-013-pin-negative",
+  "start_utc": "2026-12-02T04:43:55.343368+00:00",
+  "end_utc": "2026-12-02T04:43:55.382871+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "proof/cpp2lean_v2/tests/sparse_div_binding.py",
+    "check",
+    "--bundle",
+    "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2",
+    "--expect-manifest-sha256",
+    "0000000000000000000000000000000000000000000000000000000000000000"
+  ],
+  "exit_code": 1,
+  "elapsed_seconds": 0.039382625
+}

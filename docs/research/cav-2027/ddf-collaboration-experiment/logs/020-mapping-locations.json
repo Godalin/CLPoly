@@ -1,0 +1,18 @@
+{
+  "label": "020-mapping-locations",
+  "start_utc": "2026-12-01T14:51:09.015690+00:00",
+  "end_utc": "2026-12-01T14:51:09.038237+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "rg",
+    "-n",
+    "pair_vec_div|data.*identity|\"data\"|SparsePolyZp|__upoly_mod|def.*ast|AST_CACHE|clang\\+\\+",
+    "proof/cpp2lean_v2/class_map.py",
+    "proof/cpp2lean_v2/passes/pass1_parse.py",
+    "proof/cpp2lean_v2/passes/pass5_operator_resolve.py",
+    "proof/cpp2lean_v2/tests/smoke_pass1_full.py",
+    "proof/lean/CLPoly/Model.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.022374958000000004
+}

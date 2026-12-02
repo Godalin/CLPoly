@@ -1,0 +1,10 @@
+9:      (l1_ir f).map (SparsePolyZp.toPoly p ∘ Prod.fst, ...) = l2 (SparsePolyZp.toPoly p f) := by
+13:import CLPoly.Model
+14:import CLPoly.Generated.Corpus
+15:import CLPoly.Math.Univariate
+28:noncomputable def toPolyList (arr : Array (SparsePolyZp × UInt64)) (p : ℕ) :
+30:  (arr.map (fun (g, e) => (SparsePolyZp.toPoly p g, e.toNat))).toList
+32:/-- toPolyList 在空数组上是空列表 -/
+33:@[simp] theorem toPolyList_empty (p : ℕ) :
+34:    toPolyList (#[] : Array (SparsePolyZp × UInt64)) p = [] := by
+35:  simp [toPolyList]

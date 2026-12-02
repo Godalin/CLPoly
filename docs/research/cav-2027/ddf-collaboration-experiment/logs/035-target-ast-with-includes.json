@@ -1,0 +1,21 @@
+{
+  "label": "035-target-ast-with-includes",
+  "start_utc": "2026-12-02T04:29:15.638528+00:00",
+  "end_utc": "2026-12-02T04:29:16.842104+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "clang++",
+    "-std=c++17",
+    "-I.",
+    "-I/opt/homebrew/Cellar/boost/1.92.0_1/include",
+    "-I/opt/homebrew/Cellar/gmp/6.3.0/include",
+    "-Xclang",
+    "-ast-dump=json",
+    "-Xclang",
+    "-ast-dump-filter=clpoly::__upoly_mod",
+    "-fsyntax-only",
+    "proof/cpp2lean_v2/tests/fixtures/instantiate.cc"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 1.203385792
+}

@@ -1,0 +1,192 @@
+CLPoly.Impl.SparseHeapParentSearchRun.next_valid_state {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) {p q : CLPoly.Impl.SparseHeapParentSearchRank.Ranked}
+  (ha : CLPoly.Impl.SparseHeapParentSearchValid.Active e p.state) {out : CLPoly.Impl.SparseHeapStep.State}
+  (hs : CLPoly.Impl.SparseHeapStep.step p.state = CLPoly.Impl.SparseHeapStep.Outcome.next out)
+  (hq : CLPoly.Impl.SparseHeapParentSearchRank.package out = Except.ok q) :
+  CLPoly.Impl.SparseHeapParentSearchValid.Valid e q.state
+'CLPoly.Impl.SparseHeapParentSearchRun.next_valid_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchRun.next_active {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) {p q : CLPoly.Impl.SparseHeapParentSearchRank.Ranked}
+  (ha : CLPoly.Impl.SparseHeapParentSearchValid.Active e p.state) {out : CLPoly.Impl.SparseHeapStep.State}
+  (hs : CLPoly.Impl.SparseHeapStep.step p.state = CLPoly.Impl.SparseHeapStep.Outcome.next out)
+  (hq : CLPoly.Impl.SparseHeapParentSearchRank.package out = Except.ok q)
+  (hk : q.kind ≠ CLPoly.Impl.SparseHeapParentSearchRank.Kind.stopped) :
+  CLPoly.Impl.SparseHeapParentSearchValid.Active e q.state
+'CLPoly.Impl.SparseHeapParentSearchRun.next_active' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchRun.next_stopped {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) {p q : CLPoly.Impl.SparseHeapParentSearchRank.Ranked}
+  (ha : CLPoly.Impl.SparseHeapParentSearchValid.Active e p.state) {out : CLPoly.Impl.SparseHeapStep.State}
+  (hs : CLPoly.Impl.SparseHeapStep.step p.state = CLPoly.Impl.SparseHeapStep.Outcome.next out)
+  (hq : CLPoly.Impl.SparseHeapParentSearchRank.package out = Except.ok q)
+  (hk : q.kind = CLPoly.Impl.SparseHeapParentSearchRank.Kind.stopped) :
+  CLPoly.Impl.SparseHeapParentSearchValid.Stopped e out
+'CLPoly.Impl.SparseHeapParentSearchRun.next_stopped' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchRun.no_package_error {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) {p : CLPoly.Impl.SparseHeapParentSearchRank.Ranked}
+  (ha : CLPoly.Impl.SparseHeapParentSearchValid.Active e p.state) {out : CLPoly.Impl.SparseHeapStep.State}
+  (hs : CLPoly.Impl.SparseHeapStep.step p.state = CLPoly.Impl.SparseHeapStep.Outcome.next out)
+  {err : CLPoly.Impl.SparseHeapStep.AccessError}
+  (he : CLPoly.Impl.SparseHeapParentSearchRank.package out = Except.error err) : False
+'CLPoly.Impl.SparseHeapParentSearchRun.no_package_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchRun.run_correct {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) (p : CLPoly.Impl.SparseHeapParentSearchRank.Ranked)
+  (ha : CLPoly.Impl.SparseHeapParentSearchValid.Active e p.state) :
+  ∃ out,
+    CLPoly.Impl.SparseHeapParentSearchRun.run e p ha = CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome.stopped out ∧
+      CLPoly.Impl.SparseHeapParentSearchValid.Stopped e out ∧
+        CLPoly.Impl.SparseHeapParentSearchRun.SearchExec e p.state out
+'CLPoly.Impl.SparseHeapParentSearchRun.run_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchEntryRun.prefix_actual {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) (he : initial.point = CLPoly.Impl.SparseHeapStep.PC.insertEnter) :
+  CLPoly.Impl.SparseHeapParentSearchEntryRun.fourCalls initial =
+    CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapParentInit.testState e)
+'CLPoly.Impl.SparseHeapParentSearchEntryRun.prefix_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchEntryRun.prefix_relation {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) (he : initial.point = CLPoly.Impl.SparseHeapStep.PC.insertEnter)
+  {mid : CLPoly.Impl.SparseHeapStep.State}
+  (hm : CLPoly.Impl.SparseHeapParentSearchEntryRun.fourCalls initial = CLPoly.Impl.SparseHeapStep.Outcome.next mid) :
+  CLPoly.Impl.SparseHeapParentSearchEntryRun.Prefix4 initial mid
+'CLPoly.Impl.SparseHeapParentSearchEntryRun.prefix_relation' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchEntryRun.prefix_active {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) (he : initial.point = CLPoly.Impl.SparseHeapStep.PC.insertEnter)
+  {mid : CLPoly.Impl.SparseHeapStep.State}
+  (hm : CLPoly.Impl.SparseHeapParentSearchEntryRun.fourCalls initial = CLPoly.Impl.SparseHeapStep.Outcome.next mid) :
+  CLPoly.Impl.SparseHeapParentSearchValid.Active e mid
+'CLPoly.Impl.SparseHeapParentSearchEntryRun.prefix_active' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchEntryRun.prefix_package_active {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) (he : initial.point = CLPoly.Impl.SparseHeapStep.PC.insertEnter)
+  {mid : CLPoly.Impl.SparseHeapStep.State}
+  (hm : CLPoly.Impl.SparseHeapParentSearchEntryRun.fourCalls initial = CLPoly.Impl.SparseHeapStep.Outcome.next mid)
+  {p : CLPoly.Impl.SparseHeapParentSearchRank.Ranked}
+  (hp : CLPoly.Impl.SparseHeapParentSearchRank.package mid = Except.ok p) :
+  CLPoly.Impl.SparseHeapParentSearchValid.Active e p.state
+'CLPoly.Impl.SparseHeapParentSearchEntryRun.prefix_package_active' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchEntryRun.prefix_no_package_error {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) (he : initial.point = CLPoly.Impl.SparseHeapStep.PC.insertEnter)
+  {mid : CLPoly.Impl.SparseHeapStep.State}
+  (hm : CLPoly.Impl.SparseHeapParentSearchEntryRun.fourCalls initial = CLPoly.Impl.SparseHeapStep.Outcome.next mid)
+  {err : CLPoly.Impl.SparseHeapStep.AccessError}
+  (hp : CLPoly.Impl.SparseHeapParentSearchRank.package mid = Except.error err) : False
+'CLPoly.Impl.SparseHeapParentSearchEntryRun.prefix_no_package_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchEntryRun.search_correct {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) (he : initial.point = CLPoly.Impl.SparseHeapStep.PC.insertEnter) :
+  ∃ out,
+    CLPoly.Impl.SparseHeapParentSearchEntryRun.search e he =
+        CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome.stopped out ∧
+      CLPoly.Impl.SparseHeapParentSearchValid.Stopped e out ∧
+        CLPoly.Impl.SparseHeapParentSearchEntryRun.EntryExec e initial out
+'CLPoly.Impl.SparseHeapParentSearchEntryRun.search_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchSpec.stopped_data {initial out : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial} (hz : CLPoly.Impl.SparseHeapParentSearchValid.Stopped e out) :
+  ∃ r,
+    out.i1 = CLPoly.Impl.SparseDivState.Cell.value r.index ∧
+      out.point = CLPoly.Impl.SparseHeapStep.PC.parentEqual ∧
+        r.index.toNat < e.n ∧
+          CLPoly.Impl.SparseHeapRelations.UpPath e.n r.index.toNat (e.n :: (r.passed ++ [r.index.toNat])) ∧
+            (∀ (k : Nat), k ∈ r.passed → ∃ hk, (CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed k hk).key < e.key) ∧
+              e.key ≤ (CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed r.index.toNat ⋯).key
+'CLPoly.Impl.SparseHeapParentSearchSpec.stopped_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchSpec.stopped_frame {initial out : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial} (hz : CLPoly.Impl.SparseHeapParentSearchValid.Stopped e out) :
+  out.memory = initial.memory ∧
+    out.heapSize = initial.heapSize ∧
+      (out.heap, out.newNode, out.i, out.j, out.s, out.frame) =
+        (initial.heap, initial.newNode, initial.i, initial.j, initial.s, initial.frame)
+'CLPoly.Impl.SparseHeapParentSearchSpec.stopped_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchSpec.stopped_lookup {initial out : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial} (hz : CLPoly.Impl.SparseHeapParentSearchValid.Stopped e out)
+  (a : CLPoly.Impl.SparseDivState.Address) :
+  CLPoly.Impl.SparseHeapStep.nodeObject out.memory a = CLPoly.Impl.SparseHeapStep.nodeObject initial.memory a
+'CLPoly.Impl.SparseHeapParentSearchSpec.stopped_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchSpec.stopped_new_node {initial out : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial} (hz : CLPoly.Impl.SparseHeapParentSearchValid.Stopped e out) :
+  ∃ p, p.node = e.newNode.node ∧ p.node.next = e.newNode.node.next
+'CLPoly.Impl.SparseHeapParentSearchSpec.stopped_new_node' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchSpec.stopped_ownership {initial out : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial} (hz : CLPoly.Impl.SparseHeapParentSearchValid.Stopped e out) :
+  ∃ o,
+    o.owners = e.fixed.old.owners ∧
+      o.candidate = none ∧
+        CLPoly.Impl.SparseHeapRelations.OrderedOutside o [] ∧
+          CLPoly.Impl.SparseHeapRelations.Conserves o [out.newNode]
+              (List.flatMap (fun ib => ib.snd.members) e.fixed.old.owners ++ [initial.newNode]) ∧
+            (List.flatMap (fun ib => ib.snd.members) o.owners ++ [out.newNode]).Nodup
+'CLPoly.Impl.SparseHeapParentSearchSpec.stopped_ownership' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchSpec.search_model_correct {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) (he : initial.point = CLPoly.Impl.SparseHeapStep.PC.insertEnter) :
+  ∃ out,
+    CLPoly.Impl.SparseHeapParentSearchEntryRun.search e he =
+        CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome.stopped out ∧
+      CLPoly.Impl.SparseHeapParentSearchEntryRun.EntryExec e initial out ∧
+        CLPoly.Impl.SparseHeapParentSearchValid.Stopped e out ∧
+          out.memory = initial.memory ∧
+            out.heapSize = initial.heapSize ∧
+              (out.heap, out.newNode, out.i, out.j, out.s, out.frame) =
+                  (initial.heap, initial.newNode, initial.i, initial.j, initial.s, initial.frame) ∧
+                Nonempty (CLPoly.Impl.SparseHeapParent.Cursor e out CLPoly.Impl.SparseHeapParent.Phase.equal) ∧
+                  ∃ o,
+                    o.owners = e.fixed.old.owners ∧
+                      o.candidate = none ∧
+                        CLPoly.Impl.SparseHeapRelations.OrderedOutside o [] ∧
+                          CLPoly.Impl.SparseHeapRelations.Conserves o [out.newNode]
+                              (List.flatMap (fun ib => ib.snd.members) e.fixed.old.owners ++ [initial.newNode]) ∧
+                            (List.flatMap (fun ib => ib.snd.members) o.owners ++ [out.newNode]).Nodup
+'CLPoly.Impl.SparseHeapParentSearchSpec.search_model_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchExample.correct :
+  ∃ out,
+    CLPoly.Impl.SparseHeapParentSearchExample.result = CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome.stopped out ∧
+      CLPoly.Impl.SparseHeapParentSearchValid.Stopped CLPoly.Impl.SparseHeapParentExample.entry out ∧
+        CLPoly.Impl.SparseHeapParentSearchEntryRun.EntryExec CLPoly.Impl.SparseHeapParentExample.entry
+          CLPoly.Impl.SparseHeapParentExample.initial out
+'CLPoly.Impl.SparseHeapParentSearchExample.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchRun.run {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) (p : CLPoly.Impl.SparseHeapParentSearchRank.Ranked)
+  (ha : CLPoly.Impl.SparseHeapParentSearchValid.Active e p.state) : CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome
+'CLPoly.Impl.SparseHeapParentSearchRun.run' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchEntryRun.advance :
+  CLPoly.Impl.SparseHeapStep.Outcome → CLPoly.Impl.SparseHeapStep.Outcome
+'CLPoly.Impl.SparseHeapParentSearchEntryRun.advance' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapParentSearchEntryRun.fourCalls (st : CLPoly.Impl.SparseHeapStep.State) :
+  CLPoly.Impl.SparseHeapStep.Outcome
+'CLPoly.Impl.SparseHeapParentSearchEntryRun.fourCalls' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapParentSearchEntryRun.EntryExec {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) (start out : CLPoly.Impl.SparseHeapStep.State) : Prop
+'CLPoly.Impl.SparseHeapParentSearchEntryRun.EntryExec' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchEntryRun.search {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) (he : initial.point = CLPoly.Impl.SparseHeapStep.PC.insertEnter) :
+  CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome
+'CLPoly.Impl.SparseHeapParentSearchEntryRun.search' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchExample.result : CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome
+'CLPoly.Impl.SparseHeapParentSearchExample.result' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome : Type
+'CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome' does not depend on any axioms
+CLPoly.Impl.SparseHeapParentSearchRun.SearchExec {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) :
+  CLPoly.Impl.SparseHeapStep.State → CLPoly.Impl.SparseHeapStep.State → Prop
+'CLPoly.Impl.SparseHeapParentSearchRun.SearchExec' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapParentSearchEntryRun.Prefix4 (start finish : CLPoly.Impl.SparseHeapStep.State) : Prop
+'CLPoly.Impl.SparseHeapParentSearchEntryRun.Prefix4' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapParentSearchRun.run.eq_def {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) (p : CLPoly.Impl.SparseHeapParentSearchRank.Ranked)
+  (ha : CLPoly.Impl.SparseHeapParentSearchValid.Active e p.state) :
+  CLPoly.Impl.SparseHeapParentSearchRun.run e p ha =
+    match hs : CLPoly.Impl.SparseHeapStep.step p.state with
+    | CLPoly.Impl.SparseHeapStep.Outcome.next out =>
+      match hq : CLPoly.Impl.SparseHeapParentSearchRank.package out with
+      | Except.ok q =>
+        match hk : q.kind with
+        | CLPoly.Impl.SparseHeapParentSearchRank.Kind.test => CLPoly.Impl.SparseHeapParentSearchRun.run e q ⋯
+        | CLPoly.Impl.SparseHeapParentSearchRank.Kind.update => CLPoly.Impl.SparseHeapParentSearchRun.run e q ⋯
+        | CLPoly.Impl.SparseHeapParentSearchRank.Kind.stopped =>
+          CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome.stopped out
+      | Except.error a => ⋯.elim
+    | CLPoly.Impl.SparseHeapStep.Outcome.returned out =>
+      CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome.unexpected (CLPoly.Impl.SparseHeapStep.Outcome.returned out)
+    | CLPoly.Impl.SparseHeapStep.Outcome.invalidModel bad err =>
+      CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome.unexpected
+        (CLPoly.Impl.SparseHeapStep.Outcome.invalidModel bad err)
+'CLPoly.Impl.SparseHeapParentSearchRun.run.eq_def' depends on axioms: [propext, Classical.choice, Quot.sound]

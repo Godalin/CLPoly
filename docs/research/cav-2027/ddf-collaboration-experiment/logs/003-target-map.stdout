@@ -1,0 +1,52 @@
+proof/cpp2lean_v2/tests/build_strict_ddf.py:23:OUT = V2_ROOT.parent / "lean" / "CLPoly" / "Generated" / "StrictDDF.lean"
+proof/cpp2lean_v2/tests/build_strict_ddf.py:43:    source = codegen_corpus(selected, namespace="Generated.StrictDDF")
+proof/lean/CLPoly/Model.lean:871:class HasPolyDivmod (α : Type) where
+proof/lean/CLPoly/Model.lean:882:-- 5-arg pair_vec_div5: (q_out, r_out, v1, v2, comp) → (q, r)（C++ basic.hh:698）
+proof/lean/CLPoly/Model.lean:883:def pair_vec_div5 {α : Type} [HasPolyDivmod α] {β : Type}
+proof/lean/CLPoly/Model.lean:891:instance (priority := 0) {α : Type} [Inhabited α] : HasPolyDivmod α where
+proof/lean/CLPoly/Model.lean:1990:instance : HasPolyDivmod SparsePolyZp where
+proof/lean/CLPoly/Model.lean:3033:instance : HDiv MvPolyZZ MvPolyZZ MvPolyZZ where
+proof/lean/CLPoly/Refinement/DDF.lean:5:  `Generated.__upoly_mod_ir`, whose body dispatches directly to the hand-written
+proof/lean/CLPoly/Refinement/DDF.lean:15:import CLPoly.Generated.StrictDDF
+proof/lean/CLPoly/Generated/StrictDDF.lean:7:namespace Generated.StrictDDF
+proof/lean/CLPoly/Generated/StrictDDF.lean:40:def __upoly_mod_ir (f : SparsePolyZp) (g : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Generated/StrictDDF.lean:43:  let __refret_0_1 : (SparsePolyZp × SparsePolyZp) := (pair_vec_div5 q_1 r_1 f g (SparsePolyZp.comp f))
+proof/lean/CLPoly/Generated/StrictDDF.lean:52:        __upoly_mod_ir (result_2 * b_2) modpoly
+proof/lean/CLPoly/Generated/StrictDDF.lean:58:        __upoly_mod_ir (b_2 * b_2) modpoly
+proof/lean/CLPoly/Generated/StrictDDF.lean:75:  let b_1 : SparsePolyZp := (__upoly_mod_ir base modpoly)
+proof/lean/CLPoly/Generated/StrictDDF.lean:131:end Generated.StrictDDF
+clpoly/polynomial_factorize_zp.hh:39:    inline upolynomial_<Zp> __upoly_mod(
+clpoly/polynomial_factorize_zp.hh:68:        upolynomial_<Zp> b = __upoly_mod(base, modpoly);
+clpoly/polynomial_factorize_zp.hh:75:                result = __upoly_mod(result, modpoly);
+clpoly/polynomial_factorize_zp.hh:81:                b = __upoly_mod(b, modpoly);
+clpoly/polynomial_factorize_zp.hh:281:                h = __upoly_mod(h, f_star);
+clpoly/polynomial_factorize_zp.hh:324:                g = __upoly_mod(r, f);
+clpoly/polynomial_factorize_zp.hh:328:                    g = __upoly_mod(g, f);
+proof/lean/CLPoly/Generated/Corpus.lean:417:        let h_4 : SparsePolyZp := (__upoly_mod_ir h_3 f_star_4)
+proof/lean/CLPoly/Generated/Corpus.lean:455:    let g_5 : SparsePolyZp := (__upoly_mod_ir g_4 f)
+proof/lean/CLPoly/Generated/Corpus.lean:476:        let g_2 : SparsePolyZp := (__upoly_mod_ir r_1 f)
+proof/lean/CLPoly/Generated/Corpus.lean:3894:      let __refret_1_1 : (SparsePolyZp × SparsePolyZp) := (pair_vec_div5 q_1 (sigma_6[((i_5).toInt64.toUInt64).toNat]!) sc_2 (F[((i_5).toInt64.toUInt64).toNat]!) (SparsePolyZp.comp sc_2))
+proof/lean/CLPoly/Generated/Corpus.lean:4824:    let __refret_0_1 : (Poly × Poly) := (pair_vec_div5 q_1 r_1 g_2 divisor_5 (MvPolyZp.comp f))
+proof/lean/CLPoly/Generated/Corpus.lean:4868:  let __refret_0_1 : (SparsePolyZp × SparsePolyZp) := (pair_vec_div5 q r f g (SparsePolyZp.comp f))
+proof/lean/CLPoly/Generated/Corpus.lean:4995:partial def __upoly_mod_ir (f : SparsePolyZp) (g : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Generated/Corpus.lean:4998:  let __refret_0_1 : (SparsePolyZp × SparsePolyZp) := (pair_vec_div5 q_1 r_1 f g (SparsePolyZp.comp f))
+proof/lean/CLPoly/Generated/Corpus.lean:5066:      let b_4 : SparsePolyZp := (__upoly_mod_ir b_3 modpoly)
+proof/lean/CLPoly/Generated/Corpus.lean:5074:      let result_4 : SparsePolyZp := (__upoly_mod_ir result_3 modpoly)
+proof/lean/CLPoly/Generated/Corpus.lean:5087:  let b_1 : SparsePolyZp := (__upoly_mod_ir base modpoly)
+proof/lean/CLPoly/Generated/Corpus.lean:5354:      let __refret_2_1 : (SparsePolyZZ × SparsePolyZZ) := (pair_vec_div5 q_trial_1 r_trial_1 f_star_3 pp_g_1 (SparsePolyZZ.comp f_star_3))
+proof/lean/CLPoly/Generated/Corpus.lean:5728:    let __refret_0_1 : (Poly × Poly) := (pair_vec_div5 q_1 rem_1 g_remaining_2 prod_5 (MvPolyZZ.comp g))
+proof/lean/CLPoly/Generated/Corpus.lean:6462:    let __refret_0_1 : (SparsePolyZZ × SparsePolyZZ) := (pair_vec_div5 q_trial_1 r_trial_1 f_star_2 pp_g_1 (SparsePolyZZ.comp f_star_2))
+proof/lean/CLPoly/Generated/Corpus.lean.bak:206:        let h_4 : SparsePolyZp := (__upoly_mod_ir h_3 f_star_4)
+proof/lean/CLPoly/Generated/Corpus.lean.bak:244:    let g_5 : SparsePolyZp := (__upoly_mod_ir g_4 f)
+proof/lean/CLPoly/Generated/Corpus.lean.bak:265:        let g_2 : SparsePolyZp := (__upoly_mod_ir r_1 f)
+proof/lean/CLPoly/Generated/Corpus.lean.bak:3701:      let __refret_1_1 : (SparsePolyZp × SparsePolyZp) := (pair_vec_div5 q_1 (sigma_6[((i_5).toInt64.toUInt64).toNat]!) sc_2 (F[((i_5).toInt64.toUInt64).toNat]!) (SparsePolyZp.comp sc_2))
+proof/lean/CLPoly/Generated/Corpus.lean.bak:4731:    let __refret_0_1 : (Poly × Poly) := (pair_vec_div5 q_1 r_1 g_2 divisor_5 (MvPolyZp.comp f))
+proof/lean/CLPoly/Generated/Corpus.lean.bak:4775:  let __refret_0_1 : (SparsePolyZp × SparsePolyZp) := (pair_vec_div5 q r f g (SparsePolyZp.comp f))
+proof/lean/CLPoly/Generated/Corpus.lean.bak:4924:partial def __upoly_mod_ir (f : SparsePolyZp) (g : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Generated/Corpus.lean.bak:4927:  let __refret_0_1 : (SparsePolyZp × SparsePolyZp) := (pair_vec_div5 q_1 r_1 f g (SparsePolyZp.comp f))
+proof/lean/CLPoly/Generated/Corpus.lean.bak:4995:      let b_4 : SparsePolyZp := (__upoly_mod_ir b_3 modpoly)
+proof/lean/CLPoly/Generated/Corpus.lean.bak:5003:      let result_4 : SparsePolyZp := (__upoly_mod_ir result_3 modpoly)
+proof/lean/CLPoly/Generated/Corpus.lean.bak:5016:  let b_1 : SparsePolyZp := (__upoly_mod_ir base modpoly)
+proof/lean/CLPoly/Generated/Corpus.lean.bak:5283:      let __refret_2_1 : (SparsePolyZZ × SparsePolyZZ) := (pair_vec_div5 q_trial_1 r_trial_1 f_star_3 pp_g_1 (SparsePolyZZ.comp f_star_3))
+proof/lean/CLPoly/Generated/Corpus.lean.bak:5657:    let __refret_0_1 : (Poly × Poly) := (pair_vec_div5 q_1 rem_1 g_remaining_2 prod_5 (MvPolyZZ.comp g))
+proof/lean/CLPoly/Generated/Corpus.lean.bak:6391:    let __refret_0_1 : (SparsePolyZZ × SparsePolyZZ) := (pair_vec_div5 q_trial_1 r_trial_1 f_star_2 pp_g_1 (SparsePolyZZ.comp f_star_2))

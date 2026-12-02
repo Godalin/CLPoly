@@ -1,0 +1,58 @@
+✖ [8/8] Building CLPoly.Impl.SparseHeapEqualRoot (3.5s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapEqualRoot.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEqualRoot.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEqualRoot.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEqualRoot.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEqualRoot.setup.json --json
+error: CLPoly/Impl/SparseHeapEqualRoot.lean:282:30: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  o.owners
+in the target expression
+  ib :: tail = (0, ib.snd) :: tail
+
+st : SparseHeapStep.State
+o : Ownership st (fullShape st.heapSize.toNat)
+hn : 0 < st.heapSize.toNat
+hd : List.map Prod.fst o.owners = List.range st.heapSize.toNat
+ib : Nat × Bucket
+tail : List (Nat × Bucket)
+he : o.owners = ib :: tail
+hh : some ib.fst = some 0
+hz : ib.fst = 0
+⊢ ib :: tail = (0, ib.snd) :: tail
+error: CLPoly/Impl/SparseHeapEqualRoot.lean:319:45: Application type mismatch: The argument
+  hr'
+has type
+  ((newBucket e).members ++ List.flatMap (fun ib => ib.snd.members) e.tail).Nodup
+but is expected to have type
+  (List.flatMap Bucket.members (some (newBucket e)).toList ++ List.flatMap (fun ib => ib.snd.members) e.tail).Nodup
+in the application
+  (List.Perm.nodup_iff List.perm_append_comm).mp hr'
+error: CLPoly/Impl/SparseHeapEqualRoot.lean:324:36: Invalid projection: Type of
+  ib
+is not known; cannot resolve projection `2`
+error: CLPoly/Impl/SparseHeapEqualRoot.lean:398:28: Type mismatch
+  List.Perm.refl ?m.66
+has type
+  List.Perm ?m.66 ?m.66
+but is expected to have type
+  (List.flatMap (fun ib => ib.snd.members) (ledgerAt e Phase.entry).owners ++
+          List.flatMap Bucket.members (ledgerAt e Phase.entry).candidate.toList ++
+        (ledgerAt e Phase.entry).loose).Perm
+    (List.flatMap (fun ib => ib.snd.members) e.old.owners ++ [st.newNode])
+error: CLPoly/Impl/SparseHeapEqualRoot.lean:398:28: Type mismatch
+  List.Perm.refl ?m.76
+has type
+  List.Perm ?m.76 ?m.76
+but is expected to have type
+  (List.flatMap (fun ib => ib.snd.members) (ledgerAt e Phase.guard).owners ++
+          List.flatMap Bucket.members (ledgerAt e Phase.guard).candidate.toList ++
+        (ledgerAt e Phase.guard).loose).Perm
+    (List.flatMap (fun ib => ib.snd.members) e.old.owners ++ [st.newNode])
+error: CLPoly/Impl/SparseHeapEqualRoot.lean:398:28: Type mismatch
+  List.Perm.refl ?m.86
+has type
+  List.Perm ?m.86 ?m.86
+but is expected to have type
+  (List.flatMap (fun ib => ib.snd.members) (ledgerAt e Phase.link).owners ++
+          List.flatMap Bucket.members (ledgerAt e Phase.link).candidate.toList ++
+        (ledgerAt e Phase.link).loose).Perm
+    (List.flatMap (fun ib => ib.snd.members) e.old.owners ++ [st.newNode])
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapEqualRoot

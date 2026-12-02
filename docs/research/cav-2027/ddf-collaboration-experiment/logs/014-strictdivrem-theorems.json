@@ -1,0 +1,13 @@
+{
+  "label": "014-strictdivrem-theorems",
+  "start_utc": "2026-12-01T14:50:42.633130+00:00",
+  "end_utc": "2026-12-01T14:50:42.687816+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path; parts=[(\"proof/lean/CLPoly/Impl/StrictDivremRefinement.lean\",195,450),(\"proof/lean/CLPoly/Generated/StrictDivrem.lean\",1,330)]; [(print(\"FILE\",f),*[print(str(i)+\":\"+s) for i,s in enumerate(Path(f).read_text().splitlines(),1) if a<=i<=b]) for f,a,b in parts]"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.05455825
+}

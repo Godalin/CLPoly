@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-02T06:08:20.396788+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "head": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+  "branch": "experiment/ddf-refinement-collaboration-20261201",
+  "tracked_diff": "",
+  "status": "?? docs/devlog/2026-12-02-ddf-experiment-s2a.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b1.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b2.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b3.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b4.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b5.md\n?? docs/fixes/ddf-fix-execution-refinement-experiment.md\n?? docs/research/cav-2027/\n?? proof/cpp2lean_v2/tests/sparse_div_binding.py\n?? proof/lean/CLPoly/Impl/SparseDivState.lean\n?? proof/lean/CLPoly/Impl/SparseHeapAccessLemmas.lean\n?? proof/lean/CLPoly/Impl/SparseHeapAtAccess.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEmptyAccess.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEmptyExample.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEmptyInsert.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEqualRoot.lean\n?? proof/lean/CLPoly/Impl/SparseHeapEqualRootExample.lean\n?? proof/lean/CLPoly/Impl/SparseHeapNextTransport.lean\n?? proof/lean/CLPoly/Impl/SparseHeapOwnerRelocate.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRelations.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootRound.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRootRoundExample.lean\n?? proof/lean/CLPoly/Impl/SparseHeapStep.lean\n",
+  "process_status": "018 found no relevant build/LLDB; all18 recorded commands completed",
+  "integrity": "baseline308/S1 142/S2a137/S2b1 92/S2b2 56/S2b3 71/S2b4 74 = 880 old items, 018 zero mismatch"
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.Segment",
+    "kind": "structure",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParent.lean",
+    "line": 10
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.Phase",
+    "kind": "inductive",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentReturn.lean",
+    "line": 60
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.Ledger",
+    "kind": "structure",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentReturn.lean",
+    "line": 70
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.ReturnSpec",
+    "kind": "structure",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentReturn.lean",
+    "line": 159
+  }
+]

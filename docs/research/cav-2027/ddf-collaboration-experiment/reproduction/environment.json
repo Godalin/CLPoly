@@ -1,0 +1,97 @@
+{
+  "utc": "2026-12-02T10:23:34.770105+00:00",
+  "versions": {
+    "python": {
+      "argv": [
+        "python3",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "Python 3.9.6\n",
+      "stderr": ""
+    },
+    "clang": {
+      "argv": [
+        "clang++",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "Apple clang version 17.0.0 (clang-1700.6.4.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+      "stderr": ""
+    },
+    "lean": {
+      "argv": [
+        "lean",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "Lean (version 4.29.0, arm64-apple-darwin24.6.0, commit 98dc76e3c0a9b856c9b98726b713fb04fab16740, Release)\n",
+      "stderr": ""
+    },
+    "lake": {
+      "argv": [
+        "lake",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "Lake version 5.0.0-src+98dc76e (Lean version 4.29.0)\n",
+      "stderr": ""
+    }
+  },
+  "dependencies": [
+    {
+      "name": "mathlib",
+      "locked": "8a178386ffc0f5fef0b77738bb5449d50efeea95",
+      "actual": "8a178386ffc0f5fef0b77738bb5449d50efeea95",
+      "exit_code": 0
+    },
+    {
+      "name": "plausible",
+      "locked": "83e90935a17ca19ebe4b7893c7f7066e266f50d3",
+      "actual": "83e90935a17ca19ebe4b7893c7f7066e266f50d3",
+      "exit_code": 0
+    },
+    {
+      "name": "LeanSearchClient",
+      "locked": "c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+      "actual": "c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+      "exit_code": 0
+    },
+    {
+      "name": "importGraph",
+      "locked": "48d5698bc464786347c1b0d859b18f938420f060",
+      "actual": "48d5698bc464786347c1b0d859b18f938420f060",
+      "exit_code": 0
+    },
+    {
+      "name": "proofwidgets",
+      "locked": "3c52dee17f0cd89c1ec14de78920d1bdaa3d26b3",
+      "actual": "3c52dee17f0cd89c1ec14de78920d1bdaa3d26b3",
+      "exit_code": 0
+    },
+    {
+      "name": "aesop",
+      "locked": "7152850e7b216a0d409701617721b6e469d34bf6",
+      "actual": "7152850e7b216a0d409701617721b6e469d34bf6",
+      "exit_code": 0
+    },
+    {
+      "name": "Qq",
+      "locked": "707efb56d0696634e9e965523a1bbe9ac6ce141d",
+      "actual": "707efb56d0696634e9e965523a1bbe9ac6ce141d",
+      "exit_code": 0
+    },
+    {
+      "name": "batteries",
+      "locked": "756e3321fd3b02a85ffda19fef789916223e578c",
+      "actual": "756e3321fd3b02a85ffda19fef789916223e578c",
+      "exit_code": 0
+    },
+    {
+      "name": "Cli",
+      "locked": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+      "actual": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+      "exit_code": 0
+    }
+  ]
+}

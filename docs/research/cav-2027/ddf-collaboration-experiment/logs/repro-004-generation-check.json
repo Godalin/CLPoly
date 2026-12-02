@@ -1,0 +1,13 @@
+{
+  "label": "repro-004-generation-check",
+  "start_utc": "2026-12-02T10:22:09.013857+00:00",
+  "end_utc": "2026-12-02T10:22:09.881089+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "proof/cpp2lean_v2/tests/build_strict_ddf.py",
+    "--check"
+  ],
+  "exit_code": 1,
+  "elapsed_seconds": 0.867028875
+}

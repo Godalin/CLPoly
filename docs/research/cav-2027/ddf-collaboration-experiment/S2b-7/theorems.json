@@ -1,0 +1,132 @@
+[
+  {
+    "name": "CLPoly.Impl.SparseHeapProgress.suffix",
+    "file": "SparseHeapProgress.lean",
+    "line": 7
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapProgress.prefix_successor_aux",
+    "file": "SparseHeapProgress.lean",
+    "line": 21
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapProgress.prefix_successor",
+    "file": "SparseHeapProgress.lean",
+    "line": 47
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapProgress.positive_zero_path",
+    "file": "SparseHeapProgress.lean",
+    "line": 51
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapProgress.remaining_eq",
+    "file": "SparseHeapProgress.lean",
+    "line": 59
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapProgress.source_not_moved",
+    "file": "SparseHeapProgress.lean",
+    "line": 75
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapProgress.source_bound",
+    "file": "SparseHeapProgress.lean",
+    "line": 82
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapProgress.origin_at_hole",
+    "file": "SparseHeapProgress.lean",
+    "line": 88
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapProgress.origin_other",
+    "file": "SparseHeapProgress.lean",
+    "line": 91
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapProgress.origin_source",
+    "file": "SparseHeapProgress.lean",
+    "line": 94
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapProgress.moved_parent",
+    "file": "SparseHeapProgress.lean",
+    "line": 98
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapProgress.moved_positive",
+    "file": "SparseHeapProgress.lean",
+    "line": 101
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapMapOrder.owner_bounds",
+    "file": "SparseHeapMapOrder.lean",
+    "line": 9
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapMapOrder.selected_order",
+    "file": "SparseHeapMapOrder.lean",
+    "line": 18
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapMapOrder.joint_order",
+    "file": "SparseHeapMapOrder.lean",
+    "line": 45
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapJointRound.local_i",
+    "file": "SparseHeapJointRound.lean",
+    "line": 20
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapJointRound.local_j",
+    "file": "SparseHeapJointRound.lean",
+    "line": 26
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapJointRound.positive_hole",
+    "file": "SparseHeapJointRound.lean",
+    "line": 33
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapJointRound.source_nat",
+    "file": "SparseHeapJointRound.lean",
+    "line": 37
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapJointRound.source_member",
+    "file": "SparseHeapJointRound.lean",
+    "line": 42
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapJointRound.four_step_joint",
+    "file": "SparseHeapJointRound.lean",
+    "line": 204
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapJointRound.actual_orders",
+    "file": "SparseHeapJointRound.lean",
+    "line": 219
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapJointRound.map_inventory_nodup",
+    "file": "SparseHeapJointRound.lean",
+    "line": 228
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapJointRound.actual_inventories",
+    "file": "SparseHeapJointRound.lean",
+    "line": 237
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapJointRound.progress_timing",
+    "file": "SparseHeapJointRound.lean",
+    "line": 246
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapJointRound.zero_source_exit",
+    "file": "SparseHeapJointRound.lean",
+    "line": 254
+  }
+]

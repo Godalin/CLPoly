@@ -1,0 +1,45 @@
+✖ [8/9] Building CLPoly.Impl.SparseHeapEqualRoot (3.4s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapEqualRoot.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEqualRoot.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEqualRoot.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEqualRoot.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEqualRoot.setup.json --json
+error: CLPoly/Impl/SparseHeapEqualRoot.lean:449:10: unsolved goals
+case store
+st : SparseHeapStep.State
+e : Entry st
+hr :
+  nodeObject (afterLink e).memory st.newNode =
+    Except.ok
+      ((afterWrite e.newNode e.root.head).idx, (afterWrite e.newNode e.root.head).obj,
+        (afterWrite e.newNode e.root.head).offset.toNat, (afterWrite e.newNode e.root.head).node)
+⊢ (do
+      let __discr ← nodeObject (writeNext e.newNode e.root.head) st.newNode
+      match __discr.2.2.snd.mono with
+        | Cell.value x => Except.ok x
+        | Cell.uninitialized => Except.error AccessError.uninitialized
+        | Cell.moved => Except.error AccessError.invalidCell
+        | Cell.released => Except.error AccessError.deadObject) =
+    Except.ok e.root.key
+warning: CLPoly/Impl/SparseHeapEqualRoot.lean:451:41: This simp argument is unused:
+  hr
+
+Hint: Omit it from the simp argument list.
+  simp only [stateAt, afterLink, mono, h̵r̵,̵ ̵except_bind_ok,
+        show (afterWrite e.newNode e.root.head).node.mono = .value e.root.key from e.mono, value]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEqualRoot.lean:451:45: This simp argument is unused:
+  except_bind_ok
+
+Hint: Omit it from the simp argument list.
+  simp only [stateAt, afterLink, mono, hr, ̵e̵x̵c̵e̵p̵t̵_̵b̵i̵n̵d̵_̵o̵k̵,̵
+        show (afterWrite e.newNode e.root.head).node.mono = .value e.root.key from e.mono, value]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEqualRoot.lean:452:6: This simp argument is unused:
+  show (afterWrite e.newNode e.root.head).node.mono = .value e.root.key from e.mono
+
+Hint: Omit it from the simp argument list.
+  simp only [stateAt, afterLink, mono, hr, except_bind_ok, s̵h̵o̵w̵ ̵(̵a̵f̵t̵e̵r̵W̵r̵i̵t̵e̵ ̵e̵.̵n̵e̵w̵N̵o̵d̵e̵ ̵e̵.̵r̵o̵o̵t̵.̵h̵e̵a̵d̵)̵.̵n̵o̵d̵e̵.̵m̵o̵n̵o̵ ̵=̵ ̵.̵v̵a̵l̵u̵e̵ ̵e̵.̵r̵o̵o̵t̵.̵k̵e̵y̵ ̵f̵r̵o̵m̵ ̵e̵.̵m̵o̵n̵o̵,̵ ̵value]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapEqualRoot

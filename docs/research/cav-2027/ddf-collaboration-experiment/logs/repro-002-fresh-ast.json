@@ -1,0 +1,14 @@
+{
+  "label": "repro-002-fresh-ast",
+  "start_utc": "2026-12-02T10:21:52.851130+00:00",
+  "end_utc": "2026-12-02T10:21:55.448497+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "docs/research/cav-2027/ddf-collaboration-experiment/reproduction/reproduce.py",
+    "--fresh-dir",
+    "docs/research/cav-2027/ddf-collaboration-experiment/reproduction/fresh-ast"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 2.597252
+}

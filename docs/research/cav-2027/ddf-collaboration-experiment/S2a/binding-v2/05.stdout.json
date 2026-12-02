@@ -1,0 +1,4945 @@
+{
+  "id": "0x7c2e627f8",
+  "kind": "FunctionTemplateDecl",
+  "loc": {
+    "offset": 10093,
+    "file": "./clpoly/basic.hh",
+    "line": 343,
+    "col": 10,
+    "tokLen": 13,
+    "includedFrom": {
+      "file": "./clpoly/variable.hh"
+    }
+  },
+  "range": {
+    "begin": {
+      "offset": 10066,
+      "line": 342,
+      "col": 5,
+      "tokLen": 8,
+      "includedFrom": {
+        "file": "./clpoly/variable.hh"
+      }
+    },
+    "end": {
+      "offset": 10213,
+      "line": 346,
+      "col": 5,
+      "tokLen": 1,
+      "includedFrom": {
+        "file": "./clpoly/variable.hh"
+      }
+    }
+  },
+  "name": "__mono_mult__",
+  "inner": [
+    {
+      "id": "0x7c2e62410",
+      "kind": "TemplateTypeParmDecl",
+      "loc": {
+        "offset": 10081,
+        "line": 342,
+        "col": 20,
+        "tokLen": 1,
+        "includedFrom": {
+          "file": "./clpoly/variable.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 10075,
+          "col": 14,
+          "tokLen": 5,
+          "includedFrom": {
+            "file": "./clpoly/variable.hh"
+          }
+        },
+        "end": {
+          "offset": 10081,
+          "col": 20,
+          "tokLen": 1,
+          "includedFrom": {
+            "file": "./clpoly/variable.hh"
+          }
+        }
+      },
+      "isReferenced": true,
+      "name": "T",
+      "tagUsed": "class",
+      "depth": 0,
+      "index": 0
+    },
+    {
+      "id": "0x7c2e62750",
+      "kind": "FunctionDecl",
+      "loc": {
+        "offset": 10093,
+        "line": 343,
+        "col": 10,
+        "tokLen": 13,
+        "includedFrom": {
+          "file": "./clpoly/variable.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 10088,
+          "col": 5,
+          "tokLen": 4,
+          "includedFrom": {
+            "file": "./clpoly/variable.hh"
+          }
+        },
+        "end": {
+          "offset": 10213,
+          "line": 346,
+          "col": 5,
+          "tokLen": 1,
+          "includedFrom": {
+            "file": "./clpoly/variable.hh"
+          }
+        }
+      },
+      "name": "__mono_mult__",
+      "type": {
+        "qualType": "void (T &, const T &, const T &)"
+      },
+      "inner": [
+        {
+          "id": "0x7c2e624f0",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 10111,
+            "line": 343,
+            "col": 28,
+            "tokLen": 2,
+            "includedFrom": {
+              "file": "./clpoly/variable.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 10107,
+              "col": 24,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            },
+            "end": {
+              "offset": 10111,
+              "col": 28,
+              "tokLen": 2,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            }
+          },
+          "isReferenced": true,
+          "name": "op",
+          "type": {
+            "qualType": "T &"
+          }
+        },
+        {
+          "id": "0x7c2e625a0",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 10124,
+            "col": 41,
+            "tokLen": 3,
+            "includedFrom": {
+              "file": "./clpoly/variable.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 10114,
+              "col": 31,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            },
+            "end": {
+              "offset": 10124,
+              "col": 41,
+              "tokLen": 3,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            }
+          },
+          "isReferenced": true,
+          "name": "op1",
+          "type": {
+            "qualType": "const T &"
+          }
+        },
+        {
+          "id": "0x7c2e62618",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 10138,
+            "col": 55,
+            "tokLen": 3,
+            "includedFrom": {
+              "file": "./clpoly/variable.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 10128,
+              "col": 45,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            },
+            "end": {
+              "offset": 10138,
+              "col": 55,
+              "tokLen": 3,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            }
+          },
+          "isReferenced": true,
+          "name": "op2",
+          "type": {
+            "qualType": "const T &"
+          }
+        },
+        {
+          "id": "0x7c2e62980",
+          "kind": "CompoundStmt",
+          "range": {
+            "begin": {
+              "offset": 10147,
+              "line": 344,
+              "col": 5,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            },
+            "end": {
+              "offset": 10213,
+              "line": 346,
+              "col": 5,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            }
+          },
+          "inner": [
+            {
+              "id": "0x7c2e62960",
+              "kind": "BinaryOperator",
+              "range": {
+                "begin": {
+                  "offset": 10157,
+                  "line": 345,
+                  "col": 9,
+                  "tokLen": 2,
+                  "includedFrom": {
+                    "file": "./clpoly/variable.hh"
+                  }
+                },
+                "end": {
+                  "offset": 10164,
+                  "col": 16,
+                  "tokLen": 3,
+                  "includedFrom": {
+                    "file": "./clpoly/variable.hh"
+                  }
+                }
+              },
+              "type": {
+                "qualType": "<dependent type>"
+              },
+              "valueCategory": "prvalue",
+              "opcode": "=",
+              "inner": [
+                {
+                  "id": "0x7c2e628e0",
+                  "kind": "DeclRefExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 10157,
+                      "col": 9,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/variable.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 10157,
+                      "col": 9,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/variable.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "T"
+                  },
+                  "valueCategory": "lvalue",
+                  "referencedDecl": {
+                    "id": "0x7c2e624f0",
+                    "kind": "ParmVarDecl",
+                    "name": "op",
+                    "type": {
+                      "qualType": "T &"
+                    }
+                  }
+                },
+                {
+                  "id": "0x7c2e62940",
+                  "kind": "BinaryOperator",
+                  "range": {
+                    "begin": {
+                      "offset": 10160,
+                      "col": 12,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/variable.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 10164,
+                      "col": 16,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/variable.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "<dependent type>"
+                  },
+                  "valueCategory": "prvalue",
+                  "opcode": "*",
+                  "inner": [
+                    {
+                      "id": "0x7c2e62900",
+                      "kind": "DeclRefExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 10160,
+                          "col": 12,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/variable.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 10160,
+                          "col": 12,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/variable.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "const T"
+                      },
+                      "valueCategory": "lvalue",
+                      "referencedDecl": {
+                        "id": "0x7c2e625a0",
+                        "kind": "ParmVarDecl",
+                        "name": "op1",
+                        "type": {
+                          "qualType": "const T &"
+                        }
+                      }
+                    },
+                    {
+                      "id": "0x7c2e62920",
+                      "kind": "DeclRefExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 10164,
+                          "col": 16,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/variable.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 10164,
+                          "col": 16,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/variable.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "const T"
+                      },
+                      "valueCategory": "lvalue",
+                      "referencedDecl": {
+                        "id": "0x7c2e62618",
+                        "kind": "ParmVarDecl",
+                        "name": "op2",
+                        "type": {
+                          "qualType": "const T &"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0x7c671c100",
+      "kind": "FunctionDecl",
+      "loc": {
+        "offset": 10093,
+        "line": 343,
+        "col": 10,
+        "tokLen": 13,
+        "includedFrom": {
+          "file": "./clpoly/variable.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 10088,
+          "col": 5,
+          "tokLen": 4,
+          "includedFrom": {
+            "file": "./clpoly/variable.hh"
+          }
+        },
+        "end": {
+          "offset": 10213,
+          "line": 346,
+          "col": 5,
+          "tokLen": 1,
+          "includedFrom": {
+            "file": "./clpoly/variable.hh"
+          }
+        }
+      },
+      "name": "__mono_mult__",
+      "mangledName": "__ZN6clpoly13__mono_mult__INS_14basic_monomialINS_4lex_INS_16univariate_orderEEEEEEEvRT_RKS6_S9_",
+      "type": {
+        "qualType": "void (clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>> &, const clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>> &, const clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>> &)"
+      },
+      "inner": [
+        {
+          "kind": "TemplateArgument",
+          "type": {
+            "qualType": "clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>>"
+          },
+          "inner": [
+            {
+              "id": "0x7c3aa9e20",
+              "kind": "RecordType",
+              "type": {
+                "qualType": "clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>>"
+              },
+              "decl": {
+                "id": "0x7c3aa9d40",
+                "kind": "ClassTemplateSpecializationDecl",
+                "name": "basic_monomial"
+              }
+            }
+          ]
+        },
+        {
+          "id": "0x7c671bea0",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 10111,
+            "line": 343,
+            "col": 28,
+            "tokLen": 2,
+            "includedFrom": {
+              "file": "./clpoly/variable.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 10107,
+              "col": 24,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            },
+            "end": {
+              "offset": 10111,
+              "col": 28,
+              "tokLen": 2,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            }
+          },
+          "name": "op",
+          "type": {
+            "qualType": "clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>> &"
+          }
+        },
+        {
+          "id": "0x7c671bf50",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 10124,
+            "col": 41,
+            "tokLen": 3,
+            "includedFrom": {
+              "file": "./clpoly/variable.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 10114,
+              "col": 31,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            },
+            "end": {
+              "offset": 10124,
+              "col": 41,
+              "tokLen": 3,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            }
+          },
+          "name": "op1",
+          "type": {
+            "qualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>> &"
+          }
+        },
+        {
+          "id": "0x7c671bfc8",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 10138,
+            "col": 55,
+            "tokLen": 3,
+            "includedFrom": {
+              "file": "./clpoly/variable.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 10128,
+              "col": 45,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            },
+            "end": {
+              "offset": 10138,
+              "col": 55,
+              "tokLen": 3,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            }
+          },
+          "name": "op2",
+          "type": {
+            "qualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>> &"
+          }
+        }
+      ]
+    },
+    {
+      "id": "0x7c6a6d780",
+      "kind": "FunctionDecl",
+      "loc": {
+        "offset": 10093,
+        "col": 10,
+        "tokLen": 13,
+        "includedFrom": {
+          "file": "./clpoly/variable.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 10088,
+          "col": 5,
+          "tokLen": 4,
+          "includedFrom": {
+            "file": "./clpoly/variable.hh"
+          }
+        },
+        "end": {
+          "offset": 10213,
+          "line": 346,
+          "col": 5,
+          "tokLen": 1,
+          "includedFrom": {
+            "file": "./clpoly/variable.hh"
+          }
+        }
+      },
+      "isUsed": true,
+      "name": "__mono_mult__",
+      "mangledName": "__ZN6clpoly13__mono_mult__INS_9umonomialEEEvRT_RKS2_S5_",
+      "type": {
+        "qualType": "void (clpoly::umonomial &, const clpoly::umonomial &, const clpoly::umonomial &)"
+      },
+      "inner": [
+        {
+          "kind": "TemplateArgument",
+          "type": {
+            "qualType": "clpoly::umonomial"
+          },
+          "inner": [
+            {
+              "id": "0x7c41c1ea0",
+              "kind": "RecordType",
+              "type": {
+                "qualType": "clpoly::umonomial"
+              },
+              "decl": {
+                "id": "0x7c41c1e10",
+                "kind": "CXXRecordDecl",
+                "name": "umonomial"
+              }
+            }
+          ]
+        },
+        {
+          "id": "0x7c6a6d520",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 10111,
+            "line": 343,
+            "col": 28,
+            "tokLen": 2,
+            "includedFrom": {
+              "file": "./clpoly/variable.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 10107,
+              "col": 24,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            },
+            "end": {
+              "offset": 10111,
+              "col": 28,
+              "tokLen": 2,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            }
+          },
+          "isUsed": true,
+          "name": "op",
+          "type": {
+            "qualType": "clpoly::umonomial &"
+          }
+        },
+        {
+          "id": "0x7c6a6d5d0",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 10124,
+            "col": 41,
+            "tokLen": 3,
+            "includedFrom": {
+              "file": "./clpoly/variable.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 10114,
+              "col": 31,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            },
+            "end": {
+              "offset": 10124,
+              "col": 41,
+              "tokLen": 3,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            }
+          },
+          "isUsed": true,
+          "name": "op1",
+          "type": {
+            "qualType": "const clpoly::umonomial &"
+          }
+        },
+        {
+          "id": "0x7c6a6d648",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 10138,
+            "col": 55,
+            "tokLen": 3,
+            "includedFrom": {
+              "file": "./clpoly/variable.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 10128,
+              "col": 45,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            },
+            "end": {
+              "offset": 10138,
+              "col": 55,
+              "tokLen": 3,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            }
+          },
+          "isUsed": true,
+          "name": "op2",
+          "type": {
+            "qualType": "const clpoly::umonomial &"
+          }
+        },
+        {
+          "id": "0x7c6a7ebf8",
+          "kind": "CompoundStmt",
+          "range": {
+            "begin": {
+              "offset": 10147,
+              "line": 344,
+              "col": 5,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            },
+            "end": {
+              "offset": 10213,
+              "line": 346,
+              "col": 5,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            }
+          },
+          "inner": [
+            {
+              "id": "0x7c6a7ebe0",
+              "kind": "ExprWithCleanups",
+              "range": {
+                "begin": {
+                  "offset": 10157,
+                  "line": 345,
+                  "col": 9,
+                  "tokLen": 2,
+                  "includedFrom": {
+                    "file": "./clpoly/variable.hh"
+                  }
+                },
+                "end": {
+                  "offset": 10164,
+                  "col": 16,
+                  "tokLen": 3,
+                  "includedFrom": {
+                    "file": "./clpoly/variable.hh"
+                  }
+                }
+              },
+              "type": {
+                "desugaredQualType": "clpoly::umonomial",
+                "qualType": "umonomial"
+              },
+              "valueCategory": "lvalue",
+              "inner": [
+                {
+                  "id": "0x7c6a7eb70",
+                  "kind": "CXXOperatorCallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 10157,
+                      "col": 9,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/variable.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 10164,
+                      "col": 16,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/variable.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "desugaredQualType": "clpoly::umonomial",
+                    "qualType": "umonomial"
+                  },
+                  "valueCategory": "lvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c6a7eb58",
+                      "kind": "ImplicitCastExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 10159,
+                          "col": 11,
+                          "tokLen": 1,
+                          "includedFrom": {
+                            "file": "./clpoly/variable.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 10159,
+                          "col": 11,
+                          "tokLen": 1,
+                          "includedFrom": {
+                            "file": "./clpoly/variable.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "umonomial &(*)(umonomial &&) noexcept"
+                      },
+                      "valueCategory": "prvalue",
+                      "castKind": "FunctionToPointerDecay",
+                      "inner": [
+                        {
+                          "id": "0x7c6a7eb38",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 10159,
+                              "col": 11,
+                              "tokLen": 1,
+                              "includedFrom": {
+                                "file": "./clpoly/variable.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 10159,
+                              "col": 11,
+                              "tokLen": 1,
+                              "includedFrom": {
+                                "file": "./clpoly/variable.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "umonomial &(umonomial &&) noexcept"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c41cf470",
+                            "kind": "CXXMethodDecl",
+                            "name": "operator=",
+                            "type": {
+                              "qualType": "umonomial &(umonomial &&) noexcept"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "0x7c6a7e8f8",
+                      "kind": "DeclRefExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 10157,
+                          "col": 9,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/variable.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 10157,
+                          "col": 9,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/variable.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "clpoly::umonomial"
+                      },
+                      "valueCategory": "lvalue",
+                      "referencedDecl": {
+                        "id": "0x7c6a6d520",
+                        "kind": "ParmVarDecl",
+                        "name": "op",
+                        "type": {
+                          "qualType": "clpoly::umonomial &"
+                        }
+                      }
+                    },
+                    {
+                      "id": "0x7c6a7eb20",
+                      "kind": "MaterializeTemporaryExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 10160,
+                          "col": 12,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/variable.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 10164,
+                          "col": 16,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/variable.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "desugaredQualType": "clpoly::umonomial",
+                        "qualType": "umonomial"
+                      },
+                      "valueCategory": "xvalue",
+                      "storageDuration": "full expression",
+                      "inner": [
+                        {
+                          "id": "0x7c6a7eae8",
+                          "kind": "CXXOperatorCallExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 10160,
+                              "col": 12,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/variable.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 10164,
+                              "col": 16,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/variable.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "desugaredQualType": "clpoly::umonomial",
+                            "qualType": "umonomial"
+                          },
+                          "valueCategory": "prvalue",
+                          "adl": true,
+                          "inner": [
+                            {
+                              "id": "0x7c6a7ead0",
+                              "kind": "ImplicitCastExpr",
+                              "range": {
+                                "begin": {
+                                  "offset": 10163,
+                                  "col": 15,
+                                  "tokLen": 1,
+                                  "includedFrom": {
+                                    "file": "./clpoly/variable.hh"
+                                  }
+                                },
+                                "end": {
+                                  "offset": 10163,
+                                  "col": 15,
+                                  "tokLen": 1,
+                                  "includedFrom": {
+                                    "file": "./clpoly/variable.hh"
+                                  }
+                                }
+                              },
+                              "type": {
+                                "qualType": "umonomial (*)(umonomial, umonomial)"
+                              },
+                              "valueCategory": "prvalue",
+                              "castKind": "FunctionToPointerDecay",
+                              "inner": [
+                                {
+                                  "id": "0x7c6a7ea48",
+                                  "kind": "DeclRefExpr",
+                                  "range": {
+                                    "begin": {
+                                      "offset": 10163,
+                                      "col": 15,
+                                      "tokLen": 1,
+                                      "includedFrom": {
+                                        "file": "./clpoly/variable.hh"
+                                      }
+                                    },
+                                    "end": {
+                                      "offset": 10163,
+                                      "col": 15,
+                                      "tokLen": 1,
+                                      "includedFrom": {
+                                        "file": "./clpoly/variable.hh"
+                                      }
+                                    }
+                                  },
+                                  "type": {
+                                    "qualType": "umonomial (umonomial, umonomial)"
+                                  },
+                                  "valueCategory": "lvalue",
+                                  "referencedDecl": {
+                                    "id": "0x7c41c28f0",
+                                    "kind": "FunctionDecl",
+                                    "name": "operator*",
+                                    "type": {
+                                      "qualType": "umonomial (umonomial, umonomial)"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "0x7c6a7e9e8",
+                              "kind": "CXXConstructExpr",
+                              "range": {
+                                "begin": {
+                                  "offset": 10160,
+                                  "col": 12,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/variable.hh"
+                                  }
+                                },
+                                "end": {
+                                  "offset": 10160,
+                                  "col": 12,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/variable.hh"
+                                  }
+                                }
+                              },
+                              "type": {
+                                "desugaredQualType": "clpoly::umonomial",
+                                "qualType": "umonomial"
+                              },
+                              "valueCategory": "prvalue",
+                              "ctorType": {
+                                "qualType": "void (const umonomial &) noexcept"
+                              },
+                              "hadMultipleCandidates": true,
+                              "constructionKind": "complete",
+                              "inner": [
+                                {
+                                  "id": "0x7c6a7e918",
+                                  "kind": "DeclRefExpr",
+                                  "range": {
+                                    "begin": {
+                                      "offset": 10160,
+                                      "col": 12,
+                                      "tokLen": 3,
+                                      "includedFrom": {
+                                        "file": "./clpoly/variable.hh"
+                                      }
+                                    },
+                                    "end": {
+                                      "offset": 10160,
+                                      "col": 12,
+                                      "tokLen": 3,
+                                      "includedFrom": {
+                                        "file": "./clpoly/variable.hh"
+                                      }
+                                    }
+                                  },
+                                  "type": {
+                                    "qualType": "const clpoly::umonomial"
+                                  },
+                                  "valueCategory": "lvalue",
+                                  "referencedDecl": {
+                                    "id": "0x7c6a6d5d0",
+                                    "kind": "ParmVarDecl",
+                                    "name": "op1",
+                                    "type": {
+                                      "qualType": "const clpoly::umonomial &"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "0x7c6a7ea18",
+                              "kind": "CXXConstructExpr",
+                              "range": {
+                                "begin": {
+                                  "offset": 10164,
+                                  "col": 16,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/variable.hh"
+                                  }
+                                },
+                                "end": {
+                                  "offset": 10164,
+                                  "col": 16,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/variable.hh"
+                                  }
+                                }
+                              },
+                              "type": {
+                                "desugaredQualType": "clpoly::umonomial",
+                                "qualType": "umonomial"
+                              },
+                              "valueCategory": "prvalue",
+                              "ctorType": {
+                                "qualType": "void (const umonomial &) noexcept"
+                              },
+                              "hadMultipleCandidates": true,
+                              "constructionKind": "complete",
+                              "inner": [
+                                {
+                                  "id": "0x7c6a7e938",
+                                  "kind": "DeclRefExpr",
+                                  "range": {
+                                    "begin": {
+                                      "offset": 10164,
+                                      "col": 16,
+                                      "tokLen": 3,
+                                      "includedFrom": {
+                                        "file": "./clpoly/variable.hh"
+                                      }
+                                    },
+                                    "end": {
+                                      "offset": 10164,
+                                      "col": 16,
+                                      "tokLen": 3,
+                                      "includedFrom": {
+                                        "file": "./clpoly/variable.hh"
+                                      }
+                                    }
+                                  },
+                                  "type": {
+                                    "qualType": "const clpoly::umonomial"
+                                  },
+                                  "valueCategory": "lvalue",
+                                  "referencedDecl": {
+                                    "id": "0x7c6a6d648",
+                                    "kind": "ParmVarDecl",
+                                    "name": "op2",
+                                    "type": {
+                                      "qualType": "const clpoly::umonomial &"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0x7c79f91c0",
+      "kind": "FunctionDecl",
+      "loc": {
+        "offset": 10093,
+        "line": 343,
+        "col": 10,
+        "tokLen": 13,
+        "includedFrom": {
+          "file": "./clpoly/variable.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 10088,
+          "col": 5,
+          "tokLen": 4,
+          "includedFrom": {
+            "file": "./clpoly/variable.hh"
+          }
+        },
+        "end": {
+          "offset": 10213,
+          "line": 346,
+          "col": 5,
+          "tokLen": 1,
+          "includedFrom": {
+            "file": "./clpoly/variable.hh"
+          }
+        }
+      },
+      "name": "__mono_mult__",
+      "mangledName": "__ZN6clpoly13__mono_mult__INS_14basic_monomialINS_4lex_INS_4lessEEEEEEEvRT_RKS6_S9_",
+      "type": {
+        "qualType": "void (clpoly::basic_monomial<clpoly::lex_<clpoly::less>> &, const clpoly::basic_monomial<clpoly::lex_<clpoly::less>> &, const clpoly::basic_monomial<clpoly::lex_<clpoly::less>> &)"
+      },
+      "inner": [
+        {
+          "kind": "TemplateArgument",
+          "type": {
+            "qualType": "clpoly::basic_monomial<clpoly::lex_<clpoly::less>>"
+          },
+          "inner": [
+            {
+              "id": "0x7c486d9e0",
+              "kind": "RecordType",
+              "type": {
+                "qualType": "clpoly::basic_monomial<clpoly::lex_<clpoly::less>>"
+              },
+              "decl": {
+                "id": "0x7c486d900",
+                "kind": "ClassTemplateSpecializationDecl",
+                "name": "basic_monomial"
+              }
+            }
+          ]
+        },
+        {
+          "id": "0x7c79f8f60",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 10111,
+            "line": 343,
+            "col": 28,
+            "tokLen": 2,
+            "includedFrom": {
+              "file": "./clpoly/variable.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 10107,
+              "col": 24,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            },
+            "end": {
+              "offset": 10111,
+              "col": 28,
+              "tokLen": 2,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            }
+          },
+          "name": "op",
+          "type": {
+            "qualType": "clpoly::basic_monomial<clpoly::lex_<clpoly::less>> &"
+          }
+        },
+        {
+          "id": "0x7c79f9010",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 10124,
+            "col": 41,
+            "tokLen": 3,
+            "includedFrom": {
+              "file": "./clpoly/variable.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 10114,
+              "col": 31,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            },
+            "end": {
+              "offset": 10124,
+              "col": 41,
+              "tokLen": 3,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            }
+          },
+          "name": "op1",
+          "type": {
+            "qualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::less>> &"
+          }
+        },
+        {
+          "id": "0x7c79f9088",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 10138,
+            "col": 55,
+            "tokLen": 3,
+            "includedFrom": {
+              "file": "./clpoly/variable.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 10128,
+              "col": 45,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            },
+            "end": {
+              "offset": 10138,
+              "col": 55,
+              "tokLen": 3,
+              "includedFrom": {
+                "file": "./clpoly/variable.hh"
+              }
+            }
+          },
+          "name": "op2",
+          "type": {
+            "qualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::less>> &"
+          }
+        }
+      ]
+    }
+  ]
+}
+{
+  "id": "0x7c3b24af8",
+  "kind": "FunctionTemplateDecl",
+  "loc": {
+    "offset": 1405,
+    "file": "./clpoly/monomial.hh",
+    "line": 56,
+    "col": 10,
+    "tokLen": 13,
+    "includedFrom": {
+      "file": "./clpoly/polynomial_.hh"
+    }
+  },
+  "range": {
+    "begin": {
+      "offset": 1372,
+      "line": 55,
+      "col": 5,
+      "tokLen": 8,
+      "includedFrom": {
+        "file": "./clpoly/polynomial_.hh"
+      }
+    },
+    "end": {
+      "offset": 1867,
+      "line": 65,
+      "col": 5,
+      "tokLen": 1,
+      "includedFrom": {
+        "file": "./clpoly/polynomial_.hh"
+      }
+    }
+  },
+  "name": "__mono_mult__",
+  "inner": [
+    {
+      "id": "0x7c3b24490",
+      "kind": "TemplateTypeParmDecl",
+      "loc": {
+        "offset": 1387,
+        "line": 55,
+        "col": 20,
+        "tokLen": 7,
+        "includedFrom": {
+          "file": "./clpoly/polynomial_.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 1381,
+          "col": 14,
+          "tokLen": 5,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_.hh"
+          }
+        },
+        "end": {
+          "offset": 1387,
+          "col": 20,
+          "tokLen": 7,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_.hh"
+          }
+        }
+      },
+      "isReferenced": true,
+      "name": "compare",
+      "tagUsed": "class",
+      "depth": 0,
+      "index": 0
+    },
+    {
+      "id": "0x7c3b24a50",
+      "kind": "FunctionDecl",
+      "loc": {
+        "offset": 1405,
+        "line": 56,
+        "col": 10,
+        "tokLen": 13,
+        "includedFrom": {
+          "file": "./clpoly/polynomial_.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 1400,
+          "col": 5,
+          "tokLen": 4,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_.hh"
+          }
+        },
+        "end": {
+          "offset": 1867,
+          "line": 65,
+          "col": 5,
+          "tokLen": 1,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_.hh"
+          }
+        }
+      },
+      "name": "__mono_mult__",
+      "type": {
+        "qualType": "void (basic_monomial<compare> &, const basic_monomial<compare> &, const basic_monomial<compare> &)"
+      },
+      "inner": [
+        {
+          "id": "0x7c3b24638",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1445,
+            "line": 56,
+            "col": 50,
+            "tokLen": 2,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1419,
+              "col": 24,
+              "tokLen": 14,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            },
+            "end": {
+              "offset": 1445,
+              "col": 50,
+              "tokLen": 2,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            }
+          },
+          "isReferenced": true,
+          "name": "op",
+          "type": {
+            "qualType": "basic_monomial<compare> &"
+          }
+        },
+        {
+          "id": "0x7c3b247a8",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1481,
+            "col": 86,
+            "tokLen": 3,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1448,
+              "col": 53,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            },
+            "end": {
+              "offset": 1481,
+              "col": 86,
+              "tokLen": 3,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            }
+          },
+          "isReferenced": true,
+          "name": "op1",
+          "type": {
+            "qualType": "const basic_monomial<compare> &"
+          }
+        },
+        {
+          "id": "0x7c3b24918",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1518,
+            "col": 123,
+            "tokLen": 3,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1485,
+              "col": 90,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            },
+            "end": {
+              "offset": 1518,
+              "col": 123,
+              "tokLen": 3,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            }
+          },
+          "isReferenced": true,
+          "name": "op2",
+          "type": {
+            "qualType": "const basic_monomial<compare> &"
+          }
+        },
+        {
+          "id": "0x7c3b25188",
+          "kind": "CompoundStmt",
+          "range": {
+            "begin": {
+              "offset": 1527,
+              "line": 57,
+              "col": 5,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            },
+            "end": {
+              "offset": 1867,
+              "line": 65,
+              "col": 5,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            }
+          },
+          "inner": [
+            {
+              "id": "0x7c3b24ce0",
+              "kind": "CallExpr",
+              "range": {
+                "begin": {
+                  "offset": 1678,
+                  "line": 61,
+                  "col": 9,
+                  "tokLen": 2,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                },
+                "end": {
+                  "offset": 1700,
+                  "col": 31,
+                  "tokLen": 1,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                }
+              },
+              "type": {
+                "qualType": "<dependent type>"
+              },
+              "valueCategory": "prvalue",
+              "inner": [
+                {
+                  "id": "0x7c3b24c10",
+                  "kind": "CXXDependentScopeMemberExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1678,
+                      "col": 9,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1681,
+                      "col": 12,
+                      "tokLen": 4,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "<dependent type>"
+                  },
+                  "valueCategory": "lvalue",
+                  "isArrow": false,
+                  "member": "comp",
+                  "inner": [
+                    {
+                      "id": "0x7c3b24bf0",
+                      "kind": "DeclRefExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1678,
+                          "col": 9,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1678,
+                          "col": 9,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "basic_monomial<compare>"
+                      },
+                      "valueCategory": "lvalue",
+                      "referencedDecl": {
+                        "id": "0x7c3b24638",
+                        "kind": "ParmVarDecl",
+                        "name": "op",
+                        "type": {
+                          "qualType": "basic_monomial<compare> &"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c3b24cc0",
+                  "kind": "CallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1686,
+                      "col": 17,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1699,
+                      "col": 30,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "<dependent type>"
+                  },
+                  "valueCategory": "prvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c3b24c78",
+                      "kind": "CXXDependentScopeMemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1686,
+                          "col": 17,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1690,
+                          "col": 21,
+                          "tokLen": 8,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<dependent type>"
+                      },
+                      "valueCategory": "lvalue",
+                      "isArrow": false,
+                      "member": "comp_ptr",
+                      "inner": [
+                        {
+                          "id": "0x7c3b24c58",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1686,
+                              "col": 17,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1686,
+                              "col": 17,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "const basic_monomial<compare>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c3b247a8",
+                            "kind": "ParmVarDecl",
+                            "name": "op1",
+                            "type": {
+                              "qualType": "const basic_monomial<compare> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "0x7c3b24f70",
+              "kind": "CallExpr",
+              "range": {
+                "begin": {
+                  "offset": 1711,
+                  "line": 62,
+                  "col": 9,
+                  "tokLen": 12,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                },
+                "end": {
+                  "offset": 1766,
+                  "col": 64,
+                  "tokLen": 1,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                }
+              },
+              "type": {
+                "qualType": "<dependent type>"
+              },
+              "valueCategory": "prvalue",
+              "inner": [
+                {
+                  "id": "0x7c3b24d08",
+                  "kind": "UnresolvedLookupExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1711,
+                      "col": 9,
+                      "tokLen": 12,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1711,
+                      "col": 9,
+                      "tokLen": 12,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "<overloaded function type>"
+                  },
+                  "valueCategory": "lvalue",
+                  "usesADL": true,
+                  "name": "pair_vec_add",
+                  "lookups": [
+                    {
+                      "id": "0x7c2e5ab38",
+                      "kind": "FunctionTemplateDecl",
+                      "name": "pair_vec_add"
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c3b24db8",
+                  "kind": "CallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1724,
+                      "col": 22,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1732,
+                      "col": 30,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "<dependent type>"
+                  },
+                  "valueCategory": "prvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c3b24d70",
+                      "kind": "CXXDependentScopeMemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1724,
+                          "col": 22,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1727,
+                          "col": 25,
+                          "tokLen": 4,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<dependent type>"
+                      },
+                      "valueCategory": "lvalue",
+                      "isArrow": false,
+                      "member": "data",
+                      "inner": [
+                        {
+                          "id": "0x7c3b24d50",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1724,
+                              "col": 22,
+                              "tokLen": 2,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1724,
+                              "col": 22,
+                              "tokLen": 2,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "basic_monomial<compare>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c3b24638",
+                            "kind": "ParmVarDecl",
+                            "name": "op",
+                            "type": {
+                              "qualType": "basic_monomial<compare> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c3b24e40",
+                  "kind": "CallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1734,
+                      "col": 32,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1743,
+                      "col": 41,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "<dependent type>"
+                  },
+                  "valueCategory": "prvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c3b24df8",
+                      "kind": "CXXDependentScopeMemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1734,
+                          "col": 32,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1738,
+                          "col": 36,
+                          "tokLen": 4,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<dependent type>"
+                      },
+                      "valueCategory": "lvalue",
+                      "isArrow": false,
+                      "member": "data",
+                      "inner": [
+                        {
+                          "id": "0x7c3b24dd8",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1734,
+                              "col": 32,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1734,
+                              "col": 32,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "const basic_monomial<compare>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c3b247a8",
+                            "kind": "ParmVarDecl",
+                            "name": "op1",
+                            "type": {
+                              "qualType": "const basic_monomial<compare> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c3b24ec8",
+                  "kind": "CallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1745,
+                      "col": 43,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1754,
+                      "col": 52,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "<dependent type>"
+                  },
+                  "valueCategory": "prvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c3b24e80",
+                      "kind": "CXXDependentScopeMemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1745,
+                          "col": 43,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1749,
+                          "col": 47,
+                          "tokLen": 4,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<dependent type>"
+                      },
+                      "valueCategory": "lvalue",
+                      "isArrow": false,
+                      "member": "data",
+                      "inner": [
+                        {
+                          "id": "0x7c3b24e60",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1745,
+                              "col": 43,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1745,
+                              "col": 43,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "const basic_monomial<compare>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c3b24918",
+                            "kind": "ParmVarDecl",
+                            "name": "op2",
+                            "type": {
+                              "qualType": "const basic_monomial<compare> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c3b24f50",
+                  "kind": "CallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1756,
+                      "col": 54,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1765,
+                      "col": 63,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "<dependent type>"
+                  },
+                  "valueCategory": "prvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c3b24f08",
+                      "kind": "CXXDependentScopeMemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1756,
+                          "col": 54,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1760,
+                          "col": 58,
+                          "tokLen": 4,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<dependent type>"
+                      },
+                      "valueCategory": "lvalue",
+                      "isArrow": false,
+                      "member": "comp",
+                      "inner": [
+                        {
+                          "id": "0x7c3b24ee8",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1756,
+                              "col": 54,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1756,
+                              "col": 54,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "const basic_monomial<compare>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c3b247a8",
+                            "kind": "ParmVarDecl",
+                            "name": "op1",
+                            "type": {
+                              "qualType": "const basic_monomial<compare> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "0x7c3b25168",
+              "kind": "BinaryOperator",
+              "range": {
+                "begin": {
+                  "offset": 1777,
+                  "line": 63,
+                  "col": 9,
+                  "tokLen": 2,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                },
+                "end": {
+                  "offset": 1804,
+                  "col": 36,
+                  "tokLen": 1,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                }
+              },
+              "type": {
+                "qualType": "<dependent type>"
+              },
+              "valueCategory": "prvalue",
+              "opcode": "=",
+              "inner": [
+                {
+                  "id": "0x7c3b25018",
+                  "kind": "CallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1777,
+                      "col": 9,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1784,
+                      "col": 16,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "<dependent type>"
+                  },
+                  "valueCategory": "prvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c3b24fd0",
+                      "kind": "CXXDependentScopeMemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1777,
+                          "col": 9,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1780,
+                          "col": 12,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<dependent type>"
+                      },
+                      "valueCategory": "lvalue",
+                      "isArrow": false,
+                      "member": "deg",
+                      "inner": [
+                        {
+                          "id": "0x7c3b24fb0",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1777,
+                              "col": 9,
+                              "tokLen": 2,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1777,
+                              "col": 9,
+                              "tokLen": 2,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "basic_monomial<compare>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c3b24638",
+                            "kind": "ParmVarDecl",
+                            "name": "op",
+                            "type": {
+                              "qualType": "basic_monomial<compare> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c3b25148",
+                  "kind": "BinaryOperator",
+                  "range": {
+                    "begin": {
+                      "offset": 1786,
+                      "col": 18,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1804,
+                      "col": 36,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "<dependent type>"
+                  },
+                  "valueCategory": "prvalue",
+                  "opcode": "+",
+                  "inner": [
+                    {
+                      "id": "0x7c3b250a0",
+                      "kind": "CallExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1786,
+                          "col": 18,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1794,
+                          "col": 26,
+                          "tokLen": 1,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<dependent type>"
+                      },
+                      "valueCategory": "prvalue",
+                      "inner": [
+                        {
+                          "id": "0x7c3b25058",
+                          "kind": "CXXDependentScopeMemberExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1786,
+                              "col": 18,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1790,
+                              "col": 22,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "<dependent type>"
+                          },
+                          "valueCategory": "lvalue",
+                          "isArrow": false,
+                          "member": "deg",
+                          "inner": [
+                            {
+                              "id": "0x7c3b25038",
+                              "kind": "DeclRefExpr",
+                              "range": {
+                                "begin": {
+                                  "offset": 1786,
+                                  "col": 18,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_.hh"
+                                  }
+                                },
+                                "end": {
+                                  "offset": 1786,
+                                  "col": 18,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_.hh"
+                                  }
+                                }
+                              },
+                              "type": {
+                                "qualType": "const basic_monomial<compare>"
+                              },
+                              "valueCategory": "lvalue",
+                              "referencedDecl": {
+                                "id": "0x7c3b247a8",
+                                "kind": "ParmVarDecl",
+                                "name": "op1",
+                                "type": {
+                                  "qualType": "const basic_monomial<compare> &"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "0x7c3b25128",
+                      "kind": "CallExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1796,
+                          "col": 28,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1804,
+                          "col": 36,
+                          "tokLen": 1,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<dependent type>"
+                      },
+                      "valueCategory": "prvalue",
+                      "inner": [
+                        {
+                          "id": "0x7c3b250e0",
+                          "kind": "CXXDependentScopeMemberExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1796,
+                              "col": 28,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1800,
+                              "col": 32,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "<dependent type>"
+                          },
+                          "valueCategory": "lvalue",
+                          "isArrow": false,
+                          "member": "deg",
+                          "inner": [
+                            {
+                              "id": "0x7c3b250c0",
+                              "kind": "DeclRefExpr",
+                              "range": {
+                                "begin": {
+                                  "offset": 1796,
+                                  "col": 28,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_.hh"
+                                  }
+                                },
+                                "end": {
+                                  "offset": 1796,
+                                  "col": 28,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_.hh"
+                                  }
+                                }
+                              },
+                              "type": {
+                                "qualType": "const basic_monomial<compare>"
+                              },
+                              "valueCategory": "lvalue",
+                              "referencedDecl": {
+                                "id": "0x7c3b24918",
+                                "kind": "ParmVarDecl",
+                                "name": "op2",
+                                "type": {
+                                  "qualType": "const basic_monomial<compare> &"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0x7c671c700",
+      "kind": "FunctionDecl",
+      "loc": {
+        "offset": 1405,
+        "line": 56,
+        "col": 10,
+        "tokLen": 13,
+        "includedFrom": {
+          "file": "./clpoly/polynomial_.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 1400,
+          "col": 5,
+          "tokLen": 4,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_.hh"
+          }
+        },
+        "end": {
+          "offset": 1867,
+          "line": 65,
+          "col": 5,
+          "tokLen": 1,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_.hh"
+          }
+        }
+      },
+      "isUsed": true,
+      "name": "__mono_mult__",
+      "mangledName": "__ZN6clpoly13__mono_mult__INS_4lex_INS_16univariate_orderEEEEEvRNS_14basic_monomialIT_EERKS6_S9_",
+      "type": {
+        "qualType": "void (basic_monomial<lex_<univariate_order>> &, const basic_monomial<lex_<univariate_order>> &, const basic_monomial<lex_<univariate_order>> &)"
+      },
+      "inner": [
+        {
+          "kind": "TemplateArgument",
+          "type": {
+            "qualType": "clpoly::lex_<clpoly::univariate_order>"
+          },
+          "inner": [
+            {
+              "id": "0x7c3aa91d0",
+              "kind": "RecordType",
+              "type": {
+                "qualType": "clpoly::lex_<clpoly::univariate_order>"
+              },
+              "decl": {
+                "id": "0x7c3aa90f8",
+                "kind": "ClassTemplateSpecializationDecl",
+                "name": "lex_"
+              }
+            }
+          ]
+        },
+        {
+          "id": "0x7c671c378",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1445,
+            "line": 56,
+            "col": 50,
+            "tokLen": 2,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1419,
+              "col": 24,
+              "tokLen": 14,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            },
+            "end": {
+              "offset": 1445,
+              "col": 50,
+              "tokLen": 2,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            }
+          },
+          "isUsed": true,
+          "name": "op",
+          "type": {
+            "qualType": "basic_monomial<lex_<univariate_order>> &"
+          }
+        },
+        {
+          "id": "0x7c671c4c8",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1481,
+            "col": 86,
+            "tokLen": 3,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1448,
+              "col": 53,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            },
+            "end": {
+              "offset": 1481,
+              "col": 86,
+              "tokLen": 3,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            }
+          },
+          "isUsed": true,
+          "name": "op1",
+          "type": {
+            "qualType": "const basic_monomial<lex_<univariate_order>> &"
+          }
+        },
+        {
+          "id": "0x7c671c618",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1518,
+            "col": 123,
+            "tokLen": 3,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1485,
+              "col": 90,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            },
+            "end": {
+              "offset": 1518,
+              "col": 123,
+              "tokLen": 3,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            }
+          },
+          "isUsed": true,
+          "name": "op2",
+          "type": {
+            "qualType": "const basic_monomial<lex_<univariate_order>> &"
+          }
+        },
+        {
+          "id": "0x7c688dea0",
+          "kind": "CompoundStmt",
+          "range": {
+            "begin": {
+              "offset": 1527,
+              "line": 57,
+              "col": 5,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            },
+            "end": {
+              "offset": 1867,
+              "line": 65,
+              "col": 5,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            }
+          },
+          "inner": [
+            {
+              "id": "0x7c688d500",
+              "kind": "CXXMemberCallExpr",
+              "range": {
+                "begin": {
+                  "offset": 1678,
+                  "line": 61,
+                  "col": 9,
+                  "tokLen": 2,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                },
+                "end": {
+                  "offset": 1700,
+                  "col": 31,
+                  "tokLen": 1,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                }
+              },
+              "type": {
+                "qualType": "void"
+              },
+              "valueCategory": "prvalue",
+              "inner": [
+                {
+                  "id": "0x7c688d4d0",
+                  "kind": "MemberExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1678,
+                      "col": 9,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1681,
+                      "col": 12,
+                      "tokLen": 4,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "<bound member function type>"
+                  },
+                  "valueCategory": "prvalue",
+                  "name": "comp",
+                  "isArrow": false,
+                  "referencedMemberDecl": "0x7c3aaf0c0",
+                  "inner": [
+                    {
+                      "id": "0x7c688d3a0",
+                      "kind": "DeclRefExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1678,
+                          "col": 9,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1678,
+                          "col": 9,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "desugaredQualType": "clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>>",
+                        "qualType": "basic_monomial<lex_<univariate_order>>"
+                      },
+                      "valueCategory": "lvalue",
+                      "referencedDecl": {
+                        "id": "0x7c671c378",
+                        "kind": "ParmVarDecl",
+                        "name": "op",
+                        "type": {
+                          "qualType": "basic_monomial<lex_<univariate_order>> &"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c688d478",
+                  "kind": "CXXMemberCallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1686,
+                      "col": 17,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1699,
+                      "col": 30,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "const clpoly::lex_<clpoly::univariate_order> *"
+                  },
+                  "valueCategory": "prvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c688d448",
+                      "kind": "MemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1686,
+                          "col": 17,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1690,
+                          "col": 21,
+                          "tokLen": 8,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<bound member function type>"
+                      },
+                      "valueCategory": "prvalue",
+                      "name": "comp_ptr",
+                      "isArrow": false,
+                      "referencedMemberDecl": "0x7c3aaf210",
+                      "inner": [
+                        {
+                          "id": "0x7c688d428",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1686,
+                              "col": 17,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1686,
+                              "col": 17,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "desugaredQualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>>",
+                            "qualType": "const basic_monomial<lex_<univariate_order>>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c671c4c8",
+                            "kind": "ParmVarDecl",
+                            "name": "op1",
+                            "type": {
+                              "qualType": "const basic_monomial<lex_<univariate_order>> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "0x7c688db30",
+              "kind": "CallExpr",
+              "range": {
+                "begin": {
+                  "offset": 1711,
+                  "line": 62,
+                  "col": 9,
+                  "tokLen": 12,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                },
+                "end": {
+                  "offset": 1766,
+                  "col": 64,
+                  "tokLen": 1,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                }
+              },
+              "type": {
+                "qualType": "void"
+              },
+              "valueCategory": "prvalue",
+              "inner": [
+                {
+                  "id": "0x7c688db18",
+                  "kind": "ImplicitCastExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1711,
+                      "col": 9,
+                      "tokLen": 12,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1711,
+                      "col": 9,
+                      "tokLen": 12,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "void (*)(std::vector<std::pair<variable, long long>> &, const std::vector<std::pair<variable, long long>> &, const std::vector<std::pair<variable, long long>> &, const clpoly::lex_<clpoly::univariate_order> &)"
+                  },
+                  "valueCategory": "prvalue",
+                  "castKind": "FunctionToPointerDecay",
+                  "inner": [
+                    {
+                      "id": "0x7c688daf0",
+                      "kind": "DeclRefExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1711,
+                          "col": 9,
+                          "tokLen": 12,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1711,
+                          "col": 9,
+                          "tokLen": 12,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "void (std::vector<std::pair<variable, long long>> &, const std::vector<std::pair<variable, long long>> &, const std::vector<std::pair<variable, long long>> &, const clpoly::lex_<clpoly::univariate_order> &)"
+                      },
+                      "valueCategory": "lvalue",
+                      "referencedDecl": {
+                        "id": "0x7c6726d00",
+                        "kind": "FunctionDecl",
+                        "name": "pair_vec_add",
+                        "type": {
+                          "qualType": "void (std::vector<std::pair<variable, long long>> &, const std::vector<std::pair<variable, long long>> &, const std::vector<std::pair<variable, long long>> &, const clpoly::lex_<clpoly::univariate_order> &)"
+                        }
+                      },
+                      "foundReferencedDecl": {
+                        "id": "0x7c2e5ab38",
+                        "kind": "FunctionTemplateDecl",
+                        "name": "pair_vec_add"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c688d6c0",
+                  "kind": "CXXMemberCallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1724,
+                      "col": 22,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1732,
+                      "col": 30,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "desugaredQualType": "std::vector<std::pair<clpoly::variable, long long>>",
+                    "qualType": "std::vector<std::pair<variable, int64_t>>"
+                  },
+                  "valueCategory": "lvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c688d628",
+                      "kind": "MemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1724,
+                          "col": 22,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1727,
+                          "col": 25,
+                          "tokLen": 4,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<bound member function type>"
+                      },
+                      "valueCategory": "prvalue",
+                      "name": "data",
+                      "isArrow": false,
+                      "referencedMemberDecl": "0x7c3aaeb58",
+                      "inner": [
+                        {
+                          "id": "0x7c688d5a8",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1724,
+                              "col": 22,
+                              "tokLen": 2,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1724,
+                              "col": 22,
+                              "tokLen": 2,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "desugaredQualType": "clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>>",
+                            "qualType": "basic_monomial<lex_<univariate_order>>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c671c378",
+                            "kind": "ParmVarDecl",
+                            "name": "op",
+                            "type": {
+                              "qualType": "basic_monomial<lex_<univariate_order>> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c688d790",
+                  "kind": "CXXMemberCallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1734,
+                      "col": 32,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1743,
+                      "col": 41,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "desugaredQualType": "const std::vector<std::pair<clpoly::variable, long long>>",
+                    "qualType": "const std::vector<std::pair<variable, int64_t>>"
+                  },
+                  "valueCategory": "lvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c688d760",
+                      "kind": "MemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1734,
+                          "col": 32,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1738,
+                          "col": 36,
+                          "tokLen": 4,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<bound member function type>"
+                      },
+                      "valueCategory": "prvalue",
+                      "name": "data",
+                      "isArrow": false,
+                      "referencedMemberDecl": "0x7c3aaec10",
+                      "inner": [
+                        {
+                          "id": "0x7c688d6e0",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1734,
+                              "col": 32,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1734,
+                              "col": 32,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "desugaredQualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>>",
+                            "qualType": "const basic_monomial<lex_<univariate_order>>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c671c4c8",
+                            "kind": "ParmVarDecl",
+                            "name": "op1",
+                            "type": {
+                              "qualType": "const basic_monomial<lex_<univariate_order>> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c688d860",
+                  "kind": "CXXMemberCallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1745,
+                      "col": 43,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1754,
+                      "col": 52,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "desugaredQualType": "const std::vector<std::pair<clpoly::variable, long long>>",
+                    "qualType": "const std::vector<std::pair<variable, int64_t>>"
+                  },
+                  "valueCategory": "lvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c688d830",
+                      "kind": "MemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1745,
+                          "col": 43,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1749,
+                          "col": 47,
+                          "tokLen": 4,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<bound member function type>"
+                      },
+                      "valueCategory": "prvalue",
+                      "name": "data",
+                      "isArrow": false,
+                      "referencedMemberDecl": "0x7c3aaec10",
+                      "inner": [
+                        {
+                          "id": "0x7c688d7b0",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1745,
+                              "col": 43,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1745,
+                              "col": 43,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "desugaredQualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>>",
+                            "qualType": "const basic_monomial<lex_<univariate_order>>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c671c618",
+                            "kind": "ParmVarDecl",
+                            "name": "op2",
+                            "type": {
+                              "qualType": "const basic_monomial<lex_<univariate_order>> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c688d968",
+                  "kind": "CXXMemberCallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1756,
+                      "col": 54,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1765,
+                      "col": 63,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "const clpoly::lex_<clpoly::univariate_order>"
+                  },
+                  "valueCategory": "lvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c688d938",
+                      "kind": "MemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1756,
+                          "col": 54,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1760,
+                          "col": 58,
+                          "tokLen": 4,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<bound member function type>"
+                      },
+                      "valueCategory": "prvalue",
+                      "name": "comp",
+                      "isArrow": false,
+                      "referencedMemberDecl": "0x7c3aaed90",
+                      "inner": [
+                        {
+                          "id": "0x7c688d8b0",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1756,
+                              "col": 54,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1756,
+                              "col": 54,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "desugaredQualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>>",
+                            "qualType": "const basic_monomial<lex_<univariate_order>>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c671c4c8",
+                            "kind": "ParmVarDecl",
+                            "name": "op1",
+                            "type": {
+                              "qualType": "const basic_monomial<lex_<univariate_order>> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "0x7c688de80",
+              "kind": "BinaryOperator",
+              "range": {
+                "begin": {
+                  "offset": 1777,
+                  "line": 63,
+                  "col": 9,
+                  "tokLen": 2,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                },
+                "end": {
+                  "offset": 1804,
+                  "col": 36,
+                  "tokLen": 1,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                }
+              },
+              "type": {
+                "desugaredQualType": "long long",
+                "qualType": "int64_t",
+                "typeAliasDeclId": "0x7c1284960"
+              },
+              "valueCategory": "lvalue",
+              "opcode": "=",
+              "inner": [
+                {
+                  "id": "0x7c688dc90",
+                  "kind": "CXXMemberCallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1777,
+                      "col": 9,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1784,
+                      "col": 16,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "desugaredQualType": "long long",
+                    "qualType": "int64_t",
+                    "typeAliasDeclId": "0x7c1284960"
+                  },
+                  "valueCategory": "lvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c688dbf8",
+                      "kind": "MemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1777,
+                          "col": 9,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1780,
+                          "col": 12,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<bound member function type>"
+                      },
+                      "valueCategory": "prvalue",
+                      "name": "deg",
+                      "isArrow": false,
+                      "referencedMemberDecl": "0x7c3aaaf38",
+                      "inner": [
+                        {
+                          "id": "0x7c688db70",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1777,
+                              "col": 9,
+                              "tokLen": 2,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1777,
+                              "col": 9,
+                              "tokLen": 2,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "desugaredQualType": "clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>>",
+                            "qualType": "basic_monomial<lex_<univariate_order>>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c671c378",
+                            "kind": "ParmVarDecl",
+                            "name": "op",
+                            "type": {
+                              "qualType": "basic_monomial<lex_<univariate_order>> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c688de60",
+                  "kind": "BinaryOperator",
+                  "range": {
+                    "begin": {
+                      "offset": 1786,
+                      "col": 18,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1804,
+                      "col": 36,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "desugaredQualType": "long long",
+                    "qualType": "int64_t",
+                    "typeAliasDeclId": "0x7c1284960"
+                  },
+                  "valueCategory": "prvalue",
+                  "opcode": "+",
+                  "inner": [
+                    {
+                      "id": "0x7c688dd68",
+                      "kind": "CXXMemberCallExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1786,
+                          "col": 18,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1794,
+                          "col": 26,
+                          "tokLen": 1,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "desugaredQualType": "long long",
+                        "qualType": "int64_t",
+                        "typeAliasDeclId": "0x7c1284960"
+                      },
+                      "valueCategory": "prvalue",
+                      "inner": [
+                        {
+                          "id": "0x7c688dd38",
+                          "kind": "MemberExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1786,
+                              "col": 18,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1790,
+                              "col": 22,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "<bound member function type>"
+                          },
+                          "valueCategory": "prvalue",
+                          "name": "deg",
+                          "isArrow": false,
+                          "referencedMemberDecl": "0x7c3aaae80",
+                          "inner": [
+                            {
+                              "id": "0x7c688dcb0",
+                              "kind": "DeclRefExpr",
+                              "range": {
+                                "begin": {
+                                  "offset": 1786,
+                                  "col": 18,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_.hh"
+                                  }
+                                },
+                                "end": {
+                                  "offset": 1786,
+                                  "col": 18,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_.hh"
+                                  }
+                                }
+                              },
+                              "type": {
+                                "desugaredQualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>>",
+                                "qualType": "const basic_monomial<lex_<univariate_order>>"
+                              },
+                              "valueCategory": "lvalue",
+                              "referencedDecl": {
+                                "id": "0x7c671c4c8",
+                                "kind": "ParmVarDecl",
+                                "name": "op1",
+                                "type": {
+                                  "qualType": "const basic_monomial<lex_<univariate_order>> &"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "0x7c688de40",
+                      "kind": "CXXMemberCallExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1796,
+                          "col": 28,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1804,
+                          "col": 36,
+                          "tokLen": 1,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "desugaredQualType": "long long",
+                        "qualType": "int64_t",
+                        "typeAliasDeclId": "0x7c1284960"
+                      },
+                      "valueCategory": "prvalue",
+                      "inner": [
+                        {
+                          "id": "0x7c688de10",
+                          "kind": "MemberExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1796,
+                              "col": 28,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1800,
+                              "col": 32,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "<bound member function type>"
+                          },
+                          "valueCategory": "prvalue",
+                          "name": "deg",
+                          "isArrow": false,
+                          "referencedMemberDecl": "0x7c3aaae80",
+                          "inner": [
+                            {
+                              "id": "0x7c688dd88",
+                              "kind": "DeclRefExpr",
+                              "range": {
+                                "begin": {
+                                  "offset": 1796,
+                                  "col": 28,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_.hh"
+                                  }
+                                },
+                                "end": {
+                                  "offset": 1796,
+                                  "col": 28,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_.hh"
+                                  }
+                                }
+                              },
+                              "type": {
+                                "desugaredQualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::univariate_order>>",
+                                "qualType": "const basic_monomial<lex_<univariate_order>>"
+                              },
+                              "valueCategory": "lvalue",
+                              "referencedDecl": {
+                                "id": "0x7c671c618",
+                                "kind": "ParmVarDecl",
+                                "name": "op2",
+                                "type": {
+                                  "qualType": "const basic_monomial<lex_<univariate_order>> &"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0x7c79f97c0",
+      "kind": "FunctionDecl",
+      "loc": {
+        "offset": 1405,
+        "line": 56,
+        "col": 10,
+        "tokLen": 13,
+        "includedFrom": {
+          "file": "./clpoly/polynomial_.hh"
+        }
+      },
+      "range": {
+        "begin": {
+          "offset": 1400,
+          "col": 5,
+          "tokLen": 4,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_.hh"
+          }
+        },
+        "end": {
+          "offset": 1867,
+          "line": 65,
+          "col": 5,
+          "tokLen": 1,
+          "includedFrom": {
+            "file": "./clpoly/polynomial_.hh"
+          }
+        }
+      },
+      "isUsed": true,
+      "name": "__mono_mult__",
+      "mangledName": "__ZN6clpoly13__mono_mult__INS_4lex_INS_4lessEEEEEvRNS_14basic_monomialIT_EERKS6_S9_",
+      "type": {
+        "qualType": "void (basic_monomial<lex_<less>> &, const basic_monomial<lex_<less>> &, const basic_monomial<lex_<less>> &)"
+      },
+      "inner": [
+        {
+          "kind": "TemplateArgument",
+          "type": {
+            "qualType": "clpoly::lex_<clpoly::less>"
+          },
+          "inner": [
+            {
+              "id": "0x7c3aa6dd0",
+              "kind": "RecordType",
+              "type": {
+                "qualType": "clpoly::lex_<clpoly::less>"
+              },
+              "decl": {
+                "id": "0x7c3aa6cf0",
+                "kind": "ClassTemplateSpecializationDecl",
+                "name": "lex_"
+              }
+            }
+          ]
+        },
+        {
+          "id": "0x7c79f9438",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1445,
+            "line": 56,
+            "col": 50,
+            "tokLen": 2,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1419,
+              "col": 24,
+              "tokLen": 14,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            },
+            "end": {
+              "offset": 1445,
+              "col": 50,
+              "tokLen": 2,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            }
+          },
+          "isUsed": true,
+          "name": "op",
+          "type": {
+            "qualType": "basic_monomial<lex_<less>> &"
+          }
+        },
+        {
+          "id": "0x7c79f9588",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1481,
+            "col": 86,
+            "tokLen": 3,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1448,
+              "col": 53,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            },
+            "end": {
+              "offset": 1481,
+              "col": 86,
+              "tokLen": 3,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            }
+          },
+          "isUsed": true,
+          "name": "op1",
+          "type": {
+            "qualType": "const basic_monomial<lex_<less>> &"
+          }
+        },
+        {
+          "id": "0x7c79f96d8",
+          "kind": "ParmVarDecl",
+          "loc": {
+            "offset": 1518,
+            "col": 123,
+            "tokLen": 3,
+            "includedFrom": {
+              "file": "./clpoly/polynomial_.hh"
+            }
+          },
+          "range": {
+            "begin": {
+              "offset": 1485,
+              "col": 90,
+              "tokLen": 5,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            },
+            "end": {
+              "offset": 1518,
+              "col": 123,
+              "tokLen": 3,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            }
+          },
+          "isUsed": true,
+          "name": "op2",
+          "type": {
+            "qualType": "const basic_monomial<lex_<less>> &"
+          }
+        },
+        {
+          "id": "0x7c7a9a9e0",
+          "kind": "CompoundStmt",
+          "range": {
+            "begin": {
+              "offset": 1527,
+              "line": 57,
+              "col": 5,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            },
+            "end": {
+              "offset": 1867,
+              "line": 65,
+              "col": 5,
+              "tokLen": 1,
+              "includedFrom": {
+                "file": "./clpoly/polynomial_.hh"
+              }
+            }
+          },
+          "inner": [
+            {
+              "id": "0x7c7a99430",
+              "kind": "CXXMemberCallExpr",
+              "range": {
+                "begin": {
+                  "offset": 1678,
+                  "line": 61,
+                  "col": 9,
+                  "tokLen": 2,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                },
+                "end": {
+                  "offset": 1700,
+                  "col": 31,
+                  "tokLen": 1,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                }
+              },
+              "type": {
+                "qualType": "void"
+              },
+              "valueCategory": "prvalue",
+              "inner": [
+                {
+                  "id": "0x7c7a99400",
+                  "kind": "MemberExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1678,
+                      "col": 9,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1681,
+                      "col": 12,
+                      "tokLen": 4,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "<bound member function type>"
+                  },
+                  "valueCategory": "prvalue",
+                  "name": "comp",
+                  "isArrow": false,
+                  "referencedMemberDecl": "0x7c48bc670",
+                  "inner": [
+                    {
+                      "id": "0x7c7a992d0",
+                      "kind": "DeclRefExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1678,
+                          "col": 9,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1678,
+                          "col": 9,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "desugaredQualType": "clpoly::basic_monomial<clpoly::lex_<clpoly::less>>",
+                        "qualType": "basic_monomial<lex_<less>>"
+                      },
+                      "valueCategory": "lvalue",
+                      "referencedDecl": {
+                        "id": "0x7c79f9438",
+                        "kind": "ParmVarDecl",
+                        "name": "op",
+                        "type": {
+                          "qualType": "basic_monomial<lex_<less>> &"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c7a993a8",
+                  "kind": "CXXMemberCallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1686,
+                      "col": 17,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1699,
+                      "col": 30,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "const clpoly::lex_<clpoly::less> *"
+                  },
+                  "valueCategory": "prvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c7a99378",
+                      "kind": "MemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1686,
+                          "col": 17,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1690,
+                          "col": 21,
+                          "tokLen": 8,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<bound member function type>"
+                      },
+                      "valueCategory": "prvalue",
+                      "name": "comp_ptr",
+                      "isArrow": false,
+                      "referencedMemberDecl": "0x7c48bc790",
+                      "inner": [
+                        {
+                          "id": "0x7c7a99358",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1686,
+                              "col": 17,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1686,
+                              "col": 17,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "desugaredQualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::less>>",
+                            "qualType": "const basic_monomial<lex_<less>>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c79f9588",
+                            "kind": "ParmVarDecl",
+                            "name": "op1",
+                            "type": {
+                              "qualType": "const basic_monomial<lex_<less>> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "0x7c7a9a6d8",
+              "kind": "CallExpr",
+              "range": {
+                "begin": {
+                  "offset": 1711,
+                  "line": 62,
+                  "col": 9,
+                  "tokLen": 12,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                },
+                "end": {
+                  "offset": 1766,
+                  "col": 64,
+                  "tokLen": 1,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                }
+              },
+              "type": {
+                "qualType": "void"
+              },
+              "valueCategory": "prvalue",
+              "inner": [
+                {
+                  "id": "0x7c7a9a6c0",
+                  "kind": "ImplicitCastExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1711,
+                      "col": 9,
+                      "tokLen": 12,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1711,
+                      "col": 9,
+                      "tokLen": 12,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "void (*)(std::vector<std::pair<variable, long long>> &, const std::vector<std::pair<variable, long long>> &, const std::vector<std::pair<variable, long long>> &, const clpoly::lex_<clpoly::less> &)"
+                  },
+                  "valueCategory": "prvalue",
+                  "castKind": "FunctionToPointerDecay",
+                  "inner": [
+                    {
+                      "id": "0x7c7a9a668",
+                      "kind": "DeclRefExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1711,
+                          "col": 9,
+                          "tokLen": 12,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1711,
+                          "col": 9,
+                          "tokLen": 12,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "void (std::vector<std::pair<variable, long long>> &, const std::vector<std::pair<variable, long long>> &, const std::vector<std::pair<variable, long long>> &, const clpoly::lex_<clpoly::less> &)"
+                      },
+                      "valueCategory": "lvalue",
+                      "referencedDecl": {
+                        "id": "0x7c7a9a4f0",
+                        "kind": "FunctionDecl",
+                        "name": "pair_vec_add",
+                        "type": {
+                          "qualType": "void (std::vector<std::pair<variable, long long>> &, const std::vector<std::pair<variable, long long>> &, const std::vector<std::pair<variable, long long>> &, const clpoly::lex_<clpoly::less> &)"
+                        }
+                      },
+                      "foundReferencedDecl": {
+                        "id": "0x7c2e5ab38",
+                        "kind": "FunctionTemplateDecl",
+                        "name": "pair_vec_add"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c7a99588",
+                  "kind": "CXXMemberCallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1724,
+                      "col": 22,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1732,
+                      "col": 30,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "desugaredQualType": "std::vector<std::pair<clpoly::variable, long long>>",
+                    "qualType": "std::vector<std::pair<variable, int64_t>>"
+                  },
+                  "valueCategory": "lvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c7a99558",
+                      "kind": "MemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1724,
+                          "col": 22,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1727,
+                          "col": 25,
+                          "tokLen": 4,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<bound member function type>"
+                      },
+                      "valueCategory": "prvalue",
+                      "name": "data",
+                      "isArrow": false,
+                      "referencedMemberDecl": "0x7c48bc138",
+                      "inner": [
+                        {
+                          "id": "0x7c7a994d8",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1724,
+                              "col": 22,
+                              "tokLen": 2,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1724,
+                              "col": 22,
+                              "tokLen": 2,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "desugaredQualType": "clpoly::basic_monomial<clpoly::lex_<clpoly::less>>",
+                            "qualType": "basic_monomial<lex_<less>>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c79f9438",
+                            "kind": "ParmVarDecl",
+                            "name": "op",
+                            "type": {
+                              "qualType": "basic_monomial<lex_<less>> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c7a99658",
+                  "kind": "CXXMemberCallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1734,
+                      "col": 32,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1743,
+                      "col": 41,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "desugaredQualType": "const std::vector<std::pair<clpoly::variable, long long>>",
+                    "qualType": "const std::vector<std::pair<variable, int64_t>>"
+                  },
+                  "valueCategory": "lvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c7a99628",
+                      "kind": "MemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1734,
+                          "col": 32,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1738,
+                          "col": 36,
+                          "tokLen": 4,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<bound member function type>"
+                      },
+                      "valueCategory": "prvalue",
+                      "name": "data",
+                      "isArrow": false,
+                      "referencedMemberDecl": "0x7c48bc1f0",
+                      "inner": [
+                        {
+                          "id": "0x7c7a995a8",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1734,
+                              "col": 32,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1734,
+                              "col": 32,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "desugaredQualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::less>>",
+                            "qualType": "const basic_monomial<lex_<less>>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c79f9588",
+                            "kind": "ParmVarDecl",
+                            "name": "op1",
+                            "type": {
+                              "qualType": "const basic_monomial<lex_<less>> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c7a99728",
+                  "kind": "CXXMemberCallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1745,
+                      "col": 43,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1754,
+                      "col": 52,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "desugaredQualType": "const std::vector<std::pair<clpoly::variable, long long>>",
+                    "qualType": "const std::vector<std::pair<variable, int64_t>>"
+                  },
+                  "valueCategory": "lvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c7a996f8",
+                      "kind": "MemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1745,
+                          "col": 43,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1749,
+                          "col": 47,
+                          "tokLen": 4,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<bound member function type>"
+                      },
+                      "valueCategory": "prvalue",
+                      "name": "data",
+                      "isArrow": false,
+                      "referencedMemberDecl": "0x7c48bc1f0",
+                      "inner": [
+                        {
+                          "id": "0x7c7a99678",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1745,
+                              "col": 43,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1745,
+                              "col": 43,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "desugaredQualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::less>>",
+                            "qualType": "const basic_monomial<lex_<less>>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c79f96d8",
+                            "kind": "ParmVarDecl",
+                            "name": "op2",
+                            "type": {
+                              "qualType": "const basic_monomial<lex_<less>> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c7a99838",
+                  "kind": "CXXMemberCallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1756,
+                      "col": 54,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1765,
+                      "col": 63,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "qualType": "const clpoly::lex_<clpoly::less>"
+                  },
+                  "valueCategory": "lvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c7a99808",
+                      "kind": "MemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1756,
+                          "col": 54,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1760,
+                          "col": 58,
+                          "tokLen": 4,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<bound member function type>"
+                      },
+                      "valueCategory": "prvalue",
+                      "name": "comp",
+                      "isArrow": false,
+                      "referencedMemberDecl": "0x7c48bc340",
+                      "inner": [
+                        {
+                          "id": "0x7c7a99780",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1756,
+                              "col": 54,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1756,
+                              "col": 54,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "desugaredQualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::less>>",
+                            "qualType": "const basic_monomial<lex_<less>>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c79f9588",
+                            "kind": "ParmVarDecl",
+                            "name": "op1",
+                            "type": {
+                              "qualType": "const basic_monomial<lex_<less>> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "0x7c7a9a9c0",
+              "kind": "BinaryOperator",
+              "range": {
+                "begin": {
+                  "offset": 1777,
+                  "line": 63,
+                  "col": 9,
+                  "tokLen": 2,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                },
+                "end": {
+                  "offset": 1804,
+                  "col": 36,
+                  "tokLen": 1,
+                  "includedFrom": {
+                    "file": "./clpoly/polynomial_.hh"
+                  }
+                }
+              },
+              "type": {
+                "desugaredQualType": "long long",
+                "qualType": "int64_t",
+                "typeAliasDeclId": "0x7c1284960"
+              },
+              "valueCategory": "lvalue",
+              "opcode": "=",
+              "inner": [
+                {
+                  "id": "0x7c7a9a7d0",
+                  "kind": "CXXMemberCallExpr",
+                  "range": {
+                    "begin": {
+                      "offset": 1777,
+                      "col": 9,
+                      "tokLen": 2,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1784,
+                      "col": 16,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "desugaredQualType": "long long",
+                    "qualType": "int64_t",
+                    "typeAliasDeclId": "0x7c1284960"
+                  },
+                  "valueCategory": "lvalue",
+                  "inner": [
+                    {
+                      "id": "0x7c7a9a7a0",
+                      "kind": "MemberExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1777,
+                          "col": 9,
+                          "tokLen": 2,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1780,
+                          "col": 12,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "qualType": "<bound member function type>"
+                      },
+                      "valueCategory": "prvalue",
+                      "name": "deg",
+                      "isArrow": false,
+                      "referencedMemberDecl": "0x7c48b8558",
+                      "inner": [
+                        {
+                          "id": "0x7c7a9a718",
+                          "kind": "DeclRefExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1777,
+                              "col": 9,
+                              "tokLen": 2,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1777,
+                              "col": 9,
+                              "tokLen": 2,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "desugaredQualType": "clpoly::basic_monomial<clpoly::lex_<clpoly::less>>",
+                            "qualType": "basic_monomial<lex_<less>>"
+                          },
+                          "valueCategory": "lvalue",
+                          "referencedDecl": {
+                            "id": "0x7c79f9438",
+                            "kind": "ParmVarDecl",
+                            "name": "op",
+                            "type": {
+                              "qualType": "basic_monomial<lex_<less>> &"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "0x7c7a9a9a0",
+                  "kind": "BinaryOperator",
+                  "range": {
+                    "begin": {
+                      "offset": 1786,
+                      "col": 18,
+                      "tokLen": 3,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    },
+                    "end": {
+                      "offset": 1804,
+                      "col": 36,
+                      "tokLen": 1,
+                      "includedFrom": {
+                        "file": "./clpoly/polynomial_.hh"
+                      }
+                    }
+                  },
+                  "type": {
+                    "desugaredQualType": "long long",
+                    "qualType": "int64_t",
+                    "typeAliasDeclId": "0x7c1284960"
+                  },
+                  "valueCategory": "prvalue",
+                  "opcode": "+",
+                  "inner": [
+                    {
+                      "id": "0x7c7a9a8a8",
+                      "kind": "CXXMemberCallExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1786,
+                          "col": 18,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1794,
+                          "col": 26,
+                          "tokLen": 1,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "desugaredQualType": "long long",
+                        "qualType": "int64_t",
+                        "typeAliasDeclId": "0x7c1284960"
+                      },
+                      "valueCategory": "prvalue",
+                      "inner": [
+                        {
+                          "id": "0x7c7a9a878",
+                          "kind": "MemberExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1786,
+                              "col": 18,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1790,
+                              "col": 22,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "<bound member function type>"
+                          },
+                          "valueCategory": "prvalue",
+                          "name": "deg",
+                          "isArrow": false,
+                          "referencedMemberDecl": "0x7c48b84a0",
+                          "inner": [
+                            {
+                              "id": "0x7c7a9a7f0",
+                              "kind": "DeclRefExpr",
+                              "range": {
+                                "begin": {
+                                  "offset": 1786,
+                                  "col": 18,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_.hh"
+                                  }
+                                },
+                                "end": {
+                                  "offset": 1786,
+                                  "col": 18,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_.hh"
+                                  }
+                                }
+                              },
+                              "type": {
+                                "desugaredQualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::less>>",
+                                "qualType": "const basic_monomial<lex_<less>>"
+                              },
+                              "valueCategory": "lvalue",
+                              "referencedDecl": {
+                                "id": "0x7c79f9588",
+                                "kind": "ParmVarDecl",
+                                "name": "op1",
+                                "type": {
+                                  "qualType": "const basic_monomial<lex_<less>> &"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "0x7c7a9a980",
+                      "kind": "CXXMemberCallExpr",
+                      "range": {
+                        "begin": {
+                          "offset": 1796,
+                          "col": 28,
+                          "tokLen": 3,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        },
+                        "end": {
+                          "offset": 1804,
+                          "col": 36,
+                          "tokLen": 1,
+                          "includedFrom": {
+                            "file": "./clpoly/polynomial_.hh"
+                          }
+                        }
+                      },
+                      "type": {
+                        "desugaredQualType": "long long",
+                        "qualType": "int64_t",
+                        "typeAliasDeclId": "0x7c1284960"
+                      },
+                      "valueCategory": "prvalue",
+                      "inner": [
+                        {
+                          "id": "0x7c7a9a950",
+                          "kind": "MemberExpr",
+                          "range": {
+                            "begin": {
+                              "offset": 1796,
+                              "col": 28,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            },
+                            "end": {
+                              "offset": 1800,
+                              "col": 32,
+                              "tokLen": 3,
+                              "includedFrom": {
+                                "file": "./clpoly/polynomial_.hh"
+                              }
+                            }
+                          },
+                          "type": {
+                            "qualType": "<bound member function type>"
+                          },
+                          "valueCategory": "prvalue",
+                          "name": "deg",
+                          "isArrow": false,
+                          "referencedMemberDecl": "0x7c48b84a0",
+                          "inner": [
+                            {
+                              "id": "0x7c7a9a8c8",
+                              "kind": "DeclRefExpr",
+                              "range": {
+                                "begin": {
+                                  "offset": 1796,
+                                  "col": 28,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_.hh"
+                                  }
+                                },
+                                "end": {
+                                  "offset": 1796,
+                                  "col": 28,
+                                  "tokLen": 3,
+                                  "includedFrom": {
+                                    "file": "./clpoly/polynomial_.hh"
+                                  }
+                                }
+                              },
+                              "type": {
+                                "desugaredQualType": "const clpoly::basic_monomial<clpoly::lex_<clpoly::less>>",
+                                "qualType": "const basic_monomial<lex_<less>>"
+                              },
+                              "valueCategory": "lvalue",
+                              "referencedDecl": {
+                                "id": "0x7c79f96d8",
+                                "kind": "ParmVarDecl",
+                                "name": "op2",
+                                "type": {
+                                  "qualType": "const basic_monomial<lex_<less>> &"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "label": "s2b16-010-local-check",
+  "start_utc": "2026-12-02T09:52:31.368878+00:00",
+  "end_utc": "2026-12-02T09:52:37.323591+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+  "argv": [
+    "lake",
+    "env",
+    "lean",
+    "--run",
+    "../../docs/research/cav-2027/ddf-collaboration-experiment/S2b-16/SlotCheck.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 5.954586958
+}

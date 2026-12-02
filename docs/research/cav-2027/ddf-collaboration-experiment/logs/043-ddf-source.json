@@ -1,0 +1,14 @@
+{
+  "label": "043-ddf-source",
+  "start_utc": "2026-12-02T04:34:05.074491+00:00",
+  "end_utc": "2026-12-02T04:34:05.080032+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "sed",
+    "-n",
+    "245,292p",
+    "clpoly/polynomial_factorize_zp.hh"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.0053682500000000015
+}

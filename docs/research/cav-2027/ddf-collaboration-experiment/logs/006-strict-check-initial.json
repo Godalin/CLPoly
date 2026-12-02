@@ -1,0 +1,13 @@
+{
+  "label": "006-strict-check-initial",
+  "start_utc": "2026-12-01T14:50:14.261458+00:00",
+  "end_utc": "2026-12-01T14:50:15.358842+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "proof/cpp2lean_v2/tests/build_strict_ddf.py",
+    "--check"
+  ],
+  "exit_code": 1,
+  "elapsed_seconds": 1.097171541
+}

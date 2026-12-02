@@ -1,0 +1,20 @@
+# 本轮实际检查命令
+
+每项元数据包含原始argv/cwd/UTC/退出码，stdout/stderr单独保留。所有命令已完成，没有未完成项。001/003–008/010为实现过程编译失败；002是早期基础子集成功，009是最终25定理模块成功，011/012结构定义成功，013公理审计成功，014冻结核对成功。最终完整本轮目标为012（依赖最终009模块），无需全库构建。
+
+| 标签 | 命令 | cwd | 退出码 | 原始日志 |
+|---|---|---|---|---|
+| S2b2-001 | `["lake", "build", "CLPoly.Impl.SparseHeapAccessLemmas"]` | `/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean` | 1 | [元数据](../logs/S2b2-001.json) / [stdout](../logs/S2b2-001.stdout) / [stderr](../logs/S2b2-001.stderr) |
+| S2b2-002 | `["lake", "build", "CLPoly.Impl.SparseHeapAccessLemmas"]` | `/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean` | 0 | [元数据](../logs/S2b2-002.json) / [stdout](../logs/S2b2-002.stdout) / [stderr](../logs/S2b2-002.stderr) |
+| S2b2-003 | `["lake", "build", "CLPoly.Impl.SparseHeapAccessLemmas"]` | `/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean` | 1 | [元数据](../logs/S2b2-003.json) / [stdout](../logs/S2b2-003.stdout) / [stderr](../logs/S2b2-003.stderr) |
+| S2b2-004 | `["lake", "build", "CLPoly.Impl.SparseHeapAccessLemmas"]` | `/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean` | 1 | [元数据](../logs/S2b2-004.json) / [stdout](../logs/S2b2-004.stdout) / [stderr](../logs/S2b2-004.stderr) |
+| S2b2-005 | `["lake", "build", "CLPoly.Impl.SparseHeapAccessLemmas"]` | `/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean` | 1 | [元数据](../logs/S2b2-005.json) / [stdout](../logs/S2b2-005.stdout) / [stderr](../logs/S2b2-005.stderr) |
+| S2b2-006 | `["lake", "build", "CLPoly.Impl.SparseHeapAccessLemmas"]` | `/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean` | 1 | [元数据](../logs/S2b2-006.json) / [stdout](../logs/S2b2-006.stdout) / [stderr](../logs/S2b2-006.stderr) |
+| S2b2-007 | `["lake", "build", "CLPoly.Impl.SparseHeapAccessLemmas"]` | `/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean` | 1 | [元数据](../logs/S2b2-007.json) / [stdout](../logs/S2b2-007.stdout) / [stderr](../logs/S2b2-007.stderr) |
+| S2b2-008 | `["lake", "build", "CLPoly.Impl.SparseHeapAccessLemmas"]` | `/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean` | 1 | [元数据](../logs/S2b2-008.json) / [stdout](../logs/S2b2-008.stdout) / [stderr](../logs/S2b2-008.stderr) |
+| S2b2-009 | `["lake", "build", "CLPoly.Impl.SparseHeapAccessLemmas"]` | `/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean` | 0 | [元数据](../logs/S2b2-009.json) / [stdout](../logs/S2b2-009.stdout) / [stderr](../logs/S2b2-009.stderr) |
+| S2b2-010 | `["lake", "build", "CLPoly.Impl.SparseHeapRelations"]` | `/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean` | 1 | [元数据](../logs/S2b2-010.json) / [stdout](../logs/S2b2-010.stdout) / [stderr](../logs/S2b2-010.stderr) |
+| S2b2-011 | `["lake", "build", "CLPoly.Impl.SparseHeapRelations"]` | `/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean` | 0 | [元数据](../logs/S2b2-011.json) / [stdout](../logs/S2b2-011.stdout) / [stderr](../logs/S2b2-011.stderr) |
+| S2b2-012 | `["lake", "build", "CLPoly.Impl.SparseHeapRelations"]` | `/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean` | 0 | [元数据](../logs/S2b2-012.json) / [stdout](../logs/S2b2-012.stdout) / [stderr](../logs/S2b2-012.stderr) |
+| S2b2-013 | `["lake", "env", "lean", "../../docs/research/cav-2027/ddf-collaboration-experiment/S2b-2/ProofAudit.lean"]` | `/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean` | 0 | [元数据](../logs/S2b2-013.json) / [stdout](../logs/S2b2-013.stdout) / [stderr](../logs/S2b2-013.stderr) |
+| S2b2-014 | `["python3", "docs/research/cav-2027/ddf-collaboration-experiment/S2b-2/stage-audit.py"]` | `/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup` | 0 | [元数据](../logs/S2b2-014.json) / [stdout](../logs/S2b2-014.stdout) / [stderr](../logs/S2b2-014.stderr) |

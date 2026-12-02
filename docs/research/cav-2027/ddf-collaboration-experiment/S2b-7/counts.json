@@ -1,0 +1,9 @@
+{
+  "theorems": 26,
+  "definitions": 11,
+  "lines": {
+    "SparseHeapProgress": 105,
+    "SparseHeapMapOrder": 48,
+    "SparseHeapJointRound": 262
+  }
+}

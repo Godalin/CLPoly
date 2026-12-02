@@ -1,0 +1,24 @@
+{
+  "status": "Checked",
+  "runner_states": 22,
+  "actual_steps": 21,
+  "sift_rounds": 3,
+  "test_indices": [
+    7,
+    3,
+    1,
+    0
+  ],
+  "native_stops_case2": 8,
+  "native_final_projection": "8 active heap IDs, first8 full initialized Node observations, size, caller match",
+  "path_projection": "all22 runner fixture replay PCs and defined i/j match frozen Lean root trace; frozen source-line evidence is coarser, not every microstep",
+  "fixture_difference": "new fixture heap offset1/count9 and 8nodes, prefix slot uninitialized; old native offset0/count32 and32nodes; new.next initially uninitialized versus null. Only matched projections claimed.",
+  "runner_replay_whole_state_equal": true,
+  "source_hashes": {
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/native-trace.json": "f9f489cbb04358d543087dcadc8c41f5b12fbbe5de90f17aeec49576ab6eedde",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/lean-trace.ndjson": "54df90fd828af91ac1e808b6778af2095f442cbc7818b9bd05bf75553d6e1598",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/cases.json": "e1b8b5988fce6e545ea8042df12cffe9993aaa6f7ee4f6b2046798346a453640",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/trace-comparison.json": "4144e38c40222d4187dcc3b5a6328e5634606082054fd55ae5d8c400b725ea4e",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/logs/s2b11-016-run.stdout": "87d24fd1f2ea344578650346cfe5c86e180fdd598df6c1c9b895d4078ab72ff3"
+  }
+}

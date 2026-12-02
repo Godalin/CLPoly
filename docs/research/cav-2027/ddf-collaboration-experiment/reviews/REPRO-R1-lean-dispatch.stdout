@@ -1,0 +1,35 @@
+def Generated.StrictDDF.__upoly_mod_ir : SparsePolyZp → SparsePolyZp → SparsePolyZp :=
+fun f g =>
+  have q_1 := SparsePolyZp.empty;
+  have r_1 := SparsePolyZp.empty;
+  have __refret_0_1 := pair_vec_div5 q_1 r_1 f g f.comp;
+  have _q_2 := __refret_0_1.fst;
+  have r_2 := __refret_0_1.snd;
+  r_2
+def pair_vec_div5 : {α : Type} → [HasPolyDivmod α] → {β : Type} → α → α → α → α → β → α × α :=
+fun {α} [HasPolyDivmod α] {β} _q_out _r_out v1 v2 _comp => HasPolyDivmod.polyDivmod v1 v2
+instHasPolyDivmodSparsePolyZp
+def SparsePolyZp.divmod : SparsePolyZp → SparsePolyZp → SparsePolyZp × SparsePolyZp :=
+fun f g =>
+  if h :
+      ¬Array.isEmpty g = true ∧
+        (g[0]!.snd.inv * g[0]!.snd).val = 1 ∧
+          g.Sorted ∧
+            f.Sorted ∧
+              0 < g[0]!.snd.prime.toNat ∧ g.ReducedB g[0]!.snd.prime ∧ f.ReducedB g[0]!.snd.prime ∧ f.NonZeroB then
+    g.divmodAux g[0]!.fst.deg g[0]!.snd.inv g[0]!.snd.prime ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ #[] f ⋯ ⋯ ⋯
+  else (#[], f)
+SparsePolyZp.divmod_step_drop (g r : SparsePolyZp) (dg : Nat) (lc_g_inv : Zp) (pm : UInt64) (hq : 0 < pm.toNat)
+  (hg_ne : ¬Array.isEmpty g = true) (hg_sorted : g.Sorted) (hg_red : g.ReducedB pm) (h_dg : g[0]!.fst.deg = dg)
+  (hlp : lc_g_inv.prime = pm) (h_lc : (lc_g_inv * g[0]!.snd).val = 1) (hr_ne : ¬Array.isEmpty r = true)
+  (hr_sorted : r.Sorted) (hr_red : r.ReducedB pm) (hr_nz : r.NonZeroB) (hdg_le : dg ≤ r[0]!.fst.deg)
+  (z : UMonomial × Zp) :
+  z ∈ (r - #[({ deg := r[0]!.fst.deg - dg }, r[0]!.snd * lc_g_inv)] * g).toList → z.fst.deg < r[0]!.fst.deg
+SparsePolyZp.divmodAux_snd_deg_lt (g : SparsePolyZp) (dg : Nat) (lc_g_inv : Zp) (pm : UInt64) (hq : 0 < pm.toNat)
+  (hg_ne : ¬Array.isEmpty g = true) (hg_red : g.ReducedB pm) (h_dg : g[0]!.fst.deg = dg) (hlp : lc_g_inv.prime = pm)
+  (h_lc : (lc_g_inv * g[0]!.snd).val = 1) (h_sorted_g : g.Sorted) (q r : SparsePolyZp) (h_sorted_r : r.Sorted)
+  (hr_red : r.ReducedB pm) (hr_nz : r.NonZeroB) :
+  Array.isEmpty (g.divmodAux dg lc_g_inv pm hq hg_ne hg_red h_dg hlp h_lc h_sorted_g q r h_sorted_r hr_red hr_nz).snd =
+      true ∨
+    (g.divmodAux dg lc_g_inv pm hq hg_ne hg_red h_dg hlp h_lc h_sorted_g q r h_sorted_r hr_red hr_nz).snd[0]!.fst.deg <
+      dg

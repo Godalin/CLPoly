@@ -1,0 +1,361 @@
+CLPoly.Impl.SparseHeapEmpty.except_bind_ok {α β : Type} (x : α)
+  (f : α → Except CLPoly.Impl.SparseHeapStep.AccessError β) : Except.ok x >>= f = f x
+'CLPoly.Impl.SparseHeapEmpty.except_bind_ok' does not depend on any axioms
+CLPoly.Impl.SparseHeapEmpty.except_map_ok {α β : Type} (x : α) (f : α → β) : f <$> Except.ok x = Except.ok (f x)
+'CLPoly.Impl.SparseHeapEmpty.except_map_ok' does not depend on any axioms
+CLPoly.Impl.SparseHeapEmpty.except_pure {α : Type} (x : α) : pure x = Except.ok x
+'CLPoly.Impl.SparseHeapEmpty.except_pure' does not depend on any axioms
+CLPoly.Impl.SparseHeapEmpty.validate_of_distinct {m : CLPoly.Impl.SparseDivState.HeapMemory} (h : Distinct m) :
+  CLPoly.Impl.SparseHeapStep.validate m = Except.ok ()
+'CLPoly.Impl.SparseHeapEmpty.validate_of_distinct' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.getAt_of_slot {α : Type} {xs : Array α} {i : Nat} {x : α} (h : xs[i]? = some x) :
+  CLPoly.Impl.SparseHeapStep.getAt xs i = Except.ok x
+'CLPoly.Impl.SparseHeapEmpty.getAt_of_slot' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEmpty.putAt_of_bound {α : Type} {xs : Array α} {i : Nat} (hi : i < xs.size) (x : α) :
+  CLPoly.Impl.SparseHeapStep.putAt xs i x = Except.ok (replace xs i x)
+'CLPoly.Impl.SparseHeapEmpty.putAt_of_bound' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEmpty.matchIndices_projection {α β : Type} {xs : Array α} {ys : Array β}
+  {f : α → CLPoly.Impl.SparseDivState.ObjectId} {g : β → CLPoly.Impl.SparseDivState.ObjectId}
+  (h : Array.map f xs = Array.map g ys) (id : CLPoly.Impl.SparseDivState.ObjectId) :
+  matchIndices xs f id = matchIndices ys g id
+'CLPoly.Impl.SparseHeapEmpty.matchIndices_projection' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.any_projection {α β : Type} {xs : Array α} {ys : Array β}
+  {f : α → CLPoly.Impl.SparseDivState.ObjectId} {g : β → CLPoly.Impl.SparseDivState.ObjectId}
+  (h : Array.map f xs = Array.map g ys) (id : CLPoly.Impl.SparseDivState.ObjectId) :
+  (xs.any fun x => f x == id) = ys.any fun y => g y == id
+'CLPoly.Impl.SparseHeapEmpty.any_projection' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.pointer_resolves {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} (hd : Distinct m) (p : PointerFacts m a) :
+  CLPoly.Impl.SparseHeapStep.pointerObject m a = Except.ok (p.idx, p.obj, p.offset)
+'CLPoly.Impl.SparseHeapEmpty.pointer_resolves' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.node_resolves {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} (hd : Distinct m) (p : NodeFacts m a) :
+  CLPoly.Impl.SparseHeapStep.nodeObject m a = Except.ok (p.idx, p.obj, p.offset.toNat, p.node)
+'CLPoly.Impl.SparseHeapEmpty.node_resolves' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.sameTags_identities {m out : CLPoly.Impl.SparseDivState.HeapMemory} (h : SameTags m out) :
+  CLPoly.Impl.SparseHeapStep.identities out = CLPoly.Impl.SparseHeapStep.identities m
+'CLPoly.Impl.SparseHeapEmpty.sameTags_identities' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.sameTags_distinct {m out : CLPoly.Impl.SparseDivState.HeapMemory} (h : SameTags m out)
+  (hd : Distinct m) : Distinct out
+'CLPoly.Impl.SparseHeapEmpty.sameTags_distinct' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.heapWrite_ok {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} (hd : Distinct m) (p : PointerFacts m a)
+  (new : CLPoly.Impl.SparseDivState.Address) :
+  CLPoly.Impl.SparseHeapStep.writeHeap m a 0 new = Except.ok (heapWrite p new)
+'CLPoly.Impl.SparseHeapEmpty.heapWrite_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.heapWrite_tags {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} (p : PointerFacts m a) (new : CLPoly.Impl.SparseDivState.Address) :
+  SameTags m (heapWrite p new)
+'CLPoly.Impl.SparseHeapEmpty.heapWrite_tags' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.nodeWrite_ok {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} (hd : Distinct m) (p : NodeFacts m a) :
+  CLPoly.Impl.SparseHeapStep.setNext m a CLPoly.Impl.SparseDivState.Address.null = Except.ok (nodeWrite p)
+'CLPoly.Impl.SparseHeapEmpty.nodeWrite_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.nodeWrite_tags {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} (p : NodeFacts m a) : SameTags m (nodeWrite p)
+'CLPoly.Impl.SparseHeapEmpty.nodeWrite_tags' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.readHeap_zero {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a new : CLPoly.Impl.SparseDivState.Address} (hd : Distinct m) (p : PointerFacts m a)
+  (hslot : p.obj.slots[p.offset.toNat]? = some (CLPoly.Impl.SparseDivState.Cell.value new)) :
+  CLPoly.Impl.SparseHeapStep.readHeap m a 0 = Except.ok new
+'CLPoly.Impl.SparseHeapEmpty.readHeap_zero' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.entryExtent_ok {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  CLPoly.Impl.SparseHeapStep.entryExtent st = Except.ok ()
+'CLPoly.Impl.SparseHeapEmpty.entryExtent_ok' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.enter_transition {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  CLPoly.Impl.SparseHeapStep.transition st = Except.ok (afterEnter e)
+'CLPoly.Impl.SparseHeapEmpty.enter_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.increment_transition {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64}
+  (e : Entry st key) : CLPoly.Impl.SparseHeapStep.transition (afterEnter e) = Except.ok (afterIncrement e)
+'CLPoly.Impl.SparseHeapEmpty.increment_transition' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.store_transition {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  CLPoly.Impl.SparseHeapStep.transition (afterIncrement e) = Except.ok (afterStore e)
+'CLPoly.Impl.SparseHeapEmpty.store_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.next_transition {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  CLPoly.Impl.SparseHeapStep.transition (afterStore e) = Except.ok (afterNext e)
+'CLPoly.Impl.SparseHeapEmpty.next_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.enter_step {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  CLPoly.Impl.SparseHeapStep.step st = CLPoly.Impl.SparseHeapStep.Outcome.next (afterEnter e)
+'CLPoly.Impl.SparseHeapEmpty.enter_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.increment_step {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  CLPoly.Impl.SparseHeapStep.step (afterEnter e) = CLPoly.Impl.SparseHeapStep.Outcome.next (afterIncrement e)
+'CLPoly.Impl.SparseHeapEmpty.increment_step' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.store_step {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  CLPoly.Impl.SparseHeapStep.step (afterIncrement e) = CLPoly.Impl.SparseHeapStep.Outcome.next (afterStore e)
+'CLPoly.Impl.SparseHeapEmpty.store_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.next_step {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  CLPoly.Impl.SparseHeapStep.step (afterStore e) = CLPoly.Impl.SparseHeapStep.Outcome.returned (afterNext e)
+'CLPoly.Impl.SparseHeapEmpty.next_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.four_steps {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  CLPoly.Impl.SparseHeapStep.step st = CLPoly.Impl.SparseHeapStep.Outcome.next (afterEnter e) ∧
+    CLPoly.Impl.SparseHeapStep.step (afterEnter e) = CLPoly.Impl.SparseHeapStep.Outcome.next (afterIncrement e) ∧
+      CLPoly.Impl.SparseHeapStep.step (afterIncrement e) = CLPoly.Impl.SparseHeapStep.Outcome.next (afterStore e) ∧
+        CLPoly.Impl.SparseHeapStep.step (afterStore e) = CLPoly.Impl.SparseHeapStep.Outcome.returned (afterNext e)
+'CLPoly.Impl.SparseHeapEmpty.four_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.final_distinct {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  Distinct (afterNext e).memory
+'CLPoly.Impl.SparseHeapEmpty.final_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.final_read {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  CLPoly.Impl.SparseHeapStep.readHeap (afterNext e).memory st.heap 0 = Except.ok st.newNode
+'CLPoly.Impl.SparseHeapEmpty.final_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.final_node_fields {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  (finalNode e).node.mono = CLPoly.Impl.SparseDivState.Cell.value key ∧
+    (finalNode e).node.next = CLPoly.Impl.SparseDivState.Cell.value CLPoly.Impl.SparseDivState.Address.null ∧
+      (finalNode e).node.quotientIndex = e.newNode.node.quotientIndex ∧
+        (finalNode e).node.divisorIterator = e.newNode.node.divisorIterator
+'CLPoly.Impl.SparseHeapEmpty.final_node_fields' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.final_chain {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  CLPoly.Impl.SparseHeapRelations.Chain (afterNext e).memory key st.newNode [st.newNode]
+'CLPoly.Impl.SparseHeapEmpty.final_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.pc_initial {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  PCRel e Phase.entry st (ledgerAt st.newNode key Phase.entry)
+'CLPoly.Impl.SparseHeapEmpty.pc_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.pc_enter_preserves {st cur : CLPoly.Impl.SparseHeapStep.State} {key : Int64}
+  (e : Entry st key) {l : Ledger} (h : PCRel e Phase.entry cur l) :
+  CLPoly.Impl.SparseHeapStep.step cur = CLPoly.Impl.SparseHeapStep.Outcome.next (stateAt e Phase.increment) ∧
+    PCRel e Phase.increment (stateAt e Phase.increment) (ledgerAt st.newNode key Phase.increment)
+'CLPoly.Impl.SparseHeapEmpty.pc_enter_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.pc_increment_preserves {st cur : CLPoly.Impl.SparseHeapStep.State} {key : Int64}
+  (e : Entry st key) {l : Ledger} (h : PCRel e Phase.increment cur l) :
+  CLPoly.Impl.SparseHeapStep.step cur = CLPoly.Impl.SparseHeapStep.Outcome.next (stateAt e Phase.store) ∧
+    PCRel e Phase.store (stateAt e Phase.store) (ledgerAt st.newNode key Phase.store)
+'CLPoly.Impl.SparseHeapEmpty.pc_increment_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.pc_store_preserves {st cur : CLPoly.Impl.SparseHeapStep.State} {key : Int64}
+  (e : Entry st key) {l : Ledger} (h : PCRel e Phase.store cur l) :
+  CLPoly.Impl.SparseHeapStep.step cur = CLPoly.Impl.SparseHeapStep.Outcome.next (stateAt e Phase.next) ∧
+    PCRel e Phase.next (stateAt e Phase.next) (ledgerAt st.newNode key Phase.next)
+'CLPoly.Impl.SparseHeapEmpty.pc_store_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.pc_next_preserves {st cur : CLPoly.Impl.SparseHeapStep.State} {key : Int64}
+  (e : Entry st key) {l : Ledger} (h : PCRel e Phase.next cur l) :
+  CLPoly.Impl.SparseHeapStep.step cur = CLPoly.Impl.SparseHeapStep.Outcome.returned (stateAt e Phase.returned) ∧
+    PCRel e Phase.returned (stateAt e Phase.returned) (ledgerAt st.newNode key Phase.returned)
+'CLPoly.Impl.SparseHeapEmpty.pc_next_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.pc_shape_size {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key)
+  (ph : Phase) :
+  CLPoly.Impl.SparseHeapRelations.shapeFor (stateAt e ph) 0 CLPoly.Impl.SparseHeapRelations.Branch.empty =
+      Except.ok (shapeAt ph) ∧
+    (stateAt e ph).heapSize =
+      match ph with
+      | Phase.entry => 0
+      | Phase.increment => 0
+      | x => 1
+'CLPoly.Impl.SparseHeapEmpty.pc_shape_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.pc_inventory {p : CLPoly.Impl.SparseDivState.Address} {key : Int64} (ph : Phase) :
+  (ledgerAt p key ph).branch = CLPoly.Impl.SparseHeapRelations.Branch.empty ∧
+    (ledgerAt p key ph).entrySize = 0 ∧
+      (ledgerAt p key ph).candidate = none ∧
+        List.flatMap (fun ib => ib.snd.members) (ledgerAt p key ph).owners ++ (ledgerAt p key ph).loose = [p]
+'CLPoly.Impl.SparseHeapEmpty.pc_inventory' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapEmpty.stored_read {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  CLPoly.Impl.SparseHeapStep.readHeap (afterStore e).memory st.heap 0 = Except.ok st.newNode
+'CLPoly.Impl.SparseHeapEmpty.stored_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.stored_node_unchanged {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64}
+  (e : Entry st key) : (storedNode e).node = e.newNode.node
+'CLPoly.Impl.SparseHeapEmpty.stored_node_unchanged' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.returned_order {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  CLPoly.Impl.SparseHeapRelations.OrderedOutside (returnedOwnership e) []
+'CLPoly.Impl.SparseHeapEmpty.returned_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.returned_inventory {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64}
+  (e : Entry st key) :
+  (returnedOwnership e).owners = [(0, bucket st.newNode key)] ∧
+    (returnedOwnership e).candidate = none ∧
+      CLPoly.Impl.SparseHeapRelations.Conserves (returnedOwnership e) [] [st.newNode]
+'CLPoly.Impl.SparseHeapEmpty.returned_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.returned_frame {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key) :
+  (afterNext e).heap = st.heap ∧
+    (afterNext e).newNode = st.newNode ∧
+      (afterNext e).i = st.i ∧
+        (afterNext e).j = st.j ∧
+          (afterNext e).s = st.s ∧
+            (afterNext e).i1 = st.i1 ∧
+              (afterNext e).frame = st.frame ∧
+                (afterNext e).memory.vectors = st.memory.vectors ∧
+                  (afterNext e).memory.currentPrime = st.memory.currentPrime ∧
+                    CLPoly.Impl.SparseHeapStep.identities (afterNext e).memory =
+                      CLPoly.Impl.SparseHeapStep.identities st.memory
+'CLPoly.Impl.SparseHeapEmpty.returned_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.returned_other_pointer_object {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64}
+  (e : Entry st key) (j : Nat) (hne : j ≠ e.heap.idx) :
+  (afterNext e).memory.pointerArrays[j]? = st.memory.pointerArrays[j]?
+'CLPoly.Impl.SparseHeapEmpty.returned_other_pointer_object' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.returned_other_node_object {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64}
+  (e : Entry st key) (j : Nat) (hne : j ≠ e.newNode.idx) : (afterNext e).memory.nodes[j]? = st.memory.nodes[j]?
+'CLPoly.Impl.SparseHeapEmpty.returned_other_node_object' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.returned_other_heap_slot {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64}
+  (e : Entry st key) (j : Nat) (hne : j ≠ e.heap.offset.toNat) : (finalHeap e).obj.slots[j]? = e.heap.obj.slots[j]?
+'CLPoly.Impl.SparseHeapEmpty.returned_other_heap_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.returned_other_node_slot {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64}
+  (e : Entry st key) (j : Nat) (hne : j ≠ e.newNode.offset.toNat) :
+  (finalNode e).obj.slots[j]? = e.newNode.obj.slots[j]?
+'CLPoly.Impl.SparseHeapEmpty.returned_other_node_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.returned_object_metadata {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64}
+  (e : Entry st key) :
+  ((finalHeap e).obj.objectId, (finalHeap e).obj.count, (finalHeap e).obj.life) =
+      (e.heap.obj.objectId, e.heap.obj.count, e.heap.obj.life) ∧
+    ((finalNode e).obj.objectId, (finalNode e).obj.count, (finalNode e).obj.life) =
+      (e.newNode.obj.objectId, e.newNode.obj.count, e.newNode.obj.life)
+'CLPoly.Impl.SparseHeapEmpty.returned_object_metadata' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.pc_points {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key)
+  (ph : Phase) :
+  (stateAt e ph).point =
+    match ph with
+    | Phase.entry => CLPoly.Impl.SparseHeapStep.PC.insertEnter
+    | Phase.increment => CLPoly.Impl.SparseHeapStep.PC.emptyIncrement
+    | Phase.store => CLPoly.Impl.SparseHeapStep.PC.emptyStore
+    | Phase.next => CLPoly.Impl.SparseHeapStep.PC.emptyNext
+    | Phase.returned => CLPoly.Impl.SparseHeapStep.PC.returned
+'CLPoly.Impl.SparseHeapEmpty.pc_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.pc_key {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key)
+  (ph : Phase) : CLPoly.Impl.SparseHeapStep.mono (stateAt e ph).memory st.newNode = Except.ok key
+'CLPoly.Impl.SparseHeapEmpty.pc_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.pc_domain {p : CLPoly.Impl.SparseDivState.Address} {key : Int64} (ph : Phase) :
+  List.map Prod.fst (ledgerAt p key ph).owners = CLPoly.Impl.SparseHeapRelations.ownedIndices (shapeAt ph)
+'CLPoly.Impl.SparseHeapEmpty.pc_domain' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.pc_owners_realized {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key)
+  (ph : Phase) (ib : Nat × CLPoly.Impl.SparseHeapRelations.Bucket) :
+  ib ∈ (ledgerAt st.newNode key ph).owners →
+    ∃ i,
+      i.toNat = ib.fst ∧
+        CLPoly.Impl.SparseHeapStep.readHeap (stateAt e ph).memory st.heap i = Except.ok ib.snd.head ∧
+          CLPoly.Impl.SparseHeapRelations.BucketRep (stateAt e ph).memory ib.snd
+'CLPoly.Impl.SparseHeapEmpty.pc_owners_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.pc_rel_views {st cur : CLPoly.Impl.SparseHeapStep.State} {key : Int64} (e : Entry st key)
+  (ph : Phase) {l : Ledger} (h : PCRel e ph cur l) :
+  l.branch = CLPoly.Impl.SparseHeapRelations.Branch.empty ∧
+    l.entrySize = 0 ∧
+      l.candidate = none ∧
+        CLPoly.Impl.SparseHeapRelations.shapeFor cur 0 CLPoly.Impl.SparseHeapRelations.Branch.empty =
+            Except.ok l.shape ∧
+          (cur.heapSize =
+              match ph, h with
+              | Phase.entry, h => 0
+              | Phase.increment, h => 0
+              | x, h => 1) ∧
+            CLPoly.Impl.SparseHeapStep.mono cur.memory st.newNode = Except.ok key ∧
+              List.flatMap (fun ib => ib.snd.members) l.owners ++ l.loose = [st.newNode]
+'CLPoly.Impl.SparseHeapEmpty.pc_rel_views' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.Example.nonvacuous :
+  Nonempty (Entry Example.initial 7) ∧
+    Example.initial.heap = CLPoly.Impl.SparseDivState.Address.at { serial := 1 } 1 ∧
+      Example.entry.newNode.node.next = CLPoly.Impl.SparseDivState.Cell.uninitialized ∧
+        Example.entry.heap.obj.slots[1]? = some CLPoly.Impl.SparseDivState.Cell.uninitialized ∧
+          Example.initial.i = CLPoly.Impl.SparseDivState.Cell.uninitialized ∧
+            Example.initial.j = CLPoly.Impl.SparseDivState.Cell.uninitialized ∧
+              Example.initial.s = CLPoly.Impl.SparseDivState.Cell.uninitialized ∧
+                Example.initial.i1 = CLPoly.Impl.SparseDivState.Cell.uninitialized
+'CLPoly.Impl.SparseHeapEmpty.Example.nonvacuous' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.Example.example_return :
+  CLPoly.Impl.SparseHeapStep.step (afterStore Example.entry) =
+    CLPoly.Impl.SparseHeapStep.Outcome.returned (afterNext Example.entry)
+'CLPoly.Impl.SparseHeapEmpty.Example.example_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapEmpty.Example.example_chain :
+  CLPoly.Impl.SparseHeapRelations.Chain (afterNext Example.entry).memory 7 Example.initial.newNode
+    [Example.initial.newNode]
+'CLPoly.Impl.SparseHeapEmpty.Example.example_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+def CLPoly.Impl.SparseHeapEmpty.Distinct : CLPoly.Impl.SparseDivState.HeapMemory → Prop :=
+fun m => (CLPoly.Impl.SparseHeapStep.identities m).eraseDups.length = (CLPoly.Impl.SparseHeapStep.identities m).length
+structure CLPoly.Impl.SparseHeapEmpty.PointerFacts (m : CLPoly.Impl.SparseDivState.HeapMemory)
+  (a : CLPoly.Impl.SparseDivState.Address) : Type
+number of parameters: 2
+fields:
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts.idx : Nat
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts.obj : CLPoly.Impl.SparseDivState.PointerAllocation
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts.offset : UInt64
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts.count : UInt64
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts.address : a =
+      CLPoly.Impl.SparseDivState.Address.at self.obj.objectId self.offset
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts.slot : m.pointerArrays[self.idx]? = some self.obj
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts.unique : matchIndices m.pointerArrays
+        CLPoly.Impl.SparseDivState.PointerAllocation.objectId self.obj.objectId =
+      [self.idx]
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts.noNodes : (m.nodes.any fun o => o.objectId == self.obj.objectId) = false
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts.noVectors : (m.vectors.any fun o => o.objectId == self.obj.objectId) = false
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts.alive : self.obj.life = CLPoly.Impl.SparseDivState.Lifetime.live
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts.countCell : self.obj.count = CLPoly.Impl.SparseDivState.Cell.value self.count
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts.extent : self.count.toNat = self.obj.slots.size
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts.writable : self.offset.toNat < self.count.toNat
+constructor:
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts.mk {m : CLPoly.Impl.SparseDivState.HeapMemory}
+    {a : CLPoly.Impl.SparseDivState.Address} (idx : Nat) (obj : CLPoly.Impl.SparseDivState.PointerAllocation)
+    (offset count : UInt64) (address : a = CLPoly.Impl.SparseDivState.Address.at obj.objectId offset)
+    (slot : m.pointerArrays[idx]? = some obj)
+    (unique : matchIndices m.pointerArrays CLPoly.Impl.SparseDivState.PointerAllocation.objectId obj.objectId = [idx])
+    (noNodes : (m.nodes.any fun o => o.objectId == obj.objectId) = false)
+    (noVectors : (m.vectors.any fun o => o.objectId == obj.objectId) = false)
+    (alive : obj.life = CLPoly.Impl.SparseDivState.Lifetime.live)
+    (countCell : obj.count = CLPoly.Impl.SparseDivState.Cell.value count) (extent : count.toNat = obj.slots.size)
+    (writable : offset.toNat < count.toNat) : PointerFacts m a
+structure CLPoly.Impl.SparseHeapEmpty.NodeFacts (m : CLPoly.Impl.SparseDivState.HeapMemory)
+  (a : CLPoly.Impl.SparseDivState.Address) : Type
+number of parameters: 2
+fields:
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.idx : Nat
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.obj : CLPoly.Impl.SparseDivState.NodeAllocation
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.offset : UInt64
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.count : UInt64
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.node : CLPoly.Impl.SparseDivState.Node
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.address : a =
+      CLPoly.Impl.SparseDivState.Address.at self.obj.objectId self.offset
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.slot : m.nodes[self.idx]? = some self.obj
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.unique : matchIndices m.nodes CLPoly.Impl.SparseDivState.NodeAllocation.objectId
+        self.obj.objectId =
+      [self.idx]
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.noPointers : (m.pointerArrays.any fun o => o.objectId == self.obj.objectId) =
+      false
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.noVectors : (m.vectors.any fun o => o.objectId == self.obj.objectId) = false
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.alive : self.obj.life = CLPoly.Impl.SparseDivState.Lifetime.live
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.countCell : self.obj.count = CLPoly.Impl.SparseDivState.Cell.value self.count
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.extent : self.count.toNat = self.obj.slots.size
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.writable : self.offset.toNat < self.count.toNat
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.nodeSlot : self.obj.slots[self.offset.toNat]? =
+      some (CLPoly.Impl.SparseDivState.Cell.value self.node)
+constructor:
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts.mk {m : CLPoly.Impl.SparseDivState.HeapMemory}
+    {a : CLPoly.Impl.SparseDivState.Address} (idx : Nat) (obj : CLPoly.Impl.SparseDivState.NodeAllocation)
+    (offset count : UInt64) (node : CLPoly.Impl.SparseDivState.Node)
+    (address : a = CLPoly.Impl.SparseDivState.Address.at obj.objectId offset) (slot : m.nodes[idx]? = some obj)
+    (unique : matchIndices m.nodes CLPoly.Impl.SparseDivState.NodeAllocation.objectId obj.objectId = [idx])
+    (noPointers : (m.pointerArrays.any fun o => o.objectId == obj.objectId) = false)
+    (noVectors : (m.vectors.any fun o => o.objectId == obj.objectId) = false)
+    (alive : obj.life = CLPoly.Impl.SparseDivState.Lifetime.live)
+    (countCell : obj.count = CLPoly.Impl.SparseDivState.Cell.value count) (extent : count.toNat = obj.slots.size)
+    (writable : offset.toNat < count.toNat)
+    (nodeSlot : obj.slots[offset.toNat]? = some (CLPoly.Impl.SparseDivState.Cell.value node)) : NodeFacts m a
+structure CLPoly.Impl.SparseHeapEmpty.Entry (st : CLPoly.Impl.SparseHeapStep.State) (key : Int64) : Type
+number of parameters: 2
+fields:
+  CLPoly.Impl.SparseHeapEmpty.Entry.point : st.point = CLPoly.Impl.SparseHeapStep.PC.insertEnter
+  CLPoly.Impl.SparseHeapEmpty.Entry.size : st.heapSize = 0
+  CLPoly.Impl.SparseHeapEmpty.Entry.distinct : Distinct st.memory
+  CLPoly.Impl.SparseHeapEmpty.Entry.heap : PointerFacts st.memory st.heap
+  CLPoly.Impl.SparseHeapEmpty.Entry.newNode : NodeFacts st.memory st.newNode
+  CLPoly.Impl.SparseHeapEmpty.Entry.mono : self.newNode.node.mono = CLPoly.Impl.SparseDivState.Cell.value key
+constructor:
+  CLPoly.Impl.SparseHeapEmpty.Entry.mk {st : CLPoly.Impl.SparseHeapStep.State} {key : Int64}
+    (point : st.point = CLPoly.Impl.SparseHeapStep.PC.insertEnter) (size : st.heapSize = 0)
+    (distinct : Distinct st.memory) (heap : PointerFacts st.memory st.heap) (newNode : NodeFacts st.memory st.newNode)
+    (mono : newNode.node.mono = CLPoly.Impl.SparseDivState.Cell.value key) : Entry st key
+def CLPoly.Impl.SparseHeapEmpty.PCRel : {st : CLPoly.Impl.SparseHeapStep.State} →
+  {key : Int64} → Entry st key → Phase → CLPoly.Impl.SparseHeapStep.State → Ledger → Prop :=
+fun {st} {key} e ph cur ledger => cur = stateAt e ph ∧ ledger = ledgerAt st.newNode key ph
+structure CLPoly.Impl.SparseHeapEmpty.Ledger : Type
+number of parameters: 0
+fields:
+  CLPoly.Impl.SparseHeapEmpty.Ledger.branch : CLPoly.Impl.SparseHeapRelations.Branch
+  CLPoly.Impl.SparseHeapEmpty.Ledger.entrySize : Nat
+  CLPoly.Impl.SparseHeapEmpty.Ledger.shape : CLPoly.Impl.SparseHeapRelations.Shape
+  CLPoly.Impl.SparseHeapEmpty.Ledger.owners : List (Nat × CLPoly.Impl.SparseHeapRelations.Bucket)
+  CLPoly.Impl.SparseHeapEmpty.Ledger.candidate : Option CLPoly.Impl.SparseHeapRelations.Bucket
+  CLPoly.Impl.SparseHeapEmpty.Ledger.loose : List CLPoly.Impl.SparseDivState.Address
+constructor:
+  CLPoly.Impl.SparseHeapEmpty.Ledger.mk (branch : CLPoly.Impl.SparseHeapRelations.Branch) (entrySize : Nat)
+    (shape : CLPoly.Impl.SparseHeapRelations.Shape) (owners : List (Nat × CLPoly.Impl.SparseHeapRelations.Bucket))
+    (candidate : Option CLPoly.Impl.SparseHeapRelations.Bucket) (loose : List CLPoly.Impl.SparseDivState.Address) :
+    Ledger
+'CLPoly.Impl.SparseHeapEmpty.heapWrite' depends on axioms: [propext]
+'CLPoly.Impl.SparseHeapEmpty.nodeWrite' depends on axioms: [propext]
+'CLPoly.Impl.SparseHeapEmpty.afterEnter' depends on axioms: [propext]
+'CLPoly.Impl.SparseHeapEmpty.afterIncrement' depends on axioms: [propext]
+'CLPoly.Impl.SparseHeapEmpty.afterStore' depends on axioms: [propext]
+'CLPoly.Impl.SparseHeapEmpty.afterNext' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CLPoly.Impl.SparseHeapEmpty.returnedOwnership' depends on axioms: [propext, Classical.choice, Quot.sound]

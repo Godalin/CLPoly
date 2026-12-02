@@ -1,0 +1,14 @@
+{
+  "label": "S2b9-002",
+  "start_utc": "2026-12-02T06:52:25.447391+00:00",
+  "end_utc": "2026-12-02T06:52:32.400591+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+  "argv": [
+    "lake",
+    "env",
+    "lean",
+    "../../docs/research/cav-2027/ddf-collaboration-experiment/S2b-9/API-verified.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 6.953108708
+}

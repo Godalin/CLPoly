@@ -1,0 +1,122 @@
+proof/cpp2lean_v2/class_map.py-134-            "size": ("method", "SparsePolyZp.size_u64"),
+proof/cpp2lean_v2/class_map.py-135-            "push_back": ("mutate_push", "Array.push"),
+proof/cpp2lean_v2/class_map.py-136-            "normalization": ("mutate", "SparsePolyZp.normalization"),
+proof/cpp2lean_v2/class_map.py-137-            "reserve": ("noop", None),
+proof/cpp2lean_v2/class_map.py:138:            "data": ("identity", None),
+proof/cpp2lean_v2/class_map.py-139-            "comp": ("method", "SparsePolyZp.comp"),
+proof/cpp2lean_v2/class_map.py-140-            "begin": ("method", "SparsePolyZp.toList"),
+proof/cpp2lean_v2/class_map.py-141-            "end": ("method", "SparsePolyZp.toList"),
+proof/cpp2lean_v2/class_map.py-142-            "clear": ("mutate", "Array.clearVec"),
+--
+proof/cpp2lean_v2/class_map.py-162-            "size": ("method", "SparsePolyZZ.size_u64"),
+proof/cpp2lean_v2/class_map.py-163-            "push_back": ("mutate_push", "Array.push"),
+proof/cpp2lean_v2/class_map.py-164-            "normalization": ("mutate", "SparsePolyZZ.normalization"),
+proof/cpp2lean_v2/class_map.py-165-            "reserve": ("noop", None),
+proof/cpp2lean_v2/class_map.py:166:            "data": ("identity", None),
+proof/cpp2lean_v2/class_map.py-167-            "comp": ("method", "SparsePolyZZ.comp"),
+proof/cpp2lean_v2/class_map.py-168-            "begin": ("method", "SparsePolyZZ.toList"),
+proof/cpp2lean_v2/class_map.py-169-            "end": ("method", "SparsePolyZZ.toList"),
+proof/cpp2lean_v2/class_map.py-170-            "clear": ("mutate", "Array.clearVec"),
+--
+proof/cpp2lean_v2/class_map.py-209-            "size": ("method", "MvPolyZZ.size_u64"),
+proof/cpp2lean_v2/class_map.py-210-            "push_back": ("mutate_push", "Array.push"),
+proof/cpp2lean_v2/class_map.py-211-            "normalization": ("mutate", "MvPolyZZ.normalization"),
+proof/cpp2lean_v2/class_map.py-212-            "reserve": ("noop", None),
+proof/cpp2lean_v2/class_map.py:213:            "data": ("identity", None),
+proof/cpp2lean_v2/class_map.py-214-            "comp": ("method", "MvPolyZZ.comp"),
+proof/cpp2lean_v2/class_map.py-215-            "comp_ptr": ("method", "MvPolyZZ.comp"),
+proof/cpp2lean_v2/class_map.py-216-            "begin": ("method", "MvPolyZZ.toList"),
+proof/cpp2lean_v2/class_map.py-217-            "end": ("method", "MvPolyZZ.toList"),
+--
+proof/cpp2lean_v2/class_map.py-236-            "size": ("method", "MvPolyZp.size_u64"),
+proof/cpp2lean_v2/class_map.py-237-            "push_back": ("mutate_push", "Array.push"),
+proof/cpp2lean_v2/class_map.py-238-            "normalization": ("mutate", "MvPolyZp.normalization"),
+proof/cpp2lean_v2/class_map.py-239-            "reserve": ("noop", None),
+proof/cpp2lean_v2/class_map.py:240:            "data": ("identity", None),
+proof/cpp2lean_v2/class_map.py-241-            "comp": ("method", "MvPolyZp.comp"),
+proof/cpp2lean_v2/class_map.py-242-            "comp_ptr": ("method", "MvPolyZp.comp"),
+proof/cpp2lean_v2/class_map.py-243-        },
+proof/cpp2lean_v2/class_map.py-244-    },
+--
+proof/cpp2lean_v2/class_map.py-366-            "size":         ("method",       "Array.size"),
+proof/cpp2lean_v2/class_map.py-367-            "empty":        ("method",       "Array.isEmpty"),
+proof/cpp2lean_v2/class_map.py-368-            "front":        ("method",       "Array.head!"),       # UB-3
+proof/cpp2lean_v2/class_map.py-369-            "back":         ("method",       "Array.getLast!"),    # UB-3
+proof/cpp2lean_v2/class_map.py:370:            "data":         ("identity",     None),                # vector::data() ≈ self
+proof/cpp2lean_v2/class_map.py-371-            "begin":        ("method",       "Array.toList"),      # 配合 Pass 4 已识别 iter
+proof/cpp2lean_v2/class_map.py-372-            "end":          ("method",       "Array.toList"),
+proof/cpp2lean_v2/class_map.py-373-            "cbegin":       ("method",       "Array.toList"),
+proof/cpp2lean_v2/class_map.py-374-            "cend":         ("method",       "Array.toList"),
+--
+proof/cpp2lean_v2/class_map.py-407-            "empty":        ("method",       "MvMonomial.isEmpty"),
+proof/cpp2lean_v2/class_map.py-408-            "size":         ("method",       "MvMonomial.size_u64"),
+proof/cpp2lean_v2/class_map.py-409-            "front":        ("method",       "MvMonomial.front!"),
+proof/cpp2lean_v2/class_map.py-410-            "back":         ("method",       "MvMonomial.back!"),
+proof/cpp2lean_v2/class_map.py:411:            "data":         ("identity",     None),
+proof/cpp2lean_v2/class_map.py-412-            "push_back":    ("mutate_push",  "Array.push"),
+proof/cpp2lean_v2/class_map.py-413-            "pop_back":     ("mutate",       "Array.pop"),
+proof/cpp2lean_v2/class_map.py-414-            "begin":        ("method",       "MvMonomial.toList"),
+proof/cpp2lean_v2/class_map.py-415-            "end":          ("method",       "MvMonomial.toList"),
+--
+proof/cpp2lean_v2/class_map.py-436-            "size":          ("method",       "MvPolyZZ.size_u64"),
+proof/cpp2lean_v2/class_map.py-437-            "empty":         ("method",       "MvPolyZZ.isEmpty"),
+proof/cpp2lean_v2/class_map.py-438-            "front":         ("method",       "MvPolyZZ.front!"),
+proof/cpp2lean_v2/class_map.py-439-            "back":          ("method",       "MvPolyZZ.back!"),
+proof/cpp2lean_v2/class_map.py:440:            "data":          ("identity",     None),
+proof/cpp2lean_v2/class_map.py-441-            "comp":          ("method",       "MvPolyZZ.comp"),
+proof/cpp2lean_v2/class_map.py-442-            "comp_ptr":      ("method",       "MvPolyZZ.comp"),
+proof/cpp2lean_v2/class_map.py-443-            "begin":         ("method",       "MvPolyZZ.toList"),
+proof/cpp2lean_v2/class_map.py-444-            "end":           ("method",       "MvPolyZZ.toList"),
+--
+proof/cpp2lean_v2/class_map.py-462-            "size":          ("method",       "MvPolyZp.size_u64"),
+proof/cpp2lean_v2/class_map.py-463-            "empty":         ("method",       "MvPolyZp.isEmpty"),
+proof/cpp2lean_v2/class_map.py-464-            "front":         ("method",       "MvPolyZp.front!"),
+proof/cpp2lean_v2/class_map.py-465-            "back":          ("method",       "MvPolyZp.back!"),
+proof/cpp2lean_v2/class_map.py:466:            "data":          ("identity",     None),
+proof/cpp2lean_v2/class_map.py-467-            "comp":          ("method",       "MvPolyZp.comp"),
+proof/cpp2lean_v2/class_map.py-468-            "comp_ptr":      ("method",       "MvPolyZp.comp"),
+proof/cpp2lean_v2/class_map.py-469-            "begin":         ("method",       "MvPolyZp.toList"),
+proof/cpp2lean_v2/class_map.py-470-            "end":           ("method",       "MvPolyZp.toList"),
+--
+proof/cpp2lean_v2/class_map.py-485-            "size":          ("method",       "MvPolyZZ.size_u64"),
+proof/cpp2lean_v2/class_map.py-486-            "empty":         ("method",       "MvPolyZZ.isEmpty"),
+proof/cpp2lean_v2/class_map.py-487-            "front":         ("method",       "MvPolyZZ.front!"),
+proof/cpp2lean_v2/class_map.py-488-            "back":          ("method",       "MvPolyZZ.back!"),
+proof/cpp2lean_v2/class_map.py:489:            "data":          ("identity",     None),
+proof/cpp2lean_v2/class_map.py-490-            "comp":          ("method",       "MvPolyZZ.comp"),
+proof/cpp2lean_v2/class_map.py-491-            "comp_ptr":      ("method",       "MvPolyZZ.comp"),
+proof/cpp2lean_v2/class_map.py-492-            "begin":         ("method",       "MvPolyZZ.toList"),
+proof/cpp2lean_v2/class_map.py-493-            "end":           ("method",       "MvPolyZZ.toList"),
+--
+proof/cpp2lean_v2/class_map.py-506-            "size":          ("method",       "PolyQQ.size_u64"),
+proof/cpp2lean_v2/class_map.py-507-            "empty":         ("method",       "PolyQQ.isEmpty"),
+proof/cpp2lean_v2/class_map.py-508-            "front":         ("method",       "PolyQQ.front!"),
+proof/cpp2lean_v2/class_map.py-509-            "back":          ("method",       "PolyQQ.back!"),
+proof/cpp2lean_v2/class_map.py:510:            "data":          ("identity",     None),
+proof/cpp2lean_v2/class_map.py-511-            "comp":          ("method",       "PolyQQ.comp"),
+proof/cpp2lean_v2/class_map.py-512-            "begin":         ("method",       "PolyQQ.toList"),
+proof/cpp2lean_v2/class_map.py-513-            "end":           ("method",       "PolyQQ.toList"),
+proof/cpp2lean_v2/class_map.py-514-            "push_back":     ("mutate_push",  "Array.push"),
+--
+proof/cpp2lean_v2/class_map.py-541-    "divrem": ("dense_upoly_zp_divrem_nonalias_ir", "direct"),
+proof/cpp2lean_v2/class_map.py-542-    "__builtin_clzll": ("uint64_clz", "direct"),
+proof/cpp2lean_v2/class_map.py-543-    "polynomial_GCD": ("polynomial_GCD", "direct"),
+proof/cpp2lean_v2/class_map.py-544-    "polynomial_GCD_eea": ("polynomial_GCD_eea", "direct"),
+proof/cpp2lean_v2/class_map.py:545:    "pair_vec_div5": ("pair_vec_div5", "direct"),
+proof/cpp2lean_v2/class_map.py:546:    "pair_vec_div": ("pair_vec_div", "direct"),
+proof/cpp2lean_v2/class_map.py-547-    "pair_vec_multiplies": ("pair_vec_multiplies", "direct"),
+proof/cpp2lean_v2/class_map.py-548-    "get_deg": ("get_deg", "direct"),
+proof/cpp2lean_v2/class_map.py-549-    "move": ("id", "identity"),
+proof/cpp2lean_v2/class_map.py-550-    "make_pair": ("Prod.mk", "make_pair"),
+--
+proof/cpp2lean_v2/class_map.py-763-    # P0-2 同源补全（修正方案 §4 同类问题梳理 表）：
+proof/cpp2lean_v2/class_map.py-764-    # 这些 callee 不在 TRANSLATION_SCOPE 内（外部 / lib 函数），但作为
+proof/cpp2lean_v2/class_map.py-765-    # mutating call 调用点也需要 SSA bump。Pass 2b 用此表改写调用点。
+proof/cpp2lean_v2/class_map.py-766-    "poly_convert": [1],                 # p_out（upolynomial.hh）
+proof/cpp2lean_v2/class_map.py:767:    # pair_vec_div 有 2 个 overload — 按 arity 区分：
+proof/cpp2lean_v2/class_map.py:768:    "pair_vec_div#4": [0],               # (new_v&, v1, v2, comp)（basic.hh:568）
+proof/cpp2lean_v2/class_map.py:769:    "pair_vec_div#5": [0, 1],            # (new_v&, R&, v1, v2, comp)（basic.hh:698）
+proof/cpp2lean_v2/class_map.py-770-    "fdiv_r": [0],                       # r（ZZ.hh:810）
+proof/cpp2lean_v2/class_map.py-771-    "fdiv_q": [0],                       # q（ZZ.hh:731）
+proof/cpp2lean_v2/class_map.py-772-    # ZZ.invert: 模逆元，bool 返回成功与否 + 写到 out 的 inv 值
+proof/cpp2lean_v2/class_map.py-773-    # Pass 2b 把 out 当 ref-out → 返回 (Bool, ZZ) tuple，Pass 2b destructure

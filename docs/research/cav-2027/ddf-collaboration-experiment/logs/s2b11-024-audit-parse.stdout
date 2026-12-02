@@ -1,0 +1,14 @@
+{
+  "audit_command": "s2b11-022-audit",
+  "exit_code": 0,
+  "theorems": 32,
+  "definitions_and_types": 22,
+  "equation_theorems": 1,
+  "audit_entries": 55,
+  "axiom_union": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "errors_or_warnings": false
+}

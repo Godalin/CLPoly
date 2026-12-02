@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-02T05:17:40.333122+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "head": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+  "branch": "experiment/ddf-refinement-collaboration-20261201",
+  "tracked_diff": "",
+  "status": "?? docs/devlog/2026-12-02-ddf-experiment-s2a.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b1.md\n?? docs/devlog/2026-12-02-ddf-experiment-s2b2.md\n?? docs/fixes/ddf-fix-execution-refinement-experiment.md\n?? docs/research/cav-2027/\n?? proof/cpp2lean_v2/tests/sparse_div_binding.py\n?? proof/lean/CLPoly/Impl/SparseDivState.lean\n?? proof/lean/CLPoly/Impl/SparseHeapAccessLemmas.lean\n?? proof/lean/CLPoly/Impl/SparseHeapRelations.lean\n?? proof/lean/CLPoly/Impl/SparseHeapStep.lean\n",
+  "builds": "all S2b2 commands completed; process snapshot014 found no relevant build/LLDB processes",
+  "frozen_materials": "014 independently rehashed baseline308/S1-142/S2a137/S2b1-92 with zero mismatches"
+}

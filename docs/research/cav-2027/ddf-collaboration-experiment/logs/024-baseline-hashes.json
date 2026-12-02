@@ -1,0 +1,13 @@
+{
+  "label": "024-baseline-hashes",
+  "start_utc": "2026-12-01T14:51:23.466786+00:00",
+  "end_utc": "2026-12-01T14:51:23.603814+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "-c",
+    "import pathlib,subprocess,hashlib,json; root=pathlib.Path.cwd(); files=subprocess.check_output([\"git\",\"ls-files\",\"-z\",\"clpoly\",\"proof\",\"AGENTS.md\",\"CLAUDE.md\",\"docs/workflow.md\",\"docs/design/l1-translation-validation/blueprint.md\"]).split(b\"\\0\"); records=[{\"path\":s.decode(),\"sha256\":hashlib.sha256(pathlib.Path(s.decode()).read_bytes()).hexdigest()} for s in files if s and pathlib.Path(s.decode()).is_file()]; out=root/\"docs/research/cav-2027/ddf-collaboration-experiment/baseline-sha256.json\"; out.write_text(json.dumps(records,indent=2)+\"\\n\"); print(\"baseline\",subprocess.check_output([\"git\",\"rev-parse\",\"HEAD\"],text=True).strip()); print(\"tracked hashed files\",len(records)); print(\"manifest_sha256\",hashlib.sha256(out.read_bytes()).hexdigest()); [print(r) for r in records if r[\"path\"] in [\"proof/lean/lean-toolchain\",\"proof/lean/lake-manifest.json\",\"proof/lean/CLPoly/Generated/StrictDDF.lean\",\"proof/cpp2lean_v2/tests/build_strict_ddf.py\"]]"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.136763
+}

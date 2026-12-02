@@ -1,0 +1,559 @@
+FILE clpoly/polynomial_factorize_zp.hh
+1:/**
+2: * @file polynomial_factorize_zp.hh
+3: * @brief Zp[x] 单变量因式分解辅助函数与算法 (M1: squarefree / DDF / EDF)
+4: *
+5: * 本文件可独立包含。供 polynomial_factorize_univar.hh 使用。
+6: */
+7:#ifndef CLPOLY_POLYNOMIAL_FACTORIZE_ZP_HH
+8:#define CLPOLY_POLYNOMIAL_FACTORIZE_ZP_HH
+9:
+10:#include <clpoly/upolynomial.hh>
+11:#include <clpoly/polynomial_gcd.hh>
+12:#include <random>
+13:#include <vector>
+14:#include <algorithm>
+15:#include <cassert>
+16:
+17:namespace clpoly{
+18:
+19:    // Helper: 构造 Zp(int64_t, uint64_t) 避免重载歧义
+20:    inline Zp __make_zp(int64_t val, uint64_t p) { return Zp(val, p); }
+21:
+22:    // ================================================================
+23:    // §4. 辅助函数层
+24:    // ================================================================
+25:
+26:    // §4.1.1 首一化
+27:    inline Zp __upoly_make_monic(upolynomial_<Zp>& f)
+28:    {
+29:        assert(!f.empty());
+30:        Zp lc = f.front().second;
+31:        if (lc.number() == 1) return lc;
+32:        Zp lc_inv = lc.inv();
+33:        for (auto& term : f)
+34:            term.second *= lc_inv;
+35:        return lc;
+36:    }
+37:
+38:    // §4.1.2 多项式取模: f mod g in Zp[x]
+39:    inline upolynomial_<Zp> __upoly_mod(
+40:        const upolynomial_<Zp>& f,
+41:        const upolynomial_<Zp>& g)
+42:    {
+43:        upolynomial_<Zp> q, r;
+44:        pair_vec_div(q.data(), r.data(), f.data(), g.data(), f.comp());
+45:        return r;
+46:    }
+47:
+48:    // §4.1.3 商和余式: f = q*g + r in Zp[x]
+49:    inline void __upoly_divmod(
+50:        upolynomial_<Zp>& q,
+51:        upolynomial_<Zp>& r,
+52:        const upolynomial_<Zp>& f,
+53:        const upolynomial_<Zp>& g)
+54:    {
+55:        pair_vec_div(q.data(), r.data(), f.data(), g.data(), f.comp());
+56:    }
+57:
+58:    // §4.1.7 模幂: base^exp mod modpoly in Zp[x]
+59:    inline upolynomial_<Zp> __upoly_powmod(
+60:        const upolynomial_<Zp>& base,
+61:        const ZZ& exp,
+62:        const upolynomial_<Zp>& modpoly)
+63:    {
+64:        assert(!modpoly.empty());
+65:        uint64_t p = modpoly.front().second.prime();
+66:        Zp one = __make_zp(1, p);
+67:        upolynomial_<Zp> result({std::make_pair(umonomial(0), one)});
+68:        upolynomial_<Zp> b = __upoly_mod(base, modpoly);
+69:        ZZ e = exp;
+70:        while (e > 0)
+71:        {
+72:            if (e % 2 != 0)
+73:            {
+74:                result = result * b;
+75:                result = __upoly_mod(result, modpoly);
+76:            }
+77:            e = e / 2;
+78:            if (e > 0)
+79:            {
+80:                b = b * b;
+81:                b = __upoly_mod(b, modpoly);
+82:            }
+83:        }
+84:        return result;
+85:    }
+86:
+87:    // §4.1.8 随机多项式: 度数 < max_deg 的随机 Zp[x] 多项式
+88:    inline upolynomial_<Zp> __upoly_random(
+89:        int64_t max_deg,
+90:        uint64_t p,
+FILE clpoly/basic.hh
+650:                while(heap[0]!=nullptr){
+651:                    submul(k,new_v[heap[0]->v1_ptr].second,heap[0]->v2_ptr->second);
+652:                    // if (heap[0]->v1_ptr==0 && reset!=v2_.size()){
+653:                    //     __mono_mult__(node[reset].mono,new_v[node[reset].v1_ptr].first,heap[0]->v2_ptr->first);
+654:                    //     lin[lin_size++]=node+(reset++);
+655:
+656:                    // }
+657:                    if (++(heap[0]->v1_ptr)!=v_size){
+658:                        lin[lin_size++]=heap[0];
+659:                        //heap[0]->mono=heap[0]->v1_ptr->first*heap[0]->v2_ptr->first; //multiplies
+660:                        __mono_mult__(heap[0]->mono,new_v[heap[0]->v1_ptr].first,heap[0]->v2_ptr->first);
+661:                        heap[0]=heap[0]->next;  
+662:                    }
+663:                    else{
+664:                        heap[0]=heap[0]->next;
+665:                        ++reset_h;
+666:                    }
+667:                }
+668:                VHC_extract(heap,heap_size,comp);
+669:                //end:
+670:            }
+671:            if (!zore_check<T2>()(k)){
+672:                // new_v.push_back({std::move(m),std::move(k)});
+673:                if (is_divexact(m1,m,v2_.begin()->first))
+674:                {
+675:                    __div(k1,k,v2_.begin()->second);
+676:                    //std::cout<<k<<" "<<v2_begin->second<<" "<<k1<<std::endl;    
+677:                    if(!zore_check<T2>()(k1)){
+678:                        ++v_size;
+679:                        //std::cout<<m1<<" "<<k1<<std::endl;
+680:                        new_v.push_back({std::move(m1),std::move(k1)});
+681:                        while(reset_h>0)
+682:                        {
+683:                            --reset_h;
+684:                            __mono_mult__(node[reset_h].mono,new_v[node[reset_h].v1_ptr].first,node[reset_h].v2_ptr->first);
+685:                            VHC_insert(heap,heap_size,node+reset_h,comp);
+686:                        }
+687:                    }
+688:                }
+689:            }
+690:            while(lin_size>0)
+691:                VHC_insert(heap,heap_size,lin[--lin_size],comp);
+692:        }
+693:        delete [] heap;
+694:        delete [] lin;
+695:        delete [] node;
+696:    }
+697:    template <class T1,class T2,class T3,class T4,class compare>
+698:    void pair_vec_div
+699:    (
+700:        std::vector<std::pair<T1,T2>>& new_v,
+701:        std::vector<std::pair<T1,T2>>& R,
+702:        const std::vector<std::pair<T1,T3>> & v1_,
+703:        const std::vector<std::pair<T1,T4>> & v2_,
+704:        const compare & comp
+705:    )
+706:    {
+707:        if (v2_.size()==0)
+708:        {
+709://#ifndef NDEBUG  
+710:            throw std::invalid_argument("Error:polynomial div 0.");
+711://#endif            
+712:            return void();
+713:        }
+714:
+715:        if ((void*)(&new_v)==(void*)(&v1_) || (void*)(&new_v)==(void*)(&v2_)||(void*)(&R)==(void*)(&v1_) || (void*)(&R)==(void*)(&v2_))
+716:        {
+717:            std::vector<std::pair<T1,T2>> new_v_;
+718:            std::vector<std::pair<T1,T2>> R_;
+719:            pair_vec_div(new_v_,R_,v1_,v2_,comp);
+720:            new_v=std::move(new_v_);
+721:            R=std::move(R_);
+722:            return void();
+723:        }
+724:        new_v.clear();
+725:        R.clear();
+726:        if (v1_.size()==0)
+727:        {
+728:            return void();
+729:        }
+730:        T1 m;
+731:        T1 m1;
+732:        T2 k;
+733:        T2 k1;
+734:        T2 k2;
+735:        if (v2_.size()==1)
+736:        {
+737:            new_v.reserve(v1_.size());
+738:            for(auto &i:v1_ )
+739:            {
+740:                if (is_divexact(m,i.first,v2_.begin()->first))
+741:                {
+742:                    __div(k,k1,i.second,v2_.begin()->second);
+743:                    if (k1)
+744:                        R.push_back({m,std::move(k1)});
+745:                    if (k)
+746:                        new_v.push_back({std::move(m),std::move(k)});
+747:
+748:                }
+749:                else
+750:                {
+751:                    R.push_back(i);
+752:                }
+753:                
+754:            }
+755:            return void();
+756:        }
+757:        if ( __pair_vec_div_compression(new_v,R,v1_,v2_,comp))
+758:            return void();
+759:        new_v.reserve(v1_.size()+v2_.size());
+760:        VHC<T1,std::size_t,typename std::vector<std::pair<T1,T4>>::const_iterator > **heap=
+761:            new VHC<T1,std::size_t,typename std::vector<std::pair<T1,T4>>::const_iterator >*[v2_.size()-1];
+762:        VHC<T1,std::size_t,typename std::vector<std::pair<T1,T4>>::const_iterator > *node=
+763:            new VHC<T1,std::size_t,typename std::vector<std::pair<T1,T4>>::const_iterator >[v2_.size()-1];
+764:        VHC<T1,std::size_t,typename std::vector<std::pair<T1,T4>>::const_iterator > **lin=
+765:            new VHC<T1,std::size_t,typename std::vector<std::pair<T1,T4>>::const_iterator >*[v2_.size()-1];
+766:        std::size_t reset=0;
+767:        std::size_t reset_h=v2_.size()-1;
+768:        
+769:        std::size_t lin_size=0;
+770:        auto v2_ptr=v2_.begin();
+771:        auto v1_ptr=v1_.begin();
+772:        auto v1_end=v1_.end();
+773:        for(auto i=node;(++v2_ptr)!=v2_.end();++i)
+774:        {
+775:            //heap[i]=node+i;
+776:            i->v1_ptr=0;
+777:            i->v2_ptr=v2_ptr;
+778:        }
+779:        std::size_t heap_size=0;
+780:        std::size_t v_size=0;
+781:        std::size_t i, j, s,i1;
+782:        while (heap_size!=0 || v1_ptr!=v1_end)
+783:        {
+784:            if (v1_ptr!=v1_end && (heap_size==0 || !comp(heap[0]->mono,v1_ptr->first)))
+785:            {
+786:                m=v1_ptr->first;
+787:                k=(v1_ptr++)->second;
+788:            }
+789:            else
+790:            {
+791:                m=heap[0]->mono;
+792:                set_zero(k);
+793:            }
+794:            //std::cout<<m<<" "<<k<<std::endl;
+795:            while(heap_size>0 && heap[0]->mono==m){ //equal_to
+796:                while(heap[0]!=nullptr){
+797:                    submul(k,new_v[heap[0]->v1_ptr].second,heap[0]->v2_ptr->second);
+798:                    // if (heap[0]->v1_ptr==0 && reset!=v2_.size()){
+799:                    //     __mono_mult__(node[reset].mono,new_v[node[reset].v1_ptr].first,heap[0]->v2_ptr->first);
+800:                    //     lin[lin_size++]=node+(reset++);
+801:
+802:                    // }
+803:                    if (++(heap[0]->v1_ptr)!=v_size){
+804:                        lin[lin_size++]=heap[0];
+805:                        //heap[0]->mono=heap[0]->v1_ptr->first*heap[0]->v2_ptr->first; //multiplies
+806:                        __mono_mult__(heap[0]->mono,new_v[heap[0]->v1_ptr].first,heap[0]->v2_ptr->first);
+807:                        heap[0]=heap[0]->next;  
+808:                    }
+809:                    else{
+810:                        heap[0]=heap[0]->next;
+811:                        ++reset_h;
+812:                    }
+813:                }
+814:                VHC_extract(heap,heap_size,comp);
+815:                //end:
+816:            }
+817:            if (!zore_check<T2>()(k)){
+818:                // new_v.push_back({std::move(m),std::move(k)});
+819:                if (is_divexact(m1,m,v2_.begin()->first))
+820:                {
+821:                    __div(k1,k2,k,v2_.begin()->second);
+822:                    //std::cout<<k<<" "<<v2_begin->second<<" "<<k1<<std::endl;    
+823:
+824:                    if(!zore_check<T2>()(k2)){
+825:                        R.push_back({std::move(m),std::move(k)});
+826:                    }
+827:                    //std::cout<<k<<" "<<v2_begin->second<<" "<<k1<<std::endl;    
+828:                    if(!zore_check<T2>()(k1)){
+829:                        ++v_size;
+830:                        //std::cout<<m1<<" "<<k1<<std::endl;
+831:                        new_v.push_back({std::move(m1),std::move(k1)});
+832:                        while(reset_h>0)
+833:                        {
+834:                            --reset_h;
+835:                            __mono_mult__(node[reset_h].mono,new_v[node[reset_h].v1_ptr].first,node[reset_h].v2_ptr->first);
+836:                            VHC_insert(heap,heap_size,node+reset_h,comp);
+837:                        }
+838:                    }
+839:
+840:                }
+FILE proof/cpp2lean_v2/tests/build_pass8_corpus.py
+1:"""Pass 8 S4 续：跑全 corpus → 聚合到 Generated/Corpus.lean → 准备 lake build。
+2:
+3:仅做生成，不跑 lake（避免 Python 命令行 PATH 问题）。
+4:"""
+5:
+6:from __future__ import annotations
+7:import argparse
+8:import sys
+9:import json
+10:from pathlib import Path
+11:
+12:V2_ROOT = Path(__file__).resolve().parent.parent
+13:sys.path.insert(0, str(V2_ROOT))
+14:sys.path.insert(0, str(V2_ROOT / "passes"))
+15:sys.path.insert(0, str(V2_ROOT / "tests"))
+16:
+17:from class_map import TRANSLATION_SCOPE
+18:from pass1_parse import parse_pass
+19:from pass2_ref_elim import ref_elim_pass
+20:from pass2b_callsite_ref_elim import callsite_ref_elim_pass
+21:from pass3_lambda_lift import lambda_lift_pass
+22:from pass3b_lambda_ref_elim import lambda_ref_elim_pass
+23:from pass4_iter_recognize import iter_recognize_pass
+24:from pass5_operator_resolve import operator_resolve_pass
+25:from pass6_ssa_build import ssa_build_pass
+26:from pass7_loop_lower import loop_lower_pass
+27:from pass8_codegen import codegen_corpus
+28:from pass9_refine_gen import refine_gen_pass
+29:from smoke_pass2_full import _get_factorize_instances
+30:
+31:AST_CACHE = V2_ROOT / "tests" / "ast_cache"
+32:OUT = V2_ROOT.parent / "lean" / "CLPoly" / "Generated" / "Corpus.lean"
+33:
+34:
+35:def generate_corpus() -> tuple[str, list[tuple[str, str]], list]:
+36:    targets = sorted(TRANSLATION_SCOPE)
+37:    mirs = []
+38:    skipped = []
+39:    for fn in targets:
+40:        if fn == "factorize":
+41:            for suf, ast in _get_factorize_instances():
+42:                tag = f"factorize_{suf}"
+43:                try:
+44:                    h = lambda_ref_elim_pass(lambda_lift_pass(callsite_ref_elim_pass(
+45:                        ref_elim_pass(parse_pass(ast)))))
+46:                    h3 = iter_recognize_pass(h)
+47:                    h4, _ = operator_resolve_pass(h3)
+48:                    # 阶段 G+：Pass 5 emit 的 Rng.next_advance / 类似 ref-out
+49:                    # 调用，需 Pass 2b 再处理一遍（output_params 对它们生效）
+50:                    h4 = callsite_ref_elim_pass(h4, callee_filter={"Rng.next_advance"})
+51:                    mir0 = ssa_build_pass(h4)
+52:                    mir1 = loop_lower_pass(mir0)
+53:                    mirs.append(mir1)
+54:                except Exception as e:
+55:                    skipped.append((tag, type(e).__name__))
+56:            continue
+57:        cache = AST_CACHE / f"{fn}.json"
+58:        if not cache.exists():
+59:            skipped.append((fn, "no AST cache"))
+60:            continue
+61:        try:
+62:            with open(cache) as f: ast = json.load(f)
+63:            h = lambda_ref_elim_pass(lambda_lift_pass(callsite_ref_elim_pass(
+64:                ref_elim_pass(parse_pass(ast)))))
+65:            h3 = iter_recognize_pass(h)
+66:            h4, _ = operator_resolve_pass(h3)
+67:            # 阶段 G+：Pass 5 emit 的 Rng.next_advance 等 ref-out 调用
+68:            # 需 Pass 2b 再处理一遍（output_params 对它们生效）
+69:            h4 = callsite_ref_elim_pass(h4, callee_filter={"Rng.next_advance"})
+70:            mir0 = ssa_build_pass(h4)
+71:            mir1 = loop_lower_pass(mir0)
+72:            mirs.append(mir1)
+73:        except Exception as e:
+74:            skipped.append((fn, type(e).__name__))
+75:
+76:    return codegen_corpus(mirs), skipped, mirs
+77:
+78:
+79:def main():
+80:    parser = argparse.ArgumentParser(
+81:        description="Generate the aggregate Pass 8 Lean corpus.")
+82:    parser.add_argument(
+83:        "--output", type=Path, default=OUT,
+84:        help="output path (use a temporary path for reproducibility checks)")
+85:    parser.add_argument(
+86:        "--skip-refinement", action="store_true",
+87:        help="do not update Pass 9 refinement skeletons")
+88:    args = parser.parse_args()
+89:
+90:    src, skipped, mirs = generate_corpus()
+91:    args.output.parent.mkdir(parents=True, exist_ok=True)
+92:    args.output.write_text(src)
+93:
+94:    n_lines = src.count("\n") + 1
+95:    n_sorry = src.count("sorry")
+96:    print(f"OK: {len(mirs)} top funcs aggregated", file=sys.stderr)
+97:    print(f"  output: {args.output}", file=sys.stderr)
+98:    print(f"  lines:  {n_lines}", file=sys.stderr)
+99:    print(f"  sorry:  {n_sorry}", file=sys.stderr)
+100:    if skipped:
+101:        print(f"  skipped: {len(skipped)}", file=sys.stderr)
+102:        for s in skipped: print(f"    {s}", file=sys.stderr)
+103:
+104:    # Pass 9: 生成精化定理骨架
+105:    if not args.skip_refinement:
+106:        try:
+107:            refine_gen_pass(mirs)
+108:            print(f"Refinement skeletons generated.", file=sys.stderr)
+109:        except Exception as e:
+110:            print(f"Refinement gen error: {type(e).__name__}: {e}", file=sys.stderr)
+111:
+112:
+113:if __name__ == "__main__":
+114:    main()
+FILE proof/cpp2lean_v2/clang_hybrid.py
+1:"""
+2:混合解析器：libclang 定位函数 + Clang JSON dump 翻译单个函数。
+3:
+4:libclang 用于：
+5:- 编译文件（检查错误）
+6:- 列出目标文件中的函数
+7:- 获取函数的行号范围
+8:
+9:Clang JSON 用于：
+10:- 对单个函数做详细 AST 翻译（使用已有的 clang_ast.py）
+11:  通过 -ast-dump-filter 只 dump 目标函数，避免 773MB 全量 JSON
+12:"""
+13:
+14:from __future__ import annotations
+15:import subprocess
+16:import json
+17:from clang.cindex import Index, CursorKind
+18:from ir_types import FuncIR
+19:from clang_ast import parse_func_decl
+20:
+21:
+22:def _get_system_includes() -> list[str]:
+23:    try:
+24:        result = subprocess.run(
+25:            ["g++", "-E", "-Wp,-v", "-x", "c++", "-"],
+26:            input="", capture_output=True, text=True
+27:        )
+28:        paths = []
+29:        capture = False
+30:        for line in result.stderr.splitlines():
+31:            if "#include <...>" in line:
+32:                capture = True
+33:                continue
+34:            if line.startswith("End of search"):
+35:                break
+36:            if capture and line.startswith(" "):
+37:                paths.append(f"-I{line.strip()}")
+38:        # libclang 的内建头文件（stddef.h 等）
+39:        return paths
+40:    except Exception:
+41:        return []
+42:
+43:
+44:SYSTEM_INCLUDES = _get_system_includes()
+45:
+46:
+47:def list_functions(filename: str, args: list[str] = None,
+48:                   target_file: str = None) -> list[str]:
+49:    """用 libclang 列出目标文件中的函数名。
+50:
+51:    target_file 可以是逗号分隔的多个过滤词，如 "factorize_zp,factorize_univar,factorize_wang"。
+52:    """
+53:    if args is None:
+54:        args = ["-std=c++17", "-I./"]
+55:
+56:    index = Index.create()
+57:    tu = index.parse(filename, args=args + SYSTEM_INCLUDES)
+58:
+59:    errors = [d for d in tu.diagnostics if d.severity >= 3]
+60:    if errors:
+61:        print(f"Warning: {len(errors)} compilation errors")
+62:        for e in errors[:3]:
+63:            print(f"  {e}")
+64:
+65:    # 支持多个 target_file 过滤词
+66:    filters = [f.strip() for f in target_file.split(",")] if target_file else []
+67:
+68:    funcs = []
+69:    seen = set()
+70:    template_names = set()
+71:    for cursor in tu.cursor.walk_preorder():
+72:        if cursor.kind in (CursorKind.FUNCTION_DECL, CursorKind.FUNCTION_TEMPLATE) \
+73:                and cursor.is_definition():
+74:            loc = cursor.location
+75:            if loc.file:
+76:                if filters and not any(f in loc.file.name for f in filters):
+77:                    continue
+78:                name = cursor.spelling
+79:                if name not in seen:
+80:                    seen.add(name)
+81:                    funcs.append((name, loc.file.name))
+82:                if cursor.kind == CursorKind.FUNCTION_TEMPLATE:
+83:                    template_names.add(name)
+84:    return funcs, template_names
+85:
+86:
+87:def parse_function_json(filename: str, func_name: str,
+88:                        args: list[str] = None) -> FuncIR | None:
+89:    """用 Clang JSON dump 翻译单个函数（通过 -ast-dump-filter）。"""
+90:    if args is None:
+91:        args = ["-std=c++17", "-I./"]
+92:
+93:    cmd = ["clang++"] + args + SYSTEM_INCLUDES + [
+94:        "-Xclang", "-ast-dump=json",
+95:        "-Xclang", f"-ast-dump-filter={func_name}",
+96:        "-fsyntax-only", filename
+97:    ]
+98:
+99:    timeout_sec = 30 if "instantiate" in filename else 15
+100:    try:
+101:        result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_sec)
+102:    except subprocess.TimeoutExpired:
+103:        print(f"Timeout dumping {func_name}")
+104:        return None
+105:
+106:    if result.returncode != 0 and not result.stdout.strip():
+107:        print(f"Error dumping {func_name}: {result.stderr[:200]}")
+108:        return None
+109:
+110:    try:
+111:        ast = json.loads(result.stdout)
+112:    except json.JSONDecodeError:
+113:        # -ast-dump-filter 子串匹配可能输出多个顶层 JSON 对象
+114:        # 逐个解析，选名字精确匹配的
+115:        decoder = json.JSONDecoder()
+116:        raw = result.stdout.strip()
+117:        pos = 0
+118:        ast = None
+119:        while pos < len(raw):
+120:            try:
+121:                obj, end = decoder.raw_decode(raw[pos:])
+122:                if obj.get("name") == func_name:
+123:                    ast = obj
+124:                    break
+125:                pos += end
+126:                # 跳过空白
+127:                while pos < len(raw) and raw[pos] in ' \t\n\r':
+128:                    pos += 1
+129:            except json.JSONDecodeError:
+130:                break
+131:        if ast is None:
+132:            print(f"JSON parse error for {func_name}")
+133:            return None
+134:
+135:    # ast 是单个 FunctionDecl 节点
+136:    if ast.get("kind") == "FunctionDecl":
+137:        return parse_func_decl(ast)
+138:
+139:    # 模板函数：FunctionTemplateDecl 包含 FunctionDecl 子节点
+140:    # 优先选有 CompoundStmt body 的实例化版本
+141:    if ast.get("kind") == "FunctionTemplateDecl":
+142:        inner = ast.get("inner", [])
+143:        # 先找实例化（后面的 FunctionDecl 通常是实例化）
+144:        for child in reversed(inner):
+145:            if child.get("kind") == "FunctionDecl":
+146:                has_body = any(c.get("kind") == "CompoundStmt"
+147:                              for c in child.get("inner", []) if isinstance(c, dict))
+148:                if has_body:
+149:                    return parse_func_decl(child)
+150:        # fallback：取第一个 FunctionDecl
+151:        for child in inner:
+152:            if child.get("kind") == "FunctionDecl":
+153:                return parse_func_decl(child)
+154:
+155:    return None
+156:
+157:
+158:def parse_file(filename: str, args: list[str] = None,
+159:               target_file: str = None) -> list[FuncIR]:
+160:    """混合解析：libclang 列函数 + JSON dump 逐个翻译。

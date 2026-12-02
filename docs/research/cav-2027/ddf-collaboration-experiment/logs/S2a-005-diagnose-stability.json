@@ -1,0 +1,13 @@
+{
+  "label": "S2a-005-diagnose-stability",
+  "start_utc": "2026-12-02T04:39:53.933810+00:00",
+  "end_utc": "2026-12-02T04:39:55.209392+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "-c",
+    "import sys,json,subprocess,pathlib; sys.path.insert(0,\"proof/cpp2lean_v2/tests\"); import sparse_div_binding as b; p=pathlib.Path(\"docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding\"); m=json.loads((p/\"candidate.json\").read_text()); e=m[\"entries\"][1]; r=subprocess.run(e[\"argv\"],capture_output=True); out=p.parent/\"stability-probe.stdout.json\"; out.write_bytes(r.stdout); (p.parent/\"stability-probe.stderr\").write_bytes(r.stderr); a=b.canonical(b.parse_stream((p/e[\"cache\"]).read_text())); c=b.canonical(b.parse_stream(r.stdout.decode())); count=[0]\ndef diff(a,c,path):\n if count[0]>=12:return\n if type(a)!=type(c): print(path,a,c);count[0]+=1;return\n if isinstance(a,dict):\n  for k in sorted(set(a)|set(c)):\n   if k not in a or k not in c:print(path,k,\"missing\");count[0]+=1\n   else:diff(a[k],c[k],path+\"/\"+k)\n elif isinstance(a,list):\n  if len(a)!=len(c):print(path,\"length\",len(a),len(c));count[0]+=1\n  for i,(x,y) in enumerate(zip(a,c)):diff(x,y,path+\"/\"+str(i))\n elif a!=c:print(path,repr(a),repr(c));count[0]+=1\ndiff(a,c,\"\"); print(\"compiler exit\",r.returncode)"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 1.275458417
+}

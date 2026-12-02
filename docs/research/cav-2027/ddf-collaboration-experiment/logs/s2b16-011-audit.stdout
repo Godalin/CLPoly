@@ -1,0 +1,401 @@
+CLPoly.Impl.SparseHeapSlotInit.growth_bound {initial : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial} (hg : CLPoly.Impl.SparseHeapSlotInit.GrowthLayout e) :
+  e.n + 1 < 2 ^ 64
+'CLPoly.Impl.SparseHeapSlotInit.growth_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.increment_nat {initial : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial} (hg : CLPoly.Impl.SparseHeapSlotInit.GrowthLayout e) :
+  (initial.heapSize + 1).toNat = e.n + 1
+'CLPoly.Impl.SparseHeapSlotInit.increment_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.strict_key {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal)
+  (hne : e.key ≠ (CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed r.index.toNat ⋯).key) :
+  e.key < (CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed r.index.toNat ⋯).key
+'CLPoly.Impl.SparseHeapSlotInit.strict_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.dispatch_transition {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal)
+  (hne : e.key ≠ (CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed r.index.toNat ⋯).key) :
+  CLPoly.Impl.SparseHeapStep.transition st = Except.ok (CLPoly.Impl.SparseHeapSlotInit.initIState r)
+'CLPoly.Impl.SparseHeapSlotInit.dispatch_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.initI_transition {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  CLPoly.Impl.SparseHeapStep.transition (CLPoly.Impl.SparseHeapSlotInit.initIState r) =
+    Except.ok (CLPoly.Impl.SparseHeapSlotInit.incrementState r)
+'CLPoly.Impl.SparseHeapSlotInit.initI_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.increment_transition {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  CLPoly.Impl.SparseHeapStep.transition (CLPoly.Impl.SparseHeapSlotInit.incrementState r) =
+    Except.ok (CLPoly.Impl.SparseHeapSlotInit.initJState r)
+'CLPoly.Impl.SparseHeapSlotInit.increment_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.initJ_transition {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  CLPoly.Impl.SparseHeapStep.transition (CLPoly.Impl.SparseHeapSlotInit.initJState r) =
+    Except.ok (CLPoly.Impl.SparseHeapSlotInit.testState r)
+'CLPoly.Impl.SparseHeapSlotInit.initJ_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.four_steps {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal)
+  (hne : e.key ≠ (CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed r.index.toNat ⋯).key) :
+  CLPoly.Impl.SparseHeapStep.step st =
+      CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapSlotInit.initIState r) ∧
+    CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapSlotInit.initIState r) =
+        CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapSlotInit.incrementState r) ∧
+      CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapSlotInit.incrementState r) =
+          CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapSlotInit.initJState r) ∧
+        CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapSlotInit.initJState r) =
+          CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapSlotInit.testState r)
+'CLPoly.Impl.SparseHeapSlotInit.four_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.parent_nat {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  ((st.heapSize - 1) >>> 1).toNat = CLPoly.Impl.SparseHeapStep.parentNat e.n
+'CLPoly.Impl.SparseHeapSlotInit.parent_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.all_memory_frame {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  (CLPoly.Impl.SparseHeapSlotInit.initIState r).memory = st.memory ∧
+    (CLPoly.Impl.SparseHeapSlotInit.incrementState r).memory = st.memory ∧
+      (CLPoly.Impl.SparseHeapSlotInit.initJState r).memory = st.memory ∧
+        (CLPoly.Impl.SparseHeapSlotInit.testState r).memory = st.memory ∧ st.memory = initial.memory
+'CLPoly.Impl.SparseHeapSlotInit.all_memory_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.local_timing {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  ((CLPoly.Impl.SparseHeapSlotInit.initIState r).heapSize, (CLPoly.Impl.SparseHeapSlotInit.initIState r).i,
+        (CLPoly.Impl.SparseHeapSlotInit.initIState r).j, (CLPoly.Impl.SparseHeapSlotInit.initIState r).i1) =
+      (st.heapSize, st.i, st.j, st.i1) ∧
+    ((CLPoly.Impl.SparseHeapSlotInit.incrementState r).heapSize, (CLPoly.Impl.SparseHeapSlotInit.incrementState r).i,
+          (CLPoly.Impl.SparseHeapSlotInit.incrementState r).j, (CLPoly.Impl.SparseHeapSlotInit.incrementState r).i1) =
+        (st.heapSize, CLPoly.Impl.SparseDivState.Cell.value st.heapSize, st.j, st.i1) ∧
+      ((CLPoly.Impl.SparseHeapSlotInit.initJState r).heapSize, (CLPoly.Impl.SparseHeapSlotInit.initJState r).i,
+            (CLPoly.Impl.SparseHeapSlotInit.initJState r).j, (CLPoly.Impl.SparseHeapSlotInit.initJState r).i1) =
+          (st.heapSize + 1, CLPoly.Impl.SparseDivState.Cell.value st.heapSize, st.j, st.i1) ∧
+        ((CLPoly.Impl.SparseHeapSlotInit.testState r).heapSize, (CLPoly.Impl.SparseHeapSlotInit.testState r).i,
+            (CLPoly.Impl.SparseHeapSlotInit.testState r).j, (CLPoly.Impl.SparseHeapSlotInit.testState r).i1) =
+          (st.heapSize + 1, CLPoly.Impl.SparseDivState.Cell.value st.heapSize,
+            CLPoly.Impl.SparseDivState.Cell.value ((st.heapSize - 1) >>> 1), st.i1)
+'CLPoly.Impl.SparseHeapSlotInit.local_timing' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.first_domain (n : Nat) :
+  CLPoly.Impl.SparseHeapRelations.ownedIndices (CLPoly.Impl.SparseHeapSlotFirst.firstShape n) = List.range n
+'CLPoly.Impl.SparseHeapSlotFirst.first_domain' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.first_order {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  CLPoly.Impl.SparseHeapRelations.OrderedOutside (CLPoly.Impl.SparseHeapSlotFirst.firstOwners r) []
+'CLPoly.Impl.SparseHeapSlotFirst.first_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.first_inventory {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  CLPoly.Impl.SparseHeapRelations.Conserves (CLPoly.Impl.SparseHeapSlotFirst.firstOwners r)
+    [(CLPoly.Impl.SparseHeapSlotInit.testState r).newNode]
+    (List.flatMap (fun ib => ib.snd.members) e.fixed.old.owners ++ [initial.newNode])
+'CLPoly.Impl.SparseHeapSlotFirst.first_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.first_nodup {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  (List.flatMap (fun ib => ib.snd.members) (CLPoly.Impl.SparseHeapSlotFirst.firstOwners r).owners ++
+      [(CLPoly.Impl.SparseHeapSlotInit.testState r).newNode]).Nodup
+'CLPoly.Impl.SparseHeapSlotFirst.first_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.first_parent_path {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  CLPoly.Impl.SparseHeapRelations.UpPath (CLPoly.Impl.SparseHeapStep.parentNat e.n) r.index.toNat
+    (r.passed ++ [r.index.toNat])
+'CLPoly.Impl.SparseHeapSlotFirst.first_parent_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.first_parent_empty {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) (hp : r.passed = []) :
+  CLPoly.Impl.SparseHeapStep.parentNat e.n = r.index.toNat
+'CLPoly.Impl.SparseHeapSlotFirst.first_parent_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.first_parent_cons {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) {b : Nat} {bs : List Nat}
+  (hp : r.passed = b :: bs) :
+  CLPoly.Impl.SparseHeapStep.parentNat e.n = b ∧
+    r.index.toNat < b ∧ ∃ hb, (CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed b hb).key < e.key
+'CLPoly.Impl.SparseHeapSlotFirst.first_parent_cons' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.first_guard_zero {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) (hp : r.passed = []) :
+  (st.heapSize - 1) >>> 1 = r.index
+'CLPoly.Impl.SparseHeapSlotFirst.first_guard_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.first_guard_move {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) {b : Nat} {bs : List Nat}
+  (hp : r.passed = b :: bs) : (st.heapSize - 1) >>> 1 ≠ r.index
+'CLPoly.Impl.SparseHeapSlotFirst.first_guard_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.four_steps_initialized {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal)
+  (hg : CLPoly.Impl.SparseHeapSlotInit.GrowthLayout e)
+  (hne : e.key ≠ (CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed r.index.toNat ⋯).key) :
+  CLPoly.Impl.SparseHeapStep.step st =
+      CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapSlotInit.initIState r) ∧
+    CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapSlotInit.initIState r) =
+        CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapSlotInit.incrementState r) ∧
+      CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapSlotInit.incrementState r) =
+          CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapSlotInit.initJState r) ∧
+        CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapSlotInit.initJState r) =
+            CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapSlotInit.testState r) ∧
+          Nonempty (CLPoly.Impl.SparseHeapSlotFirst.First r (CLPoly.Impl.SparseHeapSlotInit.testState r))
+'CLPoly.Impl.SparseHeapSlotFirst.four_steps_initialized' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.first_frame {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal)
+  {out : CLPoly.Impl.SparseHeapStep.State} (h : CLPoly.Impl.SparseHeapSlotFirst.First r out) :
+  out.memory = initial.memory ∧
+    out.point = CLPoly.Impl.SparseHeapStep.PC.slotTest ∧
+      (out.heap, out.newNode, out.s, out.frame, out.i1) = (st.heap, st.newNode, st.s, st.frame, st.i1)
+'CLPoly.Impl.SparseHeapSlotFirst.first_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.first_domain_view {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal)
+  {out : CLPoly.Impl.SparseHeapStep.State} (h : CLPoly.Impl.SparseHeapSlotFirst.First r out) :
+  List.map Prod.fst h.owners.owners = List.range e.n
+'CLPoly.Impl.SparseHeapSlotFirst.first_domain_view' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.first_new_node {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal)
+  {out : CLPoly.Impl.SparseHeapStep.State} (h : CLPoly.Impl.SparseHeapSlotFirst.First r out) :
+  ∃ p, p.node = e.newNode.node ∧ p.node.next = e.newNode.node.next
+'CLPoly.Impl.SparseHeapSlotFirst.first_new_node' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.distinct :
+  CLPoly.Impl.SparseHeapEmpty.Distinct CLPoly.Impl.SparseHeapSlotZeroExample.memory
+'CLPoly.Impl.SparseHeapSlotZeroExample.distinct' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.chain (i : Fin 7) :
+  CLPoly.Impl.SparseHeapRelations.Chain CLPoly.Impl.SparseHeapSlotZeroExample.memory
+    (CLPoly.Impl.SparseHeapSlotZeroExample.degree ↑i) (CLPoly.Impl.SparseHeapSlotZeroExample.addr ↑i)
+    [CLPoly.Impl.SparseHeapSlotZeroExample.addr ↑i]
+'CLPoly.Impl.SparseHeapSlotZeroExample.chain' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.growth :
+  CLPoly.Impl.SparseHeapSlotInit.GrowthLayout CLPoly.Impl.SparseHeapSlotZeroExample.entry
+'CLPoly.Impl.SparseHeapSlotZeroExample.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.stop_guard :
+  ¬CLPoly.Impl.SparseHeapSlotZeroExample.entry.key >
+      (CLPoly.Impl.SparseHeapFixedMap.bucket CLPoly.Impl.SparseHeapSlotZeroExample.entry.fixed
+          CLPoly.Impl.SparseHeapSlotZeroExample.start.index.toNat ⋯).key
+'CLPoly.Impl.SparseHeapSlotZeroExample.stop_guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.unequal :
+  CLPoly.Impl.SparseHeapSlotZeroExample.entry.key ≠
+    (CLPoly.Impl.SparseHeapFixedMap.bucket CLPoly.Impl.SparseHeapSlotZeroExample.entry.fixed
+        CLPoly.Impl.SparseHeapSlotZeroExample.stopped.index.toNat ⋯).key
+'CLPoly.Impl.SparseHeapSlotZeroExample.unequal' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.zero_move :
+  ((CLPoly.Impl.SparseHeapParentRound.equalState CLPoly.Impl.SparseHeapSlotZeroExample.start).heapSize - 1) >>> 1 =
+    CLPoly.Impl.SparseHeapSlotZeroExample.stopped.index
+'CLPoly.Impl.SparseHeapSlotZeroExample.zero_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.lawful :
+  Nonempty (CLPoly.Impl.SparseHeapParent.Entry CLPoly.Impl.SparseHeapSlotZeroExample.initial) ∧
+    CLPoly.Impl.SparseHeapSlotInit.GrowthLayout CLPoly.Impl.SparseHeapSlotZeroExample.entry ∧
+      CLPoly.Impl.SparseHeapSlotZeroExample.entry.newNode.node.next = CLPoly.Impl.SparseDivState.Cell.uninitialized ∧
+        CLPoly.Impl.SparseHeapSlotZeroExample.initial.heap = CLPoly.Impl.SparseDivState.Address.at { serial := 1 } 1 ∧
+          CLPoly.Impl.SparseHeapSlotZeroExample.pointers.slots[8]? = some CLPoly.Impl.SparseDivState.Cell.uninitialized
+'CLPoly.Impl.SparseHeapSlotZeroExample.lawful' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.initialized :
+  Nonempty
+    (CLPoly.Impl.SparseHeapSlotFirst.First CLPoly.Impl.SparseHeapSlotZeroExample.atStop
+      (CLPoly.Impl.SparseHeapSlotInit.testState CLPoly.Impl.SparseHeapSlotZeroExample.atStop))
+'CLPoly.Impl.SparseHeapSlotZeroExample.initialized' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.distinct :
+  CLPoly.Impl.SparseHeapEmpty.Distinct CLPoly.Impl.SparseHeapSlotMoveExample.memory
+'CLPoly.Impl.SparseHeapSlotMoveExample.distinct' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.chain (i : Fin 7) :
+  CLPoly.Impl.SparseHeapRelations.Chain CLPoly.Impl.SparseHeapSlotMoveExample.memory
+    (CLPoly.Impl.SparseHeapSlotMoveExample.degree ↑i) (CLPoly.Impl.SparseHeapSlotMoveExample.addr ↑i)
+    [CLPoly.Impl.SparseHeapSlotMoveExample.addr ↑i]
+'CLPoly.Impl.SparseHeapSlotMoveExample.chain' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.growth :
+  CLPoly.Impl.SparseHeapSlotInit.GrowthLayout CLPoly.Impl.SparseHeapSlotMoveExample.entry
+'CLPoly.Impl.SparseHeapSlotMoveExample.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.positive_guard :
+  CLPoly.Impl.SparseHeapSlotMoveExample.entry.key >
+    (CLPoly.Impl.SparseHeapFixedMap.bucket CLPoly.Impl.SparseHeapSlotMoveExample.entry.fixed
+        CLPoly.Impl.SparseHeapSlotMoveExample.start.index.toNat ⋯).key
+'CLPoly.Impl.SparseHeapSlotMoveExample.positive_guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.stop_guard :
+  ¬CLPoly.Impl.SparseHeapSlotMoveExample.entry.key >
+      (CLPoly.Impl.SparseHeapFixedMap.bucket CLPoly.Impl.SparseHeapSlotMoveExample.entry.fixed
+          CLPoly.Impl.SparseHeapSlotMoveExample.second.index.toNat ⋯).key
+'CLPoly.Impl.SparseHeapSlotMoveExample.stop_guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.unequal :
+  CLPoly.Impl.SparseHeapSlotMoveExample.entry.key ≠
+    (CLPoly.Impl.SparseHeapFixedMap.bucket CLPoly.Impl.SparseHeapSlotMoveExample.entry.fixed
+        CLPoly.Impl.SparseHeapSlotMoveExample.stopped.index.toNat ⋯).key
+'CLPoly.Impl.SparseHeapSlotMoveExample.unequal' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.needs_move :
+  ((CLPoly.Impl.SparseHeapParentRound.equalState CLPoly.Impl.SparseHeapSlotMoveExample.second).heapSize - 1) >>> 1 ≠
+    CLPoly.Impl.SparseHeapSlotMoveExample.stopped.index
+'CLPoly.Impl.SparseHeapSlotMoveExample.needs_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.lawful :
+  Nonempty (CLPoly.Impl.SparseHeapParent.Entry CLPoly.Impl.SparseHeapSlotMoveExample.initial) ∧
+    CLPoly.Impl.SparseHeapSlotInit.GrowthLayout CLPoly.Impl.SparseHeapSlotMoveExample.entry ∧
+      CLPoly.Impl.SparseHeapSlotMoveExample.entry.newNode.node.next = CLPoly.Impl.SparseDivState.Cell.uninitialized ∧
+        CLPoly.Impl.SparseHeapSlotMoveExample.initial.heap = CLPoly.Impl.SparseDivState.Address.at { serial := 1 } 1 ∧
+          CLPoly.Impl.SparseHeapSlotMoveExample.pointers.slots[8]? = some CLPoly.Impl.SparseDivState.Cell.uninitialized
+'CLPoly.Impl.SparseHeapSlotMoveExample.lawful' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.initialized :
+  Nonempty
+    (CLPoly.Impl.SparseHeapSlotFirst.First CLPoly.Impl.SparseHeapSlotMoveExample.atStop
+      (CLPoly.Impl.SparseHeapSlotInit.testState CLPoly.Impl.SparseHeapSlotMoveExample.atStop))
+'CLPoly.Impl.SparseHeapSlotMoveExample.initialized' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.GrowthLayout {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) : Prop
+'CLPoly.Impl.SparseHeapSlotInit.GrowthLayout' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.initIState {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (_r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapSlotInit.initIState' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.incrementState {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (_r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapSlotInit.incrementState' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.initJState {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (_r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapSlotInit.initJState' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotInit.testState {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (_r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapSlotInit.testState' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.firstShape (n : Nat) : CLPoly.Impl.SparseHeapRelations.Shape
+'CLPoly.Impl.SparseHeapSlotFirst.firstShape' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotFirst.firstOwners {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal) :
+  CLPoly.Impl.SparseHeapRelations.Ownership (CLPoly.Impl.SparseHeapSlotInit.testState r)
+    (CLPoly.Impl.SparseHeapSlotFirst.firstShape e.n)
+'CLPoly.Impl.SparseHeapSlotFirst.firstOwners' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.first {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal)
+  (hg : CLPoly.Impl.SparseHeapSlotInit.GrowthLayout e)
+  (hne : e.key ≠ (CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed r.index.toNat ⋯).key) :
+  CLPoly.Impl.SparseHeapSlotFirst.First r (CLPoly.Impl.SparseHeapSlotInit.testState r)
+'CLPoly.Impl.SparseHeapSlotFirst.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.addr (i : Nat) : CLPoly.Impl.SparseDivState.Address
+'CLPoly.Impl.SparseHeapSlotZeroExample.addr' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotZeroExample.degree : Nat → Int64
+'CLPoly.Impl.SparseHeapSlotZeroExample.degree' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotZeroExample.node (i : Nat) : CLPoly.Impl.SparseDivState.Node
+'CLPoly.Impl.SparseHeapSlotZeroExample.node' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotZeroExample.nodes : CLPoly.Impl.SparseDivState.NodeAllocation
+'CLPoly.Impl.SparseHeapSlotZeroExample.nodes' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotZeroExample.pointers : CLPoly.Impl.SparseDivState.PointerAllocation
+'CLPoly.Impl.SparseHeapSlotZeroExample.pointers' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotZeroExample.memory : CLPoly.Impl.SparseDivState.HeapMemory
+'CLPoly.Impl.SparseHeapSlotZeroExample.memory' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotZeroExample.initial : CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapSlotZeroExample.initial' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotZeroExample.heapFacts :
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts CLPoly.Impl.SparseHeapSlotZeroExample.memory
+    CLPoly.Impl.SparseHeapSlotZeroExample.initial.heap
+'CLPoly.Impl.SparseHeapSlotZeroExample.heapFacts' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.nodeFacts (i : Fin 8) :
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts CLPoly.Impl.SparseHeapSlotZeroExample.memory
+    (CLPoly.Impl.SparseHeapSlotZeroExample.addr ↑i)
+'CLPoly.Impl.SparseHeapSlotZeroExample.nodeFacts' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.bucket (i : Nat) : CLPoly.Impl.SparseHeapRelations.Bucket
+'CLPoly.Impl.SparseHeapSlotZeroExample.bucket' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotZeroExample.owners : List (Nat × CLPoly.Impl.SparseHeapRelations.Bucket)
+'CLPoly.Impl.SparseHeapSlotZeroExample.owners' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotZeroExample.ownership :
+  CLPoly.Impl.SparseHeapRelations.Ownership CLPoly.Impl.SparseHeapSlotZeroExample.initial
+    (CLPoly.Impl.SparseHeapFixedMap.fullShape 7)
+'CLPoly.Impl.SparseHeapSlotZeroExample.ownership' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.fixed :
+  CLPoly.Impl.SparseHeapFixedMap.FixedHeap CLPoly.Impl.SparseHeapSlotZeroExample.initial 7
+'CLPoly.Impl.SparseHeapSlotZeroExample.fixed' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.entry :
+  CLPoly.Impl.SparseHeapParent.Entry CLPoly.Impl.SparseHeapSlotZeroExample.initial
+'CLPoly.Impl.SparseHeapSlotZeroExample.entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.start :
+  CLPoly.Impl.SparseHeapParent.Cursor CLPoly.Impl.SparseHeapSlotZeroExample.entry
+    (CLPoly.Impl.SparseHeapParentInit.testState CLPoly.Impl.SparseHeapSlotZeroExample.entry)
+    CLPoly.Impl.SparseHeapParent.Phase.test
+'CLPoly.Impl.SparseHeapSlotZeroExample.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.stopped :
+  CLPoly.Impl.SparseHeapParent.Cursor CLPoly.Impl.SparseHeapSlotZeroExample.entry
+    (CLPoly.Impl.SparseHeapParentRound.equalState CLPoly.Impl.SparseHeapSlotZeroExample.start)
+    CLPoly.Impl.SparseHeapParent.Phase.equal
+'CLPoly.Impl.SparseHeapSlotZeroExample.stopped' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotZeroExample.stoppedState : CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapSlotZeroExample.stoppedState' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotZeroExample.atStop :
+  CLPoly.Impl.SparseHeapParent.Cursor CLPoly.Impl.SparseHeapSlotZeroExample.entry
+    CLPoly.Impl.SparseHeapSlotZeroExample.stoppedState CLPoly.Impl.SparseHeapParent.Phase.equal
+'CLPoly.Impl.SparseHeapSlotZeroExample.atStop' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.addr (i : Nat) : CLPoly.Impl.SparseDivState.Address
+'CLPoly.Impl.SparseHeapSlotMoveExample.addr' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotMoveExample.degree : Nat → Int64
+'CLPoly.Impl.SparseHeapSlotMoveExample.degree' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotMoveExample.node (i : Nat) : CLPoly.Impl.SparseDivState.Node
+'CLPoly.Impl.SparseHeapSlotMoveExample.node' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotMoveExample.nodes : CLPoly.Impl.SparseDivState.NodeAllocation
+'CLPoly.Impl.SparseHeapSlotMoveExample.nodes' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotMoveExample.pointers : CLPoly.Impl.SparseDivState.PointerAllocation
+'CLPoly.Impl.SparseHeapSlotMoveExample.pointers' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotMoveExample.memory : CLPoly.Impl.SparseDivState.HeapMemory
+'CLPoly.Impl.SparseHeapSlotMoveExample.memory' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotMoveExample.initial : CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapSlotMoveExample.initial' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotMoveExample.heapFacts :
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts CLPoly.Impl.SparseHeapSlotMoveExample.memory
+    CLPoly.Impl.SparseHeapSlotMoveExample.initial.heap
+'CLPoly.Impl.SparseHeapSlotMoveExample.heapFacts' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.nodeFacts (i : Fin 8) :
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts CLPoly.Impl.SparseHeapSlotMoveExample.memory
+    (CLPoly.Impl.SparseHeapSlotMoveExample.addr ↑i)
+'CLPoly.Impl.SparseHeapSlotMoveExample.nodeFacts' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.bucket (i : Nat) : CLPoly.Impl.SparseHeapRelations.Bucket
+'CLPoly.Impl.SparseHeapSlotMoveExample.bucket' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotMoveExample.owners : List (Nat × CLPoly.Impl.SparseHeapRelations.Bucket)
+'CLPoly.Impl.SparseHeapSlotMoveExample.owners' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotMoveExample.ownership :
+  CLPoly.Impl.SparseHeapRelations.Ownership CLPoly.Impl.SparseHeapSlotMoveExample.initial
+    (CLPoly.Impl.SparseHeapFixedMap.fullShape 7)
+'CLPoly.Impl.SparseHeapSlotMoveExample.ownership' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.fixed :
+  CLPoly.Impl.SparseHeapFixedMap.FixedHeap CLPoly.Impl.SparseHeapSlotMoveExample.initial 7
+'CLPoly.Impl.SparseHeapSlotMoveExample.fixed' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.entry :
+  CLPoly.Impl.SparseHeapParent.Entry CLPoly.Impl.SparseHeapSlotMoveExample.initial
+'CLPoly.Impl.SparseHeapSlotMoveExample.entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.start :
+  CLPoly.Impl.SparseHeapParent.Cursor CLPoly.Impl.SparseHeapSlotMoveExample.entry
+    (CLPoly.Impl.SparseHeapParentInit.testState CLPoly.Impl.SparseHeapSlotMoveExample.entry)
+    CLPoly.Impl.SparseHeapParent.Phase.test
+'CLPoly.Impl.SparseHeapSlotMoveExample.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.updated :
+  CLPoly.Impl.SparseHeapParent.Cursor CLPoly.Impl.SparseHeapSlotMoveExample.entry
+    (CLPoly.Impl.SparseHeapParentRound.updateState CLPoly.Impl.SparseHeapSlotMoveExample.start)
+    CLPoly.Impl.SparseHeapParent.Phase.update
+'CLPoly.Impl.SparseHeapSlotMoveExample.updated' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.second :
+  CLPoly.Impl.SparseHeapParent.Cursor CLPoly.Impl.SparseHeapSlotMoveExample.entry
+    (CLPoly.Impl.SparseHeapParentRound.nextTest CLPoly.Impl.SparseHeapSlotMoveExample.updated)
+    CLPoly.Impl.SparseHeapParent.Phase.test
+'CLPoly.Impl.SparseHeapSlotMoveExample.second' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.stopped :
+  CLPoly.Impl.SparseHeapParent.Cursor CLPoly.Impl.SparseHeapSlotMoveExample.entry
+    (CLPoly.Impl.SparseHeapParentRound.equalState CLPoly.Impl.SparseHeapSlotMoveExample.second)
+    CLPoly.Impl.SparseHeapParent.Phase.equal
+'CLPoly.Impl.SparseHeapSlotMoveExample.stopped' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotMoveExample.stoppedState : CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapSlotMoveExample.stoppedState' does not depend on any axioms
+CLPoly.Impl.SparseHeapSlotMoveExample.atStop :
+  CLPoly.Impl.SparseHeapParent.Cursor CLPoly.Impl.SparseHeapSlotMoveExample.entry
+    CLPoly.Impl.SparseHeapSlotMoveExample.stoppedState CLPoly.Impl.SparseHeapParent.Phase.equal
+'CLPoly.Impl.SparseHeapSlotMoveExample.atStop' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapSlotFirst.First {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.equal)
+  (out : CLPoly.Impl.SparseHeapStep.State) : Type
+'CLPoly.Impl.SparseHeapSlotFirst.First' depends on axioms: [propext, Classical.choice, Quot.sound]

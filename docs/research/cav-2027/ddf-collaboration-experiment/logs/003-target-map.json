@@ -1,0 +1,16 @@
+{
+  "label": "003-target-map",
+  "start_utc": "2026-12-01T14:50:00.231233+00:00",
+  "end_utc": "2026-12-01T14:50:00.254172+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "rg",
+    "-n",
+    "__upoly_mod_ir|pair_vec_div5|__upoly_mod\\(|StrictDDF|class .*Div|inst.*Div",
+    "clpoly",
+    "proof/lean/CLPoly",
+    "proof/cpp2lean_v2/tests/build_strict_ddf.py"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.022767291
+}

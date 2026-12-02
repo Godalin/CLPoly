@@ -1,0 +1,22 @@
+CLPoly.Impl.SparseHeapStep.parent_machine {x : UInt64} (hx : 0 < x.toNat) :
+  ((x - 1) >>> 1).toNat = CLPoly.Impl.SparseHeapStep.parentNat x.toNat
+CLPoly.Impl.SparseHeapStep.parentNat_lt {x : Nat} (hx : 0 < x) : CLPoly.Impl.SparseHeapStep.parentNat x < x
+CLPoly.Impl.SparseHeapRelations.UpPath.step (x a : Nat) (tail : List Nat) (positive : 0 < x)
+  (rest : CLPoly.Impl.SparseHeapRelations.UpPath (CLPoly.Impl.SparseHeapStep.parentNat x) a tail) :
+  CLPoly.Impl.SparseHeapRelations.UpPath x a (x :: tail)
+CLPoly.Impl.SparseHeapFixedMap.actual_slot {st : CLPoly.Impl.SparseHeapStep.State} {n : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (k : Nat) (hk : k < n) :
+  ∃ u,
+    u.toNat = k ∧
+      CLPoly.Impl.SparseHeapStep.readHeap st.memory st.heap u =
+        Except.ok (CLPoly.Impl.SparseHeapFixedMap.bucket h k hk).head
+CLPoly.Impl.SparseHeapFixedMap.actual_chain {st : CLPoly.Impl.SparseHeapStep.State} {n : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (k : Nat) (hk : k < n) :
+  CLPoly.Impl.SparseHeapRelations.BucketRep st.memory (CLPoly.Impl.SparseHeapFixedMap.bucket h k hk)
+CLPoly.Impl.SparseHeapFixedMap.lookup_eq {st : CLPoly.Impl.SparseHeapStep.State} {n k : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (hk : k < n) {b : CLPoly.Impl.SparseHeapRelations.Bucket}
+  (hb : (k, b) ∈ h.old.owners) : b = CLPoly.Impl.SparseHeapFixedMap.bucket h k hk
+Int64.lt_iff_toInt_lt {x y : Int64} : x < y ↔ x.toInt < y.toInt
+Int64.le_iff_toInt_le {x y : Int64} : x ≤ y ↔ x.toInt ≤ y.toInt
+Int64.not_lt {a b : Int64} : ¬a < b ↔ b ≤ a
+UInt64.toNat_inj {a b : UInt64} : a.toNat = b.toNat ↔ a = b

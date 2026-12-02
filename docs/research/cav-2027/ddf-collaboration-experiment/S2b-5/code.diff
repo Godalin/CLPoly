@@ -1,0 +1,762 @@
+--- /dev/null
++++ proof/lean/CLPoly/Impl/SparseHeapOwnerRelocate.lean
+@@ -0,0 +1,151 @@
++/- S2b-5 ghost owner ordering only. This does not sort the executable heap.
++   Fixed-domain/order obligation approved by supervisor simulated S2b-4/R1. -/
++import CLPoly.Impl.SparseHeapNextTransport
++import Init.Data.List.Sort.Lemmas
++import Init.Data.List.Nat.Range
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapOwnerRelocate
++open SparseDivState SparseHeapRelations
++
++def indices (n hole : Nat) : List Nat := (List.range n).filter (fun k => k != hole)
++@[simp] theorem mem_indices {n hole k : Nat} : k ∈ indices n hole ↔ k < n ∧ k ≠ hole := by
++  simp [indices]
++
++theorem hole_pred (h k : Nat) : ((some h : Option Nat) != some k) = (k != h) := by
++  apply Bool.eq_iff_iff.mpr
++  simp [ne_comm]
++
++theorem owned_indices (n h : Nat) : ownedIndices ⟨n, some h, none, none⟩ = indices n h := by
++  simp only [ownedIndices, indices, hole_pred]
++
++def moveIndex (i j k : Nat) : Nat := if k = j then i else k
++
++theorem move_injective {i j a b : Nat} (ha : a ≠ i) (hb : b ≠ i)
++    (he : moveIndex i j a = moveIndex i j b) : a = b := by
++  unfold moveIndex at he
++  split at he <;> split at he <;> simp_all
++
++theorem moved_members {n i j x : Nat} (hi : i < n) (hj : j < i) :
++    x ∈ (indices n i).map (moveIndex i j) ↔ x ∈ indices n j := by
++  simp only [List.mem_map, mem_indices]
++  constructor
++  · rintro ⟨k, ⟨hk, hki⟩, hx⟩
++    by_cases he : k = j
++    · simp only [moveIndex, he, if_true] at hx
++      subst x; exact ⟨hi, by omega⟩
++    · simp only [moveIndex, he, if_false] at hx
++      subst x; exact ⟨hk, he⟩
++  · rintro ⟨hx, hxj⟩
++    by_cases he : x = i
++    · subst x; exact ⟨j, ⟨by omega, by omega⟩, by simp [moveIndex]⟩
++    · exact ⟨x, ⟨hx, he⟩, by simp [moveIndex, hxj]⟩
++
++theorem moved_nodup (n i j : Nat) : ((indices n i).map (moveIndex i j)).Nodup := by
++  apply List.pairwise_map.mpr
++  apply ((List.nodup_range : (List.range n).Nodup).filter (fun k => k != i)).imp_of_mem
++  intro a b ha hb hab he
++  exact hab (move_injective (mem_indices.mp ha).2 (mem_indices.mp hb).2 he)
++
++/-- Nondecreasing duplicate-free natural lists are fixed by their membership.
++    Structural list induction is unrelated to execution/termination. -/
++theorem ordered_unique {xs ys : List Nat}
++    (hx : xs.Pairwise (· ≤ ·)) (hy : ys.Pairwise (· ≤ ·))
++    (nx : xs.Nodup) (ny : ys.Nodup) (hm : ∀ k, k ∈ xs ↔ k ∈ ys) : xs = ys := by
++  induction xs generalizing ys with
++  | nil =>
++    cases ys with
++    | nil => rfl
++    | cons b bs => have := (hm b).mpr (by simp); simp at this
++  | cons a as ih =>
++    cases ys with
++    | nil => have := (hm a).mp (by simp); simp at this
++    | cons b bs =>
++      have hab : a ≤ b := by
++        rcases List.mem_cons.mp ((hm b).mpr (by simp)) with he | ht
++        · omega
++        · exact (List.pairwise_cons.mp hx).1 b ht
++      have hba : b ≤ a := by
++        rcases List.mem_cons.mp ((hm a).mp (by simp)) with he | ht
++        · omega
++        · exact (List.pairwise_cons.mp hy).1 a ht
++      have he : a = b := by omega
++      subst b
++      have htail : ∀ k, k ∈ as ↔ k ∈ bs := by
++        intro k
++        constructor
++        · intro hk
++          rcases List.mem_cons.mp ((hm k).mp (List.mem_cons_of_mem _ hk)) with he | ht
++          · subst k; exact False.elim ((List.nodup_cons.mp nx).1 hk)
++          · exact ht
++        · intro hk
++          rcases List.mem_cons.mp ((hm k).mpr (List.mem_cons_of_mem _ hk)) with he | ht
++          · subst k; exact False.elim ((List.nodup_cons.mp ny).1 hk)
++          · exact ht
++      exact congrArg (List.cons a) (ih (List.pairwise_cons.mp hx).2
++        (List.pairwise_cons.mp hy).2 (List.nodup_cons.mp nx).2 (List.nodup_cons.mp ny).2 htail)
++
++def leNat (a b : Nat) : Bool := a ≤ b
++
++theorem sorted_domain {n i j : Nat} (hi : i < n) (hj : j < i) :
++    (((indices n i).map (moveIndex i j)).mergeSort leNat) = indices n j := by
++  have hsort := List.pairwise_mergeSort (le := leNat)
++    (by intro a b c hab hbc; simp only [leNat, decide_eq_true_eq] at *; omega)
++    (by intro a b; simp only [leNat, Bool.or_eq_true, decide_eq_true_eq]; omega)
++    ((indices n i).map (moveIndex i j))
++  apply ordered_unique
++  · simpa only [leNat, decide_eq_true_eq] using hsort
++  · exact List.pairwise_le_range.filter _
++  · exact (List.mergeSort_perm _ leNat).nodup_iff.mpr (moved_nodup n i j)
++  · exact List.nodup_range.filter _
++  · intro x
++    exact (List.mergeSort_perm _ leNat).mem_iff.trans (moved_members hi hj)
++
++def relocate (i j : Nat) (owners : List (Nat × Bucket)) : List (Nat × Bucket) :=
++  (owners.map fun ib => (moveIndex i j ib.1, ib.2)).mergeSort (fun a b => a.1 ≤ b.1)
++
++theorem relocate_domain {owners : List (Nat × Bucket)} {n i j : Nat}
++    (hd : owners.map Prod.fst = indices n i) (hi : i < n) (hj : j < i) :
++    (relocate i j owners).map Prod.fst = indices n j := by
++  unfold relocate
++  rw [List.map_mergeSort (s := leNat) (by intro a ha b hb; rfl)]
++  simp only [List.map_map, Function.comp_def]
++  rw [show owners.map (fun x => moveIndex i j x.1) = (owners.map Prod.fst).map (moveIndex i j) by
++    rw [List.map_map]; rfl, hd]
++  exact sorted_domain hi hj
++
++theorem relocate_members {owners : List (Nat × Bucket)} {i j : Nat} {ib : Nat × Bucket} :
++    ib ∈ relocate i j owners ↔ ∃ old ∈ owners, ib = (moveIndex i j old.1, old.2) := by
++  unfold relocate
++  rw [(List.mergeSort_perm (owners.map fun ib => (moveIndex i j ib.1, ib.2))
++    (fun a b : Nat × Bucket => a.1 ≤ b.1)).mem_iff]
++  simp only [List.mem_map]
++  constructor
++  · rintro ⟨a, ha, he⟩; exact ⟨a, ha, he.symm⟩
++  · rintro ⟨a, ha, he⟩; exact ⟨a, ha, he.symm⟩
++
++theorem relocate_inventory (owners : List (Nat × Bucket)) (i j : Nat) :
++    ((relocate i j owners).flatMap (fun ib => ib.2.members)).Perm
++      (owners.flatMap (fun ib => ib.2.members)) := by
++  have hp := (List.mergeSort_perm (owners.map fun ib => (moveIndex i j ib.1, ib.2))
++    (fun a b => a.1 ≤ b.1)).flatMap_right (fun ib => ib.2.members)
++  simpa only [relocate, List.flatMap_map, Function.comp_def] using hp
++
++theorem index_unique {owners : List (Nat × Bucket)}
++    (hn : (owners.map Prod.fst).Nodup) {a b : Nat × Bucket}
++    (ha : a ∈ owners) (hb : b ∈ owners) (he : a.1 = b.1) : a = b := by
++  induction owners with
++  | nil => simp at ha
++  | cons x xs ih =>
++    have hp := List.nodup_cons.mp hn
++    rcases List.mem_cons.mp ha with hax | hat
++    · subst a
++      rcases List.mem_cons.mp hb with hbx | hbt
++      · exact hbx.symm
++      · exact False.elim (hp.1 (List.mem_map.mpr ⟨b, hbt, he.symm⟩))
++    · rcases List.mem_cons.mp hb with hbx | hbt
++      · subst b
++        exact False.elim (hp.1 (List.mem_map.mpr ⟨a, hat, he⟩))
++      · exact ih hp.2 hat hbt
++
++end CLPoly.Impl.SparseHeapOwnerRelocate
++
+--- /dev/null
++++ proof/lean/CLPoly/Impl/SparseHeapAtAccess.lean
+@@ -0,0 +1,107 @@
++/- S2b-5: arbitrary logical-index pointer store. Source execution unchanged. -/
++import CLPoly.Impl.SparseHeapNextTransport
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapAt
++open SparseDivState SparseHeapStep SparseHeapEmpty SparseHeapNext SparseHeapRelations
++
++def writeAt {m : HeapMemory} {a : Address} (p : PointerFacts m a) (i : UInt64) (v : Address) : HeapMemory :=
++  let obj : PointerAllocation := {p.obj with slots := replace p.obj.slots (p.offset.toNat + i.toNat) (.value v)}
++  {m with pointerArrays := replace m.pointerArrays p.idx obj}
++
++theorem tags {m : HeapMemory} {a : Address} (p : PointerFacts m a) (i : UInt64) (v : Address) :
++    SameTags m (writeAt p i v) := by
++  have hi := (Array.getElem?_eq_some_iff.mp p.slot).choose
++  refine ⟨?_, rfl, rfl⟩
++  apply putAt_map PointerAllocation.objectId (putAt_of_bound hi _)
++  intro old ho
++  have he : old = p.obj := Option.some.inj (ho.symm.trans p.slot)
++  subst old; rfl
++
++def pointerAfter {m : HeapMemory} {a : Address} (p : PointerFacts m a) (i : UInt64) (v : Address) :
++    PointerFacts (writeAt p i v) a := by
++  have hi := (Array.getElem?_eq_some_iff.mp p.slot).choose
++  let obj : PointerAllocation := {p.obj with slots := replace p.obj.slots (p.offset.toNat+i.toNat) (.value v)}
++  exact {p with obj := obj
++                slot := putAt_target (putAt_of_bound hi obj)
++                unique := (matchIndices_projection (tags p i v).pointers _).trans p.unique
++                extent := by simpa [obj, replace] using p.extent}
++
++theorem physical_ok {o i c : UInt64} {sz : Nat} (he : c.toNat = sz)
++    (hb : o.toNat + i.toNat < c.toNat) : physicalIndex o i c sz = .ok (o.toNat+i.toNat) := by
++  simp only [physicalIndex, show (c.toNat != sz) = false by simpa using he,
++    Bool.false_eq_true, if_false, if_pos hb]
++
++theorem write_ok {m : HeapMemory} {a : Address} (hd : Distinct m) (p : PointerFacts m a)
++    (i : UInt64) (v : Address) (hb : p.offset.toNat+i.toNat < p.count.toNat) :
++    writeHeap m a i v = .ok (writeAt p i v) := by
++  have hi := (Array.getElem?_eq_some_iff.mp p.slot).choose
++  have hs : p.offset.toNat+i.toNat < p.obj.slots.size := by simpa only [p.extent] using hb
++  simp only [writeHeap, pointer_resolves hd p, except_bind_ok, p.countCell, value,
++    physical_ok p.extent hb, putAt_of_bound hs, putAt_of_bound hi, except_pure, writeAt]
++
++theorem read_value {m : HeapMemory} {a : Address} (hd : Distinct m) (p : PointerFacts m a)
++    (i : UInt64) (v : Address) (hb : p.offset.toNat+i.toNat < p.count.toNat)
++    (hs : p.obj.slots[p.offset.toNat+i.toNat]? = some (.value v)) : readHeap m a i = .ok v := by
++  simp only [readHeap, pointer_resolves hd p, except_bind_ok, p.countCell, value,
++    physical_ok p.extent hb, getAt_of_slot hs]
++
++theorem read_target {m : HeapMemory} {a : Address} (hd : Distinct m) (p : PointerFacts m a)
++    (i : UInt64) (v : Address) (hb : p.offset.toNat+i.toNat < p.count.toNat) :
++    readHeap (writeAt p i v) a i = .ok v := by
++  apply read_value (sameTags_distinct (tags p i v) hd) (pointerAfter p i v) i v hb
++  exact putAt_target (putAt_of_bound (by simpa only [p.extent] using hb) _)
++
++theorem read_other {m : HeapMemory} {a : Address} (hd : Distinct m) (p : PointerFacts m a)
++    (i k : UInt64) (v : Address) (hne : k ≠ i)
++    (hb : p.offset.toNat+i.toNat < p.count.toNat) :
++    readHeap (writeAt p i v) a k = readHeap m a k := by
++  let hp := pointerAfter p i v
++  have hs : p.offset.toNat+i.toNat < p.obj.slots.size := by simpa only [p.extent] using hb
++  have hne' : p.offset.toNat+k.toNat ≠ p.offset.toNat+i.toNat := by
++    have hh : k.toNat ≠ i.toNat := by intro h; exact hne (UInt64.toNat_inj.mp h)
++    omega
++  have hr : ∀ pos, physicalIndex p.offset k p.count p.obj.slots.size = .ok pos →
++      getAt hp.obj.slots pos = getAt p.obj.slots pos := by
++    intro pos hpos
++    have he : pos = p.offset.toNat+k.toNat := by
++      unfold physicalIndex at hpos
++      split at hpos
++      · cases hpos
++      · split at hpos
++        · exact (Except.ok.inj hpos).symm
++        · cases hpos
++    have hp' : hp.obj.slots[pos]? = p.obj.slots[pos]? :=
++      putAt_other (j := pos) (putAt_of_bound hs (.value v)) (by rw [he]; exact hne')
++    simp only [getAt, hp']
++  simp only [readHeap, pointer_resolves hd p,
++    pointer_resolves (sameTags_distinct (tags p i v) hd) hp,
++    except_bind_ok, hp, pointerAfter, p.countCell, value]
++  change (do
++    let pos ← physicalIndex p.offset k p.count (replace p.obj.slots (p.offset.toNat+i.toNat) (.value v)).size
++    let c ← getAt hp.obj.slots pos
++    value c) = (do
++    let pos ← physicalIndex p.offset k p.count p.obj.slots.size
++    let c ← getAt p.obj.slots pos
++    value c)
++  simp only [replace, Array.size_mapIdx]
++  cases hpos : physicalIndex p.offset k p.count p.obj.slots.size with
++  | error e => rfl
++  | ok pos => simp only [except_bind_ok, hr pos hpos]
++
++theorem node_preserved {m : HeapMemory} {a b : Address} (hd : Distinct m)
++    (p : PointerFacts m a) (i : UInt64) (v : Address) {idx pos : Nat} {obj : NodeAllocation} {n : Node}
++    (hr : nodeObject m b = .ok (idx, obj, pos, n)) :
++    nodeObject (writeAt p i v) b = .ok (idx, obj, pos, n) := by
++  obtain ⟨q, hidx, ho, hpos, hn⟩ := facts_of_resolution hr
++  have h := node_resolves (sameTags_distinct (tags p i v) hd) (nodeFacts_transport (tags p i v) rfl q)
++  simpa only [nodeFacts_transport, hidx, ho, hpos, hn] using h
++
++theorem chain_preserved {m : HeapMemory} {a head : Address} {key : Int64} {members : List Address}
++    (hd : Distinct m) (p : PointerFacts m a) (i : UInt64) (v : Address)
++    (hc : Chain m key head members) : Chain (writeAt p i v) key head members := by
++  induction hc with
++  | nil => exact Chain.nil
++  | cons b q tail idx pos obj n hr hm hn rest hf ih =>
++    exact Chain.cons b q tail idx pos obj n (node_preserved hd p i v hr) hm hn ih hf
++
++end CLPoly.Impl.SparseHeapAt
+--- /dev/null
++++ proof/lean/CLPoly/Impl/SparseHeapRootRound.lean
+@@ -0,0 +1,378 @@
++/- S2b-5 positive root-sift ONE round only. Plan: supervisor simulated S2b-4/R1.
++   No heap-order restoration or loop termination claim. -/
++import CLPoly.Impl.SparseHeapAtAccess
++import CLPoly.Impl.SparseHeapOwnerRelocate
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapRootRound
++open SparseDivState SparseHeapStep SparseHeapEmpty SparseHeapNext SparseHeapRelations SparseHeapAt SparseHeapOwnerRelocate
++
++def holeShape (n hole : Nat) : Shape := ⟨n, some hole, none, none⟩
++structure Entry (st : SparseHeapStep.State) where
++  point : st.point = .rootTest
++  i : UInt64
++  j : UInt64
++  iCell : st.i = .value i
++  jCell : st.j = .value j
++  positive : 0 < i.toNat
++  parent : j = (i - 1) >>> 1
++  virtualSlot : Nat
++  size : st.heapSize.toNat = virtualSlot + 1
++  upper : i.toNat ≤ virtualSlot
++  distinct : Distinct st.memory
++  heap : PointerFacts st.memory st.heap
++  destination : heap.offset.toNat+i.toNat < heap.count.toNat
++  old : Ownership st (holeShape st.heapSize.toNat i.toNat)
++  noCandidate : old.candidate = none
++  source : Bucket
++  sourceMember : (j.toNat, source) ∈ old.owners
++  newNode : NodeFacts st.memory st.newNode
++  fresh : st.newNode ∉ old.owners.flatMap (fun ib => ib.2.members)
++
++theorem parent_nat {st : SparseHeapStep.State} (e : Entry st) : e.j.toNat = parentNat e.i.toNat := by
++  rw [e.parent]; exact parent_machine e.positive
++
++theorem parent_lt {st : SparseHeapStep.State} (e : Entry st) : e.j.toNat < e.i.toNat := by
++  rw [parent_nat e]; exact parentNat_lt e.positive
++
++theorem domain {st : SparseHeapStep.State} (e : Entry st) :
++    e.old.owners.map Prod.fst = indices st.heapSize.toNat e.i.toNat := by
++  simpa only [holeShape, owned_indices] using e.old.domain
++
++theorem owner_not_hole {st : SparseHeapStep.State} (e : Entry st) (ib : Nat × Bucket)
++    (h : ib ∈ e.old.owners) : ib.1 ≠ e.i.toNat := by
++  apply (mem_indices.mp (show ib.1 ∈ indices st.heapSize.toNat e.i.toNat by
++    rw [← domain e]; exact List.mem_map.mpr ⟨ib, h, rfl⟩)).2
++
++theorem source_unique {st : SparseHeapStep.State} (e : Entry st) (ib : Nat × Bucket)
++    (h : ib ∈ e.old.owners) (hj : ib.1 = e.j.toNat) : ib = (e.j.toNat, e.source) := by
++  apply index_unique (a := ib) (b := (e.j.toNat, e.source)) _ h e.sourceMember hj
++  rw [domain e]
++  exact List.nodup_range.filter _
++
++theorem source_read {st : SparseHeapStep.State} (e : Entry st) :
++    readHeap st.memory st.heap e.j = .ok e.source.head := by
++  obtain ⟨k, hk, hr⟩ := e.old.slot _ e.sourceMember
++  have he : k = e.j := UInt64.toNat_inj.mp hk
++  simpa only [he] using hr
++
++def afterGuard {st : SparseHeapStep.State} (_e : Entry st) : SparseHeapStep.State :=
++  {st with point := .rootMove}
++def afterCopy {st : SparseHeapStep.State} (e : Entry st) : SparseHeapStep.State :=
++  {st with point := .rootSetI, memory := writeAt e.heap e.i e.source.head}
++def afterSetI {st : SparseHeapStep.State} (e : Entry st) : SparseHeapStep.State :=
++  {afterCopy e with point := .rootSetJ, i := .value e.j}
++def afterSetJ {st : SparseHeapStep.State} (e : Entry st) : SparseHeapStep.State :=
++  {afterSetI e with point := .rootTest, j := .value ((e.j - 1) >>> 1)}
++
++theorem copied_distinct {st : SparseHeapStep.State} (e : Entry st) : Distinct (afterCopy e).memory :=
++  sameTags_distinct (tags e.heap e.i e.source.head) e.distinct
++
++theorem guard_transition {st : SparseHeapStep.State} (e : Entry st) :
++    transition st = .ok (afterGuard e) := by
++  have hp : e.i > 0 := UInt64.lt_iff_toNat_lt.mpr e.positive
++  simp only [transition, validate_of_distinct e.distinct, except_bind_ok, e.point,
++    e.iCell, value, if_pos hp, afterGuard, advance, except_pure]
++
++theorem copy_transition {st : SparseHeapStep.State} (e : Entry st) :
++    transition (afterGuard e) = .ok (afterCopy e) := by
++  simp only [transition, afterGuard, validate_of_distinct e.distinct, except_bind_ok,
++    e.iCell, e.jCell, value, source_read e, write_ok e.distinct e.heap e.i e.source.head e.destination,
++    except_pure, afterCopy]
++
++theorem setI_transition {st : SparseHeapStep.State} (e : Entry st) :
++    transition (afterCopy e) = .ok (afterSetI e) := by
++  have hd := copied_distinct e
++  simp only [afterCopy] at hd
++  simp only [transition, afterCopy, validate_of_distinct hd, except_bind_ok,
++    e.jCell, value, except_pure, afterSetI]
++
++theorem setJ_transition {st : SparseHeapStep.State} (e : Entry st) :
++    transition (afterSetI e) = .ok (afterSetJ e) := by
++  have hd := copied_distinct e
++  simp only [afterCopy] at hd
++  simp only [transition, afterSetI, afterCopy, validate_of_distinct hd, except_bind_ok,
++    e.jCell, value, except_pure, afterSetJ]
++
++theorem guard_step {st : SparseHeapStep.State} (e : Entry st) : step st = .next (afterGuard e) := by
++  rw [step, guard_transition e]; rfl
++
++theorem copy_step {st : SparseHeapStep.State} (e : Entry st) : step (afterGuard e) = .next (afterCopy e) := by
++  rw [step, copy_transition e]; rfl
++
++theorem setI_step {st : SparseHeapStep.State} (e : Entry st) : step (afterCopy e) = .next (afterSetI e) := by
++  rw [step, setI_transition e]; rfl
++
++theorem setJ_step {st : SparseHeapStep.State} (e : Entry st) : step (afterSetI e) = .next (afterSetJ e) := by
++  rw [step, setJ_transition e]; rfl
++
++theorem four_steps {st : SparseHeapStep.State} (e : Entry st) :
++    step st = .next (afterGuard e) ∧ step (afterGuard e) = .next (afterCopy e) ∧
++    step (afterCopy e) = .next (afterSetI e) ∧ step (afterSetI e) = .next (afterSetJ e) :=
++  ⟨guard_step e, copy_step e, setI_step e, setJ_step e⟩
++
++theorem target_read {st : SparseHeapStep.State} (e : Entry st) :
++    readHeap (afterCopy e).memory st.heap e.i = .ok e.source.head :=
++  read_target e.distinct e.heap e.i e.source.head e.destination
++
++theorem other_read {st : SparseHeapStep.State} (e : Entry st) (k : UInt64) (hk : k ≠ e.i) :
++    readHeap (afterCopy e).memory st.heap k = readHeap st.memory st.heap k :=
++  read_other e.distinct e.heap e.i k e.source.head hk e.destination
++
++theorem source_old_value_kept {st : SparseHeapStep.State} (e : Entry st) :
++    readHeap (afterCopy e).memory st.heap e.j = .ok e.source.head :=
++  (other_read e e.j (by intro he; have := parent_lt e; simp [he] at this)).trans (source_read e)
++
++def copiedOwnership {st : SparseHeapStep.State} (e : Entry st) :
++    Ownership (afterCopy e) (holeShape st.heapSize.toNat e.j.toNat) where
++  owners := relocate e.i.toNat e.j.toNat e.old.owners
++  domain := by
++    change (relocate e.i.toNat e.j.toNat e.old.owners).map Prod.fst =
++      ownedIndices ⟨st.heapSize.toNat, some e.j.toNat, none, none⟩
++    rw [owned_indices]
++    exact relocate_domain (domain e) (by have := e.size; have := e.upper; omega) (parent_lt e)
++  slot := by
++    intro ib hi
++    obtain ⟨old, hm, he⟩ := relocate_members.mp hi
++    subst ib
++    by_cases hj : old.1 = e.j.toNat
++    · have ho := source_unique e old hm hj
++      subst old
++      exact ⟨e.i, by simp [moveIndex], target_read e⟩
++    · obtain ⟨k, hk, hr⟩ := e.old.slot old hm
++      have hki : k ≠ e.i := by intro h; apply owner_not_hole e old hm; simpa only [h] using hk.symm
++      exact ⟨k, by simpa [moveIndex, hj] using hk, (other_read e k hki).trans hr⟩
++  chains := by
++    intro ib hi
++    obtain ⟨old, hm, he⟩ := relocate_members.mp hi
++    subst ib
++    have hr := e.old.chains old hm
++    exact ⟨hr.1, chain_preserved e.distinct e.heap e.i e.source.head hr.2⟩
++  candidate := none
++  candidateRep := by intro b h; cases h
++  noDuplicate := by
++    have hn := e.old.noDuplicate
++    simp only [e.noCandidate, Option.toList_none, List.flatMap_nil, List.append_nil] at hn
++    simpa only [Option.toList_none, List.flatMap_nil, List.append_nil] using
++      (relocate_inventory e.old.owners e.i.toNat e.j.toNat).nodup_iff.mpr hn
++
++theorem copied_inventory {st : SparseHeapStep.State} (e : Entry st) :
++    Conserves (copiedOwnership e) [st.newNode]
++      (e.old.owners.flatMap (fun ib => ib.2.members) ++ [st.newNode]) := by
++  simpa only [Conserves, copiedOwnership, Option.toList_none, List.flatMap_nil, List.append_nil] using
++    (relocate_inventory e.old.owners e.i.toNat e.j.toNat).append_right [st.newNode]
++
++theorem copied_fresh {st : SparseHeapStep.State} (e : Entry st) :
++    st.newNode ∉ (copiedOwnership e).owners.flatMap (fun ib => ib.2.members) := by
++  intro hm
++  apply e.fresh
++  exact (relocate_inventory e.old.owners e.i.toNat e.j.toNat).mem_iff.mp hm
++
++theorem index_decreases {st : SparseHeapStep.State} (e : Entry st) : e.j.toNat < e.i.toNat := parent_lt e
++
++theorem parent_restored {st : SparseHeapStep.State} (e : Entry st) (hj : 0 < e.j.toNat) :
++    (((e.j - 1) >>> 1).toNat) = parentNat e.j.toNat := parent_machine hj
++
++theorem zero_wrap {st : SparseHeapStep.State} (e : Entry st) (hj : e.j = 0) :
++    ((e.j - 1) >>> 1).toNat = 2^63 - 1 := by rw [hj]; exact parent_zero_wrap
++
++/-- The zero guard reads only i and leaves without reading wrapped j. -/
++theorem zero_next_test {st : SparseHeapStep.State} (e : Entry st) (hj : e.j = 0) :
++    step (afterSetJ e) = .next {afterSetJ e with point := .rootStore} := by
++  have hd := copied_distinct e
++  simp only [afterCopy] at hd
++  have ht : transition (afterSetJ e) = .ok {afterSetJ e with point := .rootStore} := by
++    simp only [transition, afterSetJ, afterSetI, afterCopy, validate_of_distinct hd,
++      except_bind_ok, value, hj, except_pure, advance]
++    rfl
++  rw [step, ht]; rfl
++
++theorem copied_target_owner {st : SparseHeapStep.State} (e : Entry st) :
++    (e.i.toNat, e.source) ∈ (copiedOwnership e).owners := by
++  apply relocate_members.mpr
++  exact ⟨(e.j.toNat, e.source), e.sourceMember, by simp [moveIndex]⟩
++
++theorem copied_hole_absent {st : SparseHeapStep.State} (e : Entry st) (ib : Nat × Bucket)
++    (hi : ib ∈ (copiedOwnership e).owners) : ib.1 ≠ e.j.toNat := by
++  have hm : ib.1 ∈ indices st.heapSize.toNat e.j.toNat := by
++    rw [← relocate_domain (domain e) (by have := e.size; have := e.upper; omega) (parent_lt e)]
++    exact List.mem_map.mpr ⟨ib, hi, rfl⟩
++  exact (mem_indices.mp hm).2
++
++theorem physical_separation {st : SparseHeapStep.State} (e : Entry st) :
++    e.heap.offset.toNat+e.j.toNat ≠ e.heap.offset.toNat+e.i.toNat := by
++  have := parent_lt e; omega
++
++theorem source_physical_cell {st : SparseHeapStep.State} (e : Entry st) :
++    (pointerAfter e.heap e.i e.source.head).obj.slots[e.heap.offset.toNat+e.j.toNat]? =
++      e.heap.obj.slots[e.heap.offset.toNat+e.j.toNat]? := by
++  have hi : e.heap.offset.toNat+e.i.toNat < e.heap.obj.slots.size := by
++    simpa only [e.heap.extent] using e.destination
++  exact putAt_other (putAt_of_bound hi _) (physical_separation e)
++
++theorem other_physical_cell {st : SparseHeapStep.State} (e : Entry st) (k : Nat)
++    (hk : k ≠ e.heap.offset.toNat+e.i.toNat) :
++    (pointerAfter e.heap e.i e.source.head).obj.slots[k]? = e.heap.obj.slots[k]? := by
++  have hi : e.heap.offset.toNat+e.i.toNat < e.heap.obj.slots.size := by
++    simpa only [e.heap.extent] using e.destination
++  exact putAt_other (putAt_of_bound hi _) hk
++
++theorem other_pointer_object {st : SparseHeapStep.State} (e : Entry st) (k : Nat) (hk : k ≠ e.heap.idx) :
++    (afterSetJ e).memory.pointerArrays[k]? = st.memory.pointerArrays[k]? := by
++  have hi := (Array.getElem?_eq_some_iff.mp e.heap.slot).choose
++  exact putAt_other (putAt_of_bound hi _) hk
++
++theorem round_frame {st : SparseHeapStep.State} (e : Entry st) :
++    (afterSetJ e).memory.nodes = st.memory.nodes ∧
++    (afterSetJ e).memory.vectors = st.memory.vectors ∧
++    (afterSetJ e).memory.currentPrime = st.memory.currentPrime ∧
++    ((afterSetJ e).heap, (afterSetJ e).heapSize, (afterSetJ e).newNode,
++      (afterSetJ e).s, (afterSetJ e).i1, (afterSetJ e).frame) =
++      (st.heap, st.heapSize, st.newNode, st.s, st.i1, st.frame) ∧
++    identities (afterSetJ e).memory = identities st.memory :=
++  ⟨rfl, rfl, rfl, rfl, sameTags_identities (tags e.heap e.i e.source.head)⟩
++
++def copiedNew {st : SparseHeapStep.State} (e : Entry st) : NodeFacts (afterCopy e).memory st.newNode :=
++  nodeFacts_transport (tags e.heap e.i e.source.head) rfl e.newNode
++
++theorem new_node_unchanged {st : SparseHeapStep.State} (e : Entry st) :
++    (copiedNew e).node = e.newNode.node := rfl
++
++theorem round_metadata {st : SparseHeapStep.State} (e : Entry st) :
++    ((pointerAfter e.heap e.i e.source.head).obj.objectId,
++      (pointerAfter e.heap e.i e.source.head).obj.count,
++      (pointerAfter e.heap e.i e.source.head).obj.life) =
++      (e.heap.obj.objectId, e.heap.obj.count, e.heap.obj.life) := rfl
++
++inductive Phase where
++  | test | move | setI | setJ | nextTest
++  deriving DecidableEq, Repr
++
++def stateAt {st : SparseHeapStep.State} (e : Entry st) : Phase → SparseHeapStep.State
++  | .test => st | .move => afterGuard e | .setI => afterCopy e
++  | .setJ => afterSetI e | .nextTest => afterSetJ e
++
++def isCopied : Phase → Bool
++  | .test | .move => false | _ => true
++structure Ledger where
++  branch : Branch
++  sourceIndex : UInt64
++  destinationIndex : UInt64
++  shape : Shape
++  owners : List (Nat × Bucket)
++  candidate : Option Bucket
++  loose : List Address
++
++def ledgerAt {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) : Ledger :=
++  ⟨.root, e.j, e.i,
++    holeShape st.heapSize.toNat (if isCopied ph then e.j.toNat else e.i.toNat),
++    if isCopied ph then (copiedOwnership e).owners else e.old.owners, none, [st.newNode]⟩
++
++def PCRel {st : SparseHeapStep.State} (e : Entry st) (ph : Phase)
++    (cur : SparseHeapStep.State) (l : Ledger) : Prop := cur = stateAt e ph ∧ l = ledgerAt e ph
++
++theorem pc_initial {st : SparseHeapStep.State} (e : Entry st) : PCRel e .test st (ledgerAt e .test) := ⟨rfl, rfl⟩
++
++theorem pc_guard_preserves {st cur : SparseHeapStep.State} (e : Entry st) {l : Ledger}
++    (h : PCRel e .test cur l) : step cur = .next (stateAt e .move) ∧
++    PCRel e .move (stateAt e .move) (ledgerAt e .move) := by
++  rcases h with ⟨rfl, rfl⟩; exact ⟨guard_step e, rfl, rfl⟩
++
++theorem pc_copy_preserves {st cur : SparseHeapStep.State} (e : Entry st) {l : Ledger}
++    (h : PCRel e .move cur l) : step cur = .next (stateAt e .setI) ∧
++    PCRel e .setI (stateAt e .setI) (ledgerAt e .setI) := by
++  rcases h with ⟨rfl, rfl⟩; exact ⟨copy_step e, rfl, rfl⟩
++
++theorem pc_setI_preserves {st cur : SparseHeapStep.State} (e : Entry st) {l : Ledger}
++    (h : PCRel e .setI cur l) : step cur = .next (stateAt e .setJ) ∧
++    PCRel e .setJ (stateAt e .setJ) (ledgerAt e .setJ) := by
++  rcases h with ⟨rfl, rfl⟩; exact ⟨setI_step e, rfl, rfl⟩
++
++theorem pc_setJ_preserves {st cur : SparseHeapStep.State} (e : Entry st) {l : Ledger}
++    (h : PCRel e .setJ cur l) : step cur = .next (stateAt e .nextTest) ∧
++    PCRel e .nextTest (stateAt e .nextTest) (ledgerAt e .nextTest) := by
++  rcases h with ⟨rfl, rfl⟩; exact ⟨setJ_step e, rfl, rfl⟩
++
++theorem pc_domain {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    (ledgerAt e ph).owners.map Prod.fst = ownedIndices (ledgerAt e ph).shape := by
++  cases ph with
++  | test | move => exact e.old.domain
++  | setI | setJ | nextTest => exact (copiedOwnership e).domain
++
++theorem pc_inventory {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    ((ledgerAt e ph).owners.flatMap (fun ib => ib.2.members) ++ (ledgerAt e ph).loose).Perm
++      (e.old.owners.flatMap (fun ib => ib.2.members) ++ [st.newNode]) := by
++  cases ph with
++  | test | move => exact List.Perm.refl _
++  | setI | setJ | nextTest => simpa [Conserves, ledgerAt, isCopied, copiedOwnership] using copied_inventory e
++
++theorem pc_owners_realized {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    ∀ ib ∈ (ledgerAt e ph).owners, ∃ k : UInt64, k.toNat = ib.1 ∧
++      readHeap (stateAt e ph).memory st.heap k = .ok ib.2.head ∧
++      BucketRep (stateAt e ph).memory ib.2 := by
++  cases ph with
++  | test | move =>
++    intro ib hi
++    obtain ⟨k, hk, hr⟩ := e.old.slot ib hi
++    exact ⟨k, hk, hr, e.old.chains ib hi⟩
++  | setI | setJ | nextTest =>
++    intro ib hi
++    obtain ⟨k, hk, hr⟩ := (copiedOwnership e).slot ib hi
++    exact ⟨k, hk, hr, (copiedOwnership e).chains ib hi⟩
++
++theorem pc_loose_disjoint {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    (ledgerAt e ph).candidate = none ∧ (ledgerAt e ph).loose = [st.newNode] ∧
++    st.newNode ∉ (ledgerAt e ph).owners.flatMap (fun ib => ib.2.members) := by
++  cases ph with
++  | test | move => exact ⟨rfl, rfl, e.fresh⟩
++  | setI | setJ | nextTest => exact ⟨rfl, rfl, copied_fresh e⟩
++
++theorem round_locals {st : SparseHeapStep.State} (e : Entry st) :
++    (afterSetJ e).point = .rootTest ∧ (afterSetJ e).i = .value e.j ∧
++    (afterSetJ e).j = .value ((e.j - 1) >>> 1) := ⟨rfl, rfl, rfl⟩
++
++theorem pc_shape_size {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    shapeFor (stateAt e ph) e.virtualSlot .root = .ok (ledgerAt e ph).shape ∧
++    (stateAt e ph).heapSize = st.heapSize := by
++  cases ph <;> simp [stateAt, shapeFor, ledgerAt, isCopied, holeShape,
++    afterGuard, afterCopy, afterSetI, afterSetJ, e.point, e.iCell, e.jCell, value, e.size]
++
++theorem pc_points {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    (stateAt e ph).point = (match ph with
++      | .test => .rootTest | .nextTest => .rootTest
++      | .move => .rootMove | .setI => .rootSetI | .setJ => .rootSetJ) := by
++  cases ph <;> first | exact e.point | rfl
++
++theorem actual_index_decreases {st : SparseHeapStep.State} (e : Entry st) :
++    ∃ old new : UInt64, value st.i = .ok old ∧ value (afterSetJ e).i = .ok new ∧
++      new.toNat < old.toNat := ⟨e.i, e.j, by simp [e.iCell, value], rfl, parent_lt e⟩
++
++theorem pc_rel_views {st cur : SparseHeapStep.State} (e : Entry st) (ph : Phase)
++    {l : Ledger} (h : PCRel e ph cur l) :
++    l.branch = .root ∧ l.sourceIndex = e.j ∧ l.destinationIndex = e.i ∧
++    l.candidate = none ∧ l.loose = [st.newNode] ∧
++    shapeFor cur e.virtualSlot .root = .ok l.shape ∧ cur.heapSize = st.heapSize ∧
++    l.owners.map Prod.fst = ownedIndices l.shape ∧
++    (l.owners.flatMap (fun ib => ib.2.members) ++ l.loose).Perm
++      (e.old.owners.flatMap (fun ib => ib.2.members) ++ [st.newNode]) := by
++  rcases h with ⟨rfl, rfl⟩
++  exact ⟨rfl, rfl, rfl, rfl, rfl, (pc_shape_size e ph).1,
++    (pc_shape_size e ph).2, pc_domain e ph, pc_inventory e ph⟩
++
++theorem pc_unique_inventory {st : SparseHeapStep.State} (e : Entry st) (ph : Phase) :
++    ((ledgerAt e ph).owners.flatMap (fun ib => ib.2.members) ++ (ledgerAt e ph).loose).Nodup := by
++  have hn : ((ledgerAt e ph).owners.flatMap (fun ib => ib.2.members)).Nodup := by
++    cases ph with
++    | test | move =>
++      simpa only [e.noCandidate, Option.toList_none, List.flatMap_nil, List.append_nil] using e.old.noDuplicate
++    | setI | setJ | nextTest =>
++      simpa only [copiedOwnership, ledgerAt, isCopied, if_true, Option.toList_none, List.flatMap_nil, List.append_nil] using (copiedOwnership e).noDuplicate
++  have hh : (st.newNode :: (ledgerAt e ph).owners.flatMap (fun ib => ib.2.members)).Nodup :=
++    List.nodup_cons.mpr ⟨(pc_loose_disjoint e ph).2.2, hn⟩
++  rw [(pc_loose_disjoint e ph).2.1]
++  exact (List.perm_append_comm (l₁ := [st.newNode])
++    (l₂ := (ledgerAt e ph).owners.flatMap (fun ib : Nat × Bucket => ib.2.members))).nodup_iff.mp hh
++
++end CLPoly.Impl.SparseHeapRootRound
++
++
++
+--- /dev/null
++++ proof/lean/CLPoly/Impl/SparseHeapRootRoundExample.lean
+@@ -0,0 +1,114 @@
++/- S2b-5 non-vacuity: offset=1, source j=0, duplicate physical value after copy. -/
++import CLPoly.Impl.SparseHeapRootRound
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapRootRound.Example
++open SparseDivState SparseHeapStep SparseHeapEmpty SparseHeapRelations SparseHeapAt SparseHeapRootRound
++
++def addr (i : UInt64) : Address := .at ⟨2⟩ i
++def sourceNode : Node := ⟨.value 5, .uninitialized, .uninitialized, .value .null⟩
++def newNode : Node := ⟨.value 9, .uninitialized, .uninitialized, .uninitialized⟩
++def nodes : NodeAllocation := ⟨⟨2⟩, .value 2, .live, #[.value sourceNode, .value newNode]⟩
++def pointers : PointerAllocation :=
++  ⟨⟨1⟩, .value 3, .live, #[.uninitialized, .value (addr 0), .uninitialized]⟩
++def memory : HeapMemory := ⟨#[], #[nodes], #[pointers], .uninitialized⟩
++def initial : SparseHeapStep.State :=
++  {memory := memory, heap := .at ⟨1⟩ 1, heapSize := 2, newNode := addr 1,
++   point := .rootTest, i := .value 1, j := .value 0, frame := ⟨.insertRootSiftGuard, 31⟩}
++
++theorem distinct : Distinct memory := by
++  simp [Distinct, identities, memory, nodes, pointers, List.eraseDups_cons]
++
++def heapFacts : PointerFacts memory initial.heap where
++  idx := 0
++  obj := pointers
++  offset := 1
++  count := 3
++  address := rfl
++  slot := rfl
++  unique := by decide
++  noNodes := by simp [memory, nodes, pointers]
++  noVectors := by simp [memory]
++  alive := rfl
++  countCell := rfl
++  extent := rfl
++  writable := by decide
++
++def nodeFacts (i : UInt64) (n : Node) (hi : i.toNat < 2)
++    (hs : nodes.slots[i.toNat]? = some (.value n)) : NodeFacts memory (addr i) where
++  idx := 0
++  obj := nodes
++  offset := i
++  count := 2
++  node := n
++  address := rfl
++  slot := rfl
++  unique := by decide
++  noPointers := by simp [memory, nodes, pointers]
++  noVectors := by simp [memory]
++  alive := rfl
++  countCell := rfl
++  extent := rfl
++  writable := hi
++  nodeSlot := hs
++
++def source : Bucket := ⟨addr 0, 5, [addr 0]⟩
++theorem source_chain : Chain memory 5 (addr 0) [addr 0] :=
++  Chain.cons (addr 0) .null [] 0 0 nodes sourceNode
++    (node_resolves distinct (nodeFacts 0 sourceNode (by decide) rfl)) rfl rfl Chain.nil (by simp)
++
++def ownership : Ownership initial (holeShape 2 1) where
++  owners := [(0, source)]
++  domain := by decide
++  slot := by
++    intro ib hi
++    have he : ib = (0, source) := by simpa using hi
++    subst ib
++    exact ⟨0, rfl, read_value distinct heapFacts 0 (addr 0) (by decide) rfl⟩
++  chains := by
++    intro ib hi
++    have he : ib = (0, source) := by simpa using hi
++    subst ib
++    exact ⟨by simp [source], source_chain⟩
++  candidate := none
++  candidateRep := by intro b h; cases h
++  noDuplicate := by decide
++
++def entry : Entry initial where
++  point := rfl
++  i := 1
++  j := 0
++  iCell := rfl
++  jCell := rfl
++  positive := by decide
++  parent := rfl
++  virtualSlot := 1
++  size := rfl
++  upper := by decide
++  distinct := distinct
++  heap := heapFacts
++  destination := by decide
++  old := ownership
++  noCandidate := rfl
++  source := source
++  sourceMember := by simp [ownership]
++  newNode := nodeFacts 1 newNode (by decide) rfl
++  fresh := by decide
++
++theorem nonvacuous : Nonempty (Entry initial) ∧ initial.heap = .at ⟨1⟩ 1 ∧
++    entry.i = 1 ∧ entry.j = 0 ∧ entry.newNode.node.next = .uninitialized :=
++  ⟨⟨entry⟩, rfl, rfl, rfl, rfl⟩
++
++theorem duplicate_physical :
++    (pointerAfter entry.heap entry.i entry.source.head).obj.slots[1]? = some (.value (addr 0)) ∧
++    (pointerAfter entry.heap entry.i entry.source.head).obj.slots[2]? = some (.value (addr 0)) := ⟨rfl, rfl⟩
++
++theorem wrapped : ((entry.j - 1) >>> 1).toNat = 2^63-1 := zero_wrap entry rfl
++
++theorem skip_wrapped_read : step (afterSetJ entry) = .next {afterSetJ entry with point := .rootStore} :=
++  zero_next_test entry rfl
++
++theorem still_loose : (ledgerAt entry .nextTest).loose = [initial.newNode] ∧
++    initial.newNode ∉ (copiedOwnership entry).owners.flatMap (fun ib => ib.2.members) :=
++  ⟨rfl, copied_fresh entry⟩
++
++end CLPoly.Impl.SparseHeapRootRound.Example

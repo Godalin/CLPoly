@@ -1,0 +1,261 @@
+proof/lean/CLPoly/Refinement/Basic.lean:9:      (l1_ir f).map (SparsePolyZp.toPoly p ∘ Prod.fst, ...) = l2 (SparsePolyZp.toPoly p f) := by
+proof/lean/CLPoly/Refinement/Basic.lean:28:noncomputable def toPolyList (arr : Array (SparsePolyZp × UInt64)) (p : ℕ) :
+proof/lean/CLPoly/Refinement/Basic.lean:30:  (arr.map (fun (g, e) => (SparsePolyZp.toPoly p g, e.toNat))).toList
+proof/lean/CLPoly/Refinement/Basic.lean:32:/-- toPolyList 在空数组上是空列表 -/
+proof/lean/CLPoly/Refinement/Basic.lean:33:@[simp] theorem toPolyList_empty (p : ℕ) :
+proof/lean/CLPoly/Refinement/Basic.lean:34:    toPolyList (#[] : Array (SparsePolyZp × UInt64)) p = [] := by
+proof/lean/CLPoly/Refinement/Basic.lean:35:  simp [toPolyList]
+proof/lean/CLPoly/Math/Univariate.lean:5:    SparsePolyZp（Array, 可执行）── toPoly ──> Polynomial (ZMod p) （Mathlib）
+proof/lean/CLPoly/Math/Univariate.lean:7:  通过 toPoly 同态把 ring 公理外包给 Mathlib 的 Polynomial 实例。
+proof/lean/CLPoly/Math/Univariate.lean:9:    1. toPoly_add, toPoly_mul, toPoly_neg：homomorphism
+proof/lean/CLPoly/Math/Univariate.lean:11:    3. toPoly_inj_canonical：canonical SparsePolyZp 唯一对应 Polynomial
+proof/lean/CLPoly/Math/Univariate.lean:14:    - Bridge 类型定义（Zp.toZMod, WellFormed, toPoly）
+proof/lean/CLPoly/Math/Univariate.lean:21:    - toPoly_add, toPoly_mul, toPoly_neg
+proof/lean/CLPoly/Math/Univariate.lean:111:-- §4. SparsePolyZp.toPoly：array → Polynomial 桥
+proof/lean/CLPoly/Math/Univariate.lean:114:noncomputable def SparsePolyZp.toPoly (p : Nat) (f : SparsePolyZp) : Polynomial (ZMod p) :=
+proof/lean/CLPoly/Math/Univariate.lean:117:@[simp] theorem SparsePolyZp.toPoly_empty (p : Nat) :
+proof/lean/CLPoly/Math/Univariate.lean:118:    SparsePolyZp.toPoly p (#[] : SparsePolyZp) = 0 := by
+proof/lean/CLPoly/Math/Univariate.lean:119:  simp [SparsePolyZp.toPoly, listSum]
+proof/lean/CLPoly/Math/Univariate.lean:311:-- §7. SparsePolyZp.WellFormed_arr：Array 版本 + toPoly_add/_neg/_sub/_mul
+proof/lean/CLPoly/Math/Univariate.lean:318:-- toPoly_add: 由 listSum_mergeAdd 直接推
+proof/lean/CLPoly/Math/Univariate.lean:319:theorem SparsePolyZp.toPoly_add (p : Nat) (h2p : 2 * p ≤ UInt64.size)
+proof/lean/CLPoly/Math/Univariate.lean:322:    SparsePolyZp.toPoly p (f + g) = SparsePolyZp.toPoly p f + SparsePolyZp.toPoly p g := by
+proof/lean/CLPoly/Math/Univariate.lean:345:-- toPoly_neg: 取负的 polynomial 同态
+proof/lean/CLPoly/Math/Univariate.lean:346:theorem SparsePolyZp.toPoly_neg (p : Nat) (f : SparsePolyZp)
+proof/lean/CLPoly/Math/Univariate.lean:348:    SparsePolyZp.toPoly p (-f) = -SparsePolyZp.toPoly p f := by
+proof/lean/CLPoly/Math/Univariate.lean:355:-- toPoly_sub: 由 toPoly_add + toPoly_neg 推
+proof/lean/CLPoly/Math/Univariate.lean:381:theorem SparsePolyZp.toPoly_sub (p : Nat) (h2p : 2 * p ≤ UInt64.size)
+proof/lean/CLPoly/Math/Univariate.lean:384:    SparsePolyZp.toPoly p (f - g) = SparsePolyZp.toPoly p f - SparsePolyZp.toPoly p g := by
+proof/lean/CLPoly/Math/Univariate.lean:388:  -- 转 toPoly 后用 add + neg
+proof/lean/CLPoly/Math/Univariate.lean:534:-- §7d. Ring 公理（加法部分）via toPoly bridge
+proof/lean/CLPoly/Math/Univariate.lean:536:-- 形式：toPoly p (LHS) = toPoly p (RHS)（不直接 Array 等式；后者需 toPoly_inj）
+proof/lean/CLPoly/Math/Univariate.lean:540:theorem SparsePolyZp.add_comm_via_toPoly (p : Nat) (h2p : 2 * p ≤ UInt64.size)
+proof/lean/CLPoly/Math/Univariate.lean:543:    SparsePolyZp.toPoly p (f + g) = SparsePolyZp.toPoly p (g + f) := by
+proof/lean/CLPoly/Math/Univariate.lean:544:  rw [SparsePolyZp.toPoly_add p h2p f g hf hg, SparsePolyZp.toPoly_add p h2p g f hg hf]
+proof/lean/CLPoly/Math/Univariate.lean:548:theorem SparsePolyZp.add_assoc_via_toPoly (p : Nat) (h2p : 2 * p ≤ UInt64.size)
+proof/lean/CLPoly/Math/Univariate.lean:553:    SparsePolyZp.toPoly p ((f + g) + h) = SparsePolyZp.toPoly p (f + (g + h)) := by
+proof/lean/CLPoly/Math/Univariate.lean:556:  rw [SparsePolyZp.toPoly_add p h2p _ _ hfg hh,
+proof/lean/CLPoly/Math/Univariate.lean:557:      SparsePolyZp.toPoly_add p h2p f g hf hg,
+proof/lean/CLPoly/Math/Univariate.lean:558:      SparsePolyZp.toPoly_add p h2p f _ hf hgh,
+proof/lean/CLPoly/Math/Univariate.lean:559:      SparsePolyZp.toPoly_add p h2p g h hg hh]
+proof/lean/CLPoly/Math/Univariate.lean:562:-- 零元（左/右）：toPoly p (0 + f) = toPoly p f, toPoly p (f + 0) = toPoly p f
+proof/lean/CLPoly/Math/Univariate.lean:564:theorem SparsePolyZp.zero_add_via_toPoly (p : Nat) (h2p : 2 * p ≤ UInt64.size)
+proof/lean/CLPoly/Math/Univariate.lean:566:    SparsePolyZp.toPoly p (0 + f) = SparsePolyZp.toPoly p f := by
+proof/lean/CLPoly/Math/Univariate.lean:570:  rw [SparsePolyZp.toPoly_add p h2p _ _ h0 hf]
+proof/lean/CLPoly/Math/Univariate.lean:571:  show SparsePolyZp.toPoly p (#[] : SparsePolyZp) + _ = _
+proof/lean/CLPoly/Math/Univariate.lean:572:  rw [SparsePolyZp.toPoly_empty]
+proof/lean/CLPoly/Math/Univariate.lean:575:-- 加法逆元：toPoly p (f - f) = 0
+proof/lean/CLPoly/Math/Univariate.lean:576:theorem SparsePolyZp.sub_self_via_toPoly (p : Nat) (h2p : 2 * p ≤ UInt64.size)
+proof/lean/CLPoly/Math/Univariate.lean:578:    SparsePolyZp.toPoly p (f - f) = 0 := by
+proof/lean/CLPoly/Math/Univariate.lean:579:  rw [SparsePolyZp.toPoly_sub p h2p f f hf hf]
+proof/lean/CLPoly/Math/Univariate.lean:636:-- Lemma 2: toPoly_scaleByMonomial — 整 SparsePoly 对应 polynomial 单项式乘
+proof/lean/CLPoly/Math/Univariate.lean:637:theorem SparsePolyZp.toPoly_scaleByMonomial (p : Nat) (h_p2 : p * p ≤ UInt64.size)
+proof/lean/CLPoly/Math/Univariate.lean:640:    SparsePolyZp.toPoly p (SparsePolyZp.scaleByMonomial m c f)
+proof/lean/CLPoly/Math/Univariate.lean:641:    = Polynomial.monomial m.deg (Zp.toZMod p c) * SparsePolyZp.toPoly p f := by
+proof/lean/CLPoly/Math/Univariate.lean:646:    show SparsePolyZp.toPoly p (#[] : SparsePolyZp) = _
+proof/lean/CLPoly/Math/Univariate.lean:647:    rw [SparsePolyZp.toPoly_empty p]
+proof/lean/CLPoly/Math/Univariate.lean:657:    -- 现在目标 listSum p (f.toList.filterMap _) = monomial _ _ * toPoly p f
+proof/lean/CLPoly/Math/Univariate.lean:658:    -- toPoly p f = listSum p f.toList
+proof/lean/CLPoly/Math/Univariate.lean:713:-- §7f. toPoly_mul + WellFormed_arr.mul (Phase 2A.4c Stage 2)
+proof/lean/CLPoly/Math/Univariate.lean:718:-- 不变量：toPoly p (foldl ... acc xs) = toPoly p acc + listSum p xs * toPoly p g
+proof/lean/CLPoly/Math/Univariate.lean:719:theorem toPoly_foldl_mulStep (p : Nat)
+proof/lean/CLPoly/Math/Univariate.lean:725:    SparsePolyZp.toPoly p (List.foldl (fun a (t : UMonomial × Zp) =>
+proof/lean/CLPoly/Math/Univariate.lean:727:    = SparsePolyZp.toPoly p acc + listSum p xs * SparsePolyZp.toPoly p g := by
+proof/lean/CLPoly/Math/Univariate.lean:746:    -- 目标: toPoly p (addImpl acc (scale mf cf g)) + listSum rest * toPoly g
+proof/lean/CLPoly/Math/Univariate.lean:747:    --     = toPoly p acc + listSum ((mf,cf) :: rest) * toPoly g
+proof/lean/CLPoly/Math/Univariate.lean:748:    show SparsePolyZp.toPoly p (acc + SparsePolyZp.scaleByMonomial mf cf g) +
+proof/lean/CLPoly/Math/Univariate.lean:749:         listSum p rest * SparsePolyZp.toPoly p g = _
+proof/lean/CLPoly/Math/Univariate.lean:750:    rw [SparsePolyZp.toPoly_add p h_2p acc _ hacc h_scale_wf]
+proof/lean/CLPoly/Math/Univariate.lean:751:    rw [SparsePolyZp.toPoly_scaleByMonomial p h_p2 mf cf hcf_red g hg]
+proof/lean/CLPoly/Math/Univariate.lean:755:-- Lemma 4 (核心): toPoly_mul — SparsePolyZp 乘法的 polynomial 同态
+proof/lean/CLPoly/Math/Univariate.lean:756:theorem SparsePolyZp.toPoly_mul (p : Nat)
+proof/lean/CLPoly/Math/Univariate.lean:760:    SparsePolyZp.toPoly p (f * g) = SparsePolyZp.toPoly p f * SparsePolyZp.toPoly p g := by
+proof/lean/CLPoly/Math/Univariate.lean:761:  show SparsePolyZp.toPoly p (SparsePolyZp.mulImpl f g) = _
+proof/lean/CLPoly/Math/Univariate.lean:767:  rw [toPoly_foldl_mulStep p h_2p h_p2 g hg f.toList #[] h_empty_wf hf]
+proof/lean/CLPoly/Math/Univariate.lean:768:  rw [SparsePolyZp.toPoly_empty p, zero_add]
+proof/lean/CLPoly/Math/Univariate.lean:769:  -- 目标: listSum p f.toList * toPoly p g = toPoly p f * toPoly p g
+proof/lean/CLPoly/Math/Univariate.lean:770:  show listSum p f.toList * SparsePolyZp.toPoly p g = SparsePolyZp.toPoly p f * _
+proof/lean/CLPoly/Math/Univariate.lean:811:-- §7g. 乘法 ring 公理（toPoly-level, Phase 2A.4c Stage 3a）
+proof/lean/CLPoly/Math/Univariate.lean:813:-- 通过 toPoly bridge 把 Mathlib Polynomial 的 ring 公理外包到 SparsePolyZp。
+proof/lean/CLPoly/Math/Univariate.lean:814:-- 注：这些是 toPoly-level 等式（toPoly p (f*g) = toPoly p (g*f) 等），
+proof/lean/CLPoly/Math/Univariate.lean:815:-- 不是 Array-level 等式。Array-level 等式需 toPoly_inj_canonical（Stage 3b）。
+proof/lean/CLPoly/Math/Univariate.lean:817:theorem SparsePolyZp.mul_comm_via_toPoly (p : Nat)
+proof/lean/CLPoly/Math/Univariate.lean:821:    SparsePolyZp.toPoly p (f * g) = SparsePolyZp.toPoly p (g * f) := by
+proof/lean/CLPoly/Math/Univariate.lean:822:  rw [SparsePolyZp.toPoly_mul p h_2p h_p2 f g hf hg]
+proof/lean/CLPoly/Math/Univariate.lean:823:  rw [SparsePolyZp.toPoly_mul p h_2p h_p2 g f hg hf]
+proof/lean/CLPoly/Math/Univariate.lean:826:theorem SparsePolyZp.mul_assoc_via_toPoly (p : Nat)
+proof/lean/CLPoly/Math/Univariate.lean:831:    SparsePolyZp.toPoly p ((f * g) * h) = SparsePolyZp.toPoly p (f * (g * h)) := by
+proof/lean/CLPoly/Math/Univariate.lean:834:  rw [SparsePolyZp.toPoly_mul p h_2p h_p2 _ h hfg hh,
+proof/lean/CLPoly/Math/Univariate.lean:835:      SparsePolyZp.toPoly_mul p h_2p h_p2 f g hf hg,
+proof/lean/CLPoly/Math/Univariate.lean:836:      SparsePolyZp.toPoly_mul p h_2p h_p2 f _ hf hgh,
+proof/lean/CLPoly/Math/Univariate.lean:837:      SparsePolyZp.toPoly_mul p h_2p h_p2 g h hg hh]
+proof/lean/CLPoly/Math/Univariate.lean:840:theorem SparsePolyZp.left_distrib_via_toPoly (p : Nat)
+proof/lean/CLPoly/Math/Univariate.lean:845:    SparsePolyZp.toPoly p (f * (g + h)) =
+proof/lean/CLPoly/Math/Univariate.lean:846:    SparsePolyZp.toPoly p (f * g) + SparsePolyZp.toPoly p (f * h) := by
+proof/lean/CLPoly/Math/Univariate.lean:848:  rw [SparsePolyZp.toPoly_mul p h_2p h_p2 f _ hf hgh,
+proof/lean/CLPoly/Math/Univariate.lean:849:      SparsePolyZp.toPoly_add p h_2p g h hg hh,
+proof/lean/CLPoly/Math/Univariate.lean:850:      SparsePolyZp.toPoly_mul p h_2p h_p2 f g hf hg,
+proof/lean/CLPoly/Math/Univariate.lean:851:      SparsePolyZp.toPoly_mul p h_2p h_p2 f h hf hh]
+proof/lean/CLPoly/Math/Univariate.lean:854:theorem SparsePolyZp.right_distrib_via_toPoly (p : Nat)
+proof/lean/CLPoly/Math/Univariate.lean:859:    SparsePolyZp.toPoly p ((f + g) * h) =
+proof/lean/CLPoly/Math/Univariate.lean:860:    SparsePolyZp.toPoly p (f * h) + SparsePolyZp.toPoly p (g * h) := by
+proof/lean/CLPoly/Math/Univariate.lean:862:  rw [SparsePolyZp.toPoly_mul p h_2p h_p2 _ h hfg hh,
+proof/lean/CLPoly/Math/Univariate.lean:863:      SparsePolyZp.toPoly_add p h_2p f g hf hg,
+proof/lean/CLPoly/Math/Univariate.lean:864:      SparsePolyZp.toPoly_mul p h_2p h_p2 f h hf hh,
+proof/lean/CLPoly/Math/Univariate.lean:865:      SparsePolyZp.toPoly_mul p h_2p h_p2 g h hg hh]
+proof/lean/CLPoly/Math/Univariate.lean:868:-- 单位元：toPoly p (1 * f) = toPoly p f
+proof/lean/CLPoly/Math/Univariate.lean:1091:-- 核心定理：toPoly_inj_canonical (Array level)
+proof/lean/CLPoly/Math/Univariate.lean:1092:theorem SparsePolyZp.toPoly_inj_canonical (p : Nat)
+proof/lean/CLPoly/Math/Univariate.lean:1095:    (heq : SparsePolyZp.toPoly p f = SparsePolyZp.toPoly p g) :
+proof/lean/CLPoly/Math/Univariate.lean:1101:  unfold SparsePolyZp.toPoly at heq
+proof/lean/CLPoly/Math/Univariate.lean:1475:-- §7l. Array-level ring 公理 (Phase 2A.4d, via toPoly_inj_canonical)
+proof/lean/CLPoly/Math/Univariate.lean:1484:  apply SparsePolyZp.toPoly_inj_canonical p
+proof/lean/CLPoly/Math/Univariate.lean:1489:    rw [SparsePolyZp.toPoly_mul p h_2p h_p2 f g hf_wf hg_wf]
+proof/lean/CLPoly/Math/Univariate.lean:1490:    rw [SparsePolyZp.toPoly_mul p h_2p h_p2 g f hg_wf hf_wf]
+proof/lean/CLPoly/Math/Univariate.lean:1500:  apply SparsePolyZp.toPoly_inj_canonical p
+proof/lean/CLPoly/Math/Univariate.lean:1510:    rw [SparsePolyZp.toPoly_mul p h_2p h_p2 _ h hfg_wf hh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1511:        SparsePolyZp.toPoly_mul p h_2p h_p2 f g hf_wf hg_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1512:        SparsePolyZp.toPoly_mul p h_2p h_p2 f _ hf_wf hgh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1513:        SparsePolyZp.toPoly_mul p h_2p h_p2 g h hg_wf hh_wf]
+proof/lean/CLPoly/Math/Univariate.lean:1523:  apply SparsePolyZp.toPoly_inj_canonical p
+proof/lean/CLPoly/Math/Univariate.lean:1535:    rw [SparsePolyZp.toPoly_mul p h_2p h_p2 f _ hf_wf hgh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1536:        SparsePolyZp.toPoly_add p h_2p g h hg_wf hh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1537:        SparsePolyZp.toPoly_add p h_2p _ _ hfg_wf hfh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1538:        SparsePolyZp.toPoly_mul p h_2p h_p2 f g hf_wf hg_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1539:        SparsePolyZp.toPoly_mul p h_2p h_p2 f h hf_wf hh_wf]
+proof/lean/CLPoly/Math/Univariate.lean:1549:  apply SparsePolyZp.toPoly_inj_canonical p
+proof/lean/CLPoly/Math/Univariate.lean:1561:    rw [SparsePolyZp.toPoly_mul p h_2p h_p2 _ h hfg_wf hh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1562:        SparsePolyZp.toPoly_add p h_2p f g hf_wf hg_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1563:        SparsePolyZp.toPoly_add p h_2p _ _ hfh_wf hgh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1564:        SparsePolyZp.toPoly_mul p h_2p h_p2 f h hf_wf hh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1565:        SparsePolyZp.toPoly_mul p h_2p h_p2 g h hg_wf hh_wf]
+proof/lean/CLPoly/Math/Univariate.lean:1590:-- §8. SparsePolyZZ.toPoly：SparsePolyZZ → Polynomial ℤ 桥
+proof/lean/CLPoly/Math/Univariate.lean:1593:noncomputable def SparsePolyZZ.toPoly (f : SparsePolyZZ) : Polynomial ℤ :=
+proof/lean/CLPoly/Math/Univariate.lean:5:    SparsePolyZp（Array, 可执行）── toPoly ──> Polynomial (ZMod p) （Mathlib）
+proof/lean/CLPoly/Math/Univariate.lean:7:  通过 toPoly 同态把 ring 公理外包给 Mathlib 的 Polynomial 实例。
+proof/lean/CLPoly/Math/Univariate.lean:9:    1. toPoly_add, toPoly_mul, toPoly_neg：homomorphism
+proof/lean/CLPoly/Math/Univariate.lean:11:    3. toPoly_inj_canonical：canonical SparsePolyZp 唯一对应 Polynomial
+proof/lean/CLPoly/Math/Univariate.lean:14:    - Bridge 类型定义（Zp.toZMod, WellFormed, toPoly）
+proof/lean/CLPoly/Math/Univariate.lean:21:    - toPoly_add, toPoly_mul, toPoly_neg
+proof/lean/CLPoly/Math/Univariate.lean:111:-- §4. SparsePolyZp.toPoly：array → Polynomial 桥
+proof/lean/CLPoly/Math/Univariate.lean:114:noncomputable def SparsePolyZp.toPoly (p : Nat) (f : SparsePolyZp) : Polynomial (ZMod p) :=
+proof/lean/CLPoly/Math/Univariate.lean:117:@[simp] theorem SparsePolyZp.toPoly_empty (p : Nat) :
+proof/lean/CLPoly/Math/Univariate.lean:118:    SparsePolyZp.toPoly p (#[] : SparsePolyZp) = 0 := by
+proof/lean/CLPoly/Math/Univariate.lean:119:  simp [SparsePolyZp.toPoly, listSum]
+proof/lean/CLPoly/Math/Univariate.lean:311:-- §7. SparsePolyZp.WellFormed_arr：Array 版本 + toPoly_add/_neg/_sub/_mul
+proof/lean/CLPoly/Math/Univariate.lean:318:-- toPoly_add: 由 listSum_mergeAdd 直接推
+proof/lean/CLPoly/Math/Univariate.lean:319:theorem SparsePolyZp.toPoly_add (p : Nat) (h2p : 2 * p ≤ UInt64.size)
+proof/lean/CLPoly/Math/Univariate.lean:322:    SparsePolyZp.toPoly p (f + g) = SparsePolyZp.toPoly p f + SparsePolyZp.toPoly p g := by
+proof/lean/CLPoly/Math/Univariate.lean:345:-- toPoly_neg: 取负的 polynomial 同态
+proof/lean/CLPoly/Math/Univariate.lean:346:theorem SparsePolyZp.toPoly_neg (p : Nat) (f : SparsePolyZp)
+proof/lean/CLPoly/Math/Univariate.lean:348:    SparsePolyZp.toPoly p (-f) = -SparsePolyZp.toPoly p f := by
+proof/lean/CLPoly/Math/Univariate.lean:355:-- toPoly_sub: 由 toPoly_add + toPoly_neg 推
+proof/lean/CLPoly/Math/Univariate.lean:381:theorem SparsePolyZp.toPoly_sub (p : Nat) (h2p : 2 * p ≤ UInt64.size)
+proof/lean/CLPoly/Math/Univariate.lean:384:    SparsePolyZp.toPoly p (f - g) = SparsePolyZp.toPoly p f - SparsePolyZp.toPoly p g := by
+proof/lean/CLPoly/Math/Univariate.lean:388:  -- 转 toPoly 后用 add + neg
+proof/lean/CLPoly/Math/Univariate.lean:534:-- §7d. Ring 公理（加法部分）via toPoly bridge
+proof/lean/CLPoly/Math/Univariate.lean:536:-- 形式：toPoly p (LHS) = toPoly p (RHS)（不直接 Array 等式；后者需 toPoly_inj）
+proof/lean/CLPoly/Math/Univariate.lean:540:theorem SparsePolyZp.add_comm_via_toPoly (p : Nat) (h2p : 2 * p ≤ UInt64.size)
+proof/lean/CLPoly/Math/Univariate.lean:543:    SparsePolyZp.toPoly p (f + g) = SparsePolyZp.toPoly p (g + f) := by
+proof/lean/CLPoly/Math/Univariate.lean:544:  rw [SparsePolyZp.toPoly_add p h2p f g hf hg, SparsePolyZp.toPoly_add p h2p g f hg hf]
+proof/lean/CLPoly/Math/Univariate.lean:548:theorem SparsePolyZp.add_assoc_via_toPoly (p : Nat) (h2p : 2 * p ≤ UInt64.size)
+proof/lean/CLPoly/Math/Univariate.lean:553:    SparsePolyZp.toPoly p ((f + g) + h) = SparsePolyZp.toPoly p (f + (g + h)) := by
+proof/lean/CLPoly/Math/Univariate.lean:556:  rw [SparsePolyZp.toPoly_add p h2p _ _ hfg hh,
+proof/lean/CLPoly/Math/Univariate.lean:557:      SparsePolyZp.toPoly_add p h2p f g hf hg,
+proof/lean/CLPoly/Math/Univariate.lean:558:      SparsePolyZp.toPoly_add p h2p f _ hf hgh,
+proof/lean/CLPoly/Math/Univariate.lean:559:      SparsePolyZp.toPoly_add p h2p g h hg hh]
+proof/lean/CLPoly/Math/Univariate.lean:562:-- 零元（左/右）：toPoly p (0 + f) = toPoly p f, toPoly p (f + 0) = toPoly p f
+proof/lean/CLPoly/Math/Univariate.lean:564:theorem SparsePolyZp.zero_add_via_toPoly (p : Nat) (h2p : 2 * p ≤ UInt64.size)
+proof/lean/CLPoly/Math/Univariate.lean:566:    SparsePolyZp.toPoly p (0 + f) = SparsePolyZp.toPoly p f := by
+proof/lean/CLPoly/Math/Univariate.lean:570:  rw [SparsePolyZp.toPoly_add p h2p _ _ h0 hf]
+proof/lean/CLPoly/Math/Univariate.lean:571:  show SparsePolyZp.toPoly p (#[] : SparsePolyZp) + _ = _
+proof/lean/CLPoly/Math/Univariate.lean:572:  rw [SparsePolyZp.toPoly_empty]
+proof/lean/CLPoly/Math/Univariate.lean:575:-- 加法逆元：toPoly p (f - f) = 0
+proof/lean/CLPoly/Math/Univariate.lean:576:theorem SparsePolyZp.sub_self_via_toPoly (p : Nat) (h2p : 2 * p ≤ UInt64.size)
+proof/lean/CLPoly/Math/Univariate.lean:578:    SparsePolyZp.toPoly p (f - f) = 0 := by
+proof/lean/CLPoly/Math/Univariate.lean:579:  rw [SparsePolyZp.toPoly_sub p h2p f f hf hf]
+proof/lean/CLPoly/Math/Univariate.lean:636:-- Lemma 2: toPoly_scaleByMonomial — 整 SparsePoly 对应 polynomial 单项式乘
+proof/lean/CLPoly/Math/Univariate.lean:637:theorem SparsePolyZp.toPoly_scaleByMonomial (p : Nat) (h_p2 : p * p ≤ UInt64.size)
+proof/lean/CLPoly/Math/Univariate.lean:640:    SparsePolyZp.toPoly p (SparsePolyZp.scaleByMonomial m c f)
+proof/lean/CLPoly/Math/Univariate.lean:641:    = Polynomial.monomial m.deg (Zp.toZMod p c) * SparsePolyZp.toPoly p f := by
+proof/lean/CLPoly/Math/Univariate.lean:646:    show SparsePolyZp.toPoly p (#[] : SparsePolyZp) = _
+proof/lean/CLPoly/Math/Univariate.lean:647:    rw [SparsePolyZp.toPoly_empty p]
+proof/lean/CLPoly/Math/Univariate.lean:657:    -- 现在目标 listSum p (f.toList.filterMap _) = monomial _ _ * toPoly p f
+proof/lean/CLPoly/Math/Univariate.lean:658:    -- toPoly p f = listSum p f.toList
+proof/lean/CLPoly/Math/Univariate.lean:713:-- §7f. toPoly_mul + WellFormed_arr.mul (Phase 2A.4c Stage 2)
+proof/lean/CLPoly/Math/Univariate.lean:718:-- 不变量：toPoly p (foldl ... acc xs) = toPoly p acc + listSum p xs * toPoly p g
+proof/lean/CLPoly/Math/Univariate.lean:719:theorem toPoly_foldl_mulStep (p : Nat)
+proof/lean/CLPoly/Math/Univariate.lean:725:    SparsePolyZp.toPoly p (List.foldl (fun a (t : UMonomial × Zp) =>
+proof/lean/CLPoly/Math/Univariate.lean:727:    = SparsePolyZp.toPoly p acc + listSum p xs * SparsePolyZp.toPoly p g := by
+proof/lean/CLPoly/Math/Univariate.lean:746:    -- 目标: toPoly p (addImpl acc (scale mf cf g)) + listSum rest * toPoly g
+proof/lean/CLPoly/Math/Univariate.lean:747:    --     = toPoly p acc + listSum ((mf,cf) :: rest) * toPoly g
+proof/lean/CLPoly/Math/Univariate.lean:748:    show SparsePolyZp.toPoly p (acc + SparsePolyZp.scaleByMonomial mf cf g) +
+proof/lean/CLPoly/Math/Univariate.lean:749:         listSum p rest * SparsePolyZp.toPoly p g = _
+proof/lean/CLPoly/Math/Univariate.lean:750:    rw [SparsePolyZp.toPoly_add p h_2p acc _ hacc h_scale_wf]
+proof/lean/CLPoly/Math/Univariate.lean:751:    rw [SparsePolyZp.toPoly_scaleByMonomial p h_p2 mf cf hcf_red g hg]
+proof/lean/CLPoly/Math/Univariate.lean:755:-- Lemma 4 (核心): toPoly_mul — SparsePolyZp 乘法的 polynomial 同态
+proof/lean/CLPoly/Math/Univariate.lean:756:theorem SparsePolyZp.toPoly_mul (p : Nat)
+proof/lean/CLPoly/Math/Univariate.lean:760:    SparsePolyZp.toPoly p (f * g) = SparsePolyZp.toPoly p f * SparsePolyZp.toPoly p g := by
+proof/lean/CLPoly/Math/Univariate.lean:761:  show SparsePolyZp.toPoly p (SparsePolyZp.mulImpl f g) = _
+proof/lean/CLPoly/Math/Univariate.lean:767:  rw [toPoly_foldl_mulStep p h_2p h_p2 g hg f.toList #[] h_empty_wf hf]
+proof/lean/CLPoly/Math/Univariate.lean:768:  rw [SparsePolyZp.toPoly_empty p, zero_add]
+proof/lean/CLPoly/Math/Univariate.lean:769:  -- 目标: listSum p f.toList * toPoly p g = toPoly p f * toPoly p g
+proof/lean/CLPoly/Math/Univariate.lean:770:  show listSum p f.toList * SparsePolyZp.toPoly p g = SparsePolyZp.toPoly p f * _
+proof/lean/CLPoly/Math/Univariate.lean:811:-- §7g. 乘法 ring 公理（toPoly-level, Phase 2A.4c Stage 3a）
+proof/lean/CLPoly/Math/Univariate.lean:813:-- 通过 toPoly bridge 把 Mathlib Polynomial 的 ring 公理外包到 SparsePolyZp。
+proof/lean/CLPoly/Math/Univariate.lean:814:-- 注：这些是 toPoly-level 等式（toPoly p (f*g) = toPoly p (g*f) 等），
+proof/lean/CLPoly/Math/Univariate.lean:815:-- 不是 Array-level 等式。Array-level 等式需 toPoly_inj_canonical（Stage 3b）。
+proof/lean/CLPoly/Math/Univariate.lean:817:theorem SparsePolyZp.mul_comm_via_toPoly (p : Nat)
+proof/lean/CLPoly/Math/Univariate.lean:821:    SparsePolyZp.toPoly p (f * g) = SparsePolyZp.toPoly p (g * f) := by
+proof/lean/CLPoly/Math/Univariate.lean:822:  rw [SparsePolyZp.toPoly_mul p h_2p h_p2 f g hf hg]
+proof/lean/CLPoly/Math/Univariate.lean:823:  rw [SparsePolyZp.toPoly_mul p h_2p h_p2 g f hg hf]
+proof/lean/CLPoly/Math/Univariate.lean:826:theorem SparsePolyZp.mul_assoc_via_toPoly (p : Nat)
+proof/lean/CLPoly/Math/Univariate.lean:831:    SparsePolyZp.toPoly p ((f * g) * h) = SparsePolyZp.toPoly p (f * (g * h)) := by
+proof/lean/CLPoly/Math/Univariate.lean:834:  rw [SparsePolyZp.toPoly_mul p h_2p h_p2 _ h hfg hh,
+proof/lean/CLPoly/Math/Univariate.lean:835:      SparsePolyZp.toPoly_mul p h_2p h_p2 f g hf hg,
+proof/lean/CLPoly/Math/Univariate.lean:836:      SparsePolyZp.toPoly_mul p h_2p h_p2 f _ hf hgh,
+proof/lean/CLPoly/Math/Univariate.lean:837:      SparsePolyZp.toPoly_mul p h_2p h_p2 g h hg hh]
+proof/lean/CLPoly/Math/Univariate.lean:840:theorem SparsePolyZp.left_distrib_via_toPoly (p : Nat)
+proof/lean/CLPoly/Math/Univariate.lean:845:    SparsePolyZp.toPoly p (f * (g + h)) =
+proof/lean/CLPoly/Math/Univariate.lean:846:    SparsePolyZp.toPoly p (f * g) + SparsePolyZp.toPoly p (f * h) := by
+proof/lean/CLPoly/Math/Univariate.lean:848:  rw [SparsePolyZp.toPoly_mul p h_2p h_p2 f _ hf hgh,
+proof/lean/CLPoly/Math/Univariate.lean:849:      SparsePolyZp.toPoly_add p h_2p g h hg hh,
+proof/lean/CLPoly/Math/Univariate.lean:850:      SparsePolyZp.toPoly_mul p h_2p h_p2 f g hf hg,
+proof/lean/CLPoly/Math/Univariate.lean:851:      SparsePolyZp.toPoly_mul p h_2p h_p2 f h hf hh]
+proof/lean/CLPoly/Math/Univariate.lean:854:theorem SparsePolyZp.right_distrib_via_toPoly (p : Nat)
+proof/lean/CLPoly/Math/Univariate.lean:859:    SparsePolyZp.toPoly p ((f + g) * h) =
+proof/lean/CLPoly/Math/Univariate.lean:860:    SparsePolyZp.toPoly p (f * h) + SparsePolyZp.toPoly p (g * h) := by
+proof/lean/CLPoly/Math/Univariate.lean:862:  rw [SparsePolyZp.toPoly_mul p h_2p h_p2 _ h hfg hh,
+proof/lean/CLPoly/Math/Univariate.lean:863:      SparsePolyZp.toPoly_add p h_2p f g hf hg,
+proof/lean/CLPoly/Math/Univariate.lean:864:      SparsePolyZp.toPoly_mul p h_2p h_p2 f h hf hh,
+proof/lean/CLPoly/Math/Univariate.lean:865:      SparsePolyZp.toPoly_mul p h_2p h_p2 g h hg hh]
+proof/lean/CLPoly/Math/Univariate.lean:868:-- 单位元：toPoly p (1 * f) = toPoly p f
+proof/lean/CLPoly/Math/Univariate.lean:1091:-- 核心定理：toPoly_inj_canonical (Array level)
+proof/lean/CLPoly/Math/Univariate.lean:1092:theorem SparsePolyZp.toPoly_inj_canonical (p : Nat)
+proof/lean/CLPoly/Math/Univariate.lean:1095:    (heq : SparsePolyZp.toPoly p f = SparsePolyZp.toPoly p g) :
+proof/lean/CLPoly/Math/Univariate.lean:1101:  unfold SparsePolyZp.toPoly at heq
+proof/lean/CLPoly/Math/Univariate.lean:1475:-- §7l. Array-level ring 公理 (Phase 2A.4d, via toPoly_inj_canonical)
+proof/lean/CLPoly/Math/Univariate.lean:1484:  apply SparsePolyZp.toPoly_inj_canonical p
+proof/lean/CLPoly/Math/Univariate.lean:1489:    rw [SparsePolyZp.toPoly_mul p h_2p h_p2 f g hf_wf hg_wf]
+proof/lean/CLPoly/Math/Univariate.lean:1490:    rw [SparsePolyZp.toPoly_mul p h_2p h_p2 g f hg_wf hf_wf]
+proof/lean/CLPoly/Math/Univariate.lean:1500:  apply SparsePolyZp.toPoly_inj_canonical p
+proof/lean/CLPoly/Math/Univariate.lean:1510:    rw [SparsePolyZp.toPoly_mul p h_2p h_p2 _ h hfg_wf hh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1511:        SparsePolyZp.toPoly_mul p h_2p h_p2 f g hf_wf hg_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1512:        SparsePolyZp.toPoly_mul p h_2p h_p2 f _ hf_wf hgh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1513:        SparsePolyZp.toPoly_mul p h_2p h_p2 g h hg_wf hh_wf]
+proof/lean/CLPoly/Math/Univariate.lean:1523:  apply SparsePolyZp.toPoly_inj_canonical p
+proof/lean/CLPoly/Math/Univariate.lean:1535:    rw [SparsePolyZp.toPoly_mul p h_2p h_p2 f _ hf_wf hgh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1536:        SparsePolyZp.toPoly_add p h_2p g h hg_wf hh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1537:        SparsePolyZp.toPoly_add p h_2p _ _ hfg_wf hfh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1538:        SparsePolyZp.toPoly_mul p h_2p h_p2 f g hf_wf hg_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1539:        SparsePolyZp.toPoly_mul p h_2p h_p2 f h hf_wf hh_wf]
+proof/lean/CLPoly/Math/Univariate.lean:1549:  apply SparsePolyZp.toPoly_inj_canonical p
+proof/lean/CLPoly/Math/Univariate.lean:1561:    rw [SparsePolyZp.toPoly_mul p h_2p h_p2 _ h hfg_wf hh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1562:        SparsePolyZp.toPoly_add p h_2p f g hf_wf hg_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1563:        SparsePolyZp.toPoly_add p h_2p _ _ hfh_wf hgh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1564:        SparsePolyZp.toPoly_mul p h_2p h_p2 f h hf_wf hh_wf,
+proof/lean/CLPoly/Math/Univariate.lean:1565:        SparsePolyZp.toPoly_mul p h_2p h_p2 g h hg_wf hh_wf]
+proof/lean/CLPoly/Math/Univariate.lean:1590:-- §8. SparsePolyZZ.toPoly：SparsePolyZZ → Polynomial ℤ 桥
+proof/lean/CLPoly/Math/Univariate.lean:1593:noncomputable def SparsePolyZZ.toPoly (f : SparsePolyZZ) : Polynomial ℤ :=
+proof/lean/CLPoly/Refinement/DDF.lean:6:  `SparsePolyZp.divmod`.  That chain did not establish execution of the C++
+proof/lean/CLPoly/Refinement/Hensel.lean:25:      (SparsePolyZZ.toPoly factor)).toList

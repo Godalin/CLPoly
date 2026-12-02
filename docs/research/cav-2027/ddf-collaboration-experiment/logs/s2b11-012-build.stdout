@@ -1,0 +1,10 @@
+✔ [25/26] Built CLPoly.Impl.SparseHeapRootRunFrame (5.2s)
+⚠ [26/26] Built CLPoly.Impl.SparseHeapRootRunExample (5.7s)
+warning: CLPoly/Impl/SparseHeapRootRunExample.lean:57:62: This simp argument is unused:
+  Fin.val_mk
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵F̵i̵n̵.̵v̵a̵l̵_̵m̵k̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Build completed successfully (26 jobs).

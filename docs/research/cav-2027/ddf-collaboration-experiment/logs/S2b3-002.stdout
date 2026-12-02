@@ -1,0 +1,558 @@
+✖ [6/6] Building CLPoly.Impl.SparseHeapEmptyAccess (3.1s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapEmptyAccess.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEmptyAccess.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEmptyAccess.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEmptyAccess.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEmptyAccess.setup.json --json
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:26:43: unsolved goals
+α : Type
+xs : Array α
+i : Nat
+hi : i < xs.size
+x : α
+⊢ (fun a => Array.mapIdx (fun j old => if j = i then x else old) xs) <$> Except.ok xs[i] =
+    Except.ok (Array.mapIdx (fun j old => if j = i then x else old) xs)
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:27:61: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp [putAt, getAt, Array.getElem?_eq_getElem hi, replace, Except.b̵i̵n̵d̵,̵ ̵E̵x̵c̵e̵p̵t̵.̵map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:27:74: This simp argument is unused:
+  Except.map
+
+Hint: Omit it from the simp argument list.
+  simp [putAt, getAt, Array.getElem?_eq_getElem hi, replace, Except.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵m̵a̵p̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:84:28: Invalid `←` modifier: `matchIndices` is a declaration name to be unfolded
+
+Hint: The simplifier cannot "refold" definitions by name. Use `rw` for this instead,
+                      or use the `←` simp modifier with an equational lemma for `matchIndices`.
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:83:97: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : PointerFacts m a
+⊢ (match
+      List.filter
+        (fun i =>
+          match m.pointerArrays[i]? with
+          | some x => x.objectId == p.obj.objectId
+          | none => false)
+        (List.range m.pointerArrays.size) with
+    | [i] => Except.ok i
+    | [] => Except.error AccessError.missingObject
+    | x => Except.error AccessError.duplicateIdentity) =
+    Except.ok p.idx
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:82:81: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : PointerFacts m a
+hu : uniqueIndex m.pointerArrays PointerAllocation.objectId p.obj.objectId = Except.ok p.idx
+⊢ (do
+      Except.ok ()
+      let __discr ← Except.ok (p.obj.objectId, p.offset)
+      if (∃ i h, m.nodes[i].objectId = __discr.fst) ∨ ∃ i h, m.vectors[i].objectId = __discr.fst then do
+          throw AccessError.wrongObjectKind
+          let idx ← uniqueIndex m.pointerArrays PointerAllocation.objectId __discr.fst
+          let obj ← getAt m.pointerArrays idx
+          (fun a => (idx, obj, __discr.snd)) <$>
+              match obj.life with
+              | Lifetime.live => Except.ok ()
+              | x => Except.error AccessError.deadObject
+        else do
+          let idx ← uniqueIndex m.pointerArrays PointerAllocation.objectId __discr.fst
+          let obj ← getAt m.pointerArrays idx
+          (fun a => (idx, obj, __discr.snd)) <$>
+              match obj.life with
+              | Lifetime.live => Except.ok ()
+              | x => Except.error AccessError.deadObject) =
+    Except.ok (p.idx, p.obj, p.offset)
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:84:44: This simp argument is unused:
+  p.unique
+
+Hint: Omit it from the simp argument list.
+  simp only [uniqueIndex, ← matchIndices,̵ ̵p̵.̵u̵n̵i̵q̵u̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:86:4: This simp argument is unused:
+  p.noNodes
+
+Hint: Omit it from the simp argument list.
+  simp [pointerObject, validate_of_distinct hd, p.address, splitAddress,
+  ̵  ̵ ̵ ̵p.noN̵o̵d̵e̵s̵,̵ ̵p̵.̵n̵o̵Vectors, hu,
+  ̲  ̲ ̲ ̲getAt_of_slot p.slot, p.alive, live, Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:86:15: This simp argument is unused:
+  p.noVectors
+
+Hint: Omit it from the simp argument list.
+  simp [pointerObject, validate_of_distinct hd, p.address, splitAddress,
+  ̵  ̵ ̵ ̵p.noNodes, p̵.̵n̵o̵V̵e̵c̵t̵o̵r̵s̵h̲u̲,
+  ̲ h̵u̵,̵  ̲ ̲getAt_of_slot p.slot, p.alive, live, Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:86:28: This simp argument is unused:
+  hu
+
+Hint: Omit it from the simp argument list.
+  simp [pointerObject, validate_of_distinct hd, p.address, splitAddress,
+  ̵  ̵ ̵ ̵p.noNodes, p.noVectors,
+  ̲ h̵u̵,̵  ̲ ̲getAt_of_slot p.slot, p.alive, live, Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:86:32: This simp argument is unused:
+  getAt_of_slot p.slot
+
+Hint: Omit it from the simp argument list.
+  simp [pointerObject, validate_of_distinct hd, p.address, splitAddress,
+  ̵  ̵ ̵ ̵p.noNodes, p.noVectors, hu,
+  ̲ g̵e̵t̵A̵t̵_̵o̵f̵_̵s̵l̵o̵t̵ p̵.̵s̵l̵o̵t̵,̵  ̲p.alive, live, Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:86:54: This simp argument is unused:
+  p.alive
+
+Hint: Omit it from the simp argument list.
+  simp [pointerObject, validate_of_distinct hd, p.address, splitAddress,
+  ̵  ̵ ̵ ̵p.noNodes, p.noVectors, hu,
+  ̲  ̲ ̲ ̲getAt_of_slot p.slot, p̵.̵a̵live, l̵i̵v̵e̵,̵ ̵Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:86:69: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp [pointerObject, validate_of_distinct hd, p.address, splitAddress,
+  ̵  ̵ ̵ ̵p.noNodes, p.noVectors, hu,
+  ̲  ̲ ̲ ̲getAt_of_slot p.slot, p.alive, live, Except.b̵i̵n̵d̵,̵ ̵E̵x̵c̵e̵p̵t̵.̵map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:86:82: This simp argument is unused:
+  Except.map
+
+Hint: Omit it from the simp argument list.
+  simp [pointerObject, validate_of_distinct hd, p.address, splitAddress,
+  ̵  ̵ ̵ ̵p.noNodes, p.noVectors, hu,
+  ̲  ̲ ̲ ̲getAt_of_slot p.slot, p.alive, live, Except.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵m̵a̵p̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:91:28: Invalid `←` modifier: `matchIndices` is a declaration name to be unfolded
+
+Hint: The simplifier cannot "refold" definitions by name. Use `rw` for this instead,
+                      or use the `←` simp modifier with an equational lemma for `matchIndices`.
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:90:86: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : NodeFacts m a
+⊢ (match
+      List.filter
+        (fun i =>
+          match m.nodes[i]? with
+          | some x => x.objectId == p.obj.objectId
+          | none => false)
+        (List.range m.nodes.size) with
+    | [i] => Except.ok i
+    | [] => Except.error AccessError.missingObject
+    | x => Except.error AccessError.duplicateIdentity) =
+    Except.ok p.idx
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:92:86: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : NodeFacts m a
+hu : uniqueIndex m.nodes NodeAllocation.objectId p.obj.objectId = Except.ok p.idx
+⊢ p.offset.toNat < p.obj.slots.size
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:89:89: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : NodeFacts m a
+hu : uniqueIndex m.nodes NodeAllocation.objectId p.obj.objectId = Except.ok p.idx
+hi : physicalIndex p.offset 0 p.count p.obj.slots.size = Except.ok p.offset.toNat
+⊢ (do
+      Except.ok ()
+      let __discr ← Except.ok (p.obj.objectId, p.offset)
+      if (∃ i h, m.pointerArrays[i].objectId = __discr.fst) ∨ ∃ i h, m.vectors[i].objectId = __discr.fst then do
+          throw AccessError.wrongObjectKind
+          let idx ← uniqueIndex m.nodes NodeAllocation.objectId __discr.fst
+          let obj ← getAt m.nodes idx
+          match obj.life with
+            | Lifetime.live => Except.ok ()
+            | x => Except.error AccessError.deadObject
+          let count ←
+            match obj.count with
+              | Cell.value x => Except.ok x
+              | Cell.uninitialized => Except.error AccessError.uninitialized
+              | Cell.moved => Except.error AccessError.invalidCell
+              | Cell.released => Except.error AccessError.deadObject
+          let position ← physicalIndex __discr.snd 0 count obj.slots.size
+          let cell ← getAt obj.slots position
+          (fun a => (idx, obj, position, a)) <$>
+              match cell with
+              | Cell.value x => Except.ok x
+              | Cell.uninitialized => Except.error AccessError.uninitialized
+              | Cell.moved => Except.error AccessError.invalidCell
+              | Cell.released => Except.error AccessError.deadObject
+        else do
+          let idx ← uniqueIndex m.nodes NodeAllocation.objectId __discr.fst
+          let obj ← getAt m.nodes idx
+          match obj.life with
+            | Lifetime.live => Except.ok ()
+            | x => Except.error AccessError.deadObject
+          let count ←
+            match obj.count with
+              | Cell.value x => Except.ok x
+              | Cell.uninitialized => Except.error AccessError.uninitialized
+              | Cell.moved => Except.error AccessError.invalidCell
+              | Cell.released => Except.error AccessError.deadObject
+          let position ← physicalIndex __discr.snd 0 count obj.slots.size
+          let cell ← getAt obj.slots position
+          (fun a => (idx, obj, position, a)) <$>
+              match cell with
+              | Cell.value x => Except.ok x
+              | Cell.uninitialized => Except.error AccessError.uninitialized
+              | Cell.moved => Except.error AccessError.invalidCell
+              | Cell.released => Except.error AccessError.deadObject) =
+    Except.ok (p.idx, p.obj, p.offset.toNat, p.node)
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:91:44: This simp argument is unused:
+  p.unique
+
+Hint: Omit it from the simp argument list.
+  simp only [uniqueIndex, ← matchIndices,̵ ̵p̵.̵u̵n̵i̵q̵u̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:93:35: This simp argument is unused:
+  p.writable
+
+Hint: Omit it from the simp argument list.
+  simp [physicalIndex, p.extent,̵ ̵p̵.̵w̵r̵i̵t̵a̵b̵l̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:94:70: This simp argument is unused:
+  p.noPointers
+
+Hint: Omit it from the simp argument list.
+  simp [nodeObject, validate_of_distinct hd, p.address, splitAddress, p.noP̵o̵i̵n̵t̵e̵r̵s̵,̵
+  ̵ ̵ ̵ ̵ ̵p̵.̵n̵o̵Vectors, hu,
+  ̲  ̲ ̲ ̲getAt_of_slot p.slot, p.alive, live, p.countCell, value, hi,
+  ̵  ̵ ̵ ̵getAt_of_slot p.nodeSlot,
+  ̲  ̲ ̲ ̲Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:95:4: This simp argument is unused:
+  p.noVectors
+
+Hint: Omit it from the simp argument list.
+  simp [nodeObject, validate_of_distinct hd, p.address, splitAddress, p.noPointers,
+  ̵  ̵ ̵ ̵p̵.̵n̵o̵V̵e̵c̵t̵o̵r̵s̵,̵ ̵hu,
+  ̲  ̲ ̲ ̲getAt_of_slot p.slot, p.alive, live, p.countCell, value, hi,
+  ̵  ̵ ̵ ̵getAt_of_slot p.nodeSlot,
+  ̲  ̲ ̲ ̲Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:95:17: This simp argument is unused:
+  hu
+
+Hint: Omit it from the simp argument list.
+  simp [nodeObject, validate_of_distinct hd, p.address, splitAddress, p.noPointers,
+  ̵  ̵ ̵ ̵p.noVectors,
+  ̲ h̵u̵,̵  ̲ ̲getAt_of_slot p.slot, p.alive, live, p.countCell, value, hi,
+  ̵  ̵ ̵ ̵getAt_of_slot p.nodeSlot,
+  ̲  ̲ ̲ ̲Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:95:21: This simp argument is unused:
+  getAt_of_slot p.slot
+
+Hint: Omit it from the simp argument list.
+  simp [nodeObject, validate_of_distinct hd, p.address, splitAddress, p.noPointers,
+  ̵  ̵ ̵ ̵p.noVectors, hu,
+  ̲ g̵e̵t̵A̵t̵_̵o̵f̵_̵s̵l̵o̵t̵ p̵.̵s̵l̵o̵t̵,̵  ̲p.alive, live, p.countCell, value, hi,
+  ̵  ̵ ̵ ̵getAt_of_slot p.nodeSlot, Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:95:43: This simp argument is unused:
+  p.alive
+
+Hint: Omit it from the simp argument list.
+  simp [nodeObject, validate_of_distinct hd, p.address, splitAddress, p.noPointers,
+  ̵  ̵ ̵ ̵p.noVectors, hu,
+  ̲  ̲ ̲ ̲getAt_of_slot p.slot, p̵.̵a̵live, l̵i̵v̵e̵,̵ ̵p.countCell, value, hi,
+  ̵  ̵ ̵ ̵getAt_of_slot p.nodeSlot, Except.bind,
+  ̲  ̲ ̲ ̲Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:95:58: This simp argument is unused:
+  p.countCell
+
+Hint: Omit it from the simp argument list.
+  simp [nodeObject, validate_of_distinct hd, p.address, splitAddress, p.noPointers,
+  ̵  ̵ ̵ ̵p.noVectors, hu,
+  ̲  ̲ ̲ ̲getAt_of_slot p.slot, p.alive, live, p̵.̵c̵o̵u̵n̵t̵C̵e̵l̵l̵,̵ ̵value, hi,
+  ̵  ̵ ̵ ̵getAt_of_slot p.nodeSlot, Except.bind,
+  ̲  ̲ ̲ ̲Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:95:78: This simp argument is unused:
+  hi
+
+Hint: Omit it from the simp argument list.
+  simp [nodeObject, validate_of_distinct hd, p.address, splitAddress, p.noPointers,
+  ̵  ̵ ̵ ̵p.noVectors, hu,
+  ̲  ̲ ̲ ̲getAt_of_slot p.slot, p.alive, live, p.countCell, value, h̵i̵,̵
+  ̵ ̵ ̵ ̵ ̵getAt_of_slot p.nodeSlot, Except.bind,
+  ̲  ̲ ̲ ̲Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:96:4: This simp argument is unused:
+  getAt_of_slot p.nodeSlot
+
+Hint: Omit it from the simp argument list.
+  simp [nodeObject, validate_of_distinct hd, p.address, splitAddress, p.noPointers, p.noVectors, hu,
+  ̲  ̲ ̲ ̲getAt_of_slot p.slot, p.alive, live, p.countCell, value, hi, g̵e̵t̵A̵t̵_̵o̵f̵_̵s̵l̵o̵t̵ ̵p̵.̵n̵o̵d̵e̵S̵l̵o̵t̵,̵ ̵Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:96:30: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp [nodeObject, validate_of_distinct hd, p.address, splitAddress, p.noPointers,
+  ̵  ̵ ̵ ̵p.noVectors, hu,
+  ̲  ̲ ̲ ̲getAt_of_slot p.slot, p.alive, live, p.countCell, value, hi,
+  ̵  ̵ ̵ ̵getAt_of_slot p.nodeSlot,
+  ̲ E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵,̵  ̲ ̲Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:96:43: This simp argument is unused:
+  Except.map
+
+Hint: Omit it from the simp argument list.
+  simp [nodeObject, validate_of_distinct hd, p.address, splitAddress, p.noPointers,
+  ̵  ̵ ̵ ̵p.noVectors, hu,
+  ̲  ̲ ̲ ̲getAt_of_slot p.slot, p.alive, live, p.countCell, value, hi,
+  ̵  ̵ ̵ ̵getAt_of_slot p.nodeSlot,
+  ̲  ̲ ̲ ̲Except.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵m̵a̵p̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:134:56: unexpected token '('; expected '}'
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:141:88: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : PointerFacts m a
+new : Address
+hs : p.offset.toNat < p.obj.slots.size
+hi : p.idx < m.pointerArrays.size
+⊢ p.offset.toNat < p.obj.slots.size
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:138:92: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : PointerFacts m a
+new : Address
+hs : p.offset.toNat < p.obj.slots.size
+hi : p.idx < m.pointerArrays.size
+hpos : physicalIndex p.offset 0 p.count p.obj.slots.size = Except.ok p.offset.toNat
+⊢ (do
+      let __discr ← Except.ok (p.idx, p.obj, p.offset)
+      let count ←
+        match __discr.2.fst.count with
+          | Cell.value x => Except.ok x
+          | Cell.uninitialized => Except.error AccessError.uninitialized
+          | Cell.moved => Except.error AccessError.invalidCell
+          | Cell.released => Except.error AccessError.deadObject
+      let position ← physicalIndex __discr.2.snd 0 count __discr.2.fst.slots.size
+      let slots ← putAt __discr.2.fst.slots position (Cell.value new)
+      (fun a => { vectors := m.vectors, nodes := m.nodes, pointerArrays := a, currentPrime := m.currentPrime }) <$>
+          putAt m.pointerArrays __discr.fst
+            { objectId := __discr.2.fst.objectId, count := __discr.2.fst.count, life := __discr.2.fst.life,
+              slots := slots }) =
+    Except.ok { vectors := m.vectors, nodes := m.nodes, pointerArrays := sorry (), currentPrime := m.currentPrime }
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:144:42: declaration uses `sorry`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:142:35: This simp argument is unused:
+  p.writable
+
+Hint: Omit it from the simp argument list.
+  simp [physicalIndex, p.extent,̵ ̵p̵.̵w̵r̵i̵t̵a̵b̵l̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:143:42: This simp argument is unused:
+  p.countCell
+
+Hint: Omit it from the simp argument list.
+  simp [writeHeap, pointer_resolves hd p, p̵.̵c̵o̵u̵n̵t̵C̵e̵l̵l̵,̵ ̵value, hpos,
+  ̵  ̵ ̵ ̵putAt_of_bound hs, putAt_of_bound hi,
+  ̲  ̲ ̲ ̲heapWrite, Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:143:62: This simp argument is unused:
+  hpos
+
+Hint: Omit it from the simp argument list.
+  simp [writeHeap, pointer_resolves hd p, p.countCell, value, h̵po̵s̵,̵
+  ̵ ̵ ̵ ̵ ̵p̵utAt_of_bound hs, putAt_of_bound hi,
+  ̲  ̲ ̲ ̲heapWrite, Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:144:4: This simp argument is unused:
+  putAt_of_bound hs
+
+Hint: Omit it from the simp argument list.
+  simp [writeHeap, pointer_resolves hd p, p.countCell, value, hpos, putAt_of_bound h̵s̵,̵ ̵p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵hi, heapWrite,
+  ̲  ̲ ̲ ̲Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:144:23: This simp argument is unused:
+  putAt_of_bound hi
+
+Hint: Omit it from the simp argument list.
+  simp [writeHeap, pointer_resolves hd p, p.countCell, value, hpos, putAt_of_bound hs, p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵h̵i̵,̵ ̵heapWrite,
+  ̲  ̲ ̲ ̲Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:144:53: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp [writeHeap, pointer_resolves hd p, p.countCell, value, hpos,
+  ̵  ̵ ̵ ̵putAt_of_bound hs,
+  ̲  ̲ ̲ ̲putAt_of_bound hi, heapWrite, Except.b̵i̵n̵d̵,̵ ̵E̵x̵c̵e̵p̵t̵.̵map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:144:66: This simp argument is unused:
+  Except.map
+
+Hint: Omit it from the simp argument list.
+  simp [writeHeap, pointer_resolves hd p, p.countCell, value, hpos, putAt_of_bound hs,
+  ̲  ̲ ̲ ̲putAt_of_bound hi, heapWrite, E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵,̵ ̵E̵x̵c̵e̵p̵t̵.̵m̵a̵p̵]̵E̲x̲c̲e̲p̲t̲.̲b̲i̲n̲d̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:150:2: Tactic `apply` failed: could not unify the conclusion of `putAt_map PointerAllocation.objectId
+  (putAt_of_bound hi ?m.37)`
+  Array.map PointerAllocation.objectId (replace m.pointerArrays p.idx ?m.37) =
+    Array.map PointerAllocation.objectId m.pointerArrays
+with the goal
+  Array.map PointerAllocation.objectId (heapWrite p new).pointerArrays =
+    Array.map PointerAllocation.objectId m.pointerArrays
+
+Note: The full type of `putAt_map PointerAllocation.objectId (putAt_of_bound hi ?m.37)` is
+  (∀ (old : PointerAllocation), m.pointerArrays[p.idx]? = some old → PointerAllocation.objectId ?m.37 = old.objectId) →
+    Array.map PointerAllocation.objectId (replace m.pointerArrays p.idx ?m.37) =
+      Array.map PointerAllocation.objectId m.pointerArrays
+
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : PointerFacts m a
+new : Address
+hi : p.idx < m.pointerArrays.size
+⊢ Array.map PointerAllocation.objectId (heapWrite p new).pointerArrays =
+    Array.map PointerAllocation.objectId m.pointerArrays
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:164:6: Tactic `apply` failed: could not unify the conclusion of `putAt_map ?m.66 hw`
+  Array.map ?m.66 (replace m.pointerArrays p.idx obj) = Array.map ?m.66 m.pointerArrays
+with the goal
+  Array.map PointerAllocation.objectId (heapWrite p new).pointerArrays =
+    Array.map PointerAllocation.objectId m.pointerArrays
+
+Note: The full type of `putAt_map ?m.66 hw` is
+  (∀ (old : PointerAllocation), m.pointerArrays[p.idx]? = some old → ?m.66 obj = ?m.66 old) →
+    Array.map ?m.66 (replace m.pointerArrays p.idx obj) = Array.map ?m.66 m.pointerArrays
+
+m : HeapMemory
+a : Address
+p : PointerFacts m a
+new : Address
+hi : p.idx < m.pointerArrays.size
+slots : Array (Cell Address) := replace p.obj.slots p.offset.toNat (Cell.value new)
+obj : PointerAllocation :=
+  let __src := p.obj;
+  { objectId := __src.objectId, count := __src.count, life := __src.life, slots := slots }
+hw : putAt m.pointerArrays p.idx obj = Except.ok (replace m.pointerArrays p.idx obj)
+⊢ Array.map PointerAllocation.objectId (heapWrite p new).pointerArrays =
+    Array.map PointerAllocation.objectId m.pointerArrays
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:170:37: Application type mismatch: The argument
+  hw
+has type
+  putAt m.pointerArrays p.idx obj = Except.ok (replace m.pointerArrays p.idx obj)
+but is expected to have type
+  putAt ?m.84 p.idx obj = Except.ok (heapWrite p new).pointerArrays
+in the application
+  putAt_target hw
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:176:40: unexpected token '('; expected '}'
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:181:67: unsolved goals
+m : HeapMemory
+a : Address
+hd : Distinct m
+p : NodeFacts m a
+hs : p.offset.toNat < p.obj.slots.size
+hi : p.idx < m.nodes.size
+⊢ (do
+      let __discr ← Except.ok (p.idx, p.obj, p.offset.toNat, p.node)
+      let slots ←
+        putAt __discr.2.fst.slots __discr.2.2.fst
+            (Cell.value
+              { mono := __discr.2.2.snd.mono, quotientIndex := __discr.2.2.snd.quotientIndex,
+                divisorIterator := __discr.2.2.snd.divisorIterator, next := Cell.value Address.null })
+      (fun a =>
+            { vectors := m.vectors, nodes := a, pointerArrays := m.pointerArrays, currentPrime := m.currentPrime }) <$>
+          putAt m.nodes __discr.fst
+            { objectId := __discr.2.fst.objectId, count := __discr.2.fst.count, life := __discr.2.fst.life,
+              slots := slots }) =
+    Except.ok
+      { vectors := m.vectors, nodes := sorry (), pointerArrays := m.pointerArrays, currentPrime := m.currentPrime }
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:184:75: declaration uses `sorry`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:184:37: This simp argument is unused:
+  putAt_of_bound hs
+
+Hint: Omit it from the simp argument list.
+  simp [setNext, node_resolves hd p, putAt_of_bound hs̵,̵ ̵p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵h̵i, nodeWrite, Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:184:56: This simp argument is unused:
+  putAt_of_bound hi
+
+Hint: Omit it from the simp argument list.
+  simp [setNext, node_resolves hd p, putAt_of_bound hs, p̵u̵t̵A̵t̵_̵o̵f̵_̵b̵o̵u̵n̵d̵ ̵h̵i̵,̵ ̵nodeWrite, Except.bind, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:184:86: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp [setNext, node_resolves hd p, putAt_of_bound hs, putAt_of_bound hi, nodeWrite, Except.b̵i̵n̵d̵,̵ ̵E̵x̵c̵e̵p̵t̵.̵map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:184:99: This simp argument is unused:
+  Except.map
+
+Hint: Omit it from the simp argument list.
+  simp [setNext, node_resolves hd p, putAt_of_bound hs, putAt_of_bound hi, nodeWrite, Except.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵m̵a̵p̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:189:2: Tactic `apply` failed: could not unify the conclusion of `putAt_map NodeAllocation.objectId (putAt_of_bound hi ?m.33)`
+  Array.map NodeAllocation.objectId (replace m.nodes p.idx ?m.33) = Array.map NodeAllocation.objectId m.nodes
+with the goal
+  Array.map NodeAllocation.objectId (nodeWrite p).nodes = Array.map NodeAllocation.objectId m.nodes
+
+Note: The full type of `putAt_map NodeAllocation.objectId (putAt_of_bound hi ?m.33)` is
+  (∀ (old : NodeAllocation), m.nodes[p.idx]? = some old → NodeAllocation.objectId ?m.33 = old.objectId) →
+    Array.map NodeAllocation.objectId (replace m.nodes p.idx ?m.33) = Array.map NodeAllocation.objectId m.nodes
+
+m : HeapMemory
+a : Address
+p : NodeFacts m a
+hi : p.idx < m.nodes.size
+⊢ Array.map NodeAllocation.objectId (nodeWrite p).nodes = Array.map NodeAllocation.objectId m.nodes
+error: CLPoly/Impl/SparseHeapEmptyAccess.lean:203:25: Application type mismatch: The argument
+  hw
+has type
+  putAt m.nodes p.idx obj = Except.ok (replace m.nodes p.idx obj)
+but is expected to have type
+  putAt ?m.63 p.idx obj = Except.ok (nodeWrite p).nodes
+in the application
+  putAt_target hw
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapEmptyAccess

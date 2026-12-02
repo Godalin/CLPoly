@@ -1,0 +1,10 @@
+{
+  "copied_generated_c": {
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootEntryRun.c": "e7959e1438a3a164aa8d36829ce2f302633aa379a82d38dc50a2b147d929e781",
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRank.c": "c06b41f70c9d1529afea269f8fb23fd597ca8d1d07ef35fb4b925d2a42d5b399",
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRun.c": "b04b6a59875a94e9b88232a7773375f704ac5d08af97d51ba9f0cd9dad04d577",
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRunExample.c": "ec8947248a1d22ea815f46dbc44203fae15d40320ca2aa596f5911f80307b26b",
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapStep.c": "412f9ac98d2f0c8170fb1e4bc7b0fd85e52af15dedbd5ea2f48ccc3bd50be1bf"
+  },
+  "source": "unchanged actual generated-C bytes matching018, no reconstruction"
+}

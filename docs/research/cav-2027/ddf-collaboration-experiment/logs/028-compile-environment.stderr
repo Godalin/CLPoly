@@ -1,0 +1,30 @@
+In file included from proof/cpp2lean_v2/tests/fixtures/instantiate.cc:11:
+In file included from ./clpoly/polynomial_factorize.hh:14:
+In file included from ./clpoly/polynomial_factorize_wang.hh:15:
+In file included from ./clpoly/polynomial_factorize_univar.hh:14:
+In file included from ./clpoly/polynomial_factorize_zp.hh:10:
+In file included from ./clpoly/upolynomial.hh:8:
+In file included from ./clpoly/polynomial.hh:9:
+In file included from ./clpoly/polynomial_.hh:10:
+In file included from ./clpoly/monomial.hh:16:
+In file included from ./clpoly/monomial_order.hh:12:
+In file included from ./clpoly/basic_monomial.hh:10:
+In file included from ./clpoly/variable.hh:13:
+./clpoly/basic.hh:117:17: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+  117 |                 else
+      |                 ^
+In file included from proof/cpp2lean_v2/tests/fixtures/instantiate.cc:11:
+In file included from ./clpoly/polynomial_factorize.hh:14:
+In file included from ./clpoly/polynomial_factorize_wang.hh:15:
+In file included from ./clpoly/polynomial_factorize_univar.hh:14:
+In file included from ./clpoly/polynomial_factorize_zp.hh:10:
+In file included from ./clpoly/upolynomial.hh:8:
+In file included from ./clpoly/polynomial.hh:9:
+In file included from ./clpoly/polynomial_.hh:10:
+In file included from ./clpoly/monomial.hh:16:
+In file included from ./clpoly/monomial_order.hh:12:
+In file included from ./clpoly/basic_monomial.hh:10:
+./clpoly/variable.hh:16:10: fatal error: 'boost/container_hash/hash.hpp' file not found
+   16 | #include <boost/container_hash/hash.hpp>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 warning and 1 error generated.

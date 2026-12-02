@@ -1,0 +1,14 @@
+{
+  "label": "025-sparse-refinement-basic",
+  "start_utc": "2026-12-01T14:51:23.642354+00:00",
+  "end_utc": "2026-12-01T14:51:23.647700+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "rg",
+    "-n",
+    "^((private |protected |noncomputable )*(theorem|def|structure|class)|import)|divmod|modByMonic|%ₘ|toPoly|PolyRep",
+    "proof/lean/CLPoly/Refinement/Basic.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.0052105
+}

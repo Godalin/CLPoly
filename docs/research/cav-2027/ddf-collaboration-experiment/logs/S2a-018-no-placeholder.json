@@ -1,0 +1,14 @@
+{
+  "label": "S2a-018-no-placeholder",
+  "start_utc": "2026-12-02T04:45:50.334220+00:00",
+  "end_utc": "2026-12-02T04:45:50.349921+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "rg",
+    "-n",
+    "sorry|partial def|fuel|axiom|SparsePolyZp.divmod|HasPolyDivmod|def .*Step|def .*run",
+    "proof/lean/CLPoly/Impl/SparseDivState.lean"
+  ],
+  "exit_code": 1,
+  "elapsed_seconds": 0.015584666999999998
+}

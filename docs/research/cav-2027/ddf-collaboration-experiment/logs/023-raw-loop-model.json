@@ -1,0 +1,14 @@
+{
+  "label": "023-raw-loop-model",
+  "start_utc": "2026-12-01T14:51:09.059381+00:00",
+  "end_utc": "2026-12-01T14:51:09.064011+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "sed",
+    "-n",
+    "1,240p",
+    "proof/lean/CLPoly/Generated/StrictDivrem.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.004449375000000002
+}

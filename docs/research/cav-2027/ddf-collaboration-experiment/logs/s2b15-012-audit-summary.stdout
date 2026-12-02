@@ -1,0 +1,15 @@
+{
+  "audit_command": "s2b15-009-audit",
+  "exit_code": 0,
+  "theorems": 18,
+  "definitions": 6,
+  "types": 3,
+  "equations": 1,
+  "audit_entries": 28,
+  "axiom_union": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "errors_or_warnings": false
+}

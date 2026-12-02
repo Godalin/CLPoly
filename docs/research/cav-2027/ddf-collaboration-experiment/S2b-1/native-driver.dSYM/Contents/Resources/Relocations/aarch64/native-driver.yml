@@ -1,0 +1,5 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     'docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/native-driver'
+relocations:     []
+...

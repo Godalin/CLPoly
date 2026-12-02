@@ -1,0 +1,51 @@
+✖ [28/28] Building CLPoly.Impl.SparseHeapSlotRoundExample (4.4s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapSlotRoundExample.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapSlotRoundExample.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapSlotRoundExample.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapSlotRoundExample.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapSlotRoundExample.setup.json --json
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:7:12: unexpected token ':='; expected command
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:10:3: Unknown identifier `M.stoppedState`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:10:2: expected structure
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:12:23: Unknown identifier `M.atStop`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:12:49: Unknown identifier `M.atStop`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:12:58: Unknown identifier `M.growth`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:12:67: Unknown identifier `M.unequal`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:29:14: Unknown identifier `M.distinct`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:30:10: Unknown identifier `M.heapFacts`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:32:21: Unknown identifier `M.atStop`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:34:26: Unknown identifier `M.atStop`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:35:12: Unknown identifier `M.bucket`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:37:13: Unknown identifier `M.nodeFacts`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:36:45: Unknown identifier `M.owners`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:36:31: Unknown identifier `M.bucket`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:40:64: Unknown identifier `M.atStop`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:40:73: Unknown identifier `firstProof`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:40:84: Unknown identifier `M.growth`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:43:46: Unknown identifier `generic`
+
+Note: It is not possible to treat `generic` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:44:26: overloaded, errors 
+  44:37 Unknown identifier `generic`
+  
+  44:37 Unknown identifier `generic`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:44:9: Tactic `rcases` failed: `x✝ : ?m.6` is not an inductive datatype
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:62:61: Unknown identifier `M.addr`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:63:61: Unknown identifier `M.addr`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:66:33: Unknown identifier `M.atStop`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:67:4: Unknown identifier `M.pointers.slots`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:67:49: Unknown identifier `M.entry.newNode.node.next`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:67:32: Invalid dotted identifier notation: The expected type of `.uninitialized` could not be determined
+
+Hint: Using one of these would be unambiguous:
+  [apply] `Cell.uninitialized`
+  [apply] `AccessError.uninitialized`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:67:77: Invalid dotted identifier notation: The expected type of `.uninitialized` could not be determined
+
+Hint: Using one of these would be unambiguous:
+  [apply] `Cell.uninitialized`
+  [apply] `AccessError.uninitialized`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:68:4: Unknown identifier `firstProof`
+error: CLPoly/Impl/SparseHeapSlotRoundExample.lean:69:0: Invalid name after `end`: Expected `Impl.SparseHeapSlotRoundExample.M`, but found `CLPoly.Impl.SparseHeapSlotRoundExample`
+
+Hint: If you meant to end the outer scope(s) `CLPoly.Impl.SparseHeapSlotRoundExample`, you must end all the intervening scopes `CLPoly.Impl.SparseHeapSlotRoundExample.M`:
+  end CLPoly.Impl.SparseHeapSlotRoundExample.̲M̲
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapSlotRoundExample

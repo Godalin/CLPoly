@@ -1,0 +1,13 @@
+{
+  "label": "S2a-017-integrity",
+  "start_utc": "2026-12-02T04:45:50.134536+00:00",
+  "end_utc": "2026-12-02T04:45:50.301739+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "-c",
+    "import pathlib,json,hashlib,subprocess; p=pathlib.Path(\"docs/research/cav-2027/ddf-collaboration-experiment\"); old=json.loads((p/\"baseline-sha256.json\").read_text()); print(\"baseline mismatches\",[x[\"path\"] for x in old if hashlib.sha256(pathlib.Path(x[\"path\"]).read_bytes()).hexdigest()!=x[\"sha256\"]]); old=json.loads((p/\"S1-delivery-sha256.json\").read_text()); print(\"S1 frozen mismatches\",[x[\"path\"] for x in old if hashlib.sha256(pathlib.Path(x[\"path\"]).read_bytes()).hexdigest()!=x[\"sha256\"]]); print(\"HEAD\",subprocess.check_output([\"git\",\"rev-parse\",\"HEAD\"],text=True).strip()); print(\"STATUS\",subprocess.check_output([\"git\",\"status\",\"--short\"],text=True)); print(\"active experiment processes\"); data=subprocess.check_output([\"ps\",\"-axo\",\"pid,ppid,etime,args\"],text=True); print(\"\\n\".join(x for x in data.splitlines() if any(y in x for y in [\"lake build CLPoly.Impl.SparseDivState\",\"sparse_div_binding.py check\"]) and \"python3 -c\" not in x and \"zsh -c\" not in x)); m=json.loads((p/\"S2a/binding-v2/candidate.json\").read_text()); print(\"dependency records\",len(m[\"dependencies\"]),\"distinct realpaths\",len(set(x[\"path\"] for x in m[\"dependencies\"])))"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.167079875
+}

@@ -1,0 +1,26 @@
+✖ [24/25] Building CLPoly.Impl.SparseHeapRootRunSpec (7.5s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootRunSpec.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootRunSpec.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRunSpec.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRunSpec.setup.json --json
+error: CLPoly/Impl/SparseHeapRootRunSpec.lean:56:47: unsolved goals
+case mk.mk
+initial out : SparseHeapStep.State
+e : Entry initial
+prior : SparseHeapStep.State
+h : Joint e prior Phase.test
+hi : prior.i = Cell.value 0
+rv : ReturnView h out
+hmono : h.newNode.node.mono = e.newNode.node.mono
+hq : h.newNode.node.quotientIndex = e.newNode.node.quotientIndex
+hit : h.newNode.node.divisorIterator = e.newNode.node.divisorIterator
+hnext : h.newNode.node.next = e.newNode.node.next
+mono✝¹ : Cell Int64
+quotientIndex✝¹ : Cell UInt64
+divisorIterator✝¹ : Cell Iterator
+next✝¹ : Cell Address
+mono✝ : Cell Int64
+quotientIndex✝ : Cell UInt64
+divisorIterator✝ : Cell Iterator
+next✝ : Cell Address
+⊢ mono✝¹ = mono✝ ∧ quotientIndex✝¹ = quotientIndex✝ ∧ divisorIterator✝¹ = divisorIterator✝ ∧ next✝¹ = next✝
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapRootRunSpec

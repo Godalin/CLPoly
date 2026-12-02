@@ -1,0 +1,26 @@
+✖ [10/10] Building CLPoly.Impl.SparseHeapRootRound (3.6s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapRootRound.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootRound.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootRound.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRound.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRound.setup.json --json
+error: CLPoly/Impl/SparseHeapRootRound.lean:306:30: Type mismatch
+  copied_inventory e
+has type
+  Conserves (copiedOwnership e) [st.newNode] (List.flatMap (fun ib => ib.snd.members) e.old.owners ++ [st.newNode])
+but is expected to have type
+  (List.flatMap (fun ib => ib.snd.members) (ledgerAt e Phase.setI).owners ++ (ledgerAt e Phase.setI).loose).Perm
+    (List.flatMap (fun ib => ib.snd.members) e.old.owners ++ [st.newNode])
+error: CLPoly/Impl/SparseHeapRootRound.lean:306:30: Type mismatch
+  copied_inventory e
+has type
+  Conserves (copiedOwnership e) [st.newNode] (List.flatMap (fun ib => ib.snd.members) e.old.owners ++ [st.newNode])
+but is expected to have type
+  (List.flatMap (fun ib => ib.snd.members) (ledgerAt e Phase.setJ).owners ++ (ledgerAt e Phase.setJ).loose).Perm
+    (List.flatMap (fun ib => ib.snd.members) e.old.owners ++ [st.newNode])
+error: CLPoly/Impl/SparseHeapRootRound.lean:306:30: Type mismatch
+  copied_inventory e
+has type
+  Conserves (copiedOwnership e) [st.newNode] (List.flatMap (fun ib => ib.snd.members) e.old.owners ++ [st.newNode])
+but is expected to have type
+  (List.flatMap (fun ib => ib.snd.members) (ledgerAt e Phase.nextTest).owners ++ (ledgerAt e Phase.nextTest).loose).Perm
+    (List.flatMap (fun ib => ib.snd.members) e.old.owners ++ [st.newNode])
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapRootRound

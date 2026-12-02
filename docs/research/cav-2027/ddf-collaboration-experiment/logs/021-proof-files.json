@@ -1,0 +1,14 @@
+{
+  "label": "021-proof-files",
+  "start_utc": "2026-12-01T14:51:09.078216+00:00",
+  "end_utc": "2026-12-01T14:51:09.085472+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "rg",
+    "--files",
+    "proof/lean/CLPoly/Refinement",
+    "proof/lean/CLPoly/Impl"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.007122291999999999
+}

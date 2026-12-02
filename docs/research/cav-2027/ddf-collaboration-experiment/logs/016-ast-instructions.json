@@ -1,0 +1,14 @@
+{
+  "label": "016-ast-instructions",
+  "start_utc": "2026-12-01T14:50:42.719537+00:00",
+  "end_utc": "2026-12-01T14:50:42.724728+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "cat",
+    "proof/cpp2lean_v2/tests/smoke_pass2_full.py",
+    "proof/cpp2lean_v2/tests/check_strict_divrem.py",
+    "proof/cpp2lean_v2/README.md"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.004967625
+}

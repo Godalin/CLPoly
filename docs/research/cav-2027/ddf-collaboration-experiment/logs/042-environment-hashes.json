@@ -1,0 +1,13 @@
+{
+  "label": "042-environment-hashes",
+  "start_utc": "2026-12-02T04:34:04.955287+00:00",
+  "end_utc": "2026-12-02T04:34:05.028481+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "-c",
+    "import pathlib,hashlib,subprocess,json,shutil; paths=[pathlib.Path(shutil.which(\"clang++\")).resolve(),pathlib.Path(\"/Library/Developer/CommandLineTools/usr/bin/python3\").resolve(),pathlib.Path(\"/Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean\"),pathlib.Path(\"/Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lake\"),pathlib.Path(\"/opt/homebrew/Cellar/boost/1.92.0_1/include/boost/version.hpp\"),pathlib.Path(\"/opt/homebrew/Cellar/gmp/6.3.0/include/gmp.h\")]; rows=[{\"path\":str(p),\"sha256\":hashlib.sha256(p.read_bytes()).hexdigest()} for p in paths]; out=pathlib.Path(\"docs/research/cav-2027/ddf-collaboration-experiment/environment-sha256.json\"); out.write_text(json.dumps(rows,indent=2)+\"\\n\"); print(json.dumps(rows,indent=2))"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.07301225
+}

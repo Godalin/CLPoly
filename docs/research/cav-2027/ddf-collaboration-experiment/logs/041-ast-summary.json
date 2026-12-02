@@ -1,0 +1,13 @@
+{
+  "label": "041-ast-summary",
+  "start_utc": "2026-12-02T04:29:39.800713+00:00",
+  "end_utc": "2026-12-02T04:29:39.863014+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "-c",
+    "import json,pathlib; p=pathlib.Path(\"docs/research/cav-2027/ddf-collaboration-experiment/logs\"); decoder=json.JSONDecoder(); raw=(p/\"040-pair-ast.stdout\").read_text(); pos=0; nodes=[]\nwhile pos<len(raw):\n while pos<len(raw) and raw[pos].isspace(): pos+=1\n if pos>=len(raw): break\n n,end=decoder.raw_decode(raw,pos); nodes.append(n); pos=end\n\ndef walk(n):\n if isinstance(n,dict):\n  yield n\n  for v in n.get(\"inner\",[]): yield from walk(v)\nfor top in nodes:\n for n in walk(top):\n  params=[x for x in n.get(\"inner\",[]) if x.get(\"kind\")==\"ParmVarDecl\"]\n  if n.get(\"kind\")==\"FunctionDecl\" and n.get(\"name\")==\"pair_vec_div\" and len(params)==5 and \"umonomial\" in n.get(\"type\",{}).get(\"qualType\",\"\") and \"Zp\" in n.get(\"type\",{}).get(\"qualType\",\"\"):\n   print(\"INSTANTIATION\",n.get(\"type\"),n.get(\"loc\")); print(\"template args\",[x for x in n.get(\"inner\",[]) if x.get(\"kind\")==\"TemplateArgument\"])\n   for c in walk(n):\n    r=c.get(\"referencedDecl\",{})\n    if r.get(\"kind\")==\"FunctionDecl\" and r.get(\"name\") in [\"__pair_vec_div_compression\",\"__div\",\"is_divexact\",\"submul\",\"VHC_insert\",\"VHC_extract\"]: print(\"resolved callee\",r)\n"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.06219050000000001
+}

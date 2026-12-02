@@ -1,0 +1,240 @@
+# C++ → Lean IR 翻译器蓝图
+
+## 0. 目标
+
+构建一个自动翻译器，将 CLPoly 的 C++ 因式分解代码（4,617 行）翻译为 Lean 4 定义，同时生成所有 UB-freedom 证明目标。翻译后的 Lean IR 与已有的 L2 算法模型之间的精化关系可以用 Lean 本身证明，从而完成 L1→L2 的验证链。
+
+```
+C++ 源码 ──Clang──→ AST JSON ──翻译器──→ Lean IR 定义
+                                          ↓
+                              UB proof obligations
+                                          ↓
+                              refinement proof: L1 IR ≈ L2 Algorithm
+```
+
+## 1. 架构
+
+```
+┌─────────────────────────────────────────────────────┐
+│                    cpp2lean                          │
+│                                                     │
+│  Phase 1: Clang AST 提取                            │
+│  clang++ -Xclang -ast-dump=json -fsyntax-only       │
+│                                                     │
+│  Phase 2: AST → SSA IR                              │
+│  ├─ 变量重命名（消除 mutation → let 链）            │
+│  ├─ 循环 → 尾递归                                   │
+│  ├─ assert → Require 节点                           │
+│  └─ 类型推断 + 溢出标注                             │
+│                                                     │
+│  Phase 3: SSA IR → Lean 4 代码生成                  │
+│  ├─ 类型映射（uint64_t → UInt64）                   │
+│  ├─ partial def 生成（循环翻译，不需要终止推断）    │
+│  ├─ require 生成（UB + assert 前置条件）            │
+│  └─ UB proof obligation 收集                        │
+│                                                     │
+│  Phase 4: 精化模板生成                              │
+│  ├─ L1 IR 函数签名 → L2 函数签名对齐               │
+│  └─ refinement theorem skeleton                     │
+└─────────────────────────────────────────────────────┘
+```
+
+## 2. C++ → Lean 类型映射
+
+### 2.1 基本类型
+
+| C++ 类型 | Lean 精确模型 | Lean 抽象模型 | 说明 |
+|---------|-------------|-------------|------|
+| `uint64_t` | `UInt64` | `Nat` | 精确：mod 2^64 语义；抽象：无溢出假设 |
+| `int64_t` | `Int64` | `Int` | 精确：补码语义 |
+| `uint32_t` | `UInt32` | `Nat` | |
+| `unsigned __int128` | `UInt128` (自定义) | `Nat` | Barrett 乘法核心 |
+| `bool` | `Bool` | `Prop` | |
+
+### 2.2 复合类型
+
+| C++ 类型 | Lean 模型 | UB 检查 |
+|---------|----------|--------|
+| `T*` / `T&` | 不翻译（内联化） | — |
+| `vector<T>` | `Array T` | 越界：`i < arr.size` |
+| `pair<A,B>` | `A × B` | — |
+| CLPoly `upolynomial_<Zp>` | `SparsePolyZp` (自定义) | 有序不变量 |
+| CLPoly `basic_monomial` | `Monomial` (自定义) | — |
+
+### 2.3 CLPoly 特有类型
+
+```lean
+/-- CLPoly 稀疏多项式：降序 (degree, coeff) 对列表 -/
+structure SparsePolyZp where
+  terms : Array (Nat × UInt64)
+  -- 不变量：度数严格降序，系数非零
+  inv_sorted : ∀ i j, i < j → j < terms.size →
+    (terms[i]!).1 > (terms[j]!).1
+  inv_nonzero : ∀ i, i < terms.size → (terms[i]!).2 ≠ 0
+
+/-- 到 Mathlib Polynomial 的精化映射 -/
+def SparsePolyZp.toPoly (s : SparsePolyZp) (p : Nat) :
+    Polynomial (ZMod p) := ...
+```
+
+## 2a. 翻译器输入
+
+翻译器有四个输入：
+
+| 输入 | 性质 | 内容 |
+|------|------|------|
+| C++ 源码文件 | 翻译对象 | `polynomial_factorize_zp.hh` 等 |
+| `clpoly_model.lean` | 可信基定义 | 类型+方法的 Lean 模型（手写，Lean 编译验证） |
+| `class_map.py` | 操作映射（固定） | C++ 类操作 → Lean 函数名 |
+| 翻译范围配置 | 每次翻译的输入 | 本次翻译哪些函数 |
+
+**翻译范围**：显式列出被翻译的 C++ 函数集合。翻译器据此决定函数调用的链接方式：
+
+```
+调用 f()：
+  f 在翻译范围内 → f_ir（调用翻译后的版本）
+  f 在 FUNC_MAP 中 → 映射到 clpoly_model.lean 的函数
+  f 在 LEAN_BUILTINS 中 → 直接使用 Lean 标准库
+  都不在 → sorry
+```
+
+翻译范围是配置（每次可变），不是 class_map 的一部分（class_map 是固定知识）。
+
+## 2b. 核心设计原则
+
+**P0: 翻译器只查表，不硬编码。** 类操作查 CLASS_MAP，独立函数查 FUNC_MAP，函数链接查翻译范围。不在表中 → sorry。
+
+**P1: 翻译器不做类型推断——所有类型信息从 Clang AST 传播。**
+
+Clang AST 的每个表达式节点都有精确的 `type.qualType`。每个隐式类型转换都表示为显式的 `ImplicitCastExpr` 节点（含源类型和目标类型）。翻译器**直接使用这些信息**，不自己猜测或推断类型。
+
+这意味着：
+- 变量类型：从 `VarDecl` 的 `type.qualType` 获取，不从 RHS 推断
+- 类型转换：从 `ImplicitCastExpr` / `CStyleCastExpr` 获取，不特判运算符
+- 函数返回类型：从 `FunctionDecl` 的 `type.qualType` 获取
+- UInt128 ↔ UInt64 转换：由 Clang 的 Cast 节点决定，翻译器只做 Cast → Lean 表达式的映射
+
+**违反此原则的代码是 bug。** 如果翻译器需要"猜"一个类型，说明 Clang AST 解析不完整——应该修解析，不是加启发式。
+
+所有隐式类型转换的处理流程：(1) 从 Clang AST 的 `ImplicitCastExpr` 读取 `(source_type, target_type)`；(2) 查 `CAST_TABLE` 映射到对应的 Lean 转换表达式。`CAST_TABLE` 是 C++ 类型转换语义到 Lean 表达式的静态映射（如 `(UINT128, UINT64) → uint128_lo`），不做推断。未在表中的转换 → `sorry`。
+
+**P2: 翻译规则与 C++ 构造一一对应，不合并不拆分。**
+
+每种 C++ 语句/表达式类型对应一条翻译规则。翻译器不优化、不合并、不重排。生成的 Lean 代码可能冗余（如 `(0 : UInt64).toNat.toUInt64`），但**忠实反映 C++ 语义**。优化是后续可选步骤。
+
+**P3: 未知构造保留为 sorry，不丢弃不猜测。**
+
+翻译器遇到未识别的 AST 节点时，生成 `UnknownStmt`/`UnknownExpr` → Lean 中输出 `sorry` + 注释。不尝试"近似翻译"。
+
+## 3. 语句翻译规则
+
+### 3.1 变量声明 + 赋值 → let 链（SSA 变换）
+
+```cpp
+// C++
+uint64_t x = a + b;
+x = x * c;           // mutation!
+uint64_t y = x + 1;
+```
+
+```lean
+-- Lean IR (SSA: 每次赋值创建新变量)
+let x_0 : UInt64 := a + b
+let x_1 : UInt64 := x_0 * c    -- x_0 renamed to x_1
+let y : UInt64 := x_1 + 1
+```
+
+**规则**：每个赋值 `x = e` 生成 `let x_{n+1} := e[x_n/x]`。最终版本号在后续引用中使用。
+
+### 3.2 三种 C++ 构造的翻译
+
+C++ 代码中有三种需要区分的构造：
+
+| C++ 构造 | 性质 | Lean 翻译 | 义务 |
+|---------|------|----------|------|
+| 隐式 UB（`a/b`, `arr[i]`, `a<<n`） | 无检查，静默出错 | `require` 前置条件 | **必须证明** |
+| `assert(cond)` | 开发者认为必成立 | `require` 前置条件 | **必须证明** |
+| `throw` / 显式错误 | 对非法输入的处理 | `Except.error` | 不证；条件正确性 |
+
+```cpp
+assert(p != 0);           // → require hp : p ≠ 0（必须证明）
+if (f.empty()) throw ...;  // → if f.empty then .error（显式错误路径）
+uint64_t r = a / b;       // → require hb : b ≠ 0（必须证明）
+```
+
+```lean
+-- 函数签名：隐式 UB + assert 全部变成 require
+-- 返回类型：有 throw 时用 Except，无 throw 时直接返回
+partial def foo_ir (p : UInt64)
+    (hp : p ≠ 0)                         -- assert(p != 0)
+    (h_shift : norm.val < 64)            -- 隐式 UB: shift
+    : Except Error UInt64 :=             -- 有 throw
+  if f.empty then .error .emptyInput     -- throw
+  else .ok (...)                         -- 正常路径，UB-free
+```
+
+### 3.3 if/else → Lean if
+
+```cpp
+if (r >= pn) r -= pn;
+```
+
+```lean
+let r_1 := if r_0 ≥ pn then r_0 - pn else r_0
+-- 注：uint64 减法无 UB（mod 2^64）；此处 if guard 已保证 r_0 ≥ pn
+```
+
+### 3.4 所有循环 → `partial def` 尾递归（统一规则）
+
+**所有** `for`、`while`、含 `break` 的循环统一翻译为 `partial def` 尾递归。不使用 `Nat.fold`、不使用 `fuel`、不使用 `termination_by`。
+
+**理由**：
+- 终止性在 L2 已证明（6,276 行，0 sorry），L1 只关心与 L2 一致性
+- `partial def` 可 `#eval`（背靠背测试）
+- 翻译器不需要推断终止度量（参考 Aeneas, ICFP 2022）
+- 一种规则覆盖所有循环模式，语义保持论证只做一次
+
+**翻译规则**：
+
+```cpp
+// for 循环
+for (int i = 0; i < n; i++) { body; }
+// while 循环
+while (cond) { body; }
+// for + break
+for (int i = 0; i < n; i++) { if (done) break; body; }
+```
+
+全部翻译为同一形式：
+
+```lean
+partial def loop_ir (i : Nat) (acc : State) : State :=
+  if i ≥ n then acc                    -- 循环条件不满足 → 退出
+  else if done then acc                -- break → 返回当前状态
+  else loop_ir (i + 1) (body acc i)    -- 继续
+```
+
+嵌套循环 = 嵌套翻译，每层独立的 `partial def`：
+
+```lean
+partial def inner_ir (j : Nat) (acc : State) : State :=
+  if j ≥ m then acc
+  else if found j then acc             -- inner break
+  else inner_ir (j + 1) (step acc j)
+
+partial def outer_ir (s : Nat) (acc : State) : State :=
+  if s > limit then acc
+  else outer_ir (s + 1) (inner_ir 0 acc)
+```
+
+### 3.5 return → 最终表达式
+
+```cpp
+return r >> norm;
+```
+
+```lean
+.ok (r >>> norm)    -- 有 throw 的函数返回 Except
+-- 或
+r >>> norm          -- 无 throw 的函数直接返回
+```

@@ -1,0 +1,42 @@
+✖ [8/8] Building CLPoly.Impl.SparseHeapOwnerRelocate (3.4s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapOwnerRelocate.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapOwnerRelocate.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapOwnerRelocate.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapOwnerRelocate.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapOwnerRelocate.setup.json --json
+error: CLPoly/Impl/SparseHeapOwnerRelocate.lean:47:44: Application type mismatch: The argument
+  ha
+has type
+  Nat
+of sort `Type` but is expected to have type
+  ?m.44 ∈ indices ?m.42 ?m.43
+of sort `Prop` in the application
+  mem_indices.mp ha
+error: CLPoly/Impl/SparseHeapOwnerRelocate.lean:43:81: unsolved goals
+n i j a ha : Nat
+b : a ∈ List.filter (fun k => k != i) (List.range n)
+hb : ha ∈ List.filter (fun k => k != i) (List.range n)
+hab : a ≠ ha
+he : moveIndex i j a = moveIndex i j ha
+⊢ False
+error: CLPoly/Impl/SparseHeapOwnerRelocate.lean:112:2: 'change' tactic failed, pattern
+  (List.map (moveIndex i j) (List.map Prod.fst owners)).mergeSort leNat = ?m.41
+is not definitionally equal to target
+  (List.map (fun x => moveIndex i j x.fst) owners).mergeSort leNat = indices n j
+error: CLPoly/Impl/SparseHeapOwnerRelocate.lean:118:6: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?m.30 ∈ List.mergeSort ?m.32 fun a b => ?m.27
+in the target expression
+  ib ∈ relocate i j owners ↔ ∃ old, old ∈ owners ∧ ib = (moveIndex i j old.fst, old.snd)
+
+owners : List (Nat × Bucket)
+i j : Nat
+ib : Nat × Bucket
+⊢ ib ∈ relocate i j owners ↔ ∃ old, old ∈ owners ∧ ib = (moveIndex i j old.fst, old.snd)
+error: CLPoly/Impl/SparseHeapOwnerRelocate.lean:128:28: Invalid field `flatMap`: The environment does not contain `List.Perm.flatMap`, so it is not possible to project the field `flatMap` from an expression
+  List.mergeSort_perm (List.map (fun ib => (moveIndex i j ?m.28, ?m.29)) owners) fun a b => decide (a.fst ≤ b.fst)
+of type
+  ((List.map (fun ib => (moveIndex i j ?m.28, ?m.29)) owners).mergeSort fun a b => decide (a.fst ≤ b.fst)).Perm
+    (List.map (fun ib => (moveIndex i j ?m.28, ?m.29)) owners)
+error: CLPoly/Impl/SparseHeapOwnerRelocate.lean:126:51: unsolved goals
+owners : List (Nat × Bucket)
+i j : Nat
+⊢ (List.flatMap (fun ib => ib.snd.members) (relocate i j owners)).Perm (List.flatMap (fun ib => ib.snd.members) owners)
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapOwnerRelocate

@@ -1,0 +1,13 @@
+import CLPoly.Impl.SparseHeapParentSearchValid
+#check Prod.Lex.left
+#check Prod.Lex.right
+#check Prod.lex
+#check InvImage.wf
+#check WellFounded.fix
+#check WellFounded.induction
+#check Subtype.val
+#check Except.ok.inj
+#check CLPoly.Impl.SparseHeapParentRound.update_decreases
+#check CLPoly.Impl.SparseHeapParentInit.four_steps
+#check CLPoly.Impl.SparseHeapParent.Cursor.path
+#check CLPoly.Impl.SparseHeapParent.Cursor.stopped

@@ -1,0 +1,14 @@
+[
+ {"name":"empty-insert","op":"insert","degrees":[5],"heap":[],"new":0},
+ {"name":"equal-root","op":"insert","degrees":[8,8],"heap":[0],"new":1},
+ {"name":"root-sift-wrap","op":"insert","degrees":[100,80,70,60,50,40,30,200],"heap":[0,1,2,3,4,5,6],"new":7},
+ {"name":"parent-equal","op":"insert","degrees":[100,80,70,60,50,40,30,60],"heap":[0,1,2,3,4,5,6],"new":7},
+ {"name":"slot-sift","op":"insert","degrees":[100,80,70,60,50,40,30,75],"heap":[0,1,2,3,4,5,6],"new":7},
+ {"name":"parent-multilevel","op":"insert","degrees":[100,90,85,70,68,65,60,50,49,48,47,46,45,44,43,88],"heap":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],"new":15},
+ {"name":"extract-last-null","op":"extract","degrees":[10],"heap":[-1],"new":0},
+ {"name":"extract-descend-left","op":"extract","degrees":[100,90,85,70,60,55,50],"heap":[-1,1,2,3,4,5,6],"new":0},
+ {"name":"extract-break","op":"extract","degrees":[100,80,70,90],"heap":[-1,1,2,3],"new":0},
+ {"name":"extract-right","op":"extract","degrees":[100,70,80,60,55,58,50],"heap":[-1,1,2,3,4,5,6],"new":0},
+ {"name":"extract-tie","op":"extract","degrees":[100,80,80,30],"heap":[-1,1,2,3],"new":0},
+ {"name":"insert-node-alias-root","op":"insert","degrees":[8],"heap":[0],"new":0}
+]

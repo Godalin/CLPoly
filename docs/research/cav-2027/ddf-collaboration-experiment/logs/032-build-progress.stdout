@@ -1,0 +1,5 @@
+
+ 3138 36814       01:45 /Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python docs/research/cav-2027/ddf-collaboration-experiment/record.py 007-lake-initial --cwd proof/lean -- lake build CLPoly.Generated.StrictDDF
+ 3192  3138       01:45 /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lake build CLPoly.Generated.StrictDDF
+ 3236  3192       01:41 git clone https://github.com/leanprover-community/mathlib4 /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib
+packages [('mathlib', False)]

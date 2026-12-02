@@ -1,0 +1,209 @@
+proof/cpp2lean_v2/tests/smoke_pass1_full.py:40:AST_CACHE_DIR = V2_ROOT / "tests" / "ast_cache"
+proof/cpp2lean_v2/tests/smoke_pass1_full.py:121:        cache_file = AST_CACHE_DIR / f"{func_name}.json"
+proof/cpp2lean_v2/class_map.py:90:        # these names must never be mapped to SparsePolyZp.gcd or another L2
+proof/cpp2lean_v2/class_map.py:121:    "SparsePolyZp": {
+proof/cpp2lean_v2/class_map.py:122:        "lean_type": StructType("SparsePolyZp", []),
+proof/cpp2lean_v2/class_map.py:124:            (): "SparsePolyZp.empty",
+proof/cpp2lean_v2/class_map.py:132:            "front": ("method", "SparsePolyZp.front!"),
+proof/cpp2lean_v2/class_map.py:133:            "back": ("method", "SparsePolyZp.back!"),
+proof/cpp2lean_v2/class_map.py:134:            "size": ("method", "SparsePolyZp.size_u64"),
+proof/cpp2lean_v2/class_map.py:136:            "normalization": ("mutate", "SparsePolyZp.normalization"),
+proof/cpp2lean_v2/class_map.py:138:            "data": ("identity", None),
+proof/cpp2lean_v2/class_map.py:139:            "comp": ("method", "SparsePolyZp.comp"),
+proof/cpp2lean_v2/class_map.py:140:            "begin": ("method", "SparsePolyZp.toList"),
+proof/cpp2lean_v2/class_map.py:141:            "end": ("method", "SparsePolyZp.toList"),
+proof/cpp2lean_v2/class_map.py:166:            "data": ("identity", None),
+proof/cpp2lean_v2/class_map.py:213:            "data": ("identity", None),
+proof/cpp2lean_v2/class_map.py:240:            "data": ("identity", None),
+proof/cpp2lean_v2/class_map.py:370:            "data":         ("identity",     None),                # vector::data() ≈ self
+proof/cpp2lean_v2/class_map.py:411:            "data":         ("identity",     None),
+proof/cpp2lean_v2/class_map.py:440:            "data":          ("identity",     None),
+proof/cpp2lean_v2/class_map.py:466:            "data":          ("identity",     None),
+proof/cpp2lean_v2/class_map.py:489:            "data":          ("identity",     None),
+proof/cpp2lean_v2/class_map.py:510:            "data":          ("identity",     None),
+proof/cpp2lean_v2/class_map.py:545:    "pair_vec_div5": ("pair_vec_div5", "direct"),
+proof/cpp2lean_v2/class_map.py:546:    "pair_vec_div": ("pair_vec_div", "direct"),
+proof/cpp2lean_v2/class_map.py:616:    "SparsePolyZp.empty", "SparsePolyZp.front!",
+proof/cpp2lean_v2/class_map.py:617:    "SparsePolyZp.back!", "SparsePolyZp.getDeg",
+proof/cpp2lean_v2/class_map.py:618:    "SparsePolyZp.size_u64", "SparsePolyZp.normalization",
+proof/cpp2lean_v2/class_map.py:619:    "SparsePolyZp.derivative", "SparsePolyZp.gcd",
+proof/cpp2lean_v2/class_map.py:620:    "SparsePolyZp.divmod", "SparsePolyZp.comp",
+proof/cpp2lean_v2/class_map.py:742:    "__upoly_mod_coeff": [0],            # f
+proof/cpp2lean_v2/class_map.py:767:    # pair_vec_div 有 2 个 overload — 按 arity 区分：
+proof/cpp2lean_v2/class_map.py:768:    "pair_vec_div#4": [0],               # (new_v&, v1, v2, comp)（basic.hh:568）
+proof/cpp2lean_v2/class_map.py:769:    "pair_vec_div#5": [0, 1],            # (new_v&, R&, v1, v2, comp)（basic.hh:698）
+proof/cpp2lean_v2/class_map.py:851:        "l2_call": "sqfZp (SparsePolyZp.toPoly p f)",
+proof/cpp2lean_v2/class_map.py:861:        "l2_call": "ddf (SparsePolyZp.toPoly p f)",
+proof/cpp2lean_v2/class_map.py:880:        "l2_name": "SparsePolyZp.makeMonic",
+proof/cpp2lean_v2/class_map.py:881:        "l2_call": "SparsePolyZp.makeMonic f",
+proof/cpp2lean_v2/class_map.py:890:        "l2_name": "SparsePolyZp.divmod",
+proof/cpp2lean_v2/class_map.py:891:        "l2_call": "SparsePolyZp.divmod f g",
+proof/cpp2lean_v2/class_map.py:928:    "__upoly_mod": {
+proof/cpp2lean_v2/class_map.py:929:        "l1_name": "__upoly_mod_ir",
+proof/cpp2lean_v2/class_map.py:930:        "l2_name": "SparsePolyZp.divmod",
+proof/cpp2lean_v2/class_map.py:931:        "l2_call": "(SparsePolyZp.divmod f g).snd",
+proof/cpp2lean_v2/class_map.py:942:    "__make_zp", "__upoly_make_monic", "__upoly_mod", "__upoly_divmod",
+proof/cpp2lean_v2/class_map.py:949:    "__upoly_mod_coeff", "__upoly_divmod_mod", "__upoly_mul_mod",
+proof/cpp2lean_v2/passes/pass1_parse.py:204:        # upolynomial_<Zp> → SparsePolyZp
+proof/cpp2lean_v2/passes/pass1_parse.py:206:            return NamedType("SparsePolyZp")
+proof/cpp2lean_v2/passes/pass1_parse.py:231:            return NamedType("MvPolyZp") if "basic_monomial" in args[0] else NamedType("SparsePolyZp")
+proof/cpp2lean_v2/passes/pass1_parse.py:252:                    return NamedType("Factorization SparsePolyZp")
+proof/cpp2lean_v2/passes/pass1_parse.py:294:        "UPZp": NamedType("SparsePolyZp"),  # upolynomial_<Zp>
+proof/cpp2lean_v2/passes/pass1_parse.py:1290:def parse_pass(ast_json: dict) -> HIRFunc:
+proof/cpp2lean_v2/passes/pass5_operator_resolve.py:256:def _resolve_cast(cast: Cast, typectx: dict, gap: GapLog) -> ExprIR:
+proof/cpp2lean_v2/passes/pass5_operator_resolve.py:305:def _emit_cast_ub_require(inner: ExprIR, ub_kind: str) -> None:
+proof/cpp2lean_v2/passes/pass5_operator_resolve.py:804:        "upolynomial_<Zp>": NamedType("SparsePolyZp"),
+proof/cpp2lean_v2/passes/pass5_operator_resolve.py:805:        "UPZp": NamedType("SparsePolyZp"),
+proof/cpp2lean_v2/passes/pass5_operator_resolve.py:831:            return NamedType("Factorization SparsePolyZp")
+proof/cpp2lean_v2/passes/pass5_operator_resolve.py:842:            return NamedType("SparsePolyZp")
+proof/lean/CLPoly/Model.lean:608:-- §4. SparsePolyZp：Z/pZ 上稀疏多项式
+proof/lean/CLPoly/Model.lean:611:abbrev SparsePolyZp := Array (UMonomial × Zp)
+proof/lean/CLPoly/Model.lean:613:namespace SparsePolyZp
+proof/lean/CLPoly/Model.lean:615:def empty : SparsePolyZp := #[]
+proof/lean/CLPoly/Model.lean:617:def front! (f : SparsePolyZp) : UMonomial × Zp := f[0]!
+proof/lean/CLPoly/Model.lean:618:def back! (f : SparsePolyZp) : UMonomial × Zp := f[f.size - 1]!
+proof/lean/CLPoly/Model.lean:619:def getDeg (f : SparsePolyZp) : UInt64 := if f.isEmpty then 0 else f[0]!.fst.deg.toUInt64
+proof/lean/CLPoly/Model.lean:620:def size_u64 (f : SparsePolyZp) : UInt64 := f.size.toUInt64
+proof/lean/CLPoly/Model.lean:622:def normalization (f : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:625:def reserve (f : SparsePolyZp) (_n : UInt64) : SparsePolyZp := f
+proof/lean/CLPoly/Model.lean:626:def data (f : SparsePolyZp) : SparsePolyZp := f
+proof/lean/CLPoly/Model.lean:630:-- 在 F_p 上），需 filter 掉 0-coef 项，否则 SparsePolyZp 失常规化
+proof/lean/CLPoly/Model.lean:631:def derivative (f : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:642:-- divmod / gcd 实现移到 §5d.1 之后（需要 SparsePolyZp 算术 instance 已注册）
+proof/lean/CLPoly/Model.lean:647:def comp (_f : SparsePolyZp) : Unit := ()
+proof/lean/CLPoly/Model.lean:649:end SparsePolyZp
+proof/lean/CLPoly/Model.lean:867:-- 通用兜底（Inhabited α）+ SparsePolyZp 特化（在 SparsePolyZp.gcd / divmod 之后注册）
+proof/lean/CLPoly/Model.lean:877:-- 4-arg pair_vec_div: (q_out, v1, v2, comp) → q（C++ basic.hh:568）
+proof/lean/CLPoly/Model.lean:878:def pair_vec_div {α : Type} [HasPolyDivmod α] {β : Type}
+proof/lean/CLPoly/Model.lean:882:-- 5-arg pair_vec_div5: (q_out, r_out, v1, v2, comp) → (q, r)（C++ basic.hh:698）
+proof/lean/CLPoly/Model.lean:883:def pair_vec_div5 {α : Type} [HasPolyDivmod α] {β : Type}
+proof/lean/CLPoly/Model.lean:895:-- typeclass dispatch；SparsePolyZp 特化在 SparsePolyZp.gcd / divmod 之后注册
+proof/lean/CLPoly/Model.lean:920:-- comp 方法占位（已存在于 namespace SparsePolyZp 之内为 UInt64）；
+proof/lean/CLPoly/Model.lean:1029:-- §5d.1 SparsePolyZp 算术：真实多项式加减乘
+proof/lean/CLPoly/Model.lean:1038:namespace SparsePolyZp
+proof/lean/CLPoly/Model.lean:1057:def addImpl (f g : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:1061:def negImpl (f : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:1065:def subImpl (f g : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:1069:def scaleByMonomial (m : UMonomial) (c : Zp) (f : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:1078:def mulImpl (f g : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:1081:end SparsePolyZp
+proof/lean/CLPoly/Model.lean:1083:instance : HAdd SparsePolyZp SparsePolyZp SparsePolyZp where
+proof/lean/CLPoly/Model.lean:1084:  hAdd a b := SparsePolyZp.addImpl a b
+proof/lean/CLPoly/Model.lean:1085:instance : HSub SparsePolyZp SparsePolyZp SparsePolyZp where
+proof/lean/CLPoly/Model.lean:1086:  hSub a b := SparsePolyZp.subImpl a b
+proof/lean/CLPoly/Model.lean:1087:instance : Neg SparsePolyZp where
+proof/lean/CLPoly/Model.lean:1088:  neg a := SparsePolyZp.negImpl a
+proof/lean/CLPoly/Model.lean:1089:instance : HMul SparsePolyZp SparsePolyZp SparsePolyZp where
+proof/lean/CLPoly/Model.lean:1090:  hMul a b := SparsePolyZp.mulImpl a b
+proof/lean/CLPoly/Model.lean:1092:namespace SparsePolyZp
+proof/lean/CLPoly/Model.lean:1106:def Sorted (f : SparsePolyZp) : Prop := sortedListB f.toList = true
+proof/lean/CLPoly/Model.lean:1108:instance (f : SparsePolyZp) : Decidable (Sorted f) :=
+proof/lean/CLPoly/Model.lean:1136:  induction xs, ys using SparsePolyZp.mergeAdd.induct with
+proof/lean/CLPoly/Model.lean:1174:  induction xs, ys using SparsePolyZp.mergeAdd.induct with
+proof/lean/CLPoly/Model.lean:1232:theorem subImpl_sorted (f g : SparsePolyZp) (hf : Sorted f) (hg : Sorted g) :
+proof/lean/CLPoly/Model.lean:1281:theorem scaleByMonomial_sorted (m : UMonomial) (c : Zp) (f : SparsePolyZp) (hf : Sorted f) :
+proof/lean/CLPoly/Model.lean:1297:theorem addImpl_sorted (f g : SparsePolyZp) (hf : Sorted f) (hg : Sorted g) :
+proof/lean/CLPoly/Model.lean:1304:theorem single_mul_sorted (m : UMonomial) (c : Zp) (g : SparsePolyZp) (hg : Sorted g) :
+proof/lean/CLPoly/Model.lean:1305:    Sorted ((#[(m, c)] : SparsePolyZp) * g) := by
+proof/lean/CLPoly/Model.lean:1306:  have h_eq : (#[(m, c)] : SparsePolyZp) * g = addImpl #[] (scaleByMonomial m c g) := rfl
+proof/lean/CLPoly/Model.lean:1316:def ReducedB (f : SparsePolyZp) (q : UInt64) : Prop := reducedListB q f.toList = true
+proof/lean/CLPoly/Model.lean:1318:instance (f : SparsePolyZp) (q : UInt64) : Decidable (ReducedB f q) :=
+proof/lean/CLPoly/Model.lean:1343:  induction xs, ys using SparsePolyZp.mergeAdd.induct with
+proof/lean/CLPoly/Model.lean:1424:theorem ReducedB_addImpl (f g : SparsePolyZp) (q : UInt64) (hq : 0 < q.toNat)
+proof/lean/CLPoly/Model.lean:1431:theorem ReducedB_subImpl (f g : SparsePolyZp) (q : UInt64) (hq : 0 < q.toNat)
+proof/lean/CLPoly/Model.lean:1442:theorem ReducedB_scaleByMonomial (m : UMonomial) (c : Zp) (f : SparsePolyZp) (q : UInt64)
+proof/lean/CLPoly/Model.lean:1462:theorem ReducedB_single_mul (m : UMonomial) (c : Zp) (g : SparsePolyZp) (q : UInt64)
+proof/lean/CLPoly/Model.lean:1463:    (hc : c.prime = q) (hq : 0 < q.toNat) : ReducedB ((#[(m, c)] : SparsePolyZp) * g) q := by
+proof/lean/CLPoly/Model.lean:1464:  have h_eq : (#[(m, c)] : SparsePolyZp) * g = addImpl #[] (scaleByMonomial m c g) := rfl
+proof/lean/CLPoly/Model.lean:1474:def NonZeroB (f : SparsePolyZp) : Prop := nonzeroListB f.toList = true
+proof/lean/CLPoly/Model.lean:1476:instance (f : SparsePolyZp) : Decidable (NonZeroB f) := decEq (nonzeroListB f.toList) true
+proof/lean/CLPoly/Model.lean:1486:  induction xs, ys using SparsePolyZp.mergeAdd.induct with
+proof/lean/CLPoly/Model.lean:1551:theorem NonZeroB_addImpl (f g : SparsePolyZp) (hf : NonZeroB f) (hg : NonZeroB g) :
+proof/lean/CLPoly/Model.lean:1558:theorem NonZeroB_subImpl (f g : SparsePolyZp) (q : UInt64) (hq : 0 < q.toNat)
+proof/lean/CLPoly/Model.lean:1569:theorem NonZeroB_scaleByMonomial (m : UMonomial) (c : Zp) (f : SparsePolyZp) :
+proof/lean/CLPoly/Model.lean:1588:theorem NonZeroB_single_mul (m : UMonomial) (c : Zp) (g : SparsePolyZp) :
+proof/lean/CLPoly/Model.lean:1589:    NonZeroB ((#[(m, c)] : SparsePolyZp) * g) := by
+proof/lean/CLPoly/Model.lean:1590:  have h_eq : (#[(m, c)] : SparsePolyZp) * g = addImpl #[] (scaleByMonomial m c g) := rfl
+proof/lean/CLPoly/Model.lean:1656:theorem toList_cons_of_ne_empty (r : SparsePolyZp) (h : ¬ r.isEmpty) :
+proof/lean/CLPoly/Model.lean:1672:theorem addImpl_nil_toList (x : SparsePolyZp) : (addImpl #[] x).toList = x.toList := by
+proof/lean/CLPoly/Model.lean:1681:theorem scaleByMonomial_head_drop (m : UMonomial) (coeff : Zp) (g : SparsePolyZp)
+proof/lean/CLPoly/Model.lean:1706:theorem subImpl_toList (f g : SparsePolyZp) :
+proof/lean/CLPoly/Model.lean:1711:theorem negImpl_toList (f : SparsePolyZp) :
+proof/lean/CLPoly/Model.lean:1717:theorem divmod_step_drop (g r : SparsePolyZp) (dg : Nat) (lc_g_inv : Zp) (pm : UInt64)
+proof/lean/CLPoly/Model.lean:1724:    ∀ z ∈ (r - (#[(⟨(r[0]!).fst.deg - dg⟩, (r[0]!).snd * lc_g_inv)] : SparsePolyZp) * g).toList,
+proof/lean/CLPoly/Model.lean:1762:  have hterm_eq : ((#[(⟨(r[0]!).fst.deg - dg⟩, (r[0]!).snd * lc_g_inv)] : SparsePolyZp) * g).toList
+proof/lean/CLPoly/Model.lean:1764:    rw [show ((#[(⟨(r[0]!).fst.deg - dg⟩, (r[0]!).snd * lc_g_inv)] : SparsePolyZp) * g)
+proof/lean/CLPoly/Model.lean:1773:  have hTG : ((#[(⟨(r[0]!).fst.deg - dg⟩, (r[0]!).snd * lc_g_inv)] : SparsePolyZp) * g).toList
+proof/lean/CLPoly/Model.lean:1779:  rw [show r - (#[(⟨(r[0]!).fst.deg - dg⟩, (r[0]!).snd * lc_g_inv)] : SparsePolyZp) * g
+proof/lean/CLPoly/Model.lean:1780:        = subImpl r ((#[(⟨(r[0]!).fst.deg - dg⟩, (r[0]!).snd * lc_g_inv)] : SparsePolyZp) * g) from rfl,
+proof/lean/CLPoly/Model.lean:1803:def divmodAux (g : SparsePolyZp) (dg : Nat) (lc_g_inv : Zp) (pm : UInt64)
+proof/lean/CLPoly/Model.lean:1807:    (q r : SparsePolyZp) (h_sorted_r : Sorted r) (hr_red : ReducedB r pm)
+proof/lean/CLPoly/Model.lean:1808:    (hr_nz : NonZeroB r) : SparsePolyZp × SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:1816:      let term : SparsePolyZp := #[(⟨d⟩, coeff)]
+proof/lean/CLPoly/Model.lean:1840:  generalize hRdef : (r - (#[(⟨r[0]!.fst.deg - dg⟩, r[0]!.snd * lc_g_inv)] : SparsePolyZp) * g) = R'
+proof/lean/CLPoly/Model.lean:1851:theorem divmodAux_snd_deg_lt (g : SparsePolyZp) (dg : Nat) (lc_g_inv : Zp) (pm : UInt64)
+proof/lean/CLPoly/Model.lean:1855:    ∀ (q r : SparsePolyZp) (h_sorted_r : Sorted r) (hr_red : ReducedB r pm) (hr_nz : NonZeroB r),
+proof/lean/CLPoly/Model.lean:1860:  suffices H : ∀ n, ∀ (q r : SparsePolyZp) (h_sorted_r : Sorted r) (hr_red : ReducedB r pm)
+proof/lean/CLPoly/Model.lean:1883:        have hmeas : (if (r - (#[(⟨r[0]!.fst.deg - dg⟩, r[0]!.snd * lc_g_inv)] : SparsePolyZp) * g).isEmpty
+proof/lean/CLPoly/Model.lean:1885:            else (r - (#[(⟨r[0]!.fst.deg - dg⟩, r[0]!.snd * lc_g_inv)] : SparsePolyZp) * g)[0]!.fst.deg + 1)
+proof/lean/CLPoly/Model.lean:1888:          generalize hRdef : (r - (#[(⟨r[0]!.fst.deg - dg⟩, r[0]!.snd * lc_g_inv)] : SparsePolyZp) * g) = R'
+proof/lean/CLPoly/Model.lean:1902:def divmod (f g : SparsePolyZp) : SparsePolyZp × SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:1912:def scalarMul (c : Zp) (f : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:1919:def makeMonic (f : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:1930:def gcdAux (f g : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:1953:def gcd (f g : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:1963:partial def extGcdAux (a b : SparsePolyZp) : SparsePolyZp × SparsePolyZp × SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:1968:      let one_poly : SparsePolyZp := #[(⟨0⟩, Zp.ofUInt64 1 p)]
+proof/lean/CLPoly/Model.lean:1977:def extGcd (a b : SparsePolyZp) : SparsePolyZp × SparsePolyZp × SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:1984:end SparsePolyZp
+proof/lean/CLPoly/Model.lean:1986:-- SparsePolyZp 特化 instance（高优先级，覆盖兜底 default）
+proof/lean/CLPoly/Model.lean:1987:instance : HasPolyGCD SparsePolyZp where
+proof/lean/CLPoly/Model.lean:1988:  polyGCD := SparsePolyZp.gcd
+proof/lean/CLPoly/Model.lean:1990:instance : HasPolyDivmod SparsePolyZp where
+proof/lean/CLPoly/Model.lean:1991:  polyDivmod := SparsePolyZp.divmod
+proof/lean/CLPoly/Model.lean:1993:instance : HasPolyGCDEEA SparsePolyZp where
+proof/lean/CLPoly/Model.lean:1994:  polyGCDEEA := SparsePolyZp.extGcd
+proof/lean/CLPoly/Model.lean:2000:#eval SparsePolyZp.divmod
+proof/lean/CLPoly/Model.lean:2001:  (#[(⟨2⟩, Zp.ofInt 1 5), (⟨0⟩, Zp.ofInt (-1) 5)] : SparsePolyZp)  -- x^2 - 1
+proof/lean/CLPoly/Model.lean:2002:  (#[(⟨1⟩, Zp.ofInt 1 5), (⟨0⟩, Zp.ofInt (-1) 5)] : SparsePolyZp)  -- x - 1
+proof/lean/CLPoly/Model.lean:2006:#eval SparsePolyZp.gcd
+proof/lean/CLPoly/Model.lean:2007:  (#[(⟨2⟩, Zp.ofInt 1 5), (⟨0⟩, Zp.ofInt (-1) 5)] : SparsePolyZp)
+proof/lean/CLPoly/Model.lean:2008:  (#[(⟨1⟩, Zp.ofInt 1 5), (⟨0⟩, Zp.ofInt (-1) 5)] : SparsePolyZp)
+proof/lean/CLPoly/Model.lean:2013:#eval (#[(⟨2⟩, Zp.ofInt 2 7), (⟨1⟩, Zp.ofInt 3 7)] : SparsePolyZp) +
+proof/lean/CLPoly/Model.lean:2014:      (#[(⟨2⟩, Zp.ofInt 1 7), (⟨0⟩, Zp.ofInt 4 7)] : SparsePolyZp)
+proof/lean/CLPoly/Model.lean:2018:#eval (#[(⟨2⟩, Zp.ofInt 2 7), (⟨1⟩, Zp.ofInt 3 7)] : SparsePolyZp) -
+proof/lean/CLPoly/Model.lean:2019:      (#[(⟨2⟩, Zp.ofInt 2 7), (⟨1⟩, Zp.ofInt 3 7)] : SparsePolyZp)
+proof/lean/CLPoly/Model.lean:2023:#eval (#[(⟨1⟩, Zp.ofInt 1 7), (⟨0⟩, Zp.ofInt 1 7)] : SparsePolyZp) *
+proof/lean/CLPoly/Model.lean:2024:      (#[(⟨1⟩, Zp.ofInt 1 7), (⟨0⟩, Zp.ofInt (-1) 7)] : SparsePolyZp)
+proof/lean/CLPoly/Model.lean:2028:#eval (#[(⟨2⟩, Zp.ofInt 2 7), (⟨1⟩, Zp.ofInt 3 7)] : SparsePolyZp) *
+proof/lean/CLPoly/Model.lean:2029:      (#[] : SparsePolyZp)
+proof/lean/CLPoly/Model.lean:2105:-- HasDerivative SparsePolyZp 真实实现已在 §4 namespace SparsePolyZp（line ~108）
+proof/lean/CLPoly/Model.lean:2107:instance : HasDerivative SparsePolyZp where derivative := SparsePolyZp.derivative
+proof/lean/CLPoly/Model.lean:2413:def Nat.toNat (n : Nat) : Nat := n  -- identity（cast_table 偶尔多余加的）
+proof/lean/CLPoly/Model.lean:2419:def Array.getLast! {α : Type} [Inhabited α] (a : Array α) : α := a.back!
+proof/lean/CLPoly/Model.lean:2438:-- polynomial_mod(f : SparsePolyZZ, p : UInt64) : SparsePolyZp
+proof/lean/CLPoly/Model.lean:2440:-- polynomial_mod: SparsePolyZZ + p → SparsePolyZp（实现移到 abbrev SparsePolyZZ 之后）
+proof/lean/CLPoly/Model.lean:2564:-- MvPolyZp / SparsePolyZp（Zp 是域）: cont 类型为 ZZ，仅起 unit 标记作用
+proof/lean/CLPoly/Model.lean:2569:instance : HasCont SparsePolyZp where
+proof/lean/CLPoly/Model.lean:2571:instance : HasPP SparsePolyZp where pp f := f
+proof/lean/CLPoly/Model.lean:2651:instance : IsNumber SparsePolyZp where isNumber f := (f : Array _).isEmpty
+proof/lean/CLPoly/Model.lean:2655:instance : HasDegree SparsePolyZp where
+proof/lean/CLPoly/Model.lean:2660:instance : OfNat SparsePolyZp 0 where ofNat := #[]
+proof/lean/CLPoly/Model.lean:2708:-- polynomial_mod: SparsePolyZZ + p → SparsePolyZp
+proof/lean/CLPoly/Model.lean:2710:def polynomial_mod (f : SparsePolyZZ) (p : UInt64) : SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:2863:-- 适用 SparsePolyZZ / SparsePolyZp 两种容器（结构相同：Array (UMonomial × _)）
+proof/lean/CLPoly/Model.lean:2913:  factors : Array SparsePolyZp := #[]
+proof/lean/CLPoly/Model.lean:3011:-- 对应 C++ basic_polynomial::operator/(p1, p) = pair_vec_div(...)
+proof/lean/CLPoly/Model.lean:3134:-- SparsePolyZp → SparsePolyZZ: Zp.val.toInt → Int（Hensel 升提用）
+proof/lean/CLPoly/Model.lean:3135:instance : HasPolyConvert SparsePolyZp SparsePolyZZ where
+proof/lean/CLPoly/Model.lean:3136:  convert (f : SparsePolyZp) (_target : SparsePolyZZ) : SparsePolyZZ :=
+proof/lean/CLPoly/Model.lean:3139:-- MvPolyZp → SparsePolyZp: 投影到单变量（假设 mono 仅含一个 var 条目）
+proof/lean/CLPoly/Model.lean:3140:instance : HasPolyConvert MvPolyZp SparsePolyZp where
+proof/lean/CLPoly/Model.lean:3141:  convert (f : MvPolyZp) (_target : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:3142:    SparsePolyZp.normalization (f.map (fun (m, c) =>
+proof/lean/CLPoly/Model.lean:3146:-- SparsePolyZp + var → MvPolyZp: 单变量提升到多变量
+proof/lean/CLPoly/Model.lean:3147:instance : HasPolyConvert3 SparsePolyZp MvPolyZp Variable where
+proof/lean/CLPoly/Model.lean:3148:  convert3 (f : SparsePolyZp) (_target : MvPolyZp) (var : Variable) : MvPolyZp :=
+proof/lean/CLPoly/Model.lean:3179:-- SparsePolyZp
+proof/lean/CLPoly/Model.lean:3180:#eval SparsePolyZp.getDeg #[(⟨3⟩, ⟨2, 5⟩), (⟨1⟩, ⟨1, 5⟩)]  -- 应为 3
+proof/lean/CLPoly/Model.lean:3183:#eval SparsePolyZp.derivative #[(⟨3⟩, ⟨2, 5⟩), (⟨1⟩, ⟨1, 5⟩)]

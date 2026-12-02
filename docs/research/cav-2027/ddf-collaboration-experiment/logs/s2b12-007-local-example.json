@@ -1,0 +1,15 @@
+{
+  "label": "s2b12-007-local-example",
+  "start_utc": "2026-12-02T08:11:13.754769+00:00",
+  "end_utc": "2026-12-02T08:11:20.891716+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+  "argv": [
+    "lake",
+    "env",
+    "lean",
+    "--run",
+    "../../docs/research/cav-2027/ddf-collaboration-experiment/S2b-12/ParentCheck.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 7.136696708
+}

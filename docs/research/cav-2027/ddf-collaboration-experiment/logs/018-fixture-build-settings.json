@@ -1,0 +1,14 @@
+{
+  "label": "018-fixture-build-settings",
+  "start_utc": "2026-12-01T14:51:09.015688+00:00",
+  "end_utc": "2026-12-01T14:51:09.021056+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "cat",
+    "proof/cpp2lean_v2/tests/fixtures/upoly_mod.cc",
+    "Makefile",
+    "proof/cpp2lean_v2/tests/build_strict_gcd.py"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.005170374999999998
+}

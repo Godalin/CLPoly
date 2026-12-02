@@ -1,0 +1,84 @@
+✔ [24/25] Built CLPoly.Impl.SparseHeapRootRunSpec (4.7s)
+✖ [25/25] Building CLPoly.Impl.SparseHeapRootRunExample (890ms)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapRootRunExample.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootRunExample.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootRunExample.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRunExample.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootRunExample.setup.json --json
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:19:88: unexpected identifier; expected '}'
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:21:41: failed to synthesize
+  Decidable (Distinct memory)
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:26:25: unknown tactic
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:32:28: unknown tactic
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:42:5: unknown tactic
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:42:2: unsolved goals
+case refine_2
+i : Fin 7
+⊢ (node ↑i).next = Cell.value Address.null
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:50:37: Tactic `subst` failed: did not find equation for eliminating 'ib'
+
+case inr.inr.inr.inr.inr.inr
+ib : Nat × Bucket
+h : ib = (6, bucket 6) ∨ ib ∈ []
+⊢ ∃ k, k.toNat = ib.fst ∧ readHeap initial.memory initial.heap k = Except.ok ib.snd.head
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:55:37: Tactic `subst` failed: did not find equation for eliminating 'ib'
+
+case inr.inr.inr.inr.inr.inr
+ib : Nat × Bucket
+h : ib = (6, bucket 6) ∨ ib ∈ []
+⊢ BucketRep initial.memory ib.snd
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:44:4: (kernel) declaration has metavariables 'CLPoly.Impl.SparseHeapRootRunExample.ownership'
+warning: CLPoly/Impl/SparseHeapRootRunExample.lean:49:36: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [̵o̵w̵n̵e̵r̵s̵,̵L̵i̵s̵t̵.̵m̵e̵m̵_̵c̵o̵n̵s̵,̵L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵]̵[̲o̲w̲n̲e̲r̲s̲,̲ ̲L̲i̲s̲t̲.̲m̲e̲m̲_̲c̲o̲n̲s̲]̲ at hi
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapRootRunExample.lean:54:36: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [̵o̵w̵n̵e̵r̵s̵,̵L̵i̵s̵t̵.̵m̵e̵m̵_̵c̵o̵n̵s̵,̵L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵]̵[̲o̲w̲n̲e̲r̲s̲,̲ ̲L̲i̲s̲t̲.̲m̲e̲m̲_̲c̲o̲n̲s̲]̲ at hi
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:69:37: Tactic `subst` failed: did not find equation for eliminating 'par'
+
+case inr.inr.inr.inr.inr.inr
+par child : Nat × Bucket
+hpos : child.fst > 0
+he : par.fst = parentNat child.fst
+a✝ : ¬child.fst ∈ []
+hc :
+  child = (0, bucket 0) ∨
+    child = (1, bucket 1) ∨
+      child = (2, bucket 2) ∨
+        child = (3, bucket 3) ∨ child = (4, bucket 4) ∨ child = (5, bucket 5) ∨ child = (6, bucket 6) ∨ child ∈ []
+h : par = (6, bucket 6) ∨ par ∈ []
+⊢ par.snd.key ≥ child.snd.key
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:61:4: (kernel) declaration has metavariables 'CLPoly.Impl.SparseHeapRootRunExample.fixed'
+warning: CLPoly/Impl/SparseHeapRootRunExample.lean:68:36: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [̵o̵w̵n̵e̵r̵s̵,̵L̵i̵s̵t̵.̵m̵e̵m̵_̵c̵o̵n̵s̵,̵L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵]̵[̲o̲w̲n̲e̲r̲s̲,̲ ̲L̲i̲s̲t̲.̲m̲e̲m̲_̲c̲o̲n̲s̲]̲ at hp hc
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:74:34: unknown tactic
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:84:58: Application type mismatch: The argument
+  rfl
+has type
+  ?m.3 = ?m.3
+but is expected to have type
+  initial.point = PC.insertEnter
+in the application
+  SparseHeapRootEntryRun.root entry ⋯
+error: CLPoly/Impl/SparseHeapRootRunExample.lean:87:84: Application type mismatch: The argument
+  rfl
+has type
+  ?m.21 = ?m.21
+but is expected to have type
+  entry.newNode.node.next = Cell.uninitialized
+in the application
+  And.intro rfl
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapRootRunExample

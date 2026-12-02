@@ -1,0 +1,32 @@
+✔ [25/26] Built CLPoly.Impl.SparseHeapSlotRound (3.5s)
+✖ [26/26] Building CLPoly.Impl.SparseHeapSlotFirstRound (681ms)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapSlotFirstRound.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapSlotFirstRound.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapSlotFirstRound.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapSlotFirstRound.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapSlotFirstRound.setup.json --json
+error: CLPoly/Impl/SparseHeapSlotFirstRound.lean:13:2: Tactic `subst` failed: did not find equation for eliminating 'st'
+
+initial st cur : SparseHeapStep.State
+e : Entry initial
+r : Cursor e st Phase.equal
+h : First r cur
+hg : GrowthLayout e
+b : Nat
+bs : List Nat
+hp : r.passed = b :: bs
+hst : st = cursorState initial Phase.equal r.index
+⊢ SparseHeapSlotRound.Entry cur
+error: CLPoly/Impl/SparseHeapSlotFirstRound.lean:60:2: Tactic `subst` failed: did not find equation for eliminating 'st'
+
+initial st cur : SparseHeapStep.State
+e : Entry initial
+r : Cursor e st Phase.equal
+h : First r cur
+hg : GrowthLayout e
+b : Nat
+bs : List Nat
+hp : r.passed = b :: bs
+hst : st = cursorState initial Phase.equal r.index
+⊢ (fromFirst r h hg hp).virtualSlot = e.n ∧
+    (fromFirst r h hg hp).i = st.heapSize ∧
+      (fromFirst r h hg hp).j = (st.heapSize - 1) >>> 1 ∧ (fromFirst r h hg hp).old.owners = e.fixed.old.owners
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapSlotFirstRound

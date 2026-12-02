@@ -1,0 +1,15 @@
+{
+  "label": "s2b17-009-local-check",
+  "start_utc": "2026-12-02T10:16:16.186447+00:00",
+  "end_utc": "2026-12-02T10:16:23.352628+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+  "argv": [
+    "lake",
+    "env",
+    "lean",
+    "--run",
+    "../../docs/research/cav-2027/ddf-collaboration-experiment/S2b-17/RoundCheck.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 7.166045040999999
+}

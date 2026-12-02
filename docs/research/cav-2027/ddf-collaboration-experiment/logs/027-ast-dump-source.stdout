@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""
+survey_ast.py — 调研 67 个目标函数的 Clang AST，输出构造统计 + 生成 cache。
+
+由 cpp2lean v1 迁移到 v2（2026-05-18），路径常量同步 PR #20 的目录调整。
+用途：为 translator v2 的 Pass 1-8 smoke tests 提供 AST cache。
+
+输出：
+  docs/design/l1-translation-validation/survey/
+    ├── ast-kinds.md       — 所有 AST node kind 的直方图
+    ├── operators.md        — 运算符直方图
+    ├── types.md            — 类型直方图
+    └── summary.md          — 总览
+
+缓存：
+  proof/cpp2lean_v2/tests/ast_cache/<func_name>.json — 每函数的 Clang AST
+                                                      （去除 base64 binary 字段）
+
+用法：
+  cd proof/cpp2lean_v2
+  python3 scripts/survey_ast.py              # 增量（跳过已缓存函数）
+  python3 scripts/survey_ast.py --refresh    # 强制重 dump
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import json
+import time
+import argparse
+import subprocess
+from collections import Counter, defaultdict
+from pathlib import Path
+
+
+# ----------------------------------------------------------------------
+# 路径配置（cpp2lean_v2 layout）
+# ----------------------------------------------------------------------
+SCRIPTS_DIR = Path(__file__).resolve().parent       # cpp2lean_v2/scripts
+V2_ROOT = SCRIPTS_DIR.parent                        # cpp2lean_v2
+PROJECT_ROOT = V2_ROOT.parent.parent                # repo root
+
+INSTANTIATE_CC = V2_ROOT / "tests" / "fixtures" / "instantiate.cc"
+AST_CACHE_DIR = V2_ROOT / "tests" / "ast_cache"
+SURVEY_DIR = PROJECT_ROOT / "docs" / "design" / "l1-translation-validation" / "survey"
+
+
+# ----------------------------------------------------------------------
+# 目标函数清单（从 cpp2lean_v2/class_map.py 复用）
+# ----------------------------------------------------------------------
+sys.path.insert(0, str(V2_ROOT))
+from class_map import TRANSLATION_SCOPE  # noqa: E402
+
+
+# ----------------------------------------------------------------------
+# Clang 调用
+# ----------------------------------------------------------------------
+def _system_includes() -> list[str]:
+    """从 g++ 拿 libstdc++ 系统 include 路径。
+
+    注意：不要手动追加 /usr/lib/llvm-*/lib/clang/*/include —— clang 会自己
+    找自己的 resource-dir。手动追加可能让 clang internal headers 路径与
+    实际运行的 clang 二进制不匹配，从而出现 boost/cstdint.hpp 找不到
+    int_least8_t 这类 stdint.h wrapper 错位（CI 上 LLVM apt repo 安装的
+    clang 与本地 distro clang 的 resource-dir 不同，最易触发）。
+    """
+    try:
+        result = subprocess.run(
+            ["g++", "-E", "-Wp,-v", "-x", "c++", "-"],
+            input="", capture_output=True, text=True
+        )
+        paths = []
+        capture = False
+        for line in result.stderr.splitlines():
+            if "#include <...>" in line:
+                capture = True
+                continue
+            if line.startswith("End of search"):
+                break
+            if capture and line.startswith(" "):
+                paths.append(f"-I{line.strip()}")
+        return paths
+    except Exception:
+        return []
+
+
+SYS_INCLUDES = _system_includes()
+
+# 追加 nix 的 boost 路径（如存在）
+_BOOST_NIX = "/nix/store/6ykbczwj77apyp4ja4c4ny6a0231rwhm-boost-1.87.0-dev/include"
+if os.path.isdir(_BOOST_NIX):
+    SYS_INCLUDES.append(f"-I{_BOOST_NIX}")
+
+# 追加 nix 的 gmp 路径（如存在）
+_GMP_NIX = "/nix/store/1mi9ngqny23syw2kkrbcp7l9k0ywk951-gmp-with-cxx-6.3.0-dev/include"
+if os.path.isdir(_GMP_NIX):
+    SYS_INCLUDES.append(f"-I{_GMP_NIX}")
+
+
+def dump_ast_json(func_name: str, timeout: int = 30) -> dict | None:
+    """通过 clang++ -ast-dump-filter 拿单个函数的 AST JSON。
+
+    filter 是子串匹配，可能命中多个；我们选 name 精确匹配的。
+    对模板函数，优先选有 CompoundStmt body 的实例化版本。
+    """
+    cmd = [
+        "clang++",
+        "-std=c++17",
+        f"-I{PROJECT_ROOT}",
+        "-Wno-parentheses",           # Chained comparison 在 CLPoly 中有意使用
+    ] + SYS_INCLUDES + [
+        "-Xclang", "-ast-dump=json",
+        "-Xclang", f"-ast-dump-filter={func_name}",
+        "-fsyntax-only",
+        str(INSTANTIATE_CC),
+    ]
+
+    try:
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=timeout,
+            cwd=V2_ROOT
+        )
+    except subprocess.TimeoutExpired:
+        print(f"  TIMEOUT", file=sys.stderr)
+        return None
+
+    # 检查 clang 报错（即使 stdout 有内容，stderr 中的 error 会导致 AST
+    # type annotation 错乱，例如 `upolynomial_<Zp> &` 退化为 `int &`）
+    err_lines = [ln for ln in result.stderr.splitlines() if " error: " in ln]
+    if err_lines:
+        print(f"\n  CLANG ERRORS ({len(err_lines)}):", file=sys.stderr)
+        for ln in err_lines[:5]:
+            print(f"    {ln}", file=sys.stderr)
+        return None
+
+    if not result.stdout.strip():
+        print(f"  empty stdout", file=sys.stderr)
+        return None
+
+    # filter 子串匹配可能输出多个顶层 JSON 对象，逐个解析，选精确匹配
+    decoder = json.JSONDecoder()
+    raw = result.stdout.strip()
+    pos = 0
+    candidates = []
+    while pos < len(raw):
+        try:
+            obj, end = decoder.raw_decode(raw[pos:])
+            candidates.append(obj)
+            pos += end
+            while pos < len(raw) and raw[pos] in " \t\n\r":
+                pos += 1
+        except json.JSONDecodeError:
+            break
+
+    # has_body: 检查 FunctionDecl 是否有 CompoundStmt body（非仅声明）
+    def has_body(node: dict) -> bool:
+        if node.get("kind") == "FunctionDecl":
+            for c in node.get("inner", []):
+                if isinstance(c, dict) and c.get("kind") == "CompoundStmt":
+                    return True
+            return False
+        if node.get("kind") == "FunctionTemplateDecl":
+            for child in node.get("inner", []):
+                if isinstance(child, dict) and has_body(child):
+                    return True
+        return False
+
+    # 展开 FunctionTemplateDecl 的所有内嵌 FunctionDecl（含模板定义与实例化）
+    def expand(node: dict) -> list[dict]:
+        if node.get("kind") == "FunctionTemplateDecl":
+            out = []
+            for child in node.get("inner", []):
+                if isinstance(child, dict) and child.get("kind") == "FunctionDecl":
+                    out.append(child)
+            return out
+        return [node]
+
+    # 先挑精确名的候选
+    exact_named = [c for c in candidates if c.get("name") == func_name]
+
+    # 展开模板实例化
+    expanded = []
+    for c in exact_named:
+        expanded.extend(expand(c))
+
+    # 优先级：
+    # 1. 有 mangledName + 有 body（= 已实例化且带实现）
+    # 2. 有 mangledName（即使无 body，意味着它至少是具体声明，不是模板定义）
+    # 3. 有 body（模板定义 fallback）

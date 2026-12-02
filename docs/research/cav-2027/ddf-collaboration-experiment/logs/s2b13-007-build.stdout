@@ -1,0 +1,69 @@
+✖ [27/27] Building CLPoly.Impl.SparseHeapEqualParentExample (4.3s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEqualParentExample.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEqualParentExample.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEqualParentExample.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEqualParentExample.setup.json --json
+error: CLPoly/Impl/SparseHeapEqualParentExample.lean:109:59: invalid 'by' tactic, expected type has not been provided
+error: CLPoly/Impl/SparseHeapEqualParentExample.lean:109:59: invalid 'by' tactic, expected type has not been provided
+error: CLPoly/Impl/SparseHeapEqualParentExample.lean:109:59: invalid 'by' tactic, expected type has not been provided
+error: CLPoly/Impl/SparseHeapEqualParentExample.lean:123:62: unsolved goals
+⊢ (0, root) ∈ sorry.old.owners
+error: CLPoly/Impl/SparseHeapEqualParentExample.lean:126:14: Tactic `decide` failed for proposition
+  ¬initial.newNode ∈ List.flatMap (fun ib => ib.snd.members) fixed.old.owners
+because its `Decidable` instance
+  instDecidableNot
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `decidable_of_decidable_of_iff`, `instDecidableEqBool`, `instDecidableNot`, `Bool.decEq`, and `List.instDecidableMemOfLawfulBEq`, reduction got stuck at the `Decidable` instance
+  match List.elem initial.newNode (List.flatMap (fun ib => ib.snd.members) fixed.old.owners), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+warning: CLPoly/Impl/SparseHeapEqualParentExample.lean:123:71: declaration uses `sorry`
+warning: CLPoly/Impl/SparseHeapEqualParentExample.lean:123:77: This simp argument is unused:
+  ownership
+
+Hint: Omit it from the simp argument list.
+  simp [fixed,̵o̵w̵n̵e̵r̵s̵h̵i̵p̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapEqualParentExample.lean:132:62: unsolved goals
+⊢ (1, target) ∈ sorry.old.owners
+warning: CLPoly/Impl/SparseHeapEqualParentExample.lean:132:77: This simp argument is unused:
+  ownership
+
+Hint: Omit it from the simp argument list.
+  simp [fixed,̵o̵w̵n̵e̵r̵s̵h̵i̵p̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapEqualParentExample.lean:161:14: Tactic `decide` failed for proposition
+  ¬stoppedState.newNode ∈
+      List.flatMap (fun ib => ib.snd.members) (SparseHeapParent.cursorOwnership stoppedCursor).owners
+because its `Decidable` instance
+  instDecidableNot
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `decidable_of_decidable_of_iff`, `instDecidableEqBool`, `instDecidableNot`, `Bool.decEq`, and `List.instDecidableMemOfLawfulBEq`, reduction got stuck at the `Decidable` instance
+  match
+    List.elem stoppedState.newNode
+      (List.flatMap (fun ib => ib.snd.members) (SparseHeapParent.cursorOwnership stoppedCursor).owners),
+    true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+error: CLPoly/Impl/SparseHeapEqualParentExample.lean:159:12: Type mismatch
+  rfl
+has type
+  ?m.35 = ?m.35
+but is expected to have type
+  (SparseHeapParent.cursorOwnership stoppedCursor).owners = [(0, root)] ++ [(UInt64.toNat 1, target), (2, other)]
+error: CLPoly/Impl/SparseHeapEqualParentExample.lean:169:43: Application type mismatch: The argument
+  rfl
+has type
+  ?m.63 = ?m.63
+but is expected to have type
+  segment.newNode.node.next = Cell.uninitialized
+in the application
+  ⟨?m.61, rfl⟩
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapEqualParentExample

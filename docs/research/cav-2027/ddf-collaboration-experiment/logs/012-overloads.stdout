@@ -1,0 +1,58 @@
+clpoly/monomial.hh:68:    bool is_divexact(basic_monomial<compare> & op,const basic_monomial<compare>  & op1,const basic_monomial<compare>  & op2)
+clpoly/monomial.hh:312:    bool __pair_vec_div_compression
+clpoly/monomial.hh:435:    bool __pair_vec_div_compression
+clpoly/upolynomial.hh:10:    class umonomial
+clpoly/upolynomial.hh:67:    using upolynomial_=basic_polynomial<umonomial,coeff,uless>;
+clpoly/upolynomial.hh:68:    using upolynomial_ZZ=upolynomial_<ZZ>;
+clpoly/upolynomial.hh:69:    inline bool is_divexact(umonomial & op,const umonomial & op1,const umonomial & op2)
+clpoly/upolynomial.hh:10:    class umonomial
+clpoly/upolynomial.hh:67:    using upolynomial_=basic_polynomial<umonomial,coeff,uless>;
+clpoly/upolynomial.hh:68:    using upolynomial_ZZ=upolynomial_<ZZ>;
+clpoly/upolynomial.hh:69:    inline bool is_divexact(umonomial & op,const umonomial & op1,const umonomial & op2)
+clpoly/dense_upoly_zp.hh:2: * @file dense_upoly_zp.hh
+clpoly/dense_upoly_zp.hh:24:class dense_upoly_zp {
+clpoly/dense_upoly_zp.hh:307:    _poly_divrem(uint64_t* Q, uint64_t* R,
+clpoly/dense_upoly_zp.hh:522:            std::tie(len_Q, len_T) = _poly_divrem(Q, *pT, *pA, len_A, *pB, len_B, W3);
+clpoly/dense_upoly_zp.hh:768:        std::tie(lenq, lend) = _poly_divrem(q, d, a2, lena2, b2, lenb2, W3);
+clpoly/dense_upoly_zp.hh:960:            auto [lq, lr] = _poly_divrem(q_buf.data(), r_buf.data(), a, la, b, lb, w3.data());
+clpoly/dense_upoly_zp.hh:1008:        std::tie(len_Q, len_R) = _poly_divrem(Q_buf, R_buf, A, len_a, B, len_b, W3_gcd);
+clpoly/dense_upoly_zp.hh:1027:            std::tie(len_Q, len_R) = _poly_divrem(Q_buf, R_buf, G, len_g, J, len_j, W3_gcd);
+clpoly/dense_upoly_zp.hh:1082:    dense_upoly_zp() : _p(0), _ninv(0), _norm(0) {}
+clpoly/dense_upoly_zp.hh:1084:    explicit dense_upoly_zp(uint64_t p) : _p(p) { __precompute(); }
+clpoly/dense_upoly_zp.hh:1087:    dense_upoly_zp(const upolynomial_<Zp>& sparse, uint64_t p) : _p(p)
+clpoly/dense_upoly_zp.hh:1133:    static void mul(dense_upoly_zp& C,
+clpoly/dense_upoly_zp.hh:1134:                    const dense_upoly_zp& A, const dense_upoly_zp& B)
+clpoly/dense_upoly_zp.hh:1139:            dense_upoly_zp tmp;
+clpoly/dense_upoly_zp.hh:1172:    static void divrem(dense_upoly_zp& Q, dense_upoly_zp& R,
+clpoly/dense_upoly_zp.hh:1173:                       const dense_upoly_zp& A, const dense_upoly_zp& B)
+clpoly/dense_upoly_zp.hh:1178:            dense_upoly_zp tq, tr;
+clpoly/dense_upoly_zp.hh:1237:    static void gcd(dense_upoly_zp& G,
+clpoly/dense_upoly_zp.hh:1238:                    const dense_upoly_zp& A, const dense_upoly_zp& B)
+clpoly/dense_upoly_zp.hh:1240:        dense_upoly_zp a = A, b = B;
+clpoly/dense_upoly_zp.hh:1252:            dense_upoly_zp q, r;
+clpoly/dense_upoly_zp.hh:1273:    static void add(dense_upoly_zp& C,
+clpoly/dense_upoly_zp.hh:1274:                    const dense_upoly_zp& A, const dense_upoly_zp& B)
+clpoly/dense_upoly_zp.hh:1279:            dense_upoly_zp tmp;
+clpoly/dense_upoly_zp.hh:1293:    static void sub(dense_upoly_zp& C,
+clpoly/dense_upoly_zp.hh:1294:                    const dense_upoly_zp& A, const dense_upoly_zp& B)
+clpoly/dense_upoly_zp.hh:1298:            dense_upoly_zp tmp;
+clpoly/monomial.hh:68:    bool is_divexact(basic_monomial<compare> & op,const basic_monomial<compare>  & op1,const basic_monomial<compare>  & op2)
+clpoly/monomial.hh:312:    bool __pair_vec_div_compression
+clpoly/monomial.hh:435:    bool __pair_vec_div_compression
+clpoly/basic.hh:429:    constexpr bool __pair_vec_div_compression
+clpoly/basic.hh:440:    constexpr bool __pair_vec_div_compression
+clpoly/basic.hh:603:                if (is_divexact(m,i.first,v2_.begin()->first))
+clpoly/basic.hh:611:        if ( __pair_vec_div_compression(new_v,v1_,v2_,comp))
+clpoly/basic.hh:673:                if (is_divexact(m1,m,v2_.begin()->first))
+clpoly/basic.hh:740:                if (is_divexact(m,i.first,v2_.begin()->first))
+clpoly/basic.hh:757:        if ( __pair_vec_div_compression(new_v,R,v1_,v2_,comp))
+clpoly/basic.hh:819:                if (is_divexact(m1,m,v2_.begin()->first))
+clpoly/groebner.hh:86:                if (is_divexact(quot_m, h.front().first, G[i].front().first))
+clpoly/groebner.hh:130:                if (is_divexact(quot_m, h.front().first, G[i].front().first))
+clpoly/groebner.hh:224:            if (is_divexact(quot_m, L_ij, LM_h))
+clpoly/groebner.hh:255:                if (is_divexact(tmp, new_lcms[idx], minimal_lcms[midx]))
+clpoly/groebner.hh:299:                if (is_divexact(tmp, G[i].front().first, G[j].front().first))
+clpoly/polynomial_gcd.hh:10:#include <clpoly/dense_upoly_zp.hh>
+clpoly/polynomial_gcd.hh:1103:        dense_upoly_zp f_d(F, p), g_d(G, p);
+clpoly/polynomial_gcd.hh:1106:        dense_upoly_zp result;
+clpoly/polynomial_gcd.hh:1107:        dense_upoly_zp::gcd(result, f_d, g_d);

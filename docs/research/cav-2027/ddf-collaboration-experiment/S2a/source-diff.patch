@@ -1,0 +1,855 @@
+diff --git a/proof/cpp2lean_v2/tests/sparse_div_binding.py b/proof/cpp2lean_v2/tests/sparse_div_binding.py
+new file mode 100644
+index 00000000..27de76d4
+--- /dev/null
++++ b/proof/cpp2lean_v2/tests/sparse_div_binding.py
+@@ -0,0 +1,311 @@
++"""S2a evidence gate, not a translator or semantic refinement theorem.
++
++Capture creates a new *candidate* bundle. Check never changes its reference:
++source/header bytes, compiler configuration, entire canonical AST bodies and
++resolved reference topology must agree, including caches actually consumed.
++"""
++from __future__ import annotations
++import argparse
++import copy
++import hashlib
++import json
++from pathlib import Path
++import re
++import subprocess
++import sys
++import tempfile
++
++ROOT = Path(__file__).resolve().parents[3]
++FILTERS = (
++    'clpoly::__upoly_mod', 'clpoly::pair_vec_div',
++    'clpoly::__pair_vec_div_compression', 'clpoly::VHC_insert',
++    'clpoly::VHC_extract', 'clpoly::__mono_mult__', 'clpoly::is_divexact',
++    'clpoly::submul', 'clpoly::__div', 'clpoly::set_zero',
++    'clpoly::zore_check', 'clpoly::inv_prime', 'clpoly::Zp',
++    'clpoly::umonomial', 'clpoly::uless',
++)
++FIXTURE = 'proof/cpp2lean_v2/tests/fixtures/instantiate.cc'
++DEFAULT_INCLUDES = (
++    '/opt/homebrew/Cellar/boost/1.92.0_1/include',
++    '/opt/homebrew/Cellar/gmp/6.3.0/include',
++)
++
++class Rejected(RuntimeError):
++    pass
++
++def digest(data):
++    return hashlib.sha256(data).hexdigest()
++
++def encoded(x):
++    return json.dumps(x, sort_keys=True, separators=(',', ':')).encode()
++
++def parse_stream(raw):
++    decoder = json.JSONDecoder()
++    pos, result = 0, []
++    while pos < len(raw):
++        while pos < len(raw) and raw[pos].isspace():
++            pos += 1
++        if pos == len(raw):
++            break
++        node, pos = decoder.raw_decode(raw, pos)
++        result.append(node)
++    if not result:
++        raise Rejected('empty AST stream')
++    return result
++
++def walk(node):
++    if isinstance(node, dict):
++        yield node
++        for value in node.values():
++            yield from walk(value)
++    elif isinstance(node, list):
++        for value in node:
++            yield from walk(value)
++
++def canonical(nodes):
++    # Preserve declaration identity/equality topology instead of deleting refs.
++    # Renumber process-local addresses by deterministic first occurrence.
++    identities = {}
++    def visit(value, key=''):
++        if isinstance(value, dict):
++            return {k: visit(value[k], k) for k in sorted(value)}
++        if isinstance(value, list):
++            return [visit(v, key) for v in value]
++        if isinstance(value, str):
++            if (key == 'id' or key.endswith('Id') or key.endswith('Decl') or
++                    key in ('previousDecl', 'canonicalDecl', 'temp')) and re.fullmatch(r'0x[0-9a-fA-F]+', value):
++                if value not in identities:
++                    identities[value] = 'decl-' + str(len(identities))
++                return identities[value]
++            return value.replace(str(ROOT), '$WORKTREE')
++        return value
++    return visit(nodes)
++
++def inventory(nodes):
++    kinds, bodies, refs = set(), [], []
++    for n in walk(nodes):
++        if 'kind' in n:
++            kinds.add(n['kind'])
++        if n.get('kind') in ('FunctionDecl', 'CXXMethodDecl', 'CXXConstructorDecl', 'CXXConversionDecl'):
++            if any(c.get('kind') == 'CompoundStmt' for c in n.get('inner', []) if isinstance(c, dict)):
++                bodies.append({'name':n.get('name'), 'type':n.get('type'), 'loc':n.get('loc'),
++                               'body_sha256':digest(encoded(canonical([n])))})
++        ref = n.get('referencedDecl')
++        if isinstance(ref, dict) and ref.get('kind') in ('FunctionDecl', 'CXXMethodDecl'):
++            refs.append({'name':ref.get('name'), 'type':ref.get('type')})
++        if n.get('kind') == 'MemberExpr':
++            refs.append({'member':n.get('name'), 'type':n.get('type'),
++                         'referencedMemberDecl':n.get('referencedMemberDecl')})
++    return {'kinds':sorted(kinds), 'bodies':bodies, 'references':refs}
++
++def require_target(nodes):
++    targets = []
++    for n in walk(nodes):
++        if n.get('kind') != 'FunctionDecl' or n.get('name') != 'pair_vec_div':
++            continue
++        params = [c for c in n.get('inner', []) if c.get('kind') == 'ParmVarDecl']
++        ty = n.get('type', {}).get('qualType', '')
++        if len(params) == 5 and all(x in ty for x in ('umonomial', 'Zp', 'uless')):
++            if any(c.get('kind') == 'CompoundStmt' for c in n.get('inner', [])):
++                targets.append(n)
++    if len(targets) != 1:
++        raise Rejected('expected one exact five-argument instantiated body')
++    args = [n.get('type', {}).get('qualType') for n in targets[0].get('inner', [])
++            if n.get('kind') == 'TemplateArgument']
++    if args != ['clpoly::umonomial', 'clpoly::Zp', 'clpoly::Zp', 'clpoly::Zp', 'clpoly::uless']:
++        raise Rejected('template type identity drift')
++
++def require_compression(nodes):
++    matches=[]
++    for n in walk(nodes):
++        if n.get('kind')!='FunctionDecl' or n.get('name')!='__pair_vec_div_compression':
++            continue
++        params=[c for c in n.get('inner',[]) if c.get('kind')=='ParmVarDecl']
++        args=[c.get('type',{}).get('qualType') for c in n.get('inner',[]) if c.get('kind')=='TemplateArgument']
++        bodies=[c for c in n.get('inner',[]) if c.get('kind')=='CompoundStmt']
++        if len(params)==5 and args==['clpoly::umonomial','clpoly::Zp','clpoly::Zp','clpoly::Zp','clpoly::uless'] and bodies:
++            matches.append(bodies[0])
++    if len(matches)!=1:
++        raise Rejected('missing exact compression body')
++    statements=matches[0].get('inner',[])
++    if len(statements)!=1 or statements[0].get('kind')!='ReturnStmt':
++        raise Rejected('compression is no longer one return')
++    values=statements[0].get('inner',[])
++    if len(values)!=1 or values[0].get('kind')!='CXXBoolLiteralExpr' or values[0].get('value') is not False:
++        raise Rejected('compression is not literal false')
++
++def config(clang, includes):
++    result = subprocess.run([clang, '--version'], capture_output=True, check=True)
++    return {'clang':str(Path(clang).resolve()), 'version':result.stdout.decode(),
++            'compiler_sha256':digest(Path(clang).resolve().read_bytes()),
++            'flags':['-std=c++17', '-I.'] + ['-I'+p for p in includes],
++            'fixture':FIXTURE, 'filters':list(FILTERS), 'root':str(ROOT),
++            'claim':'candidate syntactic source/AST binding only; no execution proof'}
++
++def capture(out, clang, includes):
++    if out.exists():
++        raise Rejected('capture refuses to overwrite an existing bundle')
++    out.mkdir(parents=True)
++    cfg = config(clang, includes)
++    base = [clang] + cfg['flags']
++    dep = subprocess.run(base + ['-M', FIXTURE], cwd=ROOT, capture_output=True)
++    (out/'dependencies.stdout').write_bytes(dep.stdout)
++    (out/'dependencies.stderr').write_bytes(dep.stderr)
++    if dep.returncode:
++        raise Rejected('compiler dependency extraction failed')
++    # Clang make output escapes spaces; use shlex rather than whitespace split.
++    import shlex
++    deptext = dep.stdout.decode().replace('\\\n', '')
++    files = shlex.split(deptext.split(':', 1)[1])
++    deps = []
++    for name in sorted(set(files)):
++        path = Path(name)
++        if not path.is_absolute():
++            path = ROOT/path
++        path = path.resolve()
++        deps.append({'path':str(path), 'sha256':digest(path.read_bytes()),
++                     'boundary':'project source' if path.is_relative_to(ROOT) else 'external header (trusted, not proved)'})
++    entries = []
++    for i, filt in enumerate(FILTERS):
++        argv = base + ['-Xclang','-ast-dump=json','-Xclang','-ast-dump-filter='+filt,
++                       '-fsyntax-only', FIXTURE]
++        r = subprocess.run(argv,cwd=ROOT,capture_output=True)
++        stem = str(i).zfill(2)
++        (out/(stem+'.stdout.json')).write_bytes(r.stdout)
++        (out/(stem+'.stderr')).write_bytes(r.stderr)
++        if r.returncode:
++            raise Rejected('clang rejected '+filt)
++        nodes = parse_stream(r.stdout.decode())
++        if filt == 'clpoly::pair_vec_div':
++            require_target(nodes)
++        if filt == 'clpoly::__pair_vec_div_compression':
++            require_compression(nodes)
++        inv = inventory(nodes)
++        entries.append({'filter':filt,'cache':stem+'.stdout.json',
++                        'argv':argv,'exit_code':r.returncode,
++                        'ast_sha256':digest(encoded(canonical(nodes))),
++                        'raw_sha256':digest(r.stdout),'inventory':inv})
++    manifest = {'schema':1,'config':cfg,'dependencies':deps,'entries':entries}
++    (out/'candidate.json').write_text(json.dumps(manifest,indent=2)+'\n')
++    print('CAPTURED candidate only:',out,'headers/sources',len(deps),'ASTs',len(entries))
++
++def check(bundle, fresh=False, expected=None):
++    if expected is not None and digest((bundle/'candidate.json').read_bytes())!=expected:
++        raise Rejected('reference manifest pin mismatch')
++    m=json.loads((bundle/'candidate.json').read_text())
++    cfg=m['config']
++    current=config(cfg['clang'],[s[2:] for s in cfg['flags'][2:]])
++    if current != cfg:
++        raise Rejected('compiler/configuration drift')
++    if [e['filter'] for e in m['entries']] != list(FILTERS):
++        raise Rejected('required dependency AST set changed')
++    for d in m['dependencies']:
++        p=Path(d['path'])
++        if not p.is_file() or digest(p.read_bytes()) != d['sha256']:
++            raise Rejected('source/header drift: '+str(p))
++    if fresh:
++        import shlex
++        dep=subprocess.run([cfg['clang']]+cfg['flags']+['-M',cfg['fixture']],cwd=ROOT,capture_output=True)
++        if dep.returncode:
++            raise Rejected('fresh dependency extraction failed')
++        text=dep.stdout.decode().replace('\\\n','')
++        paths=[]
++        for name in shlex.split(text.split(':',1)[1]):
++            path=Path(name)
++            paths.append(str((ROOT/path if not path.is_absolute() else path).resolve()))
++        if sorted(set(paths))!=sorted(set(d['path'] for d in m['dependencies'])):
++            raise Rejected('fresh include/dependency graph drift')
++    for e in m['entries']:
++        raw=(bundle/e['cache']).read_bytes()
++        if digest(raw)!=e['raw_sha256']:
++            raise Rejected('consumed cache bytes drift: '+e['filter'])
++        nodes=parse_stream(raw.decode())
++        kinds=set(inventory(nodes)['kinds'])
++        if kinds-set(e['inventory']['kinds']):
++            raise Rejected('unknown construct')
++        if e['filter']=='clpoly::pair_vec_div':
++            require_target(nodes)
++        if e['filter']=='clpoly::__pair_vec_div_compression':
++            require_compression(nodes)
++        if digest(encoded(canonical(nodes)))!=e['ast_sha256']:
++            raise Rejected('AST body/type/callee/reference drift: '+e['filter'])
++        if fresh:
++            r=subprocess.run(e['argv'],cwd=ROOT,capture_output=True)
++            if r.returncode or digest(encoded(canonical(parse_stream(r.stdout.decode()))))!=e['ast_sha256']:
++                raise Rejected('fresh compiler output differs from consumed reference: '+e['filter'])
++    print('BOUND (syntactic only): source/header/config/cache/body/callee identities match; fresh=',fresh)
++
++def negative_tests(bundle):
++    original=json.loads((bundle/'candidate.json').read_text())
++    # Each mutated candidate has its raw-cache checksum adjusted: body fingerprints
++    # must still reject, so tests do not merely exercise the byte checksum.
++    cases=('unknown-kind','callee-change','operator-change','implicit-cast-change',
++           'compression-body-change','source-drift','cache-bytes')
++    import shutil
++    for case in cases:
++        with tempfile.TemporaryDirectory(prefix='sparse-binding-negative-') as tmp:
++            b=Path(tmp)/'bundle'; shutil.copytree(bundle,b)
++            m=copy.deepcopy(original)
++            e=next(e for e in m['entries'] if e['filter']==(
++                'clpoly::__pair_vec_div_compression' if case=='compression-body-change'
++                else 'clpoly::pair_vec_div'))
++            if case=='source-drift':
++                source=ROOT/'clpoly/basic.hh'
++                changed=Path(tmp)/'changed-basic.hh'
++                changed.write_bytes(source.read_bytes().replace(b'return false;',b'return true;',1))
++                m['dependencies'].append({'path':str(changed),'sha256':digest(source.read_bytes())})
++            elif case=='cache-bytes':
++                with (b/e['cache']).open('ab') as h: h.write(b' ')
++            else:
++                nodes=parse_stream((b/e['cache']).read_text())
++                mutation_nodes=nodes
++                if case=='compression-body-change':
++                    selected=[n for n in walk(nodes) if n.get('kind')=='FunctionDecl'
++                              and n.get('name')=='__pair_vec_div_compression'
++                              and len([c for c in n.get('inner',[]) if c.get('kind')=='ParmVarDecl'])==5
++                              and [c.get('type',{}).get('qualType') for c in n.get('inner',[]) if c.get('kind')=='TemplateArgument']==['clpoly::umonomial','clpoly::Zp','clpoly::Zp','clpoly::Zp','clpoly::uless']]
++                    if len(selected)!=1:
++                        raise Rejected('negative test target compression not unique')
++                    mutation_nodes=selected
++                for n in walk(mutation_nodes):
++                    if case=='compression-body-change' and n.get('kind')=='CXXBoolLiteralExpr' and n.get('value') is False:
++                        n['value']=True; break
++                    if case=='implicit-cast-change' and n.get('kind')=='ImplicitCastExpr':
++                        n['castKind']='UnsupportedCast'; break
++                    if case=='unknown-kind' and n.get('kind')=='CompoundStmt':
++                        n['kind']='UnsupportedFutureConstruct'; break
++                    if case=='callee-change' and n.get('referencedDecl',{}).get('name')=='submul':
++                        n['referencedDecl']['name']='unexpected_callee'; break
++                    if case=='operator-change' and n.get('opcode')=='++':
++                        n['opcode']='--'; break
++                else:
++                    raise Rejected('negative test did not mutate intended node')
++                raw=json.dumps(nodes).encode()
++                (b/e['cache']).write_bytes(raw); e['raw_sha256']=digest(raw)
++            (b/'candidate.json').write_text(json.dumps(m))
++            try: check(b)
++            except Rejected as exc: print('REJECTED',case,':',exc)
++            else: raise Rejected('negative case accepted: '+case)
++    print('PASS: all seven rejection cases')
++
++def main():
++    ap=argparse.ArgumentParser(description=__doc__)
++    ap.add_argument('action',choices=('capture','check','negative-tests'))
++    ap.add_argument('--bundle',type=Path,required=True)
++    ap.add_argument('--clang',default='/usr/bin/clang++')
++    ap.add_argument('--include',action='append')
++    ap.add_argument('--fresh',action='store_true')
++    ap.add_argument('--expect-manifest-sha256')
++    a=ap.parse_args()
++    try:
++        if a.action=='capture': capture(a.bundle,a.clang,a.include or DEFAULT_INCLUDES)
++        elif a.action=='check':
++            if not a.expect_manifest_sha256:
++                raise Rejected('check requires externally pinned manifest SHA256')
++            check(a.bundle,a.fresh,a.expect_manifest_sha256)
++        else: negative_tests(a.bundle)
++    except (Rejected, OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
++        print('REJECT:',exc,file=sys.stderr); return 1
++    return 0
++if __name__=='__main__':
++    raise SystemExit(main())
+
+diff --git a/proof/lean/CLPoly/Impl/SparseDivState.lean b/proof/lean/CLPoly/Impl/SparseDivState.lean
+new file mode 100644
+index 00000000..b10ac14d
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseDivState.lean
+@@ -0,0 +1,185 @@
++/- S2a: data definitions only for the exact sparse five-argument specialization.
++   No execution step, runner, representation-preservation or correctness theorem.
++   Source map: experiment/S2a/control-points.md. UInt64 size_t is configuration-
++   specific (the captured arm64 Clang AST); signed degrees remain Int64. -/
++import Std
++
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseDivState
++
++structure ObjectId where
++  serial : Nat
++  deriving Repr, DecidableEq
++
++inductive Lifetime where
++  | live | movedFrom | released
++  deriving Repr, DecidableEq
++
++/-- Uninitialized and moved/released observations are not default values. -/
++inductive Cell (α : Type) where
++  | uninitialized
++  | value (value : α)
++  | moved
++  | released
++  deriving Repr
++
++/-- Address identity is retained even if its allocation was released. -/
++inductive Address where
++  | null
++  | at (allocation : ObjectId) (elementOffset : UInt64)
++  deriving Repr, DecidableEq
++
++structure Scalar where
++  value : Cell UInt64
++  prime : Cell UInt64
++  ninv : Cell UInt64
++  norm : Cell UInt32
++  deriving Repr
++
++structure Term where
++  degree : Cell Int64
++  coeff : Cell Scalar
++  deriving Repr
++
++structure VectorObject where
++  objectId : ObjectId
++  allocation : Address
++  size : Cell UInt64
++  capacity : Cell UInt64
++  maxSize : Cell UInt64
++  life : Lifetime
++  /- Physical slots include inactive/uninitialized capacity. No non-null or
++     initialized condition is imposed outside the active region. -/
++  slots : Array (Cell Term)
++  deriving Repr
++
++structure Iterator where
++  vectorObject : ObjectId
++  allocation : Address
++  index : UInt64
++  /- Includes end iterators. Dereference validity is a later obligation. -/
++  deriving Repr
++
++structure Node where
++  mono : Cell Int64
++  quotientIndex : Cell UInt64
++  divisorIterator : Cell Iterator
++  next : Cell Address
++  deriving Repr
++
++structure NodeAllocation where
++  objectId : ObjectId
++  count : Cell UInt64
++  life : Lifetime
++  slots : Array (Cell Node)
++  deriving Repr
++
++structure PointerAllocation where
++  objectId : ObjectId
++  count : Cell UInt64
++  life : Lifetime
++  slots : Array (Cell Address)
++  deriving Repr
++
++inductive ControlPoint where
++  | wrapperConstructQ | wrapperConstructR | wrapperCall | wrapperReturn
++  | checkZeroDivisor | checkAlias | aliasCall | aliasMoveQ | aliasMoveR
++  | clearQ | clearR | checkEmptyDividend
++  | singletonReserve | singletonBegin | singletonGuard | singletonDivides
++  | singletonDivide | singletonRemainderGuard | singletonPushR
++  | singletonQuotientGuard | singletonPushQ | singletonAdvance
++  | compressionCall | compressionReturn | reserveQ
++  | allocateHeap | allocateNode | allocateLin | initializeLocals
++  | initNodeGuard | initNodeWrite | initNodeAdvance
++  | outerGuard | chooseSource | takeDividend | takeHeap | zeroAccumulator
++  | equalRootGuard | chainGuard | subtractProduct | advanceCursor
++  | cursorGuard | deferNode | updateMono | consumeNext | exhaustNode
++  | extractRoot | coefficientGuard | monomialDivides | divideCoefficient
++  | scalarRemainderGuard | pushScalarRemainder | quotientGuard
++  | incrementQSize | pushQuotient | resetGuard | resetDecrement
++  | restartMono | insertRestartedNode
++  | pushNondivisibleRemainder | linGuard | linDecrement | insertDeferredNode
++  | freeHeap | freeLin | freeNode | returnOutputs
++  | insertEmptyGuard | insertEqualGuard | insertRootGuard
++  | insertRootInitialize | insertRootSiftGuard | insertRootMove | insertRootUpdate
++  | insertRootFinish | insertParentInitialize | insertParentGuard
++  | insertParentUpdate | insertParentEqualGuard | insertChainFinish
++  | insertSlotInitialize | insertSlotSiftGuard | insertSlotMove
++  | insertSlotUpdate | insertSlotFinish
++  | extractInitialize | extractSiftGuard | extractChooseChild
++  | extractOrderGuard | extractMoveChild | extractUpdate | extractFinish
++  deriving Repr, DecidableEq
++
++structure HeapMemory where
++  vectors : Array VectorObject
++  nodes : Array NodeAllocation
++  pointerArrays : Array PointerAllocation
++  /- C++ Zp::_s_prime is shared constructor state, not Model.Zp.prime. -/
++  currentPrime : Cell UInt64
++  deriving Repr
++
++structure Locals where
++  q : ObjectId
++  r : ObjectId
++  dividend : ObjectId
++  divisor : ObjectId
++  comparator : ObjectId
++  heap : Cell Address
++  node : Cell Address
++  lin : Cell Address
++  tempQ : Cell ObjectId
++  tempR : Cell ObjectId
++  rangeIterator : Cell Iterator
++  initNodePtr : Cell Address
++  v1Ptr : Cell Iterator
++  v1End : Cell Iterator
++  v2Ptr : Cell Iterator
++  reset : Cell UInt64
++  resetH : Cell UInt64
++  linSize : Cell UInt64
++  heapSize : Cell UInt64
++  quotientSize : Cell UInt64
++  m : Cell Int64
++  m1 : Cell Int64
++  k : Cell Scalar
++  k1 : Cell Scalar
++  k2 : Cell Scalar
++  /- Source-declared i,j,s,i1 and helper locals retain machine words, including
++     a final unused unsigned wrapped parent value. -/
++  i : Cell UInt64
++  j : Cell UInt64
++  s : Cell UInt64
++  i1 : Cell UInt64
++  newNode : Cell Address
++  activeNode : Cell Address
++  nextNode : Cell Address
++  deriving Repr
++
++/-- Helper calls need their own locals/continuations; no step is implemented. -/
++structure Frame where
++  returnPoint : ControlPoint
++  saved : Locals
++  deriving Repr
++
++structure State where
++  memory : HeapMemory
++  locals : Locals
++  point : ControlPoint
++  stack : List Frame
++  deriving Repr
++
++inductive Fault where
++  | divideByZeroException
++  | allocationException
++  | lengthException
++  | assertionFailure
++  | invalidRead
++  | invalidWrite
++  | uninitializedRead
++  | useAfterRelease
++  | invalidIterator
++  | signedOverflow
++  | unsupportedConstruct
++  deriving Repr, DecidableEq
++
++end CLPoly.Impl.SparseDivState
+
+diff --git a/docs/devlog/2026-12-02-ddf-experiment-s2a.md b/docs/devlog/2026-12-02-ddf-experiment-s2a.md
+new file mode 100644
+index 00000000..b4d8c23f
+--- /dev/null
++++ b/docs/devlog/2026-12-02-ddf-experiment-s2a.md
+@@ -0,0 +1,21 @@
++# DDF 新实验 S2a：实例绑定和状态数据起步（待模拟审查）
++
++根据监管S1-R1受限授权，新增独立AST候选绑定工具和仅含数据类型的Lean状态文件，补92个控制点/字段来源、前提来源与自然语言草稿v2。生产C++、Model、StrictDDF链接与既有证明未修改。
++
++动机：真实__upoly_mod执行稀疏VHC堆除法，而旧Lean包装dispatch手写divmod；dense安全定理不能替代稀疏执行正确性。当前只为后续忠实模型建立可审查边界。
++
++关键决策：保留signed/unsigned机器值、对象与allocation身份、scalar预计算字段、未初始化/释放/非活跃槽；明确reset_h是按除数tail顺序的用尽前缀，按phase记录新增商的重启阶段；unsigned末次unused-parent更新允许wrap。尚无正确性定理。
++
++工程问题：首次AST规范化漏temp地址导致fresh失败，记录字段差异后保留旧候选并新建v2；fresh头依赖realpath出现重复，先失败后改集合比较；均未重写原日志。完整corpus AST缓存缺失仍未解决。
++
++验证：独立Lean状态目标编译退出0；source/header/config/cache/body/callee的fresh绑定退出0；7类变异拒绝测试通过；错误外部pin预期退出1。详细命令/原始输出与边界见实验S2a目录，不能把这些有限检查当目标证明。
++
++## 度量
++
++- 时间：本模块命令从2026-12-02 04:38 UTC开始；交付时间见S2a审查请求，非受控效率数据。
++- Lean编译迭代：2次（初版数据定义与补齐局部字段后），均通过；没有tactic proof循环。
++- Lean新增行数：见交付diff；正确性证明新增0行。
++- 对应C++调查范围：basic.hh698–852五参模板155行，VHC helpers366–417共52行及所需标量依赖；未宣称这些代码已验证。
++- 放弃方案：直接删除所有AST IDs（会丢引用拓扑）；要求所有unsigned parent计算无wrap（不忠实）。改为保留引用拓扑的重编号、读取界与合法wrap分离。
++
++涉及新代码：proof/cpp2lean_v2/tests/sparse_div_binding.py；proof/lean/CLPoly/Impl/SparseDivState.lean。设计/草稿/原始日志位于docs/research/cav-2027/ddf-collaboration-experiment/S2a及其父logs；待监管明确通过才进入获准下一模块。
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2a/README.md b/docs/research/cav-2027/ddf-collaboration-experiment/S2a/README.md
+new file mode 100644
+index 00000000..21bea5ca
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2a/README.md
+@@ -0,0 +1,16 @@
++# S2a 第1轮交付索引
++
++依据监管模拟审查S1-R1的受限授权：仅AST/源/类型/callee候选绑定、独立Lean数据类型与状态定义、草稿细化。没有step/run、表示保持或正确性定理，没有生产链接改变。
++
++- [绑定工具与依赖清单报告](binding-report.md)；[独立AST依赖inventory](dependency-inventory.json)
++- [候选绑定v2](binding-v2/candidate.json)（manifest pin见报告）；[初版候选](binding/candidate.json)和stability-probe保留失败诊断材料
++- [状态字段/92个控制点覆盖/前提来源](control-points.md)；[名字覆盖JSON](control-coverage.json)
++- [自然语言草稿v2：H1/H2/H3回应](nl-proof-v2.md)
++- [义务增量](obligations-delta.md)，原S1义务表不覆盖
++- [原始S2a命令日志索引](command-index.md)
++- [实际新增代码/设计patch](source-diff.patch)，[diff文件范围与退出码](diff-index.json)
++- [本轮冻结交付清单](delivery-sha256.json)；[正式审查请求](review-request.md)
++
++本轮代码仅两个新文件：proof/cpp2lean_v2/tests/sparse_div_binding.py、proof/lean/CLPoly/Impl/SparseDivState.lean。基线已跟踪文件及S1冻结材料无变化；无commit/push。监管reviews/不覆盖。模型仍按用户报告5.6；精确ID/快照/推理设置未知。监管审查是模拟审查，不是真人效果证据。
++
++真实结果：最终fresh绑定016退出0；最终状态目标011退出0；7例拒绝014退出0；错误pin013退出1为预期；首版稳定化003与依赖图比较015失败原样保存。018 rg退出1表示未匹配任何禁止占位/step/run定义，不是编译失败。S1原生成006缺缓存失败仍保留，B02未闭合。
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-report.md b/docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-report.md
+new file mode 100644
+index 00000000..14fd779e
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-report.md
+@@ -0,0 +1,46 @@
++# S2a AST/源/类型/callee 绑定报告
++
++工具：[sparse_div_binding.py](../../../../../proof/cpp2lean_v2/tests/sparse_div_binding.py)。它只提供可复查的**语法候选绑定**，不是翻译器语义保持或算法正确性证明。不能凭 `BOUND` 输出认定T01/B02整体闭合；没有修改StrictDDF、Model或C++链接。
++
++## 具体输入与独立依赖清单
++
++当前候选：[binding-v2/candidate.json](binding-v2/candidate.json)，SHA256 `d0b44602ce51136865ee24701bd981fbf98e37e11495a34e9a1c77f7b9641098`。必须在check命令显式给此外部pin，候选capture拒绝覆盖已有目录；capture本身不表示审查通过。审查冻结清单还绑定工具脚本自身，候选JSON不是攻击者可自行重写的信任根。
++
++- 精确生产fixture：基线 proof/cpp2lean_v2/tests/fixtures/instantiate.cc；编译器和flags明列在候选config与各entry.argv。
++- Clang -M记录完整项目/系统头依赖：946条记录、945个不同realpath（其中一项是解析别名重复），逐项SHA256；不是只哈希静态源却消费不相关缓存。fresh模式再次提取依赖路径集合核对并重编全部15组AST。
++- 每组缓存原始stdout JSON、stderr、argv、exit code、原始字节哈希、canonical完整AST哈希；消费前同时核验raw字节和canonical内容。
++- 独立[dependency-inventory.json](dependency-inventory.json)从实际AST提取函数体定义和已解析引用，不来源于FUNC_MAP。未将“引用同名”当作“函数体已验证”。
++
++| 捕获根 | 源/传递依赖责任 | 现在的覆盖与未闭合边界 |
++|---|---|---|
++| __upoly_mod；pair_vec_div两重载 | polynomial_factorize_zp.hh39、basic.hh568/698 | 必须找到唯一五参umonomial/Zp/Zp/Zp/uless实例的实际CompoundStmt；全体AST哈希还覆盖控制流、隐式转换及局部读写 |
++| __pair_vec_div_compression | basic.hh440–449 | 找到同一精确五参实例，明确检查仅一ReturnStmt，其值为literal false；非名字匹配后静默删除 |
++| VHC_insert/extract、__mono_mult__ | basic.hh343、366、382 | 捕获函数体与实例化；堆正确性、signed指数安全未证明 |
++| is_divexact；umonomial；uless | upolynomial.hh10–72 | 捕获signed差、degree转换/比较/乘加、operator()函数体；Nat抽象未取代机器指数 |
++| __div；submul；set_zero；zore_check | basic.hh和number.hh的模板/特化 | 捕获全部匹配体，包括Zp四参系数除法、默认零、zero check；Zp域精化Open |
++| Zp record和inv_prime | number.hh74起及Zp成员 | record捕获构造、_s_prime、预计算、__nmod_mul、运算符；引用拓扑保留，未证明Barrett/逆元 |
++| std::vector、iterator、allocator、assert、builtins、其他头依赖 | -M全依赖清单及AST中的resolved references | 系统/STL实现字节被绑定，语义仍是公开可信/待建边界，不宣称全部stdlib已翻译或已验证 |
++
++包含无关模板实例/头体使gate比目标范围更保守；这些额外捕获不是扩展CAS验证范围。即使所有hash一致，也只说明这份精确材料没漂移；下一阶段仍需执行模型、表示仿真和证明。
++
++## 稳定化与拒绝原则（M2）
++
++保留所有AST字段、子节点顺序、类型/qualType、字面量、opcode、castKind、控制流和引用对象。按字典键排序编码；把工作树绝对路径替换为固定标记；只对已知声明/临时对象地址字段按首次出现重编号，保留引用等同性拓扑。没有删除所有ID后丢弃callee identity。
++
++首版遗漏 `CXXBindTemporaryExpr.temp` 导致fresh拒绝（S2a-003），通过S2a-005具体字段差异定位后将temp同样重编号。原[binding/](binding/)候选和失败日志原样保留，不重写旧证据；正式采用新[binding-v2/](binding-v2/)。这不修改任何基线生成文件。
++
++canonical哈希覆盖整个函数体；即使名字、参数与类型相同，opcode/隐式转换/return值改变都拒绝。新kind不在已捕获kind集合中直接拒绝。raw缓存字节不同即拒绝；修改候选本身触发外部pin mismatch。fresh检查源码/头字节、真实include graph、编译配置和重编AST与被消费缓存的对应。
++
++这是某一确定Clang配置的绑定，不是跨编译器AST格式规范；工具版本变化会拒绝，需重新提出候选审查，不能自动接受。原始缓存中的process IDs可变不代表语义漂移，canonical保留其结构关系。
++
++## 实际正反例
++
++所有日志在父目录logs/中：S2a-001原capture退出0；003首版fresh退出1（temp地址稳定化遗漏）；004原5例拒绝测试退出0；006新capture退出0；009新fresh退出0；011最终数据类型build退出0；014最终7例拒绝测试退出0。015增加fresh依赖图核对时因realpath重复记录处理错误退出1；016改为集合语义后完整重提依赖图并重编15组AST，退出0。013错误外部pin退出1为预期拒绝。
++
++7例分别为：未知AST kind；callee改名；++改--；ImplicitCastExpr.castKind改变；**精确五参compression体的false改true**；临时副本basic.hh源码字节改变但保留原指纹；消费缓存额外字节。除raw-byte案例外，AST变异例同步调整raw校验以确认不是只靠raw checksum拒绝；canonical参考不变。测试只在临时副本操作，不改生产源/原缓存。该内部测试单独绕开外层manifest pin以检测内层防线，真实CLI check仍强制pin。
++
++ABI小探针只观察unsigned更新、sizeof和max_size，不执行除法或提供heap正确性证明。其编译/运行退出0，原值见S2a-007/008。
++
++## 未做与剩余
++
++没有补建全corpus的65个AST缓存，没有重跑S1完整生成--check，也未改基线产物来掩盖006失败。此专用15组缓存不冒充那个生成器所需全缓存。没有step/run、ScalarRep/HeapRep保持、商余式或终止正确性定理、没有production linking改变。实际依赖闭包的语义义务继续Open。
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2a/command-index.md b/docs/research/cav-2027/ddf-collaboration-experiment/S2a/command-index.md
+new file mode 100644
+index 00000000..58e00a44
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2a/command-index.md
+@@ -0,0 +1,24 @@
++# S2a 命令索引
++
++各JSON含argv/cwd/UTC/退出码，stdout/stderr分别保存；所有重试与失败保留。
++
++| ID | argv | exit | meta | stdout | stderr |
++|---|---|---|---|---|---|
++| S2a-001-capture | `python3 proof/cpp2lean_v2/tests/sparse_div_binding.py capture --bundle docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding` | 0 | [JSON](../logs/S2a-001-capture.json) | [stdout](../logs/S2a-001-capture.stdout) | [stderr](../logs/S2a-001-capture.stderr) |
++| S2a-002-state-build | `lake build CLPoly.Impl.SparseDivState` | 0 | [JSON](../logs/S2a-002-state-build.json) | [stdout](../logs/S2a-002-state-build.stdout) | [stderr](../logs/S2a-002-state-build.stderr) |
++| S2a-003-binding-fresh | `python3 proof/cpp2lean_v2/tests/sparse_div_binding.py check --bundle docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding --fresh` | 1 | [JSON](../logs/S2a-003-binding-fresh.json) | [stdout](../logs/S2a-003-binding-fresh.stdout) | [stderr](../logs/S2a-003-binding-fresh.stderr) |
++| S2a-004-binding-negative | `python3 proof/cpp2lean_v2/tests/sparse_div_binding.py negative-tests --bundle docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding` | 0 | [JSON](../logs/S2a-004-binding-negative.json) | [stdout](../logs/S2a-004-binding-negative.stdout) | [stderr](../logs/S2a-004-binding-negative.stderr) |
++| S2a-005-diagnose-stability | `python3 -c 'import sys,json,subprocess,pathlib; sys.path.insert(0,"proof/cpp2lean_v2/tests"); import sparse_div_binding as b; p=pathlib.Path("docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding"); m=json.loads((p/"candidate.json").read_text()); e=m["entries"][1]; r=subprocess.run(e["argv"],capture_output=True); out=p.parent/"stability-probe.stdout.json"; out.write_bytes(r.stdout); (p.parent/"stability-probe.stderr").write_bytes(r.stderr); a=b.canonical(b.parse_stream((p/e["cache"]).read_text())); c=b.canonical(b.parse_stream(r.stdout.decode())); count=[0] ↵ def diff(a,c,path): ↵  if count[0]>=12:return ↵  if type(a)!=type(c): print(path,a,c);count[0]+=1;return ↵  if isinstance(a,dict): ↵   for k in sorted(set(a)\|set(c)): ↵    if k not in a or k not in c:print(path,k,"missing");count[0]+=1 ↵    else:diff(a[k],c[k],path+"/"+k) ↵  elif isinstance(a,list): ↵   if len(a)!=len(c):print(path,"length",len(a),len(c));count[0]+=1 ↵   for i,(x,y) in enumerate(zip(a,c)):diff(x,y,path+"/"+str(i)) ↵  elif a!=c:print(path,repr(a),repr(c));count[0]+=1 ↵ diff(a,c,""); print("compiler exit",r.returncode)'` | 0 | [JSON](../logs/S2a-005-diagnose-stability.json) | [stdout](../logs/S2a-005-diagnose-stability.stdout) | [stderr](../logs/S2a-005-diagnose-stability.stderr) |
++| S2a-006-capture-v2 | `python3 proof/cpp2lean_v2/tests/sparse_div_binding.py capture --bundle docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2` | 0 | [JSON](../logs/S2a-006-capture-v2.json) | [stdout](../logs/S2a-006-capture-v2.stdout) | [stderr](../logs/S2a-006-capture-v2.stderr) |
++| S2a-007-abi-compile | `clang++ -std=c++17 -I. -I/opt/homebrew/Cellar/boost/1.92.0_1/include -I/opt/homebrew/Cellar/gmp/6.3.0/include docs/research/cav-2027/ddf-collaboration-experiment/S2a/abi-probe.cc -o docs/research/cav-2027/ddf-collaboration-experiment/S2a/abi-probe` | 0 | [JSON](../logs/S2a-007-abi-compile.json) | [stdout](../logs/S2a-007-abi-compile.stdout) | [stderr](../logs/S2a-007-abi-compile.stderr) |
++| S2a-008-abi-run | `docs/research/cav-2027/ddf-collaboration-experiment/S2a/abi-probe` | 0 | [JSON](../logs/S2a-008-abi-run.json) | [stdout](../logs/S2a-008-abi-run.stdout) | [stderr](../logs/S2a-008-abi-run.stderr) |
++| S2a-009-binding-v2-fresh | `python3 proof/cpp2lean_v2/tests/sparse_div_binding.py check --bundle docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2 --expect-manifest-sha256 d0b44602ce51136865ee24701bd981fbf98e37e11495a34e9a1c77f7b9641098 --fresh` | 0 | [JSON](../logs/S2a-009-binding-v2-fresh.json) | [stdout](../logs/S2a-009-binding-v2-fresh.stdout) | [stderr](../logs/S2a-009-binding-v2-fresh.stderr) |
++| S2a-010-binding-v2-negative | `python3 proof/cpp2lean_v2/tests/sparse_div_binding.py negative-tests --bundle docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2` | 0 | [JSON](../logs/S2a-010-binding-v2-negative.json) | [stdout](../logs/S2a-010-binding-v2-negative.stdout) | [stderr](../logs/S2a-010-binding-v2-negative.stderr) |
++| S2a-011-state-final-build | `lake build CLPoly.Impl.SparseDivState` | 0 | [JSON](../logs/S2a-011-state-final-build.json) | [stdout](../logs/S2a-011-state-final-build.stdout) | [stderr](../logs/S2a-011-state-final-build.stderr) |
++| S2a-012-seven-negative | `python3 proof/cpp2lean_v2/tests/sparse_div_binding.py negative-tests --bundle docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2` | 0 | [JSON](../logs/S2a-012-seven-negative.json) | [stdout](../logs/S2a-012-seven-negative.stdout) | [stderr](../logs/S2a-012-seven-negative.stderr) |
++| S2a-013-pin-negative | `python3 proof/cpp2lean_v2/tests/sparse_div_binding.py check --bundle docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2 --expect-manifest-sha256 0000000000000000000000000000000000000000000000000000000000000000` | 1 | [JSON](../logs/S2a-013-pin-negative.json) | [stdout](../logs/S2a-013-pin-negative.stdout) | [stderr](../logs/S2a-013-pin-negative.stderr) |
++| S2a-014-final-negative | `python3 proof/cpp2lean_v2/tests/sparse_div_binding.py negative-tests --bundle docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2` | 0 | [JSON](../logs/S2a-014-final-negative.json) | [stdout](../logs/S2a-014-final-negative.stdout) | [stderr](../logs/S2a-014-final-negative.stderr) |
++| S2a-015-final-fresh | `python3 proof/cpp2lean_v2/tests/sparse_div_binding.py check --bundle docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2 --expect-manifest-sha256 d0b44602ce51136865ee24701bd981fbf98e37e11495a34e9a1c77f7b9641098 --fresh` | 1 | [JSON](../logs/S2a-015-final-fresh.json) | [stdout](../logs/S2a-015-final-fresh.stdout) | [stderr](../logs/S2a-015-final-fresh.stderr) |
++| S2a-016-final-fresh | `python3 proof/cpp2lean_v2/tests/sparse_div_binding.py check --bundle docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2 --expect-manifest-sha256 d0b44602ce51136865ee24701bd981fbf98e37e11495a34e9a1c77f7b9641098 --fresh` | 0 | [JSON](../logs/S2a-016-final-fresh.json) | [stdout](../logs/S2a-016-final-fresh.stdout) | [stderr](../logs/S2a-016-final-fresh.stderr) |
++| S2a-017-integrity | `python3 -c 'import pathlib,json,hashlib,subprocess; p=pathlib.Path("docs/research/cav-2027/ddf-collaboration-experiment"); old=json.loads((p/"baseline-sha256.json").read_text()); print("baseline mismatches",[x["path"] for x in old if hashlib.sha256(pathlib.Path(x["path"]).read_bytes()).hexdigest()!=x["sha256"]]); old=json.loads((p/"S1-delivery-sha256.json").read_text()); print("S1 frozen mismatches",[x["path"] for x in old if hashlib.sha256(pathlib.Path(x["path"]).read_bytes()).hexdigest()!=x["sha256"]]); print("HEAD",subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()); print("STATUS",subprocess.check_output(["git","status","--short"],text=True)); print("active experiment processes"); data=subprocess.check_output(["ps","-axo","pid,ppid,etime,args"],text=True); print("\n".join(x for x in data.splitlines() if any(y in x for y in ["lake build CLPoly.Impl.SparseDivState","sparse_div_binding.py check"]) and "python3 -c" not in x and "zsh -c" not in x)); m=json.loads((p/"S2a/binding-v2/candidate.json").read_text()); print("dependency records",len(m["dependencies"]),"distinct realpaths",len(set(x["path"] for x in m["dependencies"])))'` | 0 | [JSON](../logs/S2a-017-integrity.json) | [stdout](../logs/S2a-017-integrity.stdout) | [stderr](../logs/S2a-017-integrity.stderr) |
++| S2a-018-no-placeholder | `rg -n 'sorry\|partial def\|fuel\|axiom\|SparsePolyZp.divmod\|HasPolyDivmod\|def .*Step\|def .*run' proof/lean/CLPoly/Impl/SparseDivState.lean` | 1 | [JSON](../logs/S2a-018-no-placeholder.json) | [stdout](../logs/S2a-018-no-placeholder.stdout) | [stderr](../logs/S2a-018-no-placeholder.stderr) |
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2a/control-points.md b/docs/research/cav-2027/ddf-collaboration-experiment/S2a/control-points.md
+new file mode 100644
+index 00000000..735d5346
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2a/control-points.md
+@@ -0,0 +1,81 @@
++# S2a 状态布局、控制点与前提来源
++
++本页对应新增 [SparseDivState.lean](../../../../../proof/lean/CLPoly/Impl/SparseDivState.lean)。只有数据类型，没有 step/run、保持引理或正确性定理。源位置均指准确基线；行号不能拿候选模型反过来证明源执行。S1 材料保持冻结，修订另见 [nl-proof-v2](nl-proof-v2.md)。
++
++## 每个字段的来源
++
++| 数据字段（同一行逐项共享所列来源） | 基线来源 | 含义/后续约束 |
++|---|---|---|
++| ObjectId.serial；Address.null/at.allocation/elementOffset | basic.hh715对象地址、760–765分配、VHC指针索引 | serial 是 ghost对象身份，offset 是64位机器元素偏移；不是可解引用Nat索引 |
++| Lifetime.live/movedFrom/released；Cell.uninitialized/value/moved/released | basic.hh717–721 move、730–734未赋值局部、760–765 new、850–852 delete | ghost有效性标签；std::move不自动令所有值未初始化，Int64/Zp成员的隐式复制/移动须保持真实可读值 |
++| Scalar.value/prime/ninv/norm | number.hh90–93 | 四字段真实Zp，不复用只有val/prime的Model.Zp；默认构造读_s_prime |
++| Term.degree/coeff | upolynomial.hh13、basic.hh700的pair<umonomial,Zp> | degree为Int64，不提前Nat化；coeff可有未初始化字段 |
++| VectorObject.objectId/allocation/size/capacity/maxSize/life/slots | basic_polynomial.hh154–155；basic.hh724/737/759/831 | 对象与存储身份分离；size/capacity/max_size是STL表示观察；slots保留非活跃区未初始化/旧值 |
++| Iterator.vectorObject/allocation/index | basic.hh770–772；738 range-for；node.v2_ptr | end也是合法iterator但不能解引用；失效/释放由对象状态判定 |
++| Node.mono/quotientIndex/divisorIterator/next | basic.hh348–353/776–777/803–811 | mono的umonomial默认构造为0、尚不是有效stream乘积；next未初始化不能读；quotientIndex是商索引，不是商元素裸指针 |
++| NodeAllocation.objectId/count/life/slots；PointerAllocation同名字段 | basic.hh760–765、850–852 | heap/lin为指针槽数组，node为节点数组；不要求capacity全非空，仅活跃区满足结构不变量 |
++| HeapMemory.vectors/nodes/pointerArrays | 以上各对象与分配 | 独立对象表观察，不承诺数组实现等价C++内存；后续表示关系需证明 |
++| HeapMemory.currentPrime | number.hh95/147默认构造 | 保存共享_s_prime，k默认零可能已带非零模数 |
++| Locals.q/r/dividend/divisor/comparator | basic.hh700–704 | q/r输出对象ID，输入可相同；uless固定比较器身份，语义由upolynomial.hh58–60给出 |
++| tempQ/tempR | basic.hh717–721 | generic alias分支中的临时对象；包装fresh路径不可达不等于删除其语义 |
++| rangeIterator | basic.hh738 | 单项式分支range-for的当前输入项引用 |
++| initNodePtr | basic.hh773 | auto i=node是节点指针；与主循环声明size_t i区分 |
++| heap/node/lin | basic.hh760–765 | Cell Address，未分配前uninitialized，delete后released；不把null等于释放 |
++| v1Ptr/v1End/v2Ptr | basic.hh770–772 | const输入游标；node中的divisorIterator另存各尾项 |
++| reset/resetH/linSize/heapSize/quotientSize | basic.hh766–780 | reset在本分支未使用；resetH对应reset_h；所有机器值UInt64，不内置前缀真值 |
++| m/m1/k/k1/k2 | basic.hh730–734/786–792/819–821 | m/m1默认构造degree=0；k/k1/k2调用Zp默认构造，读取currentPrime并预计算，不能一概标未初始化；k的prime状态和预计算字段随set_zero/submul分步变化 |
++| i/j/s/i1 | basic.hh781、VHC_extract368/VHC_insert384 | helper帧有独立Locals；允许合法unsigned wrap；部分源声明未使用，不强求初始化 |
++| newNode/activeNode/nextNode | basic.hh382形参newVHC；795–811 heap[0]和next | 辅助临时/ghost可观测地址，不替代next链真实读写 |
++| Frame.returnPoint/saved；State.stack | basic.hh719递归alias及814/836/848 helper调用 | 控制栈观察，保存helper/调用者不同局部；非新执行功能 |
++| State.memory/locals/point | 上述状态及逐语句控制点 | point对应下表；没有转移实现 |
++| Fault全部构造 | basic.hh710显式throw、allocation/STL异常、number.hhassert与所有内存/指数操作 | 分别记录正常异常、assert、UB/无效执行；unsigned wrap没有Fault类别 |
++
++## 完整控制点边界表
++
++共同记号：Q/R为输出项和，U为未读输入，T为全部尚未消费商尾积（包括stream当前节点之后的项）；C为已取出的局部残差。只在outerGuard边界C=0，F=QG+R+U−T。取当前项后维持F=QG+R+C+U−T。临时尚未与k合并的乘积要单独放在局部债务D中，见草稿。以下“关系/度量”都是Open设计约束，不是已建立Lean不变量。
++
++| ControlPoint枚举值 | 源位置与转移边界 | 表示/读写/局部进展 |
++|---|---|---|
++| wrapperConstructQ, wrapperConstructR, wrapperCall, wrapperReturn | polynomial_factorize_zp.hh43–45 | 构造fresh对象→调用→返回r；不对任意调用者推fresh |
++| checkZeroDivisor, checkAlias, aliasCall, aliasMoveQ, aliasMoveR | basic.hh707–723 | g空throw；对象地址判断；generic alias递归以独立临时输出后move；本包装只正常fresh路径 |
++| clearQ, clearR, checkEmptyDividend | 724–729 | q/r size置0但capacity可保留；f空正常返回 |
++| singletonReserve, singletonBegin, singletonGuard, singletonDivides, singletonDivide | 735–742 | reserve可能抛异常；当前iterator有效才读项；指数差仍signed；单项式剩余项数递减 |
++| singletonRemainderGuard, singletonPushR, singletonQuotientGuard, singletonPushQ, singletonAdvance | 743–754（else751） | 维护逐项分解；domain scalar remainder=0仍待证；push异常；move标记按真实类型；advance一次 |
++| compressionCall, compressionReturn, reserveQ | 757–759 | 精确五参compression函数体绑定literal false；size求和遵循机器语义，reserve成功容量由STL观察 |
++| allocateHeap, allocateNode, allocateLin, initializeLocals | 760–772 | new[]可能抛bad_alloc/bad_array_new_length；三个独立allocation；节点字段尚未全部初始化 |
++| initNodeGuard, initNodeWrite, initNodeAdvance | 773–778 | ++v2_ptr后比较end；写cursor=0和divisor iterator；mono默认0尚未建立stream乘积关系、next尚未初始化；之后重启/插入再赋有效值；剩余尾项数递减 |
++| outerGuard, chooseSource, takeDividend, takeHeap, zeroAccumulator | 782–793 | heap或输入至少一个活跃；短路保护heap[0]读取；取input将项从U移到C；takeHeap不移除T；set_zero按k原模数处理 |
++| equalRootGuard, chainGuard, subtractProduct, advanceCursor, cursorGuard | 795–803 | 同次root处理，当前节点从待消费项移到局部债务D后submul消债；cursor逐节点推进；q index必须<旧quotientSize |
++| deferNode, updateMono, consumeNext, exhaustNode | 804–812 | 未用尽→lin、计算下一项；用尽→prefix边界增1；heap[0]先改next；当前节点退出链，不重复计入active集合 |
++| extractRoot | 814 | 原同次链耗空后移除root；活跃heap_size变小，原槽位内容可为null/旧指针，不计入活跃区 |
++| coefficientGuard, monomialDivides, divideCoefficient, scalarRemainderGuard, pushScalarRemainder, quotientGuard | 817–828 | k=0不输出；差>=0才除系数；scalar remainder branch不能未经证明删；剩余C/局部商t关系分步更新 |
++| incrementQSize, pushQuotient | 829–831 | v_size增1与vector实际push为不同控制点；中间不允许拿v_size当真实size；push异常结束异常路径 |
++| resetGuard, resetDecrement, restartMono, insertRestartedNode | 832–837 | 固定旧Q最后索引/旧prefix边界；每次--reset_h重启该节点；cursor==旧v_size，push后可读新商；reset_h按Nat观察严格下降但操作保留UInt64 |
++| pushNondivisibleRemainder | 841–843 | m<d情况下从C转移到R；index差为负不进入多项式指数 |
++| linGuard, linDecrement, insertDeferredNode | 847–848 | --lin_size取延期指针；活跃lin缩短一次；节点重新入heap；中间时点有当前helper参数而不在任何容器 |
++| freeHeap, freeLin, freeNode, returnOutputs | 850–852及函数结束 | allocation释放，不能读旧槽位；q/r与input观察frame保持；本阶段未证明 |
++| insertEmptyGuard, insertEqualGuard, insertRootGuard | 385–399 | 空heap不读heap[0]；相等接next；严格大于root进入根sift分支；其余进入parent search |
++| insertRootInitialize, insertRootSiftGuard, insertRootMove, insertRootUpdate, insertRootFinish | 400–401 | i从旧heap_size开始，每轮i=j使i下降；j末次=(0−1)>>1合法wrap且不再读；finish写root并next=null |
++| insertParentInitialize, insertParentGuard, insertParentUpdate, insertParentEqualGuard, insertChainFinish | 405–409 | i1为父索引；guard true才更新；i1=0时由非root插入条件使guard false，不能推所有parent计算无wrap |
++| insertSlotInitialize, insertSlotSiftGuard, insertSlotMove, insertSlotUpdate, insertSlotFinish | 412–413 | i向目标i1的子槽逐级上移；读j时必须在活跃范围；此分支guard读取j，须证末次更新到i1，不得套用根分支的unused-wrap论证 |
++| extractInitialize, extractSiftGuard, extractChooseChild, extractOrderGuard, extractMoveChild, extractUpdate, extractFinish | 368–378 | s=--heap_size；j<s才读j/j+1；选子后i=j，j=2j+1；最后写heap[i]=heap[s]。原heap_size=1时s=i=0，guard false，heap[0]可为null但活跃区已空 |
++
++Fault不把三类行为合并：g=0为真实invalid_argument；分配/length为正常异常；invalidRead等为语义UB/不满足安全执行的观察，不能伪装为C++主动抛出的异常。
++
++## 前提来源与平台界（M1）
++
++| 条件/风险 | 来源分类 | 本轮状态及后续义务 |
++|---|---|---|
++| __upoly_mod的q/r彼此及对f/g distinct | 包装局部构造可导出 | Checked源码；后续对象语义证明Open。f/g彼此可相同；不推广给__upoly_divmod或所有五参调用 |
++| generic alias分支能结束 | 待证 | 临时输出distinct使第二次alias false；只一次递归；正确move/frame仍Open |
++| p素数、同模数约化、非负降序指数、非零项 | 数学输入表示/调用侧导出 | Open；DDF须逐操作保持，未增加p²等新域限制 |
++| Zp默认当前模数、set_zero、submul setter | 共享状态与实际算术 | _s_prime已设p则默认k带p；未设为0；set_zero(k)不改变已有prime；setter还须更新ninv/norm。全路径ScalarRep待证 |
++| size_t=64、int64_t=64、pointer=8、Term=40、Node=32 | 当前ABI有限平台边界 | S2a-008实测；不声称任意平台适用 |
++| v1.size()+v2.size() | size_t加法实际行为/调用者有效vector | wrap是定义行为；需从实际max_size导出不wrap或保留wrap后的reserve请求；不能因reserve小就隐设所有push安全 |
++| heap/node/lin的new[]字节数 | allocator正常返回或明确异常 | 需绑定array-new长度/对象size上界；正常返回不等于任意count可分配。失败不得继续当已分配 |
++| v_size/lin_size/reset_h增减 | 待证计数/前缀/容器关系 | 在incrementQSize到push之间size关系偏移；capacity/活跃槽/游标界控制点化；状态保留机器值 |
++| heap child/parent移位 | 定义unsigned操作+实际读取界 | unused wrap允许；读取处需证边界。child=2j+1在真实成功分配大小范围下拟导出不wrap，推导未完成 |
++| 分配成功、STL/编译器执行基础 | 明列可信平台边界 | Assumed平台语义；真实异常保留；不作为商余式恒等式假设 |
++| 无效读/释放后使用/signed溢出 | UB或无效模型状态 | 正常执行安全性Open；不当作预期C++显式异常 |
++
++没有添加长度或大素数限制来声称原输入域已完成。原S1的“所有unsigned parent计算无下溢”方向撤回；本v2区分定义wrap与读取越界。状态数据类型包含Fault并不证明它不会发生。
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2a/nl-proof-v2.md b/docs/research/cav-2027/ddf-collaboration-experiment/S2a/nl-proof-v2.md
+new file mode 100644
+index 00000000..07cca505
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2a/nl-proof-v2.md
+@@ -0,0 +1,88 @@
++# 自然语言草稿 v2（回应 S1-R1 H1–H3/M1–M2）
++
++仍待监管模拟审查，未形式化。保留 [S1原稿](../nl-proof.md)，以下替换其heap前缀、控制点、终止及unsigned部分；S1获认可的monic唯一性收尾不变。所有新增不变量和下降结论均Open，数据定义编译不消掉这些义务。
++
++## H1：reset_h必须是节点前缀，不能任意集合
++
++记N=|g|−1，node[t]固定对应g[t+1]（773–778）；尾指数b₀>b₁>…>bₙ₋₁。商项指数a₀>a₁>…按已完成outer轮归纳维护；node[t].cursor指下一项商索引。stream是所有已生成商与该固定g尾项的乘积，按商索引递增消费。各stream暂时最多一个可见节点；它的未来项也在ghost T中。
++
++**稳定边界（outer入口、完成同次链消费后、push新商前）**：设当前已生成商数qCount。
++
++- qCount=0时，所有节点cursor=0，reset_h=N。它们的mono默认构造为0但尚不是stream乘积，next仍未初始化；无heap/lin活跃项；这是初始化特例，不用空Q的“最后指数”。
++- qCount>0时，e=reset_h，恰好t<e的节点cursor=qCount（暂时用尽）；t≥e的节点cursor<qCount，处于heap/lin/当前链三者之一。用尽节点不是任意集合：它们恰为**node顺序的前缀**。
++- 在m轮已消费该次数的若干节点时，增加一个局部已取出节点/局部债务类别，以免把当前节点同时留在heap链和lin；已消费同次节点的次序由真实next决定，不假设链按node索引排序。
++
++**为何用尽能成为前缀**（需要证明，而非新增前提）：对固定旧Q，node[t]最后一项指数是a_last+b_t。若node[t]已用尽，则该最后事件已在前一frontier或当前m被消费。对s<t，a_last+b_s>a_last+b_t；更高指数必须先消费，因此node[s]早已用尽。相等链里可能多个stream碰到同次m，但它们的“最后事件”最多一个，因为所有b_t不同。故每次exhaustNode（811）时该t应恰好等于旧reset_h，++reset_h才符合前缀长度。
++
++这里“更高事件已消费”从下节的frontier coverage得到，不能仅凭heap root最大假设：必须证每stream下一项始终可见或合法延期，未可见的后项都小于其当前项；没有用尽的更高最后事件藏在未来部分。初始空Q特例→已排序旧Q与coverage→每次消费/暂停→前缀，是单轮的依赖顺序。
++
++**新商之前/之后的瞬时边界**：push前旧qCount=q₀、prefix=e₀，所有t<e₀的cursor=q₀。C++先++v_size再push（829–831），中间保留v_size=q₀+1、vector.size=q₀，尚不可按新索引读取。push成功后actual.size=q₀+1且新商指数低于所有旧商。reset循环从e₀向0递减：每次先--reset_h，取t=reset_h，cursor原值q₀现已有效，计算new_q*g[t+1]，再真实VHC_insert。循环中：
++
++- 尚待重启前缀[0,reset_h)的cursor=q₀，是相对**旧Q**用尽，不能称相对新Q用尽；
++- [reset_h,e₀)已重启并在heap，cursor=q₀；
++- [e₀,N)原active/deferred stream保留cursor<q₀；
++- 当前helper参数节点另列，避免容器计数重复；全部重启完才恢复稳定active分区。
++
++延期lin中的节点来自当前消费但未用尽的stream，因此其cursor<q₀，不可能属于旧prefix[0,e₀)。新商的加入给所有stream追加未来项；旧非前缀节点仍先消费旧项，不能强行跳到新商。lin逐个重插后恢复outer入口。
++
++**零消去**：k=0时不增Q、不重启prefix；旧Q固定，已经消费的stream cursor仍推进、prefix仅按真实用尽增长，lin重插恢复coverage。m<d产生余式同样不新增Q。f输入项与heap同次时，在计算k之前仅input cursor前进，不改变任何node cursor。
++
++尚无机器证明或穷举反例搜索。若后续发现上述前缀推导不能和真实next/lin调度对齐，必须报告具体状态/反例，不能把reset代码改成“收集任意exhausted节点”。
++
++## H2：每个控制点的代数债务与局部终止
++
++固定已输出Q/R，令U为v1Ptr到end的输入项和；T为各stream从其cursor起、到实际Q末尾的未消费尾积之和。未读input、未消费乘积与当前局部残差不能重复计数。
++
++| 控制区域 | 局部项和/守恒解释 | 单次循环或转移下降 |
++|---|---|---|
++| outerGuard / chooseSource | F=QG+R+U−T；局部C=D=0 | 外层只在整轮间比较frontier+1 |
++| takeDividend | 先读项再cursor++；U'=U−cx^m，C=cx^m | 有限直线区；input剩余项数减1 |
++| takeHeap / zeroAccumulator | 不删stream；C=0，T未变；k可从任何允许prime的零开始 | 直线区，后续同次消费 |
++| subtractProduct前 | 选中stream当前项P仍属于T；读q/b的安全性先由HeapRep提供 | 当前next有限链长度 |
++| submul已改k而cursor尚未++ | C'=C−P，T尚未变，需要局部正债D=P，使F=QG+R+C'+U−T+D | 直线区；D仅本节点 |
++| cursor++后 | T'=T−P，D归零；C'已减P，恢复F=QG+R+C'+U−T' | 单个stream一个索引增长 |
++| defer / exhaust / consumeNext | node按控制点只属一个活跃/当前/deferred/prefix类别；mono重算不更改项和 | 当前root链处理一次节点后链长减1；其next不能含已处理节点 |
++| equalRootGuard / extractRoot | 同次链耗空后extract；已处理节点都在lin或prefix，未在本轮重插 | outer同次根数减1；处理同次开始时可见节点至多N，不能新添同次节点 |
++| divide / quotient push前 | C=kx^m，准备t=(k/a)x^(m−d)，但Q尚未含t，T尚不包含新尾积 | 有限直线区；ScalarRep委托有限子调用待证 |
++| push成功、restart尚未全部完成 | Q'=Q+t，ghost T立即增加t*tailG（包括待重启节点），C归零；phase记录旧qCount/e₀ | reset_h每成功迭代减1，节点插入helper另有局部度量 |
++| remainder push / k=0 | C转R或为0；Q与stream集不变 | 有限直线区 |
++| lin drain | T包含所有延期未来项，lin仅调度；当前helper参数从lin移出后独列 | lin_size每次减1 |
++
++为了使ghost T立即包含新尾积但实际cursor状态尚未重启一致，PendingRep需带phase/q₀/e₀；不能只用同一个无phase“cursor到Q末尾且用尽不含新项”的定义。前缀重启时cursor未变（仍q₀），故T值不改变，改变的是可见性与结构分类。
++
++### 非循环依赖的outer归纳顺序
++
++1. outer入口携带旧Q严格降序、所有stream有序、可见下一项覆盖和旧frontier界；初始Q空、input严格降序建立base。
++2. 由旧Q降序，消费节点cursor后若还有旧Q下一项，其指数严格低于当前m。消费全体同次root不把deferred节点重插，因此同次处理有限；未选的不同次root与下一输入指数≤m，完成后严格<m。
++3. 处理k前已知m，若生成新商t，则其指数=m−d。它低于上一次商指数，因为从上次生成商的轮到本轮，每次已完成frontier严格下降；中间零消去/余式轮无需新Q证明。
++4. 由G尾指数<d，新商所有尾积指数<m。插入旧deferred、新重启节点和未来项都不产生≥m项，得到下一outer入口frontier<m，同时维持扩展Q严格降序。
++5. 由非负指数和有限input/streams，outer度量为空工作0、否则最大剩余指数+1严格下降；没有把终止性参数交给调用者。真正run尚未实现，未来只能在这些局部引理完成后组合良基递归。
++
++### 各helper有限度量（不是猜全局tuple）
++
++- 当前next链：从当前head可达且未访问节点数。所有next读安全、无环、唯一所有权由结构关系先证；consumeNext后减1。
++- 同次root集合：本轮开始的同次可见节点数或heap同次bucket数。每个root链消费并extract后减1；lin直到系数输出后才重插，无新同次节点。
++- reset重启循环：进入时固定e₀；观察reset_h.toNat，每次guard>0后--严格减1，helper调用单独终止；lin drain用lin_size.toNat同理。
++- VHC_insert根上移：guard i>0，每轮i=j=(旧i−1)>>1，i严格减小。语句末更新j可能wrap，但下次先读i guard，i=0时不再读j；度量用i，不用j。
++- VHC_insert parent search：在非root、非equal-root分支，若i1=0，comp(new,root)=false，guard不成立；guard true时i1>0，(i1−1)>>1<i1。读取有效性仍需heap分层不变量。
++- VHC_insert向指定slot上移：guard j!=i1，在合法祖先链中j是i的真祖先、i'=j<i；i1为固定停止祖先。每次读heap[j]前证明活跃，终止guard不依赖可能无用的末次parent值。
++- VHC_extract向下筛：s固定，guard j<s；选择j或j+1后将i设为所选子节点，深度增1。用“剩余树高度”或s−当前i递减；j=2*i+1的机器计算与Nat一致须由成功分配大小/索引界导出，不先假定。break分支立即结束。s=0时不进入筛。
++- init-node/singleton范围遍历：固定end与有效iterator，剩余元素数递减；alias递归至多一次（临时输出fresh）。Scalar inv_prime等子调用的终止仍独立Open。
++
++有限直线控制点按固定源语句顺序完成；每个局部loop有自己的进入/退出关系与良基论证，然后outer调用它们并用outer下降组合。尚未写step或WF run，也未通过给签名新增“任意终止证明参数”来假装可执行。
++
++## H3：机器unsigned更新与有效读取分离
++
++本配置实测size_t=64。保留UInt64运算。`j=(j−1)>>1`在j=0时值为2^63−1，C++定义良好；不产生signedOverflow或invalidRead fault，只有之后实际使用它读越界才违反安全性。ABI probe已观察该值；不是heap算法普遍正确性测试。
++
++根上移最后一轮：i=1、j=0；先heap[1]=heap[0]，再i=0、j=(0−1)>>1；下一次先检查i>0，false，故不读wrap后的heap[j]。向目标slot上移类似，但停止条件j==i1，需要证明到达目标祖先时更新值是它，不能把所有情况都按根分支草率处理。
++
++extract原size=1时，s=0、i=0、j=1；j<s为false，最后heap[0]=heap[0]仍在原分配槽范围，可写null；活跃区size=0，没有新root非空要求。无效/旧值允许留在非活跃capacity。插入相等root时next可指旧root，无新heap槽；本轮后续next走无环证明Open。
++
++源有符号指数的差/和仍需证明INT64范围。size_t所有更新/shift应先按机器值执行，然后对**实际读取**地点给界；不能用Nat截断减法等价替换或将合法wrap改为错误。
++
++## M1/M2与当前结论
++
++前提来源逐项见[状态与控制点页](control-points.md)，AST绑定边界见[binding说明](binding-report.md)。共享_s_prime、Scalar四字段、输入别名及fresh输出责任已进入数据布局；未实现ScalarRep或函数体执行。
++
++依赖与目标保持：完整返回商余式、R=F%ₘG、真实乘法/GCD/四参精确除法及DDF入口均Open。S1认可的数学唯一性收尾不变；H1/H2/H3修订是否足够由监管判断，当前不声称草稿通过。
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2a/obligations-delta.md b/docs/research/cav-2027/ddf-collaboration-experiment/S2a/obligations-delta.md
+new file mode 100644
+index 00000000..0b3a73a5
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2a/obligations-delta.md
+@@ -0,0 +1,21 @@
++# S2a 义务与审查问题增量（不覆盖S1冻结表）
++
++所有目标契约不变。H1/H2/H3都是新分解而不是完成；下一阶段授权由监管决定。
++
++| ID/反馈 | 本轮具体产物 | 状态/证据 | 仍需的义务及前提来源 |
++|---|---|---|---|
++| B02 | 单独15组候选缓存，保留S1-006 | 原完整生成检查仍Open | 不是全corpus cache；后续需完整准备并原命令复现 |
++| T01/M2 | 源/头/编译器配置、AST体和引用拓扑pin；正反例 | 有限绑定Checked（S2a-009/014及最终016）；语义翻译闭包Open | 新未知构造或source/callee/body/cache漂移拒绝；候选本身还需审查 |
++| T03/M1 | 对象ID、alias帧；前提来源表 | 定义已编译Checked | 只有__upoly_modfresh输出可由调用侧导出，generic五参alias语义Open |
++| T06/H1 | resetH机器字段、phase控制点、prefix与restart瞬时分区草稿 | Open | exhausted恰为node前缀、cursor与旧qCount关系需由frontier coverage归纳证明 |
++| T07/T08/H2 | U/T/C/D局部债务表、next/lin/heap/current分类 | Open | 各控制点真实读写与ghost观察仿真，链无环/唯一所有权 |
++| T09/T11 | 先incrementQSize再push/重启prefix/lin表 | Open | 中间v_size不同actual.size；异常路径不得继续读取 |
++| T12/H2 | next链长度、同次root数、resetH/linSize、sift本地量和outer依赖次序 | Open | 尚无执行step/run或形式化，完整草稿须重新审查 |
++| T13/H3 | UInt64 size_t、Int64指数；未初始化/已释放/非活跃槽状态 | 数据定义编译Checked，机器安全Open | 合法unsigned wrap允许；只对实际读取证界；signed溢出单列 |
++| T14/M1 | Scalar四字段、共享currentPrime | 数据定义Checked，域算术Open | default/set_zero/submul setter/预计算与实际输入域保持 |
++| T15/T16 | 目标契约保持原样 | Open | 仍须实际正常返回Q/R满足恒等式/degree界，monic时连%ₘ |
++| E01–E03 | 没有改动或拓展原证明 | 原陈述范围不变 | 不能用于替代目标稀疏执行 |
++| I01/I02 | 继续保留乘法/GCD/四参精确除法/DDF入口 | Open | 未获S3授权，不以S2a编译通过代替原规约 |
++| A01 | ABI探针记录size_t64、Term40/Node32、max_size与wrap | Checked平台观察/Assumed平台语义 | 没有新增长度/大素数限制来宣称完成 |
++
++局部数据定义不包含数学表示关系真值，不能靠构造数据类型“内置”未经审查的正确性假设。S2b、S2c及一切定理形式化本轮均未实施。

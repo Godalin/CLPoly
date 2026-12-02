@@ -1,0 +1,45 @@
+✖ [20/21] Building CLPoly.Impl.SparseHeapParentState (5.4s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapParentState.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapParentState.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapParentState.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentState.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentState.setup.json --json
+error: CLPoly/Impl/SparseHeapParentState.lean:49:65: Application type mismatch: The argument
+  ih
+has type
+  0 < a → UpPath (parentNat x) (parentNat a) (tail ++ [parentNat a])
+but is expected to have type
+  UpPath (parentNat x) (parentNat a) (tail.append [parentNat a])
+in the application
+  UpPath.step x (parentNat a) (tail.append [parentNat a]) hx ih
+error: CLPoly/Impl/SparseHeapParentState.lean:59:9: Application type mismatch: The argument
+  rfl
+has type
+  ?m.39 = ?m.39
+but is expected to have type
+  True
+in the application
+  And.intro rfl
+error: CLPoly/Impl/SparseHeapParentState.lean:59:13: Application type mismatch: The argument
+  rfl
+has type
+  ?m.43 = ?m.43
+but is expected to have type
+  True
+in the application
+  And.intro rfl
+error: CLPoly/Impl/SparseHeapParentState.lean:59:17: Application type mismatch: The argument
+  rfl
+has type
+  ?m.47 = ?m.47
+but is expected to have type
+  True
+in the application
+  And.intro rfl
+error: CLPoly/Impl/SparseHeapParentState.lean:59:21: Application type mismatch: The argument
+  rfl
+has type
+  ?m.51 = ?m.51
+but is expected to have type
+  True
+in the application
+  And.intro rfl
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapParentState

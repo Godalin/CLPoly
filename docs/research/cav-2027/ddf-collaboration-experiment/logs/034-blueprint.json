@@ -1,0 +1,14 @@
+{
+  "label": "034-blueprint",
+  "start_utc": "2026-12-01T14:51:59.969510+00:00",
+  "end_utc": "2026-12-01T14:51:59.975983+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "sed",
+    "-n",
+    "1,240p",
+    "docs/design/l1-translation-validation/blueprint.md"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.006226000000000002
+}

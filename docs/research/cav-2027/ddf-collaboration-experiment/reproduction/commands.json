@@ -1,0 +1,83 @@
+[
+  {
+    "label": "repro-001-cached",
+    "start_utc": "2026-12-02T10:21:40.563759+00:00",
+    "end_utc": "2026-12-02T10:21:40.865823+00:00",
+    "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+    "argv": [
+      "python3",
+      "docs/research/cav-2027/ddf-collaboration-experiment/reproduction/reproduce.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.301961209,
+    "metadata": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-001-cached.json",
+    "stdout": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-001-cached.stdout",
+    "stderr": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-001-cached.stderr"
+  },
+  {
+    "label": "repro-002-fresh-ast",
+    "start_utc": "2026-12-02T10:21:52.851130+00:00",
+    "end_utc": "2026-12-02T10:21:55.448497+00:00",
+    "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+    "argv": [
+      "python3",
+      "docs/research/cav-2027/ddf-collaboration-experiment/reproduction/reproduce.py",
+      "--fresh-dir",
+      "docs/research/cav-2027/ddf-collaboration-experiment/reproduction/fresh-ast"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 2.597252,
+    "metadata": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-002-fresh-ast.json",
+    "stdout": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-002-fresh-ast.stdout",
+    "stderr": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-002-fresh-ast.stderr"
+  },
+  {
+    "label": "repro-003-lean-dispatch",
+    "start_utc": "2026-12-02T10:21:55.501186+00:00",
+    "end_utc": "2026-12-02T10:21:59.368131+00:00",
+    "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "../../docs/research/cav-2027/ddf-collaboration-experiment/reproduction/DispatchCheck.lean"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.866816292,
+    "metadata": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-003-lean-dispatch.json",
+    "stdout": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-003-lean-dispatch.stdout",
+    "stderr": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-003-lean-dispatch.stderr"
+  },
+  {
+    "label": "repro-004-generation-check",
+    "start_utc": "2026-12-02T10:22:09.013857+00:00",
+    "end_utc": "2026-12-02T10:22:09.881089+00:00",
+    "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+    "argv": [
+      "python3",
+      "proof/cpp2lean_v2/tests/build_strict_ddf.py",
+      "--check"
+    ],
+    "exit_code": 1,
+    "elapsed_seconds": 0.867028875,
+    "metadata": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-004-generation-check.json",
+    "stdout": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-004-generation-check.stdout",
+    "stderr": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-004-generation-check.stderr"
+  },
+  {
+    "label": "repro-005-baseline-build",
+    "start_utc": "2026-12-02T10:22:12.611742+00:00",
+    "end_utc": "2026-12-02T10:22:16.189570+00:00",
+    "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+    "argv": [
+      "lake",
+      "build",
+      "CLPoly.Generated.StrictDDF"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 3.5777127500000003,
+    "metadata": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-005-baseline-build.json",
+    "stdout": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-005-baseline-build.stdout",
+    "stderr": "docs/research/cav-2027/ddf-collaboration-experiment/logs/repro-005-baseline-build.stderr"
+  }
+]

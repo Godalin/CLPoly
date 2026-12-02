@@ -1,0 +1,498 @@
+"""
+Pass 2 ref_elim 全量烟测 — 65 函数。
+
+流程：Pass 1 parse → Pass 2 ref_elim；验证 HIR₁ 不变量 + 统计转换效果。
+
+输出：
+- stdout: OK / WARN / FAIL 统计
+- `docs/.../survey/pass2-smoke.md`: 详细报告
+- `/tmp/hir1_dump/`: 每函数的 HIR₁ dump（供人工审核）
+
+可以随时重跑作为回归测试。
+"""
+
+from __future__ import annotations
+import json
+import sys
+import traceback
+from pathlib import Path
+from collections import Counter, defaultdict
+
+V2_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(V2_ROOT))
+sys.path.insert(0, str(V2_ROOT / "passes"))
+
+from ir_types import (
+    BaseType, NamedType, PairType, TupleType, RefType, UnknownType,
+    HIRFunc, HIRParam, TranslationError,
+)
+from pass1_parse import parse_pass
+from pass2_ref_elim import ref_elim_pass, assert_hir1_invariant
+from class_map import TRANSLATION_SCOPE
+
+sys.path.insert(0, str(V2_ROOT / "tests"))
+from dump_all_hir import fmt_func
+
+AST_CACHE_DIR = V2_ROOT / "tests" / "ast_cache"
+OUT_MD = V2_ROOT.parent.parent / "docs" / "design" / "l1-translation-validation" / "survey" / "pass2-smoke.md"
+DUMP_DIR = Path("/tmp/hir1_dump")
+
+
+def fmt_type(ty) -> str:
+    """复用 dump_all_hir 的类型格式化。"""
+    from dump_all_hir import fmt_type as _fmt
+    return _fmt(ty)
+
+
+def _get_factorize_instances() -> list[tuple[str, dict]]:
+    """抓 factorize 全部 3 实例的 AST，返回 [(suffix, ast_dict), ...]。
+
+    复用 dump_all_hir._dump_factorize_instances 的 clang 调用模式，
+    但直接返回 ast 供 Pass 2 处理（而非立即 dump）。
+    """
+    import subprocess
+    import glob
+    PROJECT_ROOT = V2_ROOT.parent.parent
+
+    def sys_incs() -> list[str]:
+        try:
+            r = subprocess.run(
+                ["g++", "-E", "-Wp,-v", "-x", "c++", "-"],
+                input="", capture_output=True, text=True,
+            )
+            paths = []
+            cap = False
+            for line in r.stderr.splitlines():
+                if "#include <...>" in line:
+                    cap = True
+                    continue
+                if line.startswith("End of search"):
+                    break
+                if cap and line.startswith(" "):
+                    paths.append(f"-I{line.strip()}")
+            return paths
+        except Exception:
+            return []
+
+    cmd = [
+        "clang++", "-std=c++17", f"-I{PROJECT_ROOT}",
+    ] + sys_incs() + [
+        "-Xclang", "-ast-dump=json",
+        "-Xclang", "-ast-dump-filter=factorize",
+        "-fsyntax-only",
+        str(V2_ROOT / "tests" / "fixtures" / "instantiate.cc"),
+    ]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+
+    decoder = json.JSONDecoder()
+    raw = r.stdout.strip()
+    pos = 0
+    candidates = []
+    while pos < len(raw):
+        try:
+            obj, end = decoder.raw_decode(raw[pos:])
+            candidates.append(obj)
+            pos += end
+            while pos < len(raw) and raw[pos] in " \t\n\r":
+                pos += 1
+        except json.JSONDecodeError:
+            break
+
+    def expand(n: dict) -> list[dict]:
+        if n.get("kind") == "FunctionTemplateDecl":
+            return [c for c in n.get("inner", [])
+                    if isinstance(c, dict) and c.get("kind") == "FunctionDecl"]
+        if n.get("kind") == "FunctionDecl":
+            return [n]
+        return []
+
+    def has_body(n: dict) -> bool:
+        return any(c.get("kind") == "CompoundStmt"
+                   for c in n.get("inner", []) if isinstance(c, dict))
+
+    def suffix_of(qt: str) -> str:
+        if "upolynomial_<ZZ>" in qt: return "upoly"
+        if "grlex_<less>" in qt: return "grlex"
+        if "lex_<less>" in qt: return "lex"
+        if "QQ," in qt: return "qq"
+        return "unknown"
+
+    instances: list[tuple[str, dict]] = []
+    for cand in candidates:
+        if cand.get("name") == "factorize":
+            for inst in expand(cand):
+                if inst.get("mangledName") and has_body(inst):
+                    qt = inst.get("type", {}).get("qualType", "")
+                    instances.append((suffix_of(qt), inst))
+    return instances
+
+
+def main():
+    DUMP_DIR.mkdir(parents=True, exist_ok=True)
+
+    targets = sorted(TRANSLATION_SCOPE)
+    print(f"Pass 1+2 smoke on {len(targets)} functions...", file=sys.stderr)
+
+    ok_count = 0
+    transformed_count = 0  # 有 ref 参数被消除的函数数
+    passthrough_count = 0   # 无 ref 参数的函数数
+    fail_count = 0
+    fail_details = []
+
+    # 统计每个函数的转换前/后
+    per_func = {}  # func_name → dict
+
+    def process_ast(tag: str, ast: dict, dump_name: str):
+        """对单个 AST 跑 Pass 1+2，更新统计 + dump HIR₁。
+        tag: 报告用的显示名（如 "__upoly_divmod" 或 "factorize_upoly"）
+        dump_name: 输出文件名（不含 .txt）"""
+        nonlocal ok_count, transformed_count, passthrough_count, fail_count
+        try:
+            hir0 = parse_pass(ast)
+            pass1_ref_params = [p for p in hir0.params if p.is_ref]
+            pass1_ref_count = len(pass1_ref_params)
+            pass1_ret_ty = hir0.ret_ty
+
+            hir1 = ref_elim_pass(hir0)
+            assert_hir1_invariant(hir1)
+
+            pass2_has_ref = any(p.is_ref for p in hir1.params)
+            assert not pass2_has_ref, "should have no is_ref after Pass 2"
+
+            if pass1_ref_count > 0:
+                transformed_count += 1
+            else:
+                passthrough_count += 1
+            ok_count += 1
+
+            per_func[tag] = {
+                "status": "OK",
+                "ref_count": pass1_ref_count,
+                "ref_names": [p.name for p in pass1_ref_params],
+                "pass1_ret_ty": str(pass1_ret_ty),
+                "pass2_ret_ty": str(hir1.ret_ty),
+                "n_params_before": len(hir0.params),
+                "n_params_after": len(hir1.params),
+            }
+            (DUMP_DIR / f"{dump_name}.txt").write_text(fmt_func(hir1))
+
+        except TranslationError as e:
+            fail_count += 1
+            fail_details.append((tag, f"TranslationError: {e.reason}"))
+            per_func[tag] = {"status": "FAIL", "reason": e.reason}
+        except AssertionError as e:
+            fail_count += 1
+            fail_details.append((tag, f"AssertionError: {e}"))
+            per_func[tag] = {"status": "FAIL", "reason": str(e)}
+        except Exception as e:
+            fail_count += 1
+            tb = traceback.format_exc()[:500]
+            fail_details.append((tag, f"{type(e).__name__}: {e}"))
+            per_func[tag] = {"status": "FAIL", "reason": f"{type(e).__name__}: {e}", "traceback": tb}
+
+    for func_name in targets:
+        # factorize 特殊处理：抓全 3 实例
+        if func_name == "factorize":
+            instances = _get_factorize_instances()
+            if not instances:
+                fail_count += 1
+                fail_details.append((func_name, "clang returned 0 factorize instances"))
+                per_func[func_name] = {"status": "FAIL", "reason": "0 instances"}
+                continue
+            for suffix, ast in instances:
+                tag = f"factorize_{suffix}"
+                process_ast(tag, ast, tag)
+            # 同时保留 factorize.txt 作兼容（用 grlex 或 lex 实例）
+            for suffix, ast in instances:
+                if suffix in ("grlex", "lex"):
+                    # 再 dump 一次作为 factorize.txt 兼容
+                    try:
+                        hir0 = parse_pass(ast)
+                        hir1 = ref_elim_pass(hir0)
+                        (DUMP_DIR / "factorize.txt").write_text(fmt_func(hir1))
+                    except Exception:
+                        pass
+                    break
+            continue
+
+        cache_file = AST_CACHE_DIR / f"{func_name}.json"
+        if not cache_file.exists():
+            fail_count += 1
+            fail_details.append((func_name, "no AST cache"))
+            continue
+        with open(cache_file) as f:
+            ast = json.load(f)
+        process_ast(func_name, ast, func_name)
+
+    # ======== 输出报告 ========
+    lines = []
+    lines.append("# Pass 1 + Pass 2 全量烟测（65 函数）")
+    lines.append("")
+    lines.append(f"- 总函数数：**{len(targets)}**")
+    lines.append(f"- OK: **{ok_count}**")
+    lines.append(f"  - 有 ref 参数被消除: **{transformed_count}**")
+    lines.append(f"  - 无 ref 参数（passthrough）: **{passthrough_count}**")
+    lines.append(f"- FAIL: **{fail_count}**")
+    lines.append("")
+
+    if fail_details:
+        lines.append("## FAIL 列表")
+        lines.append("")
+        for fn, reason in fail_details:
+            lines.append(f"- `{fn}`: {reason}")
+        lines.append("")
+
+    # 按 ref_count 分布
+    lines.append("## 转换后函数详情（按 ref 参数数分组）")
+    lines.append("")
+    by_refcount = defaultdict(list)
+    for fn, d in per_func.items():
+        if d.get("status") == "OK":
+            by_refcount[d["ref_count"]].append(fn)
+    for rc in sorted(by_refcount.keys()):
+        funcs = by_refcount[rc]
+        lines.append(f"### {rc} ref 参数（{len(funcs)} 函数）")
+        lines.append("")
+        if rc == 0:
+            # 简短列出
+            for fn in funcs:
+                lines.append(f"- `{fn}`")
+        else:
+            lines.append("| 函数 | ref 参数名 | Pass 1 返回类型 → Pass 2 返回类型 |")
+            lines.append("|---|---|---|")
+            for fn in sorted(funcs):
+                d = per_func[fn]
+                refs = ", ".join(d["ref_names"])
+                lines.append(f"| `{fn}` | {refs} | `{d['pass1_ret_ty']}` → `{d['pass2_ret_ty']}` |")
+        lines.append("")
+
+    # 核验：与 Week 2 Day 1 scan_ref_params.md 的预期值对照
+    lines.append("## 与 `ref_params.md` 预期值核对")
+    lines.append("")
+    total_ref_params = sum(d["ref_count"] for d in per_func.values()
+                           if d.get("status") == "OK")
+    lines.append(f"- 本轮测得 ref 参数总数: **{total_ref_params}**")
+    lines.append(f"- `ref_params.md` 预期（Week 2 Day 1）: 26")
+    lines.append("")
+    if total_ref_params == 26:
+        lines.append("✅ 与预期值完全一致")
+    else:
+        lines.append(f"⚠️ 不一致，差异 {abs(total_ref_params - 26)}")
+    lines.append("")
+
+    OUT_MD.parent.mkdir(parents=True, exist_ok=True)
+    OUT_MD.write_text("\n".join(lines))
+
+    # stdout 总结
+    print(f"\n=== {ok_count} OK / {fail_count} FAIL ===", file=sys.stderr)
+    print(f"  transformed (had ref): {transformed_count}", file=sys.stderr)
+    print(f"  passthrough (no ref):  {passthrough_count}", file=sys.stderr)
+    print(f"  total ref params: {total_ref_params} (expected: 26)", file=sys.stderr)
+    print(f"\nReport: {OUT_MD}", file=sys.stderr)
+    print(f"HIR₁ dumps: {DUMP_DIR}", file=sys.stderr)
+
+    return 0 if fail_count == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+"""Admission gate for the raw-heap `_poly_divrem` specialization.
+
+The generic backend cannot yet thread `RawHeap` through arbitrary pointer
+expressions.  Until that pass replaces this specialization, this gate binds
+the Lean control-flow lowering to the exact Clang AST and rejects source or
+artifact drift.  It is deliberately not presented as a completed refinement
+proof: raw-to-safe invariants remain a separate obligation.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+V2_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(V2_ROOT))
+sys.path.insert(0, str(V2_ROOT / "passes"))
+sys.path.insert(0, str(V2_ROOT / "tests"))
+
+from build_strict_gcd import dense_method_ast
+from ir_types import ForStmt, PairType, PtrType
+from pass1_parse import parse_pass
+
+
+OUT = V2_ROOT.parent / "lean" / "CLPoly" / "Generated" / "StrictDivrem.lean"
+REFINEMENT_ROOT = V2_ROOT.parent / "lean" / "CLPoly" / "Refinement"
+AST_SHA256 = "6ed59f9a349887be5e6c3bc49f103a64d7df8d34ad0730f7a727ec9cb54f5c15"
+LEAN_SHA256 = "2a555b0c01958ebb35d2b4518ecde4ea1e7bed847daf91d63a6ee67bbc154cf0"
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def stable_ast(node):
+    """Remove Clang process-local declaration identities before hashing."""
+    if isinstance(node, dict):
+        return {key: stable_ast(value) for key, value in node.items()
+                if key != "id" and not key.lower().endswith("id") and
+                key != "referencedMemberDecl"}
+    if isinstance(node, list):
+        return [stable_ast(value) for value in node]
+    return node
+
+
+def check_ast() -> None:
+    ast = dense_method_ast("_poly_divrem")
+    actual = digest(json.dumps(
+        stable_ast(ast), sort_keys=True, separators=(",", ":")).encode())
+    if actual != AST_SHA256:
+        raise RuntimeError(
+            f"_poly_divrem Clang AST drift: expected {AST_SHA256}, got {actual}")
+
+    hir = parse_pass(ast)
+    if len(hir.params) != 8 or not isinstance(hir.ret_ty, PairType):
+        raise RuntimeError("_poly_divrem signature no longer matches specialization")
+    pointer_positions = (1, 2, 3, 5, 7)
+    if any(not isinstance(hir.params[i].ty, PtrType) for i in pointer_positions):
+        raise RuntimeError("_poly_divrem raw-pointer parameters were erased")
+
+    def count_loops(stmts) -> int:
+        total = 0
+        for stmt in stmts:
+            if isinstance(stmt, ForStmt):
+                total += 1 + count_loops(stmt.body)
+            for attr in ("then_body", "else_body", "body"):
+                child = getattr(stmt, attr, None)
+                if isinstance(child, list) and not isinstance(stmt, ForStmt):
+                    total += count_loops(child)
+        return total
+
+    if count_loops(hir.body) != 4:
+        raise RuntimeError("_poly_divrem no longer has the four admitted source loops")
+
+
+def main() -> int:
+    check_ast()
+    source = OUT.read_bytes()
+    actual = digest(source)
+    if actual != LEAN_SHA256:
+        raise RuntimeError(
+            f"StrictDivrem lowering drift: expected {LEAN_SHA256}, got {actual}")
+    forbidden = (
+        b"sorry", b"partial def", b"fuel", b"Safe", b"oracle", b"fallback",
+        b"axiom", b"get!", b"set!", b" default",
+    )
+    found = [token.decode() for token in forbidden if token in source]
+    if found:
+        raise RuntimeError(f"StrictDivrem contains forbidden constructs: {found}")
+    withdrawn = {
+        "ZpArith.lean": (b"__upoly_divmod_ir_refines", b"__upoly_mod_ir_refines"),
+        "DDF.lean": (b"strict_upoly_powmod_refines", b"strict_upoly_subtract_x_refines"),
+        "SquarefreeZp.lean": (b"squarefree_Zp_ir_refines", b"polynomial_GCD_refines"),
+    }
+    for name, claims in withdrawn.items():
+        legacy_source = (REFINEMENT_ROOT / name).read_bytes()
+        present = [claim.decode() for claim in claims if claim in legacy_source]
+        if present:
+            raise RuntimeError(
+                f"{name} re-exports dispatch-based refinement claims: {present}")
+    print("PASS: StrictDivrem is bound to the exact four-loop C++ AST and has no fallback")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+# cpp2lean v2
+
+> C++ → Lean 4 翻译器，Stage 1 设计稿已完成（见 `docs/design/l1-translation-validation/survey/`）。
+
+## 架构
+
+```
+Clang AST (JSON)
+  ↓ Pass 1: parse
+HIR₀ (原始)
+  ↓ Pass 2: ref_elim
+HIR₁ (无 T&)
+  ↓ Pass 3: lambda_lift
+HIR₂ (无 inline lambda)
+  ↓ Pass 4: iter_recognize
+HIR₃ (无裸 iterator)
+  ↓ Pass 5: operator_resolve
+HIR₄ (Call callee 已解析)
+  ↓ Pass 6: ssa_build (Cytron)
+MIR₀ (SSA + phi + CFG)
+  ↓ Pass 7: loop_lower
+MIR₁ (循环已提取为 partial def)
+  ↓ Pass 8: codegen
+Lean 源代码
+  ↓ back-to-back 测试
+验证 vs C++ 输出
+```
+
+## 文件组织
+
+```
+cpp2lean_v2/
+├── README.md               # 本文件
+├── ir_types.py            # HIR + MIR 数据类
+├── clang_hybrid.py        # [从 v1 搬] Clang AST 解析 frontend
+├── class_map.py           # [从 v1 搬] CLASS_MAP / FUNC_MAP / CAST_TABLE
+├── main.py                # Pass 管道入口 (编排)
+├── codegen.py             # Pass 8: MIR → Lean 源代码
+├── passes/
+│   ├── pass1_parse.py       # AST → HIR₀
+│   ├── pass2_ref_elim.py    # HIR₀ → HIR₁
+│   ├── pass3_lambda_lift.py # HIR₁ → HIR₂
+│   ├── pass4_iter_recognize.py  # HIR₂ → HIR₃
+│   ├── pass5_operator_resolve.py # HIR₃ → HIR₄
+│   ├── pass6_ssa_build.py    # HIR₄ → MIR₀
+│   └── pass7_loop_lower.py   # MIR₀ → MIR₁
+├── b2b/
+│   ├── harness.cc            # C++ 端 test runner
+│   ├── lean_runner.py        # Lean 端 #eval 执行
+│   └── diff.py               # JSON diff
+└── tests/
+    ├── fixtures/              # 测试 C++ 代码片段
+    └── test_passN.py          # 每 Pass 的单元测试
+```
+
+## 快速开始
+
+```bash
+# 翻译单个函数
+python main.py --func __make_zp
+
+# 完整翻译
+python main.py --all --output /tmp/clpoly_ir_v2.lean
+
+# 单元测试
+python -m pytest tests/
+
+# back-to-back
+python b2b/run_b2b.py --test-vectors tests/vectors/factor_Zp.json
+```
+
+## 设计参考
+
+| 文档 | 内容 |
+|---|---|
+| `translator-v2-plan.md` | 方案概览 |
+| `hir-design.md` | HIR 数据结构 + Pass 1-5 规格 |
+| `mir-design.md` | MIR 数据结构 + Pass 6-8 规格 + b2b 框架 |
+| `type-system.md` | 类型映射表 + CAST_TABLE |
+| `cpp-subset-semantics.md` | 语义保持论证 |
+| `cpp-construct-catalog.md` | C++ 构造全量清单 |
+
+## 状态
+
+- ✅ **Stage 1 (设计)**：2026-04-21 完成
+- 🚧 **Stage 2 (实现)**：进行中
+  - [x] 目录骨架
+  - [x] v1 复用（clang_hybrid, class_map）
+  - [ ] ir_types.py
+  - [ ] Pass 1 parse
+  - [ ] Pass 2-8
+  - [ ] b2b 框架

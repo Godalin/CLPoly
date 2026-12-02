@@ -1,0 +1,206 @@
+[
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.afterGuard",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParent.lean",
+    "line": 47
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.afterLink",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParent.lean",
+    "line": 48
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.linkedHeap",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParent.lean",
+    "line": 50
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.afterStore",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParent.lean",
+    "line": 52
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.newBucket",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParent.lean",
+    "line": 87
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.returnedList",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParent.lean",
+    "line": 137
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.returnedOwnership",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentOwnership.lean",
+    "line": 8
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.linkedShape",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentOwnership.lean",
+    "line": 59
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.linkedOwnership",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentOwnership.lean",
+    "line": 88
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.finalNode",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentReturn.lean",
+    "line": 8
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.stateAt",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentReturn.lean",
+    "line": 64
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.shapeAt",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentReturn.lean",
+    "line": 67
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.ledgerAt",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentReturn.lean",
+    "line": 75
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.PCRel",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentReturn.lean",
+    "line": 80
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParent.returnSpec",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentReturn.lean",
+    "line": 171
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.addr",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 7
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.degree",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 8
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.node",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 9
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.nodes",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 12
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.pointers",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 14
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.memory",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 16
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.initial",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 17
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.heapFacts",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 24
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.nodeFacts",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 39
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.root",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 62
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.target",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 63
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.other",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 64
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.ownership",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 78
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.fixed",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 99
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.entry",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 111
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.first",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 128
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.stoppedCursor",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 139
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.stoppedState",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 141
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapEqualParentExample.segment",
+    "kind": "def",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean",
+    "line": 143
+  }
+]

@@ -1,0 +1,140 @@
+✖ [23/24] Building CLPoly.Impl.SparseHeapParentSearchRank (3.7s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapParentSearchRank.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapParentSearchRank.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapParentSearchRank.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentSearchRank.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentSearchRank.setup.json --json
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:6: Unknown identifier `SparseHeapStep.except_bind_ok`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:108:36: Unknown identifier `SparseHeapStep.except_pure`
+error: CLPoly/Impl/SparseHeapParentSearchRank.lean:104:55: unsolved goals
+case parentTest
+st : SparseHeapStep.State
+p : Ranked
+hp : package st = Except.ok p
+hi : st.i1 = Cell.value p.index
+hk : Kind.test = p.kind
+hh : st.point = PC.parentTest
+⊢ 1 =
+    match p.kind with
+    | Kind.test => 1
+    | Kind.update => 0
+    | Kind.stopped => 0
+
+case parentUpdate
+st : SparseHeapStep.State
+p : Ranked
+hp : package st = Except.ok p
+hi : st.i1 = Cell.value p.index
+hk : Kind.update = p.kind
+hh : st.point = PC.parentUpdate
+⊢ 0 =
+    match p.kind with
+    | Kind.test => 1
+    | Kind.update => 0
+    | Kind.stopped => 0
+
+case parentEqual
+st : SparseHeapStep.State
+p : Ranked
+hp : package st = Except.ok p
+hi : st.i1 = Cell.value p.index
+hk : Kind.stopped = p.kind
+hh : st.point = PC.parentEqual
+⊢ 0 =
+    match p.kind with
+    | Kind.test => 1
+    | Kind.update => 0
+    | Kind.stopped => 0
+warning: CLPoly/Impl/SparseHeapParentSearchRank.lean:107:48: This simp argument is unused:
+  hi
+
+Hint: Omit it from the simp argument list.
+  simp_all [pcKind, ̲SparseHeapParentRound.rank,h̵i̵,̵ ̲value, ̲weight, ̲measure,
+        SparseHeapStep.except_bind_ok, ̲SparseHeapStep.except_pure]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapParentSearchRank

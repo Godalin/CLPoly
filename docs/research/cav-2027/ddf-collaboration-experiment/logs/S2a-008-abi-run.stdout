@@ -1,0 +1,4 @@
+size_t_bits=64 int64_bits=64 pointer_bytes=8 term_bytes=40 node_bytes=32
+vector_term_max_size=461168601842738790
+unused_final_parent=9223372036854775807
+extract_last_s=0 sift_guard=0 final_slot=0 active_heap=0

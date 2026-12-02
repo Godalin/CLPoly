@@ -1,0 +1,13 @@
+{
+  "label": "001-baseline",
+  "start_utc": "2026-12-01T14:49:51.087992+00:00",
+  "end_utc": "2026-12-01T14:49:51.116225+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "git",
+    "status",
+    "--short"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.028075083
+}

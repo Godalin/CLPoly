@@ -1,0 +1,15 @@
+{
+  "label": "004-build-script",
+  "start_utc": "2026-12-01T14:50:00.288928+00:00",
+  "end_utc": "2026-12-01T14:50:00.293872+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "cat",
+    "proof/cpp2lean_v2/tests/build_strict_ddf.py",
+    "proof/lean/lean-toolchain",
+    "proof/lean/lake-manifest.json",
+    "proof/lean/lakefile.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.00481825
+}

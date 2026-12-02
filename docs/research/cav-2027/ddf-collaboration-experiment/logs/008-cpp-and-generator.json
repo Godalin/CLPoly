@@ -1,0 +1,13 @@
+{
+  "label": "008-cpp-and-generator",
+  "start_utc": "2026-12-01T14:50:14.261505+00:00",
+  "end_utc": "2026-12-01T14:50:14.385502+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "-c",
+    "from pathlib import Path; parts=[(\"clpoly/polynomial_factorize_zp.hh\",1,90),(\"clpoly/basic.hh\",650,840),(\"proof/cpp2lean_v2/tests/build_pass8_corpus.py\",1,230),(\"proof/cpp2lean_v2/clang_hybrid.py\",1,160)]; [(print(\"FILE\",f),*[print(str(i)+\":\"+s) for i,s in enumerate(Path(f).read_text().splitlines(),1) if a<=i<=b]) for f,a,b in parts]"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.123613334
+}

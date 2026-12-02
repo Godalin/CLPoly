@@ -1,0 +1,12 @@
+UInt64.toNat_add (a b : UInt64) : (a + b).toNat = (a.toNat + b.toNat) % 2 ^ 64
+UInt64.toNat_sub (a b : UInt64) : (a - b).toNat = (2 ^ 64 - b.toNat + a.toNat) % 2 ^ 64
+UInt64.toNat_sub_of_le (a b : UInt64) : b ≤ a → (a - b).toNat = a.toNat - b.toNat
+UInt64.toNat_shiftLeft (a b : UInt64) : (a <<< b).toNat = a.toNat <<< (b.toNat % 64) % 2 ^ 64
+UInt64.toNat_shiftRight (a b : UInt64) : (a >>> b).toNat = a.toNat >>> (b.toNat % 64)
+UInt64.toNat_lt_size (a : UInt64) : a.toNat < UInt64.size
+Nat.shiftRight_eq_div_pow (m n : Nat) : m >>> n = m / 2 ^ n
+Nat.div_lt_self {n k : Nat} (hLtN : 0 < n) (hLtK : 1 < k) : n / k < n
+/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/ApiChecks.lean:11:7: error(lean.unknownIdentifier): Unknown constant `Array.getElem?_eq_some_getElem`
+Array.getElem_mapIdx.{u_1, u_2} {α : Type u_1} {β : Type u_2} {f : Nat → α → β} {xs : Array α} {i : Nat}
+  (h : i < (Array.mapIdx f xs).size) : (Array.mapIdx f xs)[i] = f i xs[i]
+'CLPoly.Impl.SparseHeapStep.step' depends on axioms: [propext]

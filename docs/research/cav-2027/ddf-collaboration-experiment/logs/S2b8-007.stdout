@@ -1,0 +1,293 @@
+CLPoly.Impl.SparseHeapRootFinish.hole_zero {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) : h.progress.hole = 0
+'CLPoly.Impl.SparseHeapRootFinish.hole_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.zero_transition {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) :
+  CLPoly.Impl.SparseHeapStep.transition st = Except.ok (CLPoly.Impl.SparseHeapRootFinish.storeState h)
+'CLPoly.Impl.SparseHeapRootFinish.zero_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.store_transition {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapStep.transition (CLPoly.Impl.SparseHeapRootFinish.storeState h) =
+    Except.ok (CLPoly.Impl.SparseHeapRootFinish.pendingState h)
+'CLPoly.Impl.SparseHeapRootFinish.store_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.pending_distinct {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapEmpty.Distinct (CLPoly.Impl.SparseHeapRootFinish.pendingState h).memory
+'CLPoly.Impl.SparseHeapRootFinish.pending_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.next_transition {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapStep.transition (CLPoly.Impl.SparseHeapRootFinish.pendingState h) =
+    Except.ok (CLPoly.Impl.SparseHeapRootFinish.returnedState h)
+'CLPoly.Impl.SparseHeapRootFinish.next_transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.zero_step {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) :
+  CLPoly.Impl.SparseHeapStep.step st =
+    CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapRootFinish.storeState h)
+'CLPoly.Impl.SparseHeapRootFinish.zero_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.store_step {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapRootFinish.storeState h) =
+    CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapRootFinish.pendingState h)
+'CLPoly.Impl.SparseHeapRootFinish.store_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.next_step {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapRootFinish.pendingState h) =
+    CLPoly.Impl.SparseHeapStep.Outcome.returned (CLPoly.Impl.SparseHeapRootFinish.returnedState h)
+'CLPoly.Impl.SparseHeapRootFinish.next_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.pending_root {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapStep.readHeap (CLPoly.Impl.SparseHeapRootFinish.pendingState h).memory st.heap 0 =
+    Except.ok st.newNode
+'CLPoly.Impl.SparseHeapRootFinish.pending_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.final_distinct {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapEmpty.Distinct (CLPoly.Impl.SparseHeapRootFinish.returnedState h).memory
+'CLPoly.Impl.SparseHeapRootFinish.final_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.final_chain {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapRelations.Chain (CLPoly.Impl.SparseHeapRootFinish.returnedState h).memory e.key st.newNode
+    [st.newNode]
+'CLPoly.Impl.SparseHeapRootFinish.final_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.final_root {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapStep.readHeap (CLPoly.Impl.SparseHeapRootFinish.returnedState h).memory st.heap 0 =
+    Except.ok st.newNode
+'CLPoly.Impl.SparseHeapRootFinish.final_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.storeState {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (_h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapRootFinish.storeState' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.pendingState {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapRootFinish.pendingState' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.pendingNode {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts (CLPoly.Impl.SparseHeapRootFinish.pendingState h).memory st.newNode
+'CLPoly.Impl.SparseHeapRootFinish.pendingNode' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.returnedState {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapStep.State
+'CLPoly.Impl.SparseHeapRootFinish.returnedState' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.storeJoint {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) :
+  CLPoly.Impl.SparseHeapRootInvariant.Joint e (CLPoly.Impl.SparseHeapRootFinish.storeState h)
+    CLPoly.Impl.SparseHeapRootInvariant.Phase.store
+'CLPoly.Impl.SparseHeapRootFinish.storeJoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.pendingOwners {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) :
+  CLPoly.Impl.SparseHeapRelations.Ownership (CLPoly.Impl.SparseHeapRootFinish.pendingState h)
+    (CLPoly.Impl.SparseHeapRootRound.holeShape (e.n + 1) h.progress.hole)
+'CLPoly.Impl.SparseHeapRootFinish.pendingOwners' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.pendingMap {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) :
+  CLPoly.Impl.SparseHeapRootInvariant.MapView e (CLPoly.Impl.SparseHeapRootFinish.pendingState h) h.progress
+'CLPoly.Impl.SparseHeapRootFinish.pendingMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.pendingJoint {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) :
+  CLPoly.Impl.SparseHeapRootInvariant.Joint e (CLPoly.Impl.SparseHeapRootFinish.pendingState h)
+    CLPoly.Impl.SparseHeapRootInvariant.Phase.pending
+'CLPoly.Impl.SparseHeapRootFinish.pendingJoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootFinish.finalNode {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts (CLPoly.Impl.SparseHeapRootFinish.returnedState h).memory st.newNode
+'CLPoly.Impl.SparseHeapRootFinish.finalNode' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.old_fresh {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (ib : Nat × CLPoly.Impl.SparseHeapRelations.Bucket) (hib : ib ∈ h.map.owners.owners) : ¬st.newNode ∈ ib.snd.members
+'CLPoly.Impl.SparseHeapRootReturned.old_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.cons_zero_domain (n : Nat) :
+  0 :: CLPoly.Impl.SparseHeapOwnerRelocate.indices (n + 1) 0 = List.range (n + 1)
+'CLPoly.Impl.SparseHeapRootReturned.cons_zero_domain' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.full_indices (n : Nat) :
+  CLPoly.Impl.SparseHeapRelations.ownedIndices (CLPoly.Impl.SparseHeapFixedMap.fullShape n) = List.range n
+'CLPoly.Impl.SparseHeapRootReturned.full_indices' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.root_key_dominates {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (ib : Nat × CLPoly.Impl.SparseHeapRelations.Bucket) (hib : ib ∈ h.map.owners.owners) : ib.snd.key ≤ e.key
+'CLPoly.Impl.SparseHeapRootReturned.root_key_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.returned_order {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) :
+  CLPoly.Impl.SparseHeapRelations.OrderedOutside (CLPoly.Impl.SparseHeapRootReturned.returnedOwners h hi) []
+'CLPoly.Impl.SparseHeapRootReturned.returned_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.returned_inventory {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) :
+  CLPoly.Impl.SparseHeapRelations.Conserves (CLPoly.Impl.SparseHeapRootReturned.returnedOwners h hi) []
+    (List.flatMap (fun ib => ib.snd.members) e.fixed.old.owners ++ [initial.newNode])
+'CLPoly.Impl.SparseHeapRootReturned.returned_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.new_only_next {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  (CLPoly.Impl.SparseHeapRootFinish.finalNode h).node =
+    have __src := h.newNode.node;
+    { mono := __src.mono, quotientIndex := __src.quotientIndex, divisorIterator := __src.divisorIterator,
+      next := CLPoly.Impl.SparseDivState.Cell.value CLPoly.Impl.SparseDivState.Address.null }
+'CLPoly.Impl.SparseHeapRootReturned.new_only_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.old_node_full {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  {a : CLPoly.Impl.SparseDivState.Address} (hne : a ≠ st.newNode) {idx pos : Nat}
+  {obj : CLPoly.Impl.SparseDivState.NodeAllocation} {n : CLPoly.Impl.SparseDivState.Node}
+  (hr : CLPoly.Impl.SparseHeapStep.nodeObject st.memory a = Except.ok (idx, obj, pos, n)) :
+  ∃ ob,
+    CLPoly.Impl.SparseHeapStep.nodeObject (CLPoly.Impl.SparseHeapRootFinish.returnedState h).memory a =
+      Except.ok (idx, ob, pos, n)
+'CLPoly.Impl.SparseHeapRootReturned.old_node_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.returned_frame {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  ((CLPoly.Impl.SparseHeapRootFinish.returnedState h).heap, (CLPoly.Impl.SparseHeapRootFinish.returnedState h).heapSize,
+        (CLPoly.Impl.SparseHeapRootFinish.returnedState h).newNode,
+        (CLPoly.Impl.SparseHeapRootFinish.returnedState h).i, (CLPoly.Impl.SparseHeapRootFinish.returnedState h).j,
+        (CLPoly.Impl.SparseHeapRootFinish.returnedState h).s, (CLPoly.Impl.SparseHeapRootFinish.returnedState h).i1,
+        (CLPoly.Impl.SparseHeapRootFinish.returnedState h).frame,
+        (CLPoly.Impl.SparseHeapRootFinish.returnedState h).memory.vectors,
+        (CLPoly.Impl.SparseHeapRootFinish.returnedState h).memory.currentPrime) =
+      (st.heap, st.heapSize, st.newNode, st.i, st.j, st.s, st.i1, st.frame, st.memory.vectors, st.memory.currentPrime) ∧
+    CLPoly.Impl.SparseHeapStep.identities (CLPoly.Impl.SparseHeapRootFinish.returnedState h).memory =
+      CLPoly.Impl.SparseHeapStep.identities st.memory
+'CLPoly.Impl.SparseHeapRootReturned.returned_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.other_pointer_object {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) (k : Nat)
+  (hk : k ≠ h.heap.idx) :
+  (CLPoly.Impl.SparseHeapRootFinish.returnedState h).memory.pointerArrays[k]? = st.memory.pointerArrays[k]?
+'CLPoly.Impl.SparseHeapRootReturned.other_pointer_object' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.other_node_object {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) (k : Nat)
+  (hk : k ≠ h.newNode.idx) : (CLPoly.Impl.SparseHeapRootFinish.returnedState h).memory.nodes[k]? = st.memory.nodes[k]?
+'CLPoly.Impl.SparseHeapRootReturned.other_node_object' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.other_heap_slot {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) (k : Nat)
+  (hk : k ≠ h.heap.offset.toNat) : (CLPoly.Impl.SparseHeapRootReturned.finalHeap h).obj.slots[k]? = h.heap.obj.slots[k]?
+'CLPoly.Impl.SparseHeapRootReturned.other_heap_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.other_node_slot {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) (k : Nat)
+  (hk : k ≠ h.newNode.offset.toNat) :
+  (CLPoly.Impl.SparseHeapRootFinish.finalNode h).obj.slots[k]? = h.newNode.obj.slots[k]?
+'CLPoly.Impl.SparseHeapRootReturned.other_node_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.object_metadata {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  ((CLPoly.Impl.SparseHeapRootReturned.finalHeap h).obj.objectId,
+        (CLPoly.Impl.SparseHeapRootReturned.finalHeap h).obj.count,
+        (CLPoly.Impl.SparseHeapRootReturned.finalHeap h).obj.life) =
+      (h.heap.obj.objectId, h.heap.obj.count, h.heap.obj.life) ∧
+    ((CLPoly.Impl.SparseHeapRootFinish.finalNode h).obj.objectId,
+        (CLPoly.Impl.SparseHeapRootFinish.finalNode h).obj.count,
+        (CLPoly.Impl.SparseHeapRootFinish.finalNode h).obj.life) =
+      (h.newNode.obj.objectId, h.newNode.obj.count, h.newNode.obj.life)
+'CLPoly.Impl.SparseHeapRootReturned.object_metadata' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.actual_shape_views {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) :
+  CLPoly.Impl.SparseHeapRelations.shapeFor (CLPoly.Impl.SparseHeapRootFinish.storeState h) e.n
+        CLPoly.Impl.SparseHeapRelations.Branch.root =
+      Except.ok { limit := e.n + 1, hole := some 0, candidateIndex := none, pendingNew := none } ∧
+    CLPoly.Impl.SparseHeapRelations.shapeFor (CLPoly.Impl.SparseHeapRootFinish.pendingState h) e.n
+          CLPoly.Impl.SparseHeapRelations.Branch.root =
+        Except.ok { limit := e.n + 1, hole := some 0, candidateIndex := none, pendingNew := some 0 } ∧
+      CLPoly.Impl.SparseHeapRelations.shapeFor (CLPoly.Impl.SparseHeapRootFinish.returnedState h) e.n
+          CLPoly.Impl.SparseHeapRelations.Branch.root =
+        Except.ok (CLPoly.Impl.SparseHeapFixedMap.fullShape (e.n + 1))
+'CLPoly.Impl.SparseHeapRootReturned.actual_shape_views' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.pending_domain_agrees {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) :
+  CLPoly.Impl.SparseHeapRelations.ownedIndices (CLPoly.Impl.SparseHeapRootRound.holeShape (e.n + 1) h.progress.hole) =
+    CLPoly.Impl.SparseHeapRelations.ownedIndices
+      { limit := e.n + 1, hole := some 0, candidateIndex := none, pendingNew := some 0 }
+'CLPoly.Impl.SparseHeapRootReturned.pending_domain_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.three_step_return {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) :
+  CLPoly.Impl.SparseHeapStep.step st =
+      CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapRootFinish.storeState h) ∧
+    CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapRootFinish.storeState h) =
+        CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapRootFinish.pendingState h) ∧
+      CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapRootFinish.pendingState h) =
+          CLPoly.Impl.SparseHeapStep.Outcome.returned (CLPoly.Impl.SparseHeapRootFinish.returnedState h) ∧
+        Nonempty
+            (CLPoly.Impl.SparseHeapRootInvariant.Joint e (CLPoly.Impl.SparseHeapRootFinish.storeState h)
+              CLPoly.Impl.SparseHeapRootInvariant.Phase.store) ∧
+          Nonempty
+              (CLPoly.Impl.SparseHeapRootInvariant.Joint e (CLPoly.Impl.SparseHeapRootFinish.pendingState h)
+                CLPoly.Impl.SparseHeapRootInvariant.Phase.pending) ∧
+            Nonempty
+              (CLPoly.Impl.SparseHeapRootReturned.ReturnView h (CLPoly.Impl.SparseHeapRootFinish.returnedState h))
+'CLPoly.Impl.SparseHeapRootReturned.three_step_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.newBucket {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (_h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapRelations.Bucket
+'CLPoly.Impl.SparseHeapRootReturned.newBucket' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.oldReturned {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) :
+  CLPoly.Impl.SparseHeapRelations.Ownership (CLPoly.Impl.SparseHeapRootFinish.returnedState h)
+    (CLPoly.Impl.SparseHeapRootRound.holeShape (e.n + 1) h.progress.hole)
+'CLPoly.Impl.SparseHeapRootReturned.oldReturned' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.returnedOwners {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) :
+  CLPoly.Impl.SparseHeapRelations.Ownership (CLPoly.Impl.SparseHeapRootFinish.returnedState h)
+    (CLPoly.Impl.SparseHeapFixedMap.fullShape (e.n + 1))
+'CLPoly.Impl.SparseHeapRootReturned.returnedOwners' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.finalHeap {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test) :
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts (CLPoly.Impl.SparseHeapRootFinish.returnedState h).memory st.heap
+'CLPoly.Impl.SparseHeapRootReturned.finalHeap' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.returnView {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (hi : st.i = CLPoly.Impl.SparseDivState.Cell.value 0) :
+  CLPoly.Impl.SparseHeapRootReturned.ReturnView h (CLPoly.Impl.SparseHeapRootFinish.returnedState h)
+'CLPoly.Impl.SparseHeapRootReturned.returnView' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootReturned.ReturnView {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st CLPoly.Impl.SparseHeapRootInvariant.Phase.test)
+  (out : CLPoly.Impl.SparseHeapStep.State) : Type
+'CLPoly.Impl.SparseHeapRootReturned.ReturnView' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,13 @@
+[
+  "CLPoly.Impl.SparseHeapProgress.advance",
+  "CLPoly.Impl.SparseHeapJointRound.retarget",
+  "CLPoly.Impl.SparseHeapJointRound.roundEntry",
+  "CLPoly.Impl.SparseHeapJointRound.nextProgress",
+  "CLPoly.Impl.SparseHeapJointRound.copiedOwners",
+  "CLPoly.Impl.SparseHeapJointRound.copiedMap",
+  "CLPoly.Impl.SparseHeapJointRound.mapReframe",
+  "CLPoly.Impl.SparseHeapJointRound.guardJoint",
+  "CLPoly.Impl.SparseHeapJointRound.copyJoint",
+  "CLPoly.Impl.SparseHeapJointRound.setIJoint",
+  "CLPoly.Impl.SparseHeapJointRound.setJJoint"
+]

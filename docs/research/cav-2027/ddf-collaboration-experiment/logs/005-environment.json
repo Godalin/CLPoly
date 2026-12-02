@@ -1,0 +1,13 @@
+{
+  "label": "005-environment",
+  "start_utc": "2026-12-01T14:50:00.231132+00:00",
+  "end_utc": "2026-12-01T14:50:00.556499+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "-c",
+    "import sys,os,platform,shutil,subprocess,importlib.metadata as m; print(\"python\",sys.version,\"executable\",sys.executable); print(\"platform\",platform.platform(),platform.machine()); print(\"PATH\",os.environ.get(\"PATH\")); print(\"LEAN_PATH\",os.environ.get(\"LEAN_PATH\")); print(\"LAKE_HOME\",os.environ.get(\"LAKE_HOME\")); [(print(\"which\",x,shutil.which(x))) for x in [\"python3\",\"clang\",\"clang++\",\"lean\",\"lake\",\"elan\",\"git\"]]; [(print(\"version\",a,subprocess.run(a,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True).stdout)) for a in [[\"clang++\",\"--version\"],[\"git\",\"--version\"],[\"elan\",\"toolchain\",\"list\"]] if shutil.which(a[0])]; print(\"python packages\",[(d.metadata[\"Name\"],d.version) for d in m.distributions() if \"clang\" in d.metadata[\"Name\"].lower()]); print(\"local lake exists\",os.path.lexists(\"proof/lean/.lake\")); print(\"local build exists\",os.path.lexists(\"_build\"))"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.325224333
+}

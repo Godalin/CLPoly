@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-11/RunnerIRCheck.py", line 45, in <module>
+    example=functions[base+'SparseHeapRootRunExample_result']
+KeyError: 'lp_CLPoly_CLPoly_Impl_SparseHeapRootRunExample_result'

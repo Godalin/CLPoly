@@ -1,0 +1,179 @@
+CLPoly.Impl.SparseHeapPath.nonempty {x a : Nat} {xs : List Nat} (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs) :
+  xs ≠ []
+'CLPoly.Impl.SparseHeapPath.nonempty' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapPath.starts {x a : Nat} {xs : List Nat} (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs) :
+  ∃ tail, xs = x :: tail
+'CLPoly.Impl.SparseHeapPath.starts' does not depend on any axioms
+CLPoly.Impl.SparseHeapPath.endpoint_mem {x a : Nat} {xs : List Nat}
+  (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs) : a ∈ xs
+'CLPoly.Impl.SparseHeapPath.endpoint_mem' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapPath.member_le {x a k : Nat} {xs : List Nat} (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs)
+  (hk : k ∈ xs) : k ≤ x
+'CLPoly.Impl.SparseHeapPath.member_le' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapPath.endpoint_le {x a : Nat} {xs : List Nat} (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs) :
+  a ≤ x
+'CLPoly.Impl.SparseHeapPath.endpoint_le' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapPath.descending {x a : Nat} {xs : List Nat} (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs) :
+  List.Pairwise (fun x1 x2 => x1 > x2) xs
+'CLPoly.Impl.SparseHeapPath.descending' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapPath.nodup {x a : Nat} {xs : List Nat} (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs) :
+  xs.Nodup
+'CLPoly.Impl.SparseHeapPath.nodup' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapPath.unique {x a : Nat} {xs ys : List Nat} (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs)
+  (g : CLPoly.Impl.SparseHeapRelations.UpPath x a ys) : xs = ys
+'CLPoly.Impl.SparseHeapPath.unique' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapPath.exists_zero (x : Nat) : ∃ xs, CLPoly.Impl.SparseHeapRelations.UpPath x 0 xs
+'CLPoly.Impl.SparseHeapPath.exists_zero' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapPath.split_member {x a k : Nat} {xs : List Nat}
+  (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs) (hk : k ∈ xs) :
+  ∃ pre post,
+    xs = pre ++ k :: post ∧
+      CLPoly.Impl.SparseHeapRelations.UpPath x k (pre ++ [k]) ∧ CLPoly.Impl.SparseHeapRelations.UpPath k a (k :: post)
+'CLPoly.Impl.SparseHeapPath.split_member' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapPath.adjacent {x a c d : Nat} {xs pre post : List Nat}
+  (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs) (he : xs = pre ++ c :: d :: post) :
+  0 < c ∧ CLPoly.Impl.SparseHeapStep.parentNat c = d ∧ CLPoly.Impl.SparseHeapRelations.UpPath d a (d :: post)
+'CLPoly.Impl.SparseHeapPath.adjacent' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapPath.child_cases {t d : Nat} (ht : 0 < t) (hp : CLPoly.Impl.SparseHeapStep.parentNat t = d) :
+  t = 2 * d + 1 ∨ t = 2 * d + 2
+'CLPoly.Impl.SparseHeapPath.child_cases' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapPath.parent_ge_later {x a t c : Nat} {xs pre mid post : List Nat}
+  (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs) (he : xs = pre ++ t :: (mid ++ c :: post)) :
+  c ≤ CLPoly.Impl.SparseHeapStep.parentNat t
+'CLPoly.Impl.SparseHeapPath.parent_ge_later' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapPath.prefix_parent_ge {x a c t : Nat} {pre post : List Nat}
+  (h : CLPoly.Impl.SparseHeapRelations.UpPath x a (pre ++ c :: post)) (ht : t ∈ pre) :
+  c ≤ CLPoly.Impl.SparseHeapStep.parentNat t
+'CLPoly.Impl.SparseHeapPath.prefix_parent_ge' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapPath.side_child_not_prefix {x a c d t : Nat} {pre post : List Nat}
+  (h : CLPoly.Impl.SparseHeapRelations.UpPath x a (pre ++ c :: d :: post))
+  (ht : CLPoly.Impl.SparseHeapStep.parentNat t = d) : ¬t ∈ pre
+'CLPoly.Impl.SparseHeapPath.side_child_not_prefix' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapPath.side_child_not_moved {x a c d t : Nat} {pre post : List Nat}
+  (h : CLPoly.Impl.SparseHeapRelations.UpPath x a (pre ++ c :: d :: post))
+  (ht : CLPoly.Impl.SparseHeapStep.parentNat t = d) (hne : t ≠ c) : ¬t ∈ pre ++ [c]
+'CLPoly.Impl.SparseHeapPath.side_child_not_moved' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapPath.ends {x a : Nat} {xs : List Nat} (h : CLPoly.Impl.SparseHeapRelations.UpPath x a xs) :
+  ∃ pre, xs = pre ++ [a]
+'CLPoly.Impl.SparseHeapPath.ends' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapPath.tail_below_virtual {n a : Nat} {tail : List Nat}
+  (h : CLPoly.Impl.SparseHeapRelations.UpPath n a (n :: tail)) {k : Nat} (hk : k ∈ tail) : k < n
+'CLPoly.Impl.SparseHeapPath.tail_below_virtual' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapFixedMap.domain {st : CLPoly.Impl.SparseHeapStep.State} {n : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) : List.map Prod.fst h.old.owners = List.range n
+'CLPoly.Impl.SparseHeapFixedMap.domain' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapFixedMap.exists_bucket {st : CLPoly.Impl.SparseHeapStep.State} {n k : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (hk : k < n) : ∃ b, (k, b) ∈ h.old.owners
+'CLPoly.Impl.SparseHeapFixedMap.exists_bucket' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapFixedMap.bucket_unique {st : CLPoly.Impl.SparseHeapStep.State} {n k : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) {b c : CLPoly.Impl.SparseHeapRelations.Bucket}
+  (hb : (k, b) ∈ h.old.owners) (hc : (k, c) ∈ h.old.owners) : b = c
+'CLPoly.Impl.SparseHeapFixedMap.bucket_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapFixedMap.bucket_member {st : CLPoly.Impl.SparseHeapStep.State} {n : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (k : Nat) (hk : k < n) :
+  (k, CLPoly.Impl.SparseHeapFixedMap.bucket h k hk) ∈ h.old.owners
+'CLPoly.Impl.SparseHeapFixedMap.bucket_member' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapFixedMap.lookup_eq {st : CLPoly.Impl.SparseHeapStep.State} {n k : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (hk : k < n) {b : CLPoly.Impl.SparseHeapRelations.Bucket}
+  (hb : (k, b) ∈ h.old.owners) : b = CLPoly.Impl.SparseHeapFixedMap.bucket h k hk
+'CLPoly.Impl.SparseHeapFixedMap.lookup_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapFixedMap.witness_irrelevant {st : CLPoly.Impl.SparseHeapStep.State} {n k : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (hk hk' : k < n) :
+  CLPoly.Impl.SparseHeapFixedMap.bucket h k hk = CLPoly.Impl.SparseHeapFixedMap.bucket h k hk'
+'CLPoly.Impl.SparseHeapFixedMap.witness_irrelevant' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapFixedMap.actual_slot {st : CLPoly.Impl.SparseHeapStep.State} {n : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (k : Nat) (hk : k < n) :
+  ∃ u,
+    u.toNat = k ∧
+      CLPoly.Impl.SparseHeapStep.readHeap st.memory st.heap u =
+        Except.ok (CLPoly.Impl.SparseHeapFixedMap.bucket h k hk).head
+'CLPoly.Impl.SparseHeapFixedMap.actual_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapFixedMap.actual_chain {st : CLPoly.Impl.SparseHeapStep.State} {n : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (k : Nat) (hk : k < n) :
+  CLPoly.Impl.SparseHeapRelations.BucketRep st.memory (CLPoly.Impl.SparseHeapFixedMap.bucket h k hk)
+'CLPoly.Impl.SparseHeapFixedMap.actual_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapFixedMap.parent_key {st : CLPoly.Impl.SparseHeapStep.State} {n k : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (hk : k < n) (hp : 0 < k) :
+  (CLPoly.Impl.SparseHeapFixedMap.bucket h (CLPoly.Impl.SparseHeapStep.parentNat k) ⋯).key ≥
+    (CLPoly.Impl.SparseHeapFixedMap.bucket h k hk).key
+'CLPoly.Impl.SparseHeapFixedMap.parent_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapFixedMap.ancestor_key {st : CLPoly.Impl.SparseHeapStep.State} {n x a : Nat} {xs : List Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (path : CLPoly.Impl.SparseHeapRelations.UpPath x a xs)
+  (hx : x < n) : (CLPoly.Impl.SparseHeapFixedMap.bucket h a ⋯).key ≥ (CLPoly.Impl.SparseHeapFixedMap.bucket h x hx).key
+'CLPoly.Impl.SparseHeapFixedMap.ancestor_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapFixedMap.root_dominates {st : CLPoly.Impl.SparseHeapStep.State} {n k : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (hk : k < n) :
+  (CLPoly.Impl.SparseHeapFixedMap.bucket h 0 ⋯).key ≥ (CLPoly.Impl.SparseHeapFixedMap.bucket h k hk).key
+'CLPoly.Impl.SparseHeapFixedMap.root_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.origin_initial (k : Nat) : CLPoly.Impl.SparseHeapRootInvariant.origin [] k = k
+'CLPoly.Impl.SparseHeapRootInvariant.origin_initial' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.progress_hole_bound {n : Nat} (p : CLPoly.Impl.SparseHeapRootInvariant.Progress n) :
+  p.hole ≤ n
+'CLPoly.Impl.SparseHeapRootInvariant.progress_hole_bound' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.progress_nodup {n : Nat} (p : CLPoly.Impl.SparseHeapRootInvariant.Progress n) :
+  (p.moved ++ p.hole :: p.remaining).Nodup
+'CLPoly.Impl.SparseHeapRootInvariant.progress_nodup' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.hole_not_moved {n : Nat} (p : CLPoly.Impl.SparseHeapRootInvariant.Progress n) :
+  ¬p.hole ∈ p.moved
+'CLPoly.Impl.SparseHeapRootInvariant.hole_not_moved' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.virtual_moved_or_hole {n : Nat}
+  (p : CLPoly.Impl.SparseHeapRootInvariant.Progress n) : n ∈ p.moved ∨ p.hole = n
+'CLPoly.Impl.SparseHeapRootInvariant.virtual_moved_or_hole' depends on axioms: [propext]
+CLPoly.Impl.SparseHeapRootInvariant.origin_bound {n k : Nat} (p : CLPoly.Impl.SparseHeapRootInvariant.Progress n)
+  (hk : k < n + 1) (hne : k ≠ p.hole) : CLPoly.Impl.SparseHeapRootInvariant.origin p.moved k < n
+'CLPoly.Impl.SparseHeapRootInvariant.origin_bound' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.owner_origin_bound {n : Nat} (p : CLPoly.Impl.SparseHeapRootInvariant.Progress n)
+  {st : CLPoly.Impl.SparseHeapStep.State}
+  (o : CLPoly.Impl.SparseHeapRelations.Ownership st (CLPoly.Impl.SparseHeapRootRound.holeShape (n + 1) p.hole))
+  (ib : Nat × CLPoly.Impl.SparseHeapRelations.Bucket) (hi : ib ∈ o.owners) :
+  CLPoly.Impl.SparseHeapRootInvariant.origin p.moved ib.fst < n
+'CLPoly.Impl.SparseHeapRootInvariant.owner_origin_bound' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.joint_domain {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial} {ph : CLPoly.Impl.SparseHeapRootInvariant.Phase}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st ph) :
+  List.map Prod.fst h.map.owners.owners = CLPoly.Impl.SparseHeapOwnerRelocate.indices (e.n + 1) h.progress.hole
+'CLPoly.Impl.SparseHeapRootInvariant.joint_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.joint_unique {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial} {ph : CLPoly.Impl.SparseHeapRootInvariant.Phase}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st ph) {a b : Nat × CLPoly.Impl.SparseHeapRelations.Bucket}
+  (ha : a ∈ h.map.owners.owners) (hb : b ∈ h.map.owners.owners) (he : a.fst = b.fst) : a = b
+'CLPoly.Impl.SparseHeapRootInvariant.joint_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.joint_actual_slot {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial} {ph : CLPoly.Impl.SparseHeapRootInvariant.Phase}
+  (h : CLPoly.Impl.SparseHeapRootInvariant.Joint e st ph) (ib : Nat × CLPoly.Impl.SparseHeapRelations.Bucket)
+  (hi : ib ∈ h.map.owners.owners) :
+  ∃ k,
+    k.toNat = ib.fst ∧
+      CLPoly.Impl.SparseHeapStep.readHeap st.memory st.heap k =
+        Except.ok
+          (CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed
+              (CLPoly.Impl.SparseHeapRootInvariant.origin h.progress.moved ib.fst) ⋯).head
+'CLPoly.Impl.SparseHeapRootInvariant.joint_actual_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.initial_domain (n : Nat) :
+  CLPoly.Impl.SparseHeapRelations.ownedIndices (CLPoly.Impl.SparseHeapRootRound.holeShape (n + 1) n) = List.range n
+'CLPoly.Impl.SparseHeapRootInvariant.initial_domain' depends on axioms: [propext, Quot.sound]
+CLPoly.Impl.SparseHeapFixedMap.bucket {st : CLPoly.Impl.SparseHeapStep.State} {n : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (k : Nat) (hk : k < n) : CLPoly.Impl.SparseHeapRelations.Bucket
+'CLPoly.Impl.SparseHeapFixedMap.bucket' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.Joint {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) (st : CLPoly.Impl.SparseHeapStep.State)
+  (ph : CLPoly.Impl.SparseHeapRootInvariant.Phase) : Type
+'CLPoly.Impl.SparseHeapRootInvariant.Joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.MapView {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) (st : CLPoly.Impl.SparseHeapStep.State)
+  (p : CLPoly.Impl.SparseHeapRootInvariant.Progress e.n) : Type
+'CLPoly.Impl.SparseHeapRootInvariant.MapView' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.initialMap {initial st : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) (hm : st.memory = initial.memory)
+  (hh : st.heap = initial.heap) (hn : st.newNode = initial.newNode) (tail : List Nat)
+  (hp : CLPoly.Impl.SparseHeapRelations.UpPath e.n 0 (e.n :: tail)) :
+  CLPoly.Impl.SparseHeapRootInvariant.MapView e st (CLPoly.Impl.SparseHeapRootInvariant.initialProgress e.n tail hp)
+'CLPoly.Impl.SparseHeapRootInvariant.initialMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.initialOwners {initial st : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) (hm : st.memory = initial.memory)
+  (hh : st.heap = initial.heap) :
+  CLPoly.Impl.SparseHeapRelations.Ownership st (CLPoly.Impl.SparseHeapRootRound.holeShape (e.n + 1) e.n)
+'CLPoly.Impl.SparseHeapRootInvariant.initialOwners' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLPoly.Impl.SparseHeapRootInvariant.Initialization {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootInvariant.Entry initial) (st : CLPoly.Impl.SparseHeapStep.State) : Prop
+'CLPoly.Impl.SparseHeapRootInvariant.Initialization' depends on axioms: [propext, Classical.choice, Quot.sound]

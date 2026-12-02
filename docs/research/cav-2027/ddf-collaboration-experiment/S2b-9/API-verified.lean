@@ -1,0 +1,13 @@
+import CLPoly.Impl.SparseHeapRootReturned
+#check UInt64.toNat_add
+#check UInt64.toNat_lt
+#check UInt64.size
+#check UInt64.lt_iff_toNat_lt
+#check Int64.lt_iff_toInt_lt
+#check Int64.lt_of_le_of_lt
+#check Nat.mod_eq_of_lt
+#check CLPoly.Impl.SparseHeapFixedMap.actual_slot
+#check CLPoly.Impl.SparseHeapFixedMap.actual_chain
+#check CLPoly.Impl.SparseHeapPath.exists_zero
+#check UInt64.toNat_inj
+#check CLPoly.Impl.SparseHeapStep.parent_machine

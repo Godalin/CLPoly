@@ -1,0 +1,64 @@
+✔ [20/22] Built CLPoly.Impl.SparseHeapParentState (3.7s)
+✖ [21/22] Building CLPoly.Impl.SparseHeapParentInit (689ms)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapParentInit.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapParentInit.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapParentInit.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentInit.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentInit.setup.json --json
+error: CLPoly/Impl/SparseHeapParentInit.lean:40:97: unsolved goals
+initial : SparseHeapStep.State
+e : Entry initial
+hb : (e.key == (bucket e.fixed 0 ⋯).key) = false
+hr : heapMono initial.memory initial.heap 0 = Except.ok (bucket e.fixed (UInt64.toNat 0) ⋯).key
+⊢ Except.ok
+      { memory := initial.memory, heap := initial.heap, heapSize := initial.heapSize, newNode := initial.newNode,
+        point := if (e.key == (bucket e.fixed (UInt64.toNat 0) ⋯).key) = true then PC.equalNext else PC.rootGuard,
+        i := initial.i, j := initial.j, s := initial.s, i1 := initial.i1, frame := initial.frame } =
+    Except.ok
+      { memory := initial.memory, heap := initial.heap, heapSize := initial.heapSize, newNode := initial.newNode,
+        point := PC.rootGuard, i := initial.i, j := initial.j, s := initial.s, i1 := initial.i1,
+        frame := initial.frame }
+warning: CLPoly/Impl/SparseHeapParentInit.lean:44:18: This simp argument is unused:
+  hb
+
+Hint: Omit it from the simp argument list.
+  simp only [̵t̵r̵a̵n̵s̵i̵t̵i̵o̵n̵,̵e̵q̵u̵a̵l̵S̵t̵a̵t̵e̵,̵v̵a̵l̵i̵d̵a̵t̵e̵_̵o̵f̵_̵d̵i̵s̵t̵i̵n̵c̵t̵ ̵e̵.̵d̵i̵s̵t̵i̵n̵c̵t̵,̵e̵x̵c̵e̵p̵t̵_̵b̵i̵n̵d̵_̵o̵k̵,̵[̲t̲r̲a̲n̲s̲i̲t̲i̲o̲n̲,̲ ̲e̲q̲u̲a̲l̲S̲t̲a̲t̲e̲,̲ ̲v̲a̲l̲i̲d̲a̲t̲e̲_̲o̲f̲_̲d̲i̲s̲t̲i̲n̲c̲t̲ ̲e̲.̲d̲i̲s̲t̲i̲n̲c̲t̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲b̲i̲n̲d̲_̲o̲k̲,̲ new_mono e̵,̵h̵r̵,̵h̵b̵,̵B̵o̵o̵l̵.̵f̵a̵l̵s̵e̵_̵e̵q̵_̵t̵r̵u̵e̵,̵i̵f̵_̵f̵a̵l̵s̵e̵,̵e̵x̵c̵e̵p̵t̵_̵p̵u̵r̵e̵,̵S̵p̵a̵r̵s̵e̵H̵e̵a̵p̵S̵t̵e̵p̵.̵a̵d̵v̵a̵n̵c̵e̵,̵g̵u̵a̵r̵d̵S̵t̵a̵t̵e̵]̵e̲,̲
+  ̲ ̲ ̲ ̲ ̲h̲r̲,̲ ̲B̲o̲o̲l̲.̲f̲a̲l̲s̲e̲_̲e̲q̲_̲t̲r̲u̲e̲,̲ ̲i̲f̲_̲f̲a̲l̲s̲e̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲p̲u̲r̲e̲,̲ ̲S̲p̲a̲r̲s̲e̲H̲e̲a̲p̲S̲t̲e̲p̲.̲a̲d̲v̲a̲n̲c̲e̲,̲ ̲g̲u̲a̲r̲d̲S̲t̲a̲t̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapParentInit.lean:44:21: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  s̵i̵m̵p̵ ̵o̵n̵l̵y̵ ̵[̵t̵r̵a̵n̵s̵i̵t̵i̵o̵n̵,̵e̵q̵u̵a̵l̵S̵t̵a̵t̵e̵,̵v̵a̵l̵i̵d̵a̵t̵e̵_̵o̵f̵_̵d̵i̵s̵t̵i̵n̵c̵t̵ ̵e̵.̵d̵i̵s̵t̵i̵n̵c̵t̵,̵e̵x̵c̵e̵p̵t̵_̵b̵i̵n̵d̵_̵o̵k̵,̵
+  ̵ ̵ ̵ ̵ ̵n̵e̵w̵_̵m̵o̵n̵o̵ ̵e̵,̵h̵r̵,̵h̵b̵,̵B̵o̵o̵l̵.̵f̵a̵l̵s̵e̵_̵e̵q̵_̵t̵r̵u̵e̵,̵i̵f̵_̵f̵a̵l̵s̵e̵,̵e̵x̵c̵e̵p̵t̵_̵p̵u̵r̵e̵,̵S̵p̵a̵r̵s̵e̵H̵e̵a̵p̵S̵t̵e̵p̵.̵a̵d̵v̵a̵n̵c̵e̵,̵g̵u̵a̵r̵d̵S̵t̵a̵t̵e̵]̵s̲i̲m̲p̲ ̲o̲n̲l̲y̲ ̲[̲t̲r̲a̲n̲s̲i̲t̲i̲o̲n̲,̲ ̲e̲q̲u̲a̲l̲S̲t̲a̲t̲e̲,̲ ̲v̲a̲l̲i̲d̲a̲t̲e̲_̲o̲f̲_̲d̲i̲s̲t̲i̲n̲c̲t̲ ̲e̲.̲d̲i̲s̲t̲i̲n̲c̲t̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲b̲i̲n̲d̲_̲o̲k̲,̲ ̲n̲e̲w̲_̲m̲o̲n̲o̲ ̲e̲,̲
+  ̲ ̲ ̲ ̲ ̲h̲r̲,̲ ̲h̲b̲,̲ ̲i̲f̲_̲f̲a̲l̲s̲e̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲p̲u̲r̲e̲,̲ ̲S̲p̲a̲r̲s̲e̲H̲e̲a̲p̲S̲t̲e̲p̲.̲a̲d̲v̲a̲n̲c̲e̲,̲ ̲g̲u̲a̲r̲d̲S̲t̲a̲t̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapParentInit.lean:44:40: This simp argument is unused:
+  if_false
+
+Hint: Omit it from the simp argument list.
+  simp only [̵t̵r̵a̵n̵s̵i̵t̵i̵o̵n̵,̵e̵q̵u̵a̵l̵S̵t̵a̵t̵e̵,̵v̵a̵l̵i̵d̵a̵t̵e̵_̵o̵f̵_̵d̵i̵s̵t̵i̵n̵c̵t̵ ̵e̵.̵d̵i̵s̵t̵i̵n̵c̵t̵,̵e̵x̵c̵e̵p̵t̵_̵b̵i̵n̵d̵_̵o̵k̵,̵[̲t̲r̲a̲n̲s̲i̲t̲i̲o̲n̲,̲ ̲e̲q̲u̲a̲l̲S̲t̲a̲t̲e̲,̲ ̲v̲a̲l̲i̲d̲a̲t̲e̲_̲o̲f̲_̲d̲i̲s̲t̲i̲n̲c̲t̲ ̲e̲.̲d̲i̲s̲t̲i̲n̲c̲t̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲b̲i̲n̲d̲_̲o̲k̲,̲ new_mono e̵,̵h̵r̵,̵h̵b̵,̵B̵o̵o̵l̵.̵f̵a̵l̵s̵e̵_̵e̵q̵_̵t̵r̵u̵e̵,̵i̵f̵_̵f̵a̵l̵s̵e̵,̵e̵x̵c̵e̵p̵t̵_̵p̵u̵r̵e̵,̵S̵p̵a̵r̵s̵e̵H̵e̵a̵p̵S̵t̵e̵p̵.̵a̵d̵v̵a̵n̵c̵e̵,̵g̵u̵a̵r̵d̵S̵t̵a̵t̵e̵]̵e̲,̲
+  ̲ ̲ ̲ ̲ ̲h̲r̲,̲ ̲h̲b̲,̲ ̲B̲o̲o̲l̲.̲f̲a̲l̲s̲e̲_̲e̲q̲_̲t̲r̲u̲e̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲p̲u̲r̲e̲,̲ ̲S̲p̲a̲r̲s̲e̲H̲e̲a̲p̲S̲t̲e̲p̲.̲a̲d̲v̲a̲n̲c̲e̲,̲ ̲g̲u̲a̲r̲d̲S̲t̲a̲t̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapParentInit.lean:46:96: unsolved goals
+initial : SparseHeapStep.State
+e : Entry initial
+hr : heapMono initial.memory initial.heap 0 = Except.ok (bucket e.fixed (UInt64.toNat 0) ⋯).key
+⊢ Except.ok
+      { memory := initial.memory, heap := initial.heap, heapSize := initial.heapSize, newNode := initial.newNode,
+        point := if e.key > (bucket e.fixed (UInt64.toNat 0) ⋯).key then PC.rootInitI else PC.parentInit,
+        i := initial.i, j := initial.j, s := initial.s, i1 := initial.i1, frame := initial.frame } =
+    Except.ok
+      { memory := initial.memory, heap := initial.heap, heapSize := initial.heapSize, newNode := initial.newNode,
+        point := PC.parentInit, i := initial.i, j := initial.j, s := initial.s, i1 := initial.i1,
+        frame := initial.frame }
+warning: CLPoly/Impl/SparseHeapParentInit.lean:49:18: This simp argument is unused:
+  if_neg (root_not_greater e)
+
+Hint: Omit it from the simp argument list.
+  simp only [̵t̵r̵a̵n̵s̵i̵t̵i̵o̵n̵,̵g̵u̵a̵r̵d̵S̵t̵a̵t̵e̵,̵v̵a̵l̵i̵d̵a̵t̵e̵_̵o̵f̵_̵d̵i̵s̵t̵i̵n̵c̵t̵ ̵e̵.̵d̵i̵s̵t̵i̵n̵c̵t̵,̵e̵x̵c̵e̵p̵t̵_̵b̵i̵n̵d̵_̵o̵k̵,̵[̲t̲r̲a̲n̲s̲i̲t̲i̲o̲n̲,̲ ̲g̲u̲a̲r̲d̲S̲t̲a̲t̲e̲,̲ ̲v̲a̲l̲i̲d̲a̲t̲e̲_̲o̲f̲_̲d̲i̲s̲t̲i̲n̲c̲t̲ ̲e̲.̲d̲i̲s̲t̲i̲n̲c̲t̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲b̲i̲n̲d̲_̲o̲k̲,̲ new_mono e̵,̵h̵r̵,̵i̵f̵_̵n̵e̵g̵ ̵(̵r̵o̵o̵t̵_̵n̵o̵t̵_̵g̵r̵e̵a̵t̵e̵r̵ ̵e̵)̵,̵e̵x̵c̵e̵p̵t̵_̵p̵u̵r̵e̵,̵S̵p̵a̵r̵s̵e̵H̵e̵a̵p̵S̵t̵e̵p̵.̵a̵d̵v̵a̵n̵c̵e̵,̵i̵n̵i̵t̵S̵t̵a̵t̵e̵]̵e̲,̲
+  ̲ ̲ ̲ ̲ ̲h̲r̲,̲ ̲e̲x̲c̲e̲p̲t̲_̲p̲u̲r̲e̲,̲ ̲S̲p̲a̲r̲s̲e̲H̲e̲a̲p̲S̲t̲e̲p̲.̲a̲d̲v̲a̲n̲c̲e̲,̲ ̲i̲n̲i̲t̲S̲t̲a̲t̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapParentInit

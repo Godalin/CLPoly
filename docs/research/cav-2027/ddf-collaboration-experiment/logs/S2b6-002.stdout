@@ -1,0 +1,19 @@
+Nat.strongRecOn.{u} {motive : Nat → Sort u} (n : Nat) (ind : (n : Nat) → ((m : Nat) → m < n → motive m) → motive n) :
+  motive n
+List.mem_iff_append.{u_1} {α : Type u_1} {a : α} {l : List α} : a ∈ l ↔ ∃ s t, l = s ++ a :: t
+../../docs/research/cav-2027/ddf-collaboration-experiment/S2b-6/API.lean:4:7: error(lean.unknownIdentifier): Unknown constant `List.mem_split`
+List.pairwise_cons.{u} {α : Type u} {R : α → α → Prop} {a : α} {l : List α} :
+  List.Pairwise R (a :: l) ↔ (∀ (a' : α), a' ∈ l → R a a') ∧ List.Pairwise R l
+List.pairwise_append.{u_1} {α : Type u_1} {R : α → α → Prop} {l₁ l₂ : List α} :
+  List.Pairwise R (l₁ ++ l₂) ↔ List.Pairwise R l₁ ∧ List.Pairwise R l₂ ∧ ∀ (a : α), a ∈ l₁ → ∀ (b : α), b ∈ l₂ → R a b
+List.getLast?.{u} {α : Type u} : List α → Option α
+List.append_cons.{u} {α : Type u} (as : List α) (b : α) (bs : List α) : as ++ b :: bs = as ++ [b] ++ bs
+List.range_succ {n : Nat} : List.range n.succ = List.range n ++ [n]
+List.mem_map.{u_1, u_2} {α : Type u_1} {β : Type u_2} {b : β} {f : α → β} {l : List α} :
+  b ∈ List.map f l ↔ ∃ a, a ∈ l ∧ f a = b
+List.nodup_range {n : Nat} : (List.range n).Nodup
+CLPoly.Impl.SparseHeapOwnerRelocate.index_unique {owners : List (Nat × CLPoly.Impl.SparseHeapRelations.Bucket)}
+  (hn : (List.map Prod.fst owners).Nodup) {a b : Nat × CLPoly.Impl.SparseHeapRelations.Bucket} (ha : a ∈ owners)
+  (hb : b ∈ owners) (he : a.fst = b.fst) : a = b
+CLPoly.Impl.SparseHeapStep.parentNat_lt {x : Nat} (hx : 0 < x) : CLPoly.Impl.SparseHeapStep.parentNat x < x
+CLPoly.Impl.SparseHeapRelations.UpPath : Nat → Nat → List Nat → Prop

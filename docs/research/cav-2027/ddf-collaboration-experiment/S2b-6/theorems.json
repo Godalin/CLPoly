@@ -1,0 +1,202 @@
+[
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.nonempty",
+    "line": 8
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.starts",
+    "line": 11
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.endpoint_mem",
+    "line": 14
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.member_le",
+    "line": 19
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.endpoint_le",
+    "line": 28
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.descending",
+    "line": 31
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.nodup",
+    "line": 41
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.unique",
+    "line": 44
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.exists_zero",
+    "line": 57
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.split_member",
+    "line": 67
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.adjacent",
+    "line": 81
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.child_cases",
+    "line": 101
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.parent_ge_later",
+    "line": 108
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.prefix_parent_ge",
+    "line": 132
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.side_child_not_prefix",
+    "line": 138
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.side_child_not_moved",
+    "line": 148
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.ends",
+    "line": 154
+  },
+  {
+    "file": "SparseHeapPath.lean",
+    "name": "CLPoly.Impl.SparseHeapPath.tail_below_virtual",
+    "line": 162
+  },
+  {
+    "file": "SparseHeapFixedMap.lean",
+    "name": "CLPoly.Impl.SparseHeapFixedMap.domain",
+    "line": 15
+  },
+  {
+    "file": "SparseHeapFixedMap.lean",
+    "name": "CLPoly.Impl.SparseHeapFixedMap.exists_bucket",
+    "line": 23
+  },
+  {
+    "file": "SparseHeapFixedMap.lean",
+    "name": "CLPoly.Impl.SparseHeapFixedMap.bucket_unique",
+    "line": 29
+  },
+  {
+    "file": "SparseHeapFixedMap.lean",
+    "name": "CLPoly.Impl.SparseHeapFixedMap.bucket_member",
+    "line": 37
+  },
+  {
+    "file": "SparseHeapFixedMap.lean",
+    "name": "CLPoly.Impl.SparseHeapFixedMap.lookup_eq",
+    "line": 41
+  },
+  {
+    "file": "SparseHeapFixedMap.lean",
+    "name": "CLPoly.Impl.SparseHeapFixedMap.witness_irrelevant",
+    "line": 45
+  },
+  {
+    "file": "SparseHeapFixedMap.lean",
+    "name": "CLPoly.Impl.SparseHeapFixedMap.actual_slot",
+    "line": 49
+  },
+  {
+    "file": "SparseHeapFixedMap.lean",
+    "name": "CLPoly.Impl.SparseHeapFixedMap.actual_chain",
+    "line": 54
+  },
+  {
+    "file": "SparseHeapFixedMap.lean",
+    "name": "CLPoly.Impl.SparseHeapFixedMap.parent_key",
+    "line": 58
+  },
+  {
+    "file": "SparseHeapFixedMap.lean",
+    "name": "CLPoly.Impl.SparseHeapFixedMap.ancestor_key",
+    "line": 65
+  },
+  {
+    "file": "SparseHeapFixedMap.lean",
+    "name": "CLPoly.Impl.SparseHeapFixedMap.root_dominates",
+    "line": 74
+  },
+  {
+    "file": "SparseHeapRootInvariant.lean",
+    "name": "CLPoly.Impl.SparseHeapRootInvariant.origin_initial",
+    "line": 34
+  },
+  {
+    "file": "SparseHeapRootInvariant.lean",
+    "name": "CLPoly.Impl.SparseHeapRootInvariant.progress_hole_bound",
+    "line": 36
+  },
+  {
+    "file": "SparseHeapRootInvariant.lean",
+    "name": "CLPoly.Impl.SparseHeapRootInvariant.progress_nodup",
+    "line": 39
+  },
+  {
+    "file": "SparseHeapRootInvariant.lean",
+    "name": "CLPoly.Impl.SparseHeapRootInvariant.hole_not_moved",
+    "line": 42
+  },
+  {
+    "file": "SparseHeapRootInvariant.lean",
+    "name": "CLPoly.Impl.SparseHeapRootInvariant.virtual_moved_or_hole",
+    "line": 47
+  },
+  {
+    "file": "SparseHeapRootInvariant.lean",
+    "name": "CLPoly.Impl.SparseHeapRootInvariant.origin_bound",
+    "line": 60
+  },
+  {
+    "file": "SparseHeapRootInvariant.lean",
+    "name": "CLPoly.Impl.SparseHeapRootInvariant.owner_origin_bound",
+    "line": 79
+  },
+  {
+    "file": "SparseHeapRootInvariant.lean",
+    "name": "CLPoly.Impl.SparseHeapRootInvariant.joint_domain",
+    "line": 155
+  },
+  {
+    "file": "SparseHeapRootInvariant.lean",
+    "name": "CLPoly.Impl.SparseHeapRootInvariant.joint_unique",
+    "line": 161
+  },
+  {
+    "file": "SparseHeapRootInvariant.lean",
+    "name": "CLPoly.Impl.SparseHeapRootInvariant.joint_actual_slot",
+    "line": 168
+  },
+  {
+    "file": "SparseHeapRootInvariant.lean",
+    "name": "CLPoly.Impl.SparseHeapRootInvariant.initial_domain",
+    "line": 189
+  }
+]

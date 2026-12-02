@@ -1,0 +1,21 @@
+  have hf : f ≠ 0 := by
+    intro hf
+    apply hfg
+    rw [hf, zero_divByMonic]
+  rw [degree_eq_natDegree hf, degree_eq_natDegree hg.ne_zero, degree_eq_natDegree hfg,
+    ← Nat.cast_add, Nat.cast_inj] at this
+  rw [← this, add_tsub_cancel_left]
+
+theorem div_modByMonic_unique {f g} (q r : R[X]) (hg : Monic g)
+    (h : r + g * q = f ∧ degree r < degree g) : f /ₘ g = q ∧ f %ₘ g = r := by
+  nontriviality R
+  have h₁ : r - f %ₘ g = -g * (q - f /ₘ g) :=
+    eq_of_sub_eq_zero
+      (by
+        rw [← sub_eq_zero_of_eq (h.1.trans (modByMonic_add_div f g).symm)]
+        simp [mul_add, sub_eq_add_neg, add_comm, add_left_comm, add_assoc])
+  have h₂ : degree (r - f %ₘ g) = degree (g * (q - f /ₘ g)) := by simp [h₁]
+  have h₄ : degree (r - f %ₘ g) < degree g :=
+    calc
+      degree (r - f %ₘ g) ≤ max (degree r) (degree (f %ₘ g)) := degree_sub_le _ _
+      _ < degree g := max_lt_iff.2 ⟨h.2, degree_modByMonic_lt _ hg⟩

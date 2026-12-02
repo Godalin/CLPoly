@@ -1,0 +1,35 @@
+List.nodup_append.{u_1} {α : Type u_1} {l₁ l₂ : List α} :
+  (l₁ ++ l₂).Nodup ↔ l₁.Nodup ∧ l₂.Nodup ∧ ∀ (a : α), a ∈ l₁ → ∀ (b : α), b ∈ l₂ → a ≠ b
+List.nodup_cons.{u_1} {α : Type u_1} {a : α} {l : List α} : (a :: l).Nodup ↔ ¬a ∈ l ∧ l.Nodup
+List.perm_append_comm.{u_1} {α : Type u_1} {l₁ l₂ : List α} : (l₁ ++ l₂).Perm (l₂ ++ l₁)
+CLPoly.Impl.SparseHeapParentSearchRun.run.eq_def {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) (p : CLPoly.Impl.SparseHeapParentSearchRank.Ranked)
+  (ha : CLPoly.Impl.SparseHeapParentSearchValid.Active e p.state) :
+  CLPoly.Impl.SparseHeapParentSearchRun.run e p ha =
+    match hs : CLPoly.Impl.SparseHeapStep.step p.state with
+    | CLPoly.Impl.SparseHeapStep.Outcome.next out =>
+      match hq : CLPoly.Impl.SparseHeapParentSearchRank.package out with
+      | Except.ok q =>
+        match hk : q.kind with
+        | CLPoly.Impl.SparseHeapParentSearchRank.Kind.test => CLPoly.Impl.SparseHeapParentSearchRun.run e q ⋯
+        | CLPoly.Impl.SparseHeapParentSearchRank.Kind.update => CLPoly.Impl.SparseHeapParentSearchRun.run e q ⋯
+        | CLPoly.Impl.SparseHeapParentSearchRank.Kind.stopped =>
+          CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome.stopped out
+      | Except.error a => ⋯.elim
+    | CLPoly.Impl.SparseHeapStep.Outcome.returned out =>
+      CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome.unexpected (CLPoly.Impl.SparseHeapStep.Outcome.returned out)
+    | CLPoly.Impl.SparseHeapStep.Outcome.invalidModel bad err =>
+      CLPoly.Impl.SparseHeapParentSearchRun.SearchOutcome.unexpected
+        (CLPoly.Impl.SparseHeapStep.Outcome.invalidModel bad err)
+CLPoly.Impl.SparseHeapParent.cursor_inventory {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial} {ph : CLPoly.Impl.SparseHeapParent.Phase}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st ph) :
+  CLPoly.Impl.SparseHeapRelations.Conserves (CLPoly.Impl.SparseHeapParent.cursorOwnership r) [st.newNode]
+    (List.flatMap (fun ib => ib.snd.members) e.fixed.old.owners ++ [initial.newNode])
+CLPoly.Impl.SparseHeapEmpty.node_resolves {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} (hd : CLPoly.Impl.SparseHeapEmpty.Distinct m)
+  (p : CLPoly.Impl.SparseHeapEmpty.NodeFacts m a) :
+  CLPoly.Impl.SparseHeapStep.nodeObject m a = Except.ok (p.idx, p.obj, p.offset.toNat, p.node)
+CLPoly.Impl.SparseHeapParentSearchRank.before_wf : WellFounded CLPoly.Impl.SparseHeapParentSearchRank.Before
+WellFounded.induction.{u} {α : Sort u} {r : α → α → Prop} (hwf : WellFounded r) {C : α → Prop} (a : α)
+  (h : ∀ (x : α), (∀ (y : α), r y x → C y) → C x) : C a

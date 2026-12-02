@@ -1,0 +1,19 @@
+UInt64.toNat_add (a b : UInt64) : (a + b).toNat = (a.toNat + b.toNat) % 2 ^ 64
+UInt64.toNat_lt (n : UInt64) : n.toNat < 2 ^ 64
+UInt64.size : Nat
+../../docs/research/cav-2027/ddf-collaboration-experiment/S2b-9/API.lean:5:7: error(lean.unknownIdentifier): Unknown constant `UInt64.toNat_eq_zero`
+UInt64.lt_iff_toNat_lt {a b : UInt64} : a < b ↔ a.toNat < b.toNat
+Int64.lt_iff_toInt_lt {x y : Int64} : x < y ↔ x.toInt < y.toInt
+../../docs/research/cav-2027/ddf-collaboration-experiment/S2b-9/API.lean:8:7: error(lean.unknownIdentifier): Unknown constant `Int64.ne_of_gt`
+Int64.lt_of_le_of_lt {a b c : Int64} : a ≤ b → b < c → a < c
+Nat.mod_eq_of_lt {a b : Nat} (h : a < b) : a % b = a
+CLPoly.Impl.SparseHeapFixedMap.actual_slot {st : CLPoly.Impl.SparseHeapStep.State} {n : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (k : Nat) (hk : k < n) :
+  ∃ u,
+    u.toNat = k ∧
+      CLPoly.Impl.SparseHeapStep.readHeap st.memory st.heap u =
+        Except.ok (CLPoly.Impl.SparseHeapFixedMap.bucket h k hk).head
+CLPoly.Impl.SparseHeapFixedMap.actual_chain {st : CLPoly.Impl.SparseHeapStep.State} {n : Nat}
+  (h : CLPoly.Impl.SparseHeapFixedMap.FixedHeap st n) (k : Nat) (hk : k < n) :
+  CLPoly.Impl.SparseHeapRelations.BucketRep st.memory (CLPoly.Impl.SparseHeapFixedMap.bucket h k hk)
+CLPoly.Impl.SparseHeapPath.exists_zero (x : Nat) : ∃ xs, CLPoly.Impl.SparseHeapRelations.UpPath x 0 xs

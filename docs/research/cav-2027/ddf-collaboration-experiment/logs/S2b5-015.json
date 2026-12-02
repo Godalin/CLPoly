@@ -1,0 +1,13 @@
+{
+  "label": "S2b5-015",
+  "start_utc": "2026-12-02T06:05:19.597428+00:00",
+  "end_utc": "2026-12-02T06:05:27.525876+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+  "argv": [
+    "lake",
+    "build",
+    "CLPoly.Impl.SparseHeapRootRoundExample"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 7.928327
+}

@@ -1,0 +1,10 @@
+proof/lean/.lake/packages/mathlib/Mathlib/Algebra/Polynomial/RingDivision.lean:66:def modByMonicHom (q : R[X]) : R[X] →ₗ[R] R[X] where
+proof/lean/.lake/packages/mathlib/Mathlib/Algebra/Polynomial/FieldDivision.lean:339:theorem modByMonic_eq_mod (p : R[X]) (hq : Monic q) : p %ₘ q = p % q :=
+proof/lean/.lake/packages/mathlib/Mathlib/Algebra/Polynomial/Div.lean:137:def modByMonic (p q : R[X]) : R[X] :=
+proof/lean/.lake/packages/mathlib/Mathlib/Algebra/Polynomial/Div.lean:147:theorem degree_modByMonic_lt [Nontrivial R] :
+proof/lean/.lake/packages/mathlib/Mathlib/Algebra/Polynomial/Div.lean:207:theorem modByMonic_eq_of_not_monic (p : R[X]) (hq : ¬Monic q) : p %ₘ q = p :=
+proof/lean/.lake/packages/mathlib/Mathlib/Algebra/Polynomial/Div.lean:210:theorem modByMonic_eq_self_iff [Nontrivial R] (hq : Monic q) : p %ₘ q = p ↔ degree p < degree q :=
+proof/lean/.lake/packages/mathlib/Mathlib/Algebra/Polynomial/Div.lean:238:theorem modByMonic_eq_sub_mul_div :
+proof/lean/.lake/packages/mathlib/Mathlib/Algebra/Polynomial/Div.lean:260:theorem modByMonic_add_div (p q : R[X]) : p %ₘ q + q * (p /ₘ q) = p :=
+proof/lean/.lake/packages/mathlib/Mathlib/Algebra/Polynomial/Div.lean:343:theorem div_modByMonic_unique {f g} (q r : R[X]) (hg : Monic g)
+proof/lean/.lake/packages/mathlib/Mathlib/Algebra/Polynomial/Div.lean:391:theorem modByMonic_eq_zero_iff_dvd (hq : Monic q) : p %ₘ q = 0 ↔ q ∣ p :=

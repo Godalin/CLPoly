@@ -1,0 +1,46 @@
+✖ [19/19] Building CLPoly.Impl.SparseHeapRootInit (3.5s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapRootInit.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootInit.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootInit.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootInit.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootInit.setup.json --json
+error: CLPoly/Impl/SparseHeapRootInit.lean:47:71: unsolved goals
+initial : SparseHeapStep.State
+e : Entry initial
+hc : BucketRep initial.memory (bucket e.fixed 0 ⋯)
+⊢ mono initial.memory (rootBucket e).head = Except.ok (rootBucket e).key
+warning: CLPoly/Impl/SparseHeapRootInit.lean:49:52: This simp argument is unused:
+  chain_mono hc.1 hc.2
+
+Hint: Omit it from the simp argument list.
+  simp only [heapMono, root_read e, except_bind_ok,̵ ̵c̵h̵a̵i̵n̵_̵m̵o̵n̵o̵ ̵h̵c̵.̵1̵ ̵h̵c̵.̵2̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapRootInit.lean:82:97: unexpected identifier; expected '}'
+error: CLPoly/Impl/SparseHeapRootInit.lean:115:53: unsolved goals
+initial : SparseHeapStep.State
+e : Entry initial
+⊢ Except.ok
+      { memory := initial.memory, heap := initial.heap, heapSize := initial.heapSize + 1, newNode := initial.newNode,
+        point := PC.rootTest, i := Cell.value initial.heapSize, j := Cell.value ((initial.heapSize - 1) >>> 1),
+        s := initial.s, i1 := initial.i1, frame := initial.frame } =
+    Except.ok
+      { memory := initial.memory, heap := initial.heap, heapSize := initial.heapSize + 1, newNode := initial.newNode,
+        point := PC.rootTest, i := Cell.value initial.heapSize, j := initial.j, s := initial.s, i1 := initial.i1,
+        frame := initial.frame }
+error: CLPoly/Impl/SparseHeapRootInit.lean:162:9: Type mismatch
+  initialMap e ⋯ ⋯ ⋯ tail ht
+has type
+  MapView e initial (initialProgress e.n tail ht)
+but is expected to have type
+  MapView e (testState e) (initialProgress e.n tail ht)
+error: CLPoly/Impl/SparseHeapRootInit.lean:139:53: Tactic `rfl` failed: The left-hand side
+  (testState e).j
+is not definitionally equal to the right-hand side
+  Cell.value ((initial.heapSize - 1) >>> 1)
+
+initial : SparseHeapStep.State
+e : Entry initial
+tail : List Nat
+ht : UpPath e.n 0 (e.n :: tail)
+a✝ : 0 < initial.heapSize.toNat
+⊢ (testState e).j = Cell.value ((initial.heapSize - 1) >>> 1)
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapRootInit

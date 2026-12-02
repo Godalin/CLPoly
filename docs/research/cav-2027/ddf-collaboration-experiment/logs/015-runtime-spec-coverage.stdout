@@ -1,0 +1,56 @@
+proof/lean/CLPoly/Refinement/ZpArith.lean:13:import CLPoly.Generated.StrictGCD
+proof/lean/CLPoly/Refinement/ZpArith.lean:14:import CLPoly.Generated.StrictDivrem
+proof/lean/CLPoly/Refinement/ZpArith.lean:15:import CLPoly.Impl.RawPolynomialRep
+proof/lean/CLPoly/Algorithm/DDF.lean:14:import CLPoly.Spec
+proof/lean/CLPoly/Algorithm/DDF.lean:15:import CLPoly.Math.FiniteFieldFact
+proof/lean/CLPoly/Algorithm/DDF.lean:16:import Mathlib.RingTheory.UniqueFactorizationDomain.Defs
+proof/lean/CLPoly/Algorithm/DDF.lean:35:  have hmod : f %ₘ g = 0 := (modByMonic_eq_zero_iff_dvd hg).mpr hdvd
+proof/lean/CLPoly/Algorithm/DDF.lean:37:    have := modByMonic_add_div f g; rwa [hmod, zero_add] at this
+proof/lean/CLPoly/Algorithm/DDF.lean:50:noncomputable def ddfLoop
+proof/lean/CLPoly/Algorithm/DDF.lean:58:    let h' := (h ^ p) %ₘ f_star
+proof/lean/CLPoly/Algorithm/DDF.lean:62:      ddfLoop (h' %ₘ f_new) f_new (d + 1) (acc ++ [(gd, d)])
+proof/lean/CLPoly/Algorithm/DDF.lean:68:    set gd_val := normalize (EuclideanDomain.gcd ((h ^ p) %ₘ f_star - X) f_star) with hgd_def
+proof/lean/CLPoly/Algorithm/DDF.lean:70:    have hgd_raw_ne : EuclideanDomain.gcd ((h ^ p) %ₘ f_star - X) f_star ≠ 0 := by
+proof/lean/CLPoly/Algorithm/DDF.lean:84:noncomputable def ddf (f : Polynomial (ZMod p)) :
+proof/lean/CLPoly/Algorithm/DDF.lean:102:  have h0 : f %ₘ g = 0 := (modByMonic_eq_zero_iff_dvd hg).mpr hdvd
+proof/lean/CLPoly/Algorithm/DDF.lean:103:  have := modByMonic_add_div f g
+proof/lean/CLPoly/Algorithm/DDF.lean:126:    则 f_star ∣ (h^p %ₘ f_star - X^{p^d})。
+proof/lean/CLPoly/Algorithm/DDF.lean:127:    证明：(a-b) | (a^p - b^p) + modByMonic 分解 -/
+proof/lean/CLPoly/Algorithm/DDF.lean:132:    f_star ∣ ((h ^ p) %ₘ f_star - X ^ (p ^ d)) := by
+proof/lean/CLPoly/Algorithm/DDF.lean:145:  -- Step B: f_star ∣ (h^p - h^p %ₘ f_star)
+proof/lean/CLPoly/Algorithm/DDF.lean:146:  have step_b : f_star ∣ (h ^ p - (h ^ p) %ₘ f_star) := by
+proof/lean/CLPoly/Algorithm/DDF.lean:148:    have := (modByMonic_add_div (h ^ p) f_star).symm
+proof/lean/CLPoly/Algorithm/DDF.lean:152:  have hdecomp : ((h ^ p) %ₘ f_star - X ^ (p ^ d)) =
+proof/lean/CLPoly/Algorithm/DDF.lean:153:      -(h ^ p - (h ^ p) %ₘ f_star) + (h ^ p - X ^ (p ^ d)) := by ring
+proof/lean/CLPoly/Algorithm/DDF.lean:220:theorem ddfLoop_correct
+proof/lean/CLPoly/Algorithm/DDF.lean:346:    · -- P2: fnv ∣ (h'v %ₘ fnv - X^{p^(dv+1-1)})
+proof/lean/CLPoly/Algorithm/DDF.lean:348:      show fnv ∣ (h'v %ₘ fnv - X ^ (p ^ (dv + 1 - 1)))
+proof/lean/CLPoly/Algorithm/DDF.lean:354:      -- fnv ∣ (h'v - h'v %ₘ fnv) from modByMonic
+proof/lean/CLPoly/Algorithm/DDF.lean:355:      have hmod_dvd : fnv ∣ (h'v - h'v %ₘ fnv) := by
+proof/lean/CLPoly/Algorithm/DDF.lean:357:        have := (modByMonic_add_div h'v fnv).symm
+proof/lean/CLPoly/Algorithm/DDF.lean:359:      have hdecomp : (h'v %ₘ fnv - X ^ (p ^ dv)) =
+proof/lean/CLPoly/Algorithm/DDF.lean:360:          -(h'v - h'v %ₘ fnv) + (h'v - X ^ (p ^ dv)) := by ring
+proof/lean/CLPoly/Algorithm/DDF.lean:405:      have hchar := (gd_irred_characterization fv ((hv ^ p) %ₘ fv)
+proof/lean/CLPoly/Algorithm/DDF.lean:424:theorem ddf_correct
+proof/lean/CLPoly/Spec.lean:10:import Mathlib.RingTheory.Polynomial.Basic
+proof/lean/CLPoly/Spec.lean:11:import Mathlib.RingTheory.Polynomial.GaussLemma
+proof/lean/CLPoly/Spec.lean:12:import Mathlib.RingTheory.Polynomial.Content
+proof/lean/CLPoly/Spec.lean:13:import Mathlib.Algebra.Polynomial.FieldDivision
+proof/lean/CLPoly/Spec.lean:14:import Mathlib.Algebra.Polynomial.Degree.Defs
+proof/lean/CLPoly/Spec.lean:15:import Mathlib.Data.ZMod.Basic
+proof/lean/CLPoly/Spec.lean:16:import Mathlib.FieldTheory.Finite.Basic
+proof/lean/CLPoly/Spec.lean:17:import Mathlib.FieldTheory.Separable
+proof/lean/CLPoly/Spec.lean:18:import Mathlib.Algebra.Squarefree.Basic
+proof/lean/CLPoly/Spec.lean:19:import Mathlib.RingTheory.MvPolynomial.Basic
+proof/lean/CLPoly/Spec.lean:38:def SquarefreeDecomp (f : Polynomial (ZMod p))
+proof/lean/CLPoly/Spec.lean:56:def DDFCorrect (f : Polynomial (ZMod p))
+proof/lean/CLPoly/Spec.lean:76:def EDFCorrect (g : Polynomial (ZMod p)) (d : ℕ)
+proof/lean/CLPoly/Spec.lean:92:def HenselCorrect
+proof/lean/CLPoly/Spec.lean:106:def RecombineCorrect
+proof/lean/CLPoly/Spec.lean:119:def FactorZpCorrect (f : Polynomial (ZMod p))
+proof/lean/CLPoly/Spec.lean:127:def FactorZZCorrect (f : Polynomial ℤ)
+proof/lean/CLPoly/Spec.lean:141:structure GoodPrime (f : Polynomial ℤ) (p : ℕ) : Prop where
+proof/lean/CLPoly/Spec.lean:151:theorem good_prime_exists (f : Polynomial ℤ) (hf : f ≠ 0) (hd : 0 < f.natDegree)
+proof/lean/CLPoly/Spec.lean:233:private theorem irreducible_map_of_irreducible_zz (g : Polynomial ℤ)
+proof/lean/CLPoly/Spec.lean:239:theorem factor_QQ_of_factor_ZZ
+proof/lean/CLPoly/Spec.lean:294:def MvFactorCorrect {σ : Type*}

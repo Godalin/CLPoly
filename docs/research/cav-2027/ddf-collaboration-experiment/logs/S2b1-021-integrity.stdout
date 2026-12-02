@@ -1,0 +1,14 @@
+baseline-sha256.json entries 308 mismatches []
+S1-delivery-sha256.json entries 142 mismatches []
+S2a/delivery-sha256.json entries 137 mismatches []
+HEAD 41b7dfa94d7f02f1f64be8014103a758da78a2e8
+status ?? docs/devlog/2026-12-02-ddf-experiment-s2a.md
+?? docs/fixes/ddf-fix-execution-refinement-experiment.md
+?? docs/research/cav-2027/
+?? proof/cpp2lean_v2/tests/sparse_div_binding.py
+?? proof/lean/CLPoly/Impl/SparseDivState.lean
+?? proof/lean/CLPoly/Impl/SparseHeapStep.lean
+
+tracked diff 
+module lines 265
+active background 

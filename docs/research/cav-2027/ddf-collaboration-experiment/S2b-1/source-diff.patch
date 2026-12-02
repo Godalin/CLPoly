@@ -1,0 +1,1135 @@
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapStep.lean b/proof/lean/CLPoly/Impl/SparseHeapStep.lean
+new file mode 100644
+index 00000000..2078234e
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapStep.lean
+@@ -0,0 +1,265 @@
++/- S2b-1: one control-point transition for the captured uless VHC helpers.
++   No loop executor or correctness theorem. Invalid model access is separate
++   from an exception thrown by C++; no lookup has a default value. -/
++import CLPoly.Impl.SparseDivState
++
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapStep
++open SparseDivState
++
++inductive AccessError where
++  | duplicateIdentity | missingObject | wrongObjectKind | deadObject
++  | nullAddress | outOfBounds | uninitialized | invalidCell | inconsistentExtent
++  | wrongControlPoint | emptyExtract
++  deriving Repr, BEq
++
++inductive PC where
++  | insertEnter | emptyIncrement | emptyStore | emptyNext
++  | equalGuard | equalNext | equalStore | rootGuard
++  | rootInitI | rootIncrement | rootInitJ | rootTest | rootMove
++  | rootSetI | rootSetJ | rootStore | rootNext
++  | parentInit | parentTest | parentUpdate | parentEqual
++  | parentNext | parentStore
++  | slotInitI | slotIncrement | slotInitJ | slotTest | slotMove
++  | slotSetI | slotSetJ | slotStore | slotNext
++  | extractDecrement | extractSetS | extractInitI | extractInitJ
++  | extractTest | extractChoose | extractOrder | extractMove
++  | extractSetI | extractSetJ | extractStore
++  | returned
++  deriving Repr, BEq
++
++structure HelperFrame where
++  returnPoint : ControlPoint
++  /- Saved caller state is an observation only. A helper does not copy/move
++     native C++ locals; a later caller will install the returned heapSize. -/
++  callerTag : UInt64
++  deriving Repr
++
++structure State where
++  memory : HeapMemory
++  heap : Address
++  heapSize : UInt64
++  newNode : Address
++  point : PC
++  i : Cell UInt64 := .uninitialized
++  j : Cell UInt64 := .uninitialized
++  s : Cell UInt64 := .uninitialized
++  i1 : Cell UInt64 := .uninitialized
++  frame : HelperFrame
++  deriving Repr
++
++inductive Outcome where
++  | next (state : State)
++  | returned (state : State)
++  | invalidModel (state : State) (error : AccessError)
++  deriving Repr
++
++def value {α : Type} : Cell α → Except AccessError α
++  | .value x => .ok x
++  | .uninitialized => .error .uninitialized
++  | .moved => .error .invalidCell
++  | .released => .error .deadObject
++
++def getAt {α : Type} (xs : Array α) (i : Nat) : Except AccessError α :=
++  match xs[i]? with
++  | some x => .ok x
++  | none => .error .outOfBounds
++
++def putAt {α : Type} (xs : Array α) (i : Nat) (x : α) : Except AccessError (Array α) := do
++  let _ ← getAt xs i
++  return xs.mapIdx fun j old => if j == i then x else old
++
++def uniqueIndex {α : Type} (xs : Array α) (id : α → ObjectId)
++    (wanted : ObjectId) : Except AccessError Nat :=
++  let found := (List.range xs.size).filter fun i =>
++    match xs[i]? with
++    | some x => id x == wanted
++    | none => false
++  match found with
++  | [i] => .ok i
++  | [] => .error .missingObject
++  | _ => .error .duplicateIdentity
++
++def identities (m : HeapMemory) : List Nat :=
++  ((m.vectors.map fun x => x.objectId.serial) ++
++   (m.nodes.map fun x => x.objectId.serial) ++
++   (m.pointerArrays.map fun x => x.objectId.serial)).toList
++
++def validate (m : HeapMemory) : Except AccessError Unit :=
++  let ids := identities m
++  if ids.eraseDups.length == ids.length then .ok () else .error .duplicateIdentity
++
++def splitAddress : Address → Except AccessError (ObjectId × UInt64)
++  | .null => .error .nullAddress
++  | .at id offset => .ok (id, offset)
++
++def live (l : Lifetime) : Except AccessError Unit :=
++  match l with
++  | .live => .ok ()
++  | _ => .error .deadObject
++
++/-- Offset addition is checked against the actual allocation using Nat only
++    as an observation; machine arithmetic in helper locals stays UInt64. -/
++def physicalIndex (offset index count : UInt64) (actual : Nat) : Except AccessError Nat :=
++  if count.toNat != actual then .error .inconsistentExtent
++  else if offset.toNat + index.toNat < count.toNat then .ok (offset.toNat + index.toNat)
++  else .error .outOfBounds
++
++def pointerObject (m : HeapMemory) (a : Address) :
++    Except AccessError (Nat × PointerAllocation × UInt64) := do
++  validate m
++  let (id, offset) ← splitAddress a
++  if m.nodes.any (fun x => x.objectId == id) || m.vectors.any (fun x => x.objectId == id) then
++    throw .wrongObjectKind
++  let idx ← uniqueIndex m.pointerArrays PointerAllocation.objectId id
++  let obj ← getAt m.pointerArrays idx
++  live obj.life
++  return (idx, obj, offset)
++
++/-- Entry-range validation is an invalid-model check, not a source throw.
++    Spare capacity can be uninitialized. Growth is checked only at the actual
++    store, so a full heap may still take a non-growing equal-key branch. -/
++def entryExtent (st : State) : Except AccessError Unit := do
++  let (_, obj, offset) ← pointerObject st.memory st.heap
++  let count ← value obj.count
++  if count.toNat != obj.slots.size then throw .inconsistentExtent
++  if offset.toNat + st.heapSize.toNat > count.toNat then throw .outOfBounds
++
++def readHeap (m : HeapMemory) (a : Address) (i : UInt64) : Except AccessError Address := do
++  let (_, obj, offset) ← pointerObject m a
++  let count ← value obj.count
++  let position ← physicalIndex offset i count obj.slots.size
++  let cell ← getAt obj.slots position
++  value cell
++
++def writeHeap (m : HeapMemory) (a : Address) (i : UInt64) (p : Address) :
++    Except AccessError HeapMemory := do
++  let (idx, obj, offset) ← pointerObject m a
++  let count ← value obj.count
++  let position ← physicalIndex offset i count obj.slots.size
++  let slots ← putAt obj.slots position (.value p)
++  let objects ← putAt m.pointerArrays idx { obj with slots := slots }
++  return { m with pointerArrays := objects }
++
++def nodeObject (m : HeapMemory) (a : Address) : Except AccessError (Nat × NodeAllocation × Nat × Node) := do
++  validate m
++  let (id, offset) ← splitAddress a
++  if m.pointerArrays.any (fun x => x.objectId == id) || m.vectors.any (fun x => x.objectId == id) then
++    throw .wrongObjectKind
++  let idx ← uniqueIndex m.nodes NodeAllocation.objectId id
++  let obj ← getAt m.nodes idx
++  live obj.life
++  let count ← value obj.count
++  let position ← physicalIndex offset 0 count obj.slots.size
++  let cell ← getAt obj.slots position
++  let n ← value cell
++  return (idx, obj, position, n)
++
++def mono (m : HeapMemory) (p : Address) : Except AccessError Int64 := do
++  let (_, _, _, n) ← nodeObject m p
++  value n.mono
++
++def heapMono (m : HeapMemory) (heap : Address) (i : UInt64) : Except AccessError Int64 := do
++  let p ← readHeap m heap i
++  mono m p
++
++def setNext (m : HeapMemory) (p next : Address) : Except AccessError HeapMemory := do
++  let (idx, obj, position, n) ← nodeObject m p
++  let slots ← putAt obj.slots position (.value { n with next := .value next })
++  let objects ← putAt m.nodes idx { obj with slots := slots }
++  return { m with nodes := objects }
++
++def advance (st : State) (pc : PC) : State := { st with point := pc }
++
++def transition (st : State) : Except AccessError State := do
++  validate st.memory
++  match st.point with
++  | .insertEnter =>
++    entryExtent st
++    return advance st (if st.heapSize == 0 then .emptyIncrement else .equalGuard)
++  | .emptyIncrement => return { st with heapSize := st.heapSize + 1, point := .emptyStore }
++  | .emptyStore => return { st with memory := ← writeHeap st.memory st.heap 0 st.newNode, point := .emptyNext }
++  | .emptyNext => return { st with memory := ← setNext st.memory st.newNode .null, point := .returned }
++  | .equalGuard =>
++    let a ← mono st.memory st.newNode
++    let b ← heapMono st.memory st.heap 0
++    return advance st (if a == b then .equalNext else .rootGuard)
++  | .equalNext =>
++    let old ← readHeap st.memory st.heap 0
++    return { st with memory := ← setNext st.memory st.newNode old, point := .equalStore }
++  | .equalStore => return { st with memory := ← writeHeap st.memory st.heap 0 st.newNode, point := .returned }
++  | .rootGuard =>
++    let a ← mono st.memory st.newNode
++    let b ← heapMono st.memory st.heap 0
++    return advance st (if a > b then .rootInitI else .parentInit)
++  | .rootInitI => return { st with i := .value st.heapSize, point := .rootIncrement }
++  | .rootIncrement => return { st with heapSize := st.heapSize + 1, point := .rootInitJ }
++  | .rootInitJ => return { st with j := .value (((← value st.i) - 1) >>> 1), point := .rootTest }
++  | .rootTest => return advance st (if (← value st.i) > 0 then .rootMove else .rootStore)
++  | .rootMove =>
++    let p ← readHeap st.memory st.heap (← value st.j)
++    return { st with memory := ← writeHeap st.memory st.heap (← value st.i) p, point := .rootSetI }
++  | .rootSetI => return { st with i := .value (← value st.j), point := .rootSetJ }
++  | .rootSetJ => return { st with j := .value (((← value st.j) - 1) >>> 1), point := .rootTest }
++  | .rootStore => return { st with memory := ← writeHeap st.memory st.heap 0 st.newNode, point := .rootNext }
++  | .rootNext => return { st with memory := ← setNext st.memory st.newNode .null, point := .returned }
++  | .parentInit => return { st with i1 := .value ((st.heapSize - 1) >>> 1), point := .parentTest }
++  | .parentTest =>
++    let a ← mono st.memory st.newNode
++    let b ← heapMono st.memory st.heap (← value st.i1)
++    return advance st (if a > b then .parentUpdate else .parentEqual)
++  | .parentUpdate => return { st with i1 := .value (((← value st.i1) - 1) >>> 1), point := .parentTest }
++  | .parentEqual =>
++    let a ← mono st.memory st.newNode
++    let b ← heapMono st.memory st.heap (← value st.i1)
++    return advance st (if a == b then .parentNext else .slotInitI)
++  | .parentNext =>
++    let p ← readHeap st.memory st.heap (← value st.i1)
++    return { st with memory := ← setNext st.memory st.newNode p, point := .parentStore }
++  | .parentStore => return { st with memory := ← writeHeap st.memory st.heap (← value st.i1) st.newNode, point := .returned }
++  | .slotInitI => return { st with i := .value st.heapSize, point := .slotIncrement }
++  | .slotIncrement => return { st with heapSize := st.heapSize + 1, point := .slotInitJ }
++  | .slotInitJ => return { st with j := .value (((← value st.i) - 1) >>> 1), point := .slotTest }
++  | .slotTest => return advance st (if (← value st.j) != (← value st.i1) then .slotMove else .slotStore)
++  | .slotMove =>
++    let p ← readHeap st.memory st.heap (← value st.j)
++    return { st with memory := ← writeHeap st.memory st.heap (← value st.i) p, point := .slotSetI }
++  | .slotSetI => return { st with i := .value (← value st.j), point := .slotSetJ }
++  | .slotSetJ => return { st with j := .value (((← value st.j) - 1) >>> 1), point := .slotTest }
++  | .slotStore => return { st with memory := ← writeHeap st.memory st.heap (← value st.i) st.newNode, point := .slotNext }
++  | .slotNext => return { st with memory := ← setNext st.memory st.newNode .null, point := .returned }
++  | .extractDecrement =>
++    entryExtent st
++    if st.heapSize == 0 then throw .emptyExtract
++    return { st with heapSize := st.heapSize - 1, point := .extractSetS }
++  | .extractSetS => return { st with s := .value st.heapSize, point := .extractInitI }
++  | .extractInitI => return { st with i := .value 0, point := .extractInitJ }
++  | .extractInitJ => return { st with j := .value 1, point := .extractTest }
++  | .extractTest => return advance st (if (← value st.j) < (← value st.s) then .extractChoose else .extractStore)
++  | .extractChoose =>
++    let j ← value st.j
++    let a ← heapMono st.memory st.heap j
++    let b ← heapMono st.memory st.heap (j + 1)
++    return { st with j := .value (if a > b then j else j + 1), point := .extractOrder }
++  | .extractOrder =>
++    let a ← heapMono st.memory st.heap (← value st.j)
++    let b ← heapMono st.memory st.heap (← value st.s)
++    return advance st (if a > b then .extractMove else .extractStore)
++  | .extractMove =>
++    let p ← readHeap st.memory st.heap (← value st.j)
++    return { st with memory := ← writeHeap st.memory st.heap (← value st.i) p, point := .extractSetI }
++  | .extractSetI => return { st with i := .value (← value st.j), point := .extractSetJ }
++  | .extractSetJ => return { st with j := .value (((← value st.j) <<< 1) + 1), point := .extractTest }
++  | .extractStore =>
++    let p ← readHeap st.memory st.heap (← value st.s)
++    return { st with memory := ← writeHeap st.memory st.heap (← value st.i) p, point := .returned }
++  | .returned => throw .wrongControlPoint
++
++/-- Exactly one transition. On invalid input no source return is fabricated.
++    Earlier successful control-point stores remain in the supplied state. -/
++def step (st : State) : Outcome :=
++  match transition st with
++  | .error e => .invalidModel st e
++  | .ok next => if next.point == .returned then .returned next else .next next
++
++end CLPoly.Impl.SparseHeapStep
+
+diff --git a/docs/devlog/2026-12-02-ddf-experiment-s2b1.md b/docs/devlog/2026-12-02-ddf-experiment-s2b1.md
+new file mode 100644
+index 00000000..1fed09f6
+--- /dev/null
++++ b/docs/devlog/2026-12-02-ddf-experiment-s2b1.md
+@@ -0,0 +1,19 @@
++# DDF实验 S2b-1：VHC局部单步（待监管模拟审查）
++
++按S2a-R1授权，只新增SparseHeapStep.lean局部访问与单步，不改旧状态定义/生产C++/链接。目的是兑现对象唯一性、地址/extent/生命周期/字段检查与helper的真实机器更新；没有WF执行器或正确性定理。
++
++新模型保持UInt64及signed degree，原根sift最后unused parent回绕合法；extract末槽可在新active区域外但物理可读。入口越界/empty extract属于invalidModel，不冒称C++throw。frame是观察，不把C++locals全拷贝。原主循环D时序另文修正，未实现submul。
++
++LLDB直接调试基线生产helper，12例/110个源码停点含正常返回，与Lean有限微步trace源码行投影核对全部匹配；不复制heap算法或改生产header注入日志。插入for在DWARF一行内的中间搬移不是逐指令观察，局限公开。15项访问/边界测试通过。API实际核查完成，step的#print axioms仅propext。
++
++工程错误：模块初稿用了保留字at，重命名时误改Address.at，均记录失败后修正；测试文件遇布局/命名歧义及一个API猜名不存在，同样保留失败日志。最终目标构建与最终测试通过，不把失败输出中的临时elaboration诊断当成功产物。
++
++## 度量
++
++- 时间：2026-12-02 04:51 UTC起，提交时刻见S2b-1/review-request.md；不用于受控效率结论。
++- 模块编译：4次，2次失败、2次成功；测试驱动/只读API检查另见逐命令日志。
++- Lean实现新增：265行；新增正确性证明0行。
++- 对应C++ helper：basic.hh366–417共52行；仅有限执行核对，未宣称已验证。
++- 放弃方案：复制生产helper并插trace会弱化“实际生产执行”证据；改用LLDB直接观察。没有采用排序库重写heap或预算耗尽返回。
++
++涉及：proof/lean/CLPoly/Impl/SparseHeapStep.lean；实验S2b-1目录及父logs。S1/S2a冻结清单与基线哈希无变化，reviews不覆盖，无commit/push。待模拟审查后才推进获准下一模块。
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/AccessChecks.lean b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/AccessChecks.lean
+new file mode 100644
+index 00000000..4c55c112
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/AccessChecks.lean
+@@ -0,0 +1,69 @@
++import CLPoly.Impl.SparseHeapStep
++open CLPoly.Impl.SparseDivState
++open CLPoly.Impl.SparseHeapStep
++
++def base : CLPoly.Impl.SparseHeapStep.State := {
++  memory := {
++    vectors := #[]
++    nodes := #[{
++      objectId := ⟨2⟩
++      count := .value 1
++      life := .live
++      slots := #[.value {
++        mono := .value 10
++        quotientIndex := .value 123
++        divisorIterator := .uninitialized
++        next := .uninitialized }]}]
++    pointerArrays := #[{
++      objectId := ⟨1⟩
++      count := .value 1
++      life := .live
++      slots := #[.value (.at ⟨2⟩ 0)]}]
++    currentPrime := .value 17 }
++  heap := .at ⟨1⟩ 0
++  heapSize := 1
++  newNode := .at ⟨2⟩ 0
++  point := .equalGuard
++  frame := {returnPoint := .outerGuard, callerTag := 777} }
++
++def expectFault (name : String) (st : CLPoly.Impl.SparseHeapStep.State) (expected : AccessError) : IO Unit :=
++  match step st with
++  | .invalidModel _ got =>
++    if got == expected then IO.println s!"PASS invalid-model {name}: {reprStr got}"
++    else throw (IO.userError s!"{name}: wrong error {reprStr got}")
++  | _ => throw (IO.userError s!"{name}: fabricated valid transition")
++
++def main : IO Unit := do
++  expectFault "invalid-entry-active-range" {base with point := .insertEnter, heapSize := 2} .outOfBounds
++  expectFault "empty-extract-entry" {base with point := .extractDecrement, heapSize := 0} .emptyExtract
++  expectFault "duplicate-object" {base with memory.nodes := base.memory.nodes ++ base.memory.nodes} .duplicateIdentity
++  expectFault "wrong-kind" {base with heap := .at ⟨2⟩ 0} .wrongObjectKind
++  expectFault "missing-object" {base with heap := .at ⟨99⟩ 0} .missingObject
++  expectFault "null-new-node" {base with newNode := .null} .nullAddress
++  expectFault "physical-offset" {base with heap := .at ⟨1⟩ 1} .outOfBounds
++  expectFault "full-capacity-store" {base with point := .rootMove, i := .value 1, j := .value 0} .outOfBounds
++  expectFault "uninitialized-local" {base with point := .rootMove} .uninitialized
++  let ps ← match getAt base.memory.pointerArrays 0 with
++    | .ok x => pure x
++    | .error e => throw (IO.userError (reprStr e))
++  expectFault "released-allocation" {base with memory.pointerArrays := #[{ps with life := .released}]} .deadObject
++  expectFault "uninitialized-slot" {base with memory.pointerArrays := #[{ps with slots := #[.uninitialized]}]} .uninitialized
++  expectFault "inconsistent-extent" {base with memory.pointerArrays := #[{ps with count := .value 2}]} .inconsistentExtent
++  match step {base with point := .insertEnter, heapSize := 0} with
++  | .next st => if st.point == .emptyIncrement then IO.println "PASS unfinished-is-next" else throw (IO.userError "wrong pc")
++  | _ => throw (IO.userError "premature return")
++  match step {base with point := .equalNext} with
++  | .next st =>
++    match nodeObject st.memory st.newNode with
++    | .ok (_, _, _, n) =>
++      match value n.next with
++      | .ok a => if a == st.newNode then IO.println "PASS alias-self-next-preserved" else throw (IO.userError "alias mismatch")
++      | .error e => throw (IO.userError (reprStr e))
++    | .error e => throw (IO.userError (reprStr e))
++  | _ => throw (IO.userError "alias unexpectedly faulted")
++  match step {base with point := .rootSetJ, j := .value 0} with
++  | .next st =>
++    match value st.j with
++    | .ok j => if j.toNat == 9223372036854775807 then IO.println "PASS unsigned-unused-parent-wrap" else throw (IO.userError "wrong wrap")
++    | .error e => throw (IO.userError (reprStr e))
++  | _ => throw (IO.userError "legal unsigned update faulted")
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/ApiChecks.lean b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/ApiChecks.lean
+new file mode 100644
+index 00000000..b464d9f1
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/ApiChecks.lean
+@@ -0,0 +1,13 @@
++import Std
++import CLPoly.Impl.SparseHeapStep
++#check UInt64.toNat_add
++#check UInt64.toNat_sub
++#check UInt64.toNat_sub_of_le
++#check UInt64.toNat_shiftLeft
++#check UInt64.toNat_shiftRight
++#check UInt64.toNat_lt_size
++#check Nat.shiftRight_eq_div_pow
++#check Nat.div_lt_self
++#check Array.getElem?_eq_getElem
++#check Array.getElem_mapIdx
++#print axioms CLPoly.Impl.SparseHeapStep.step
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/README.md b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/README.md
+new file mode 100644
+index 00000000..4f44e635
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/README.md
+@@ -0,0 +1,16 @@
++# S2b-1 第1轮交付索引
++
++模块：VHC_insert/extract局部单步。状态：提交监管Agent模拟审查，尚未通过；没有WF helper执行器/总除法run或正确性定理。
++
++- [对象/访问/帧/错误及逐控制点读写设计](model-design.md)
++- [具体不变量/选定度量/API核查草稿](helper-nl-proof.md)
++- [M2债务时序、M3、L1等修订增量](review-deltas.md)
++- [原生/Lean实际trace报告与局限](trace-report.md)
++- [案例输入](cases.json)、[LLDB原生trace](native-trace.json)、[Lean微步trace](lean-trace.ndjson)、[对齐结果](trace-comparison.json)
++- [原始命令/退出码索引](command-index.md)
++- [实际新代码/局部设计diff](source-diff.patch)、[diff范围](diff-index.json)、[交付指纹](delivery-sha256.json)
++- [正式请求](review-request.md)
++
++实现仅新增proof/lean/CLPoly/Impl/SparseHeapStep.lean（265行）。S1/S2a与基线冻结材料未改；无生产C++/Model/StrictDDF链接修改，reviews未覆盖，无commit/push。当前HEAD仍41b7dfa94d7f02f1f64be8014103a758da78a2e8，模型按用户报告5.6，精确ID/快照/推理设置不可见。
++
++结果：最终模块build退出0；12例生产helper源码行trace全部匹配157个Lean微步状态的相应投影；15项模型访问/边界检查通过；只读API检查通过。没有完整仿真/保持/终止证明；实际返回余式及DDF入口仍Open。
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean
+new file mode 100644
+index 00000000..154ba1d5
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean
+@@ -0,0 +1,108 @@
++-- Finite test schedule of individual step calls. Not a helper loop executor.
++import Lean
++import CLPoly.Impl.SparseHeapStep
++open Lean
++open CLPoly.Impl.SparseDivState
++open CLPoly.Impl.SparseHeapStep
++
++def addr (n : Int) : Except String Address :=
++  if n == -1 then .ok .null
++  else if 0 ≤ n ∧ n < 32 then .ok (.at ⟨2⟩ (UInt64.ofNat n.toNat))
++  else .error "bad test node identity"
++
++def fromAccess {α : Type} (x : Except AccessError α) : Except String α :=
++  x.mapError fun e => reprStr e
++
++def makeState (j : Json) : Except String CLPoly.Impl.SparseHeapStep.State := do
++  let degrees ← j.getObjValAs? (Array Int) "degrees"
++  let heapIds ← j.getObjValAs? (Array Int) "heap"
++  let op ← j.getObjValAs? String "op"
++  let newId ← j.getObjValAs? Int "new"
++  let mut ds := Array.replicate 32 (0 : Int)
++  for i in [:degrees.size] do
++    let d ← fromAccess (getAt degrees i)
++    ds ← fromAccess (putAt ds i d)
++  let ns := ds.mapIdx fun i d => Cell.value (show Node from {
++    mono := .value (Int64.ofInt d), quotientIndex := .value (UInt64.ofNat (1000+i)),
++    divisorIterator := .value { vectorObject := ⟨20⟩, allocation := .null, index := 0 },
++    next := .value .null })
++  let mut hs := Array.replicate 32 (Cell.value Address.null)
++  for i in [:heapIds.size] do
++    let id ← fromAccess (getAt heapIds i)
++    let pointer ← addr id
++    hs ← fromAccess (putAt hs i (.value pointer))
++  let mem : HeapMemory := {
++    vectors := #[], nodes := #[{objectId := ⟨2⟩,count := .value 32,life := .live,slots := ns}],
++    pointerArrays := #[{objectId := ⟨1⟩,count := .value 32,life := .live,slots := hs}],
++    currentPrime := .value 0 }
++  return {
++    memory := mem
++    heap := .at ⟨1⟩ 0
++    heapSize := UInt64.ofNat heapIds.size
++    newNode := (← addr newId),
++    point := (if op == "insert" then .insertEnter else .extractDecrement),
++    frame := {returnPoint := .outerGuard, callerTag := 1311768467463790320} }
++
++def pointerId : Address → Except String Int
++  | .null => .ok (-1)
++  | .at id offset => if id.serial == 2 then .ok offset.toNat else .error "foreign node identity"
++
++def localJson (x : Cell UInt64) : Json :=
++  match x with
++  | .value v => toJson v.toNat
++  | .uninitialized => .null
++  | .moved => toJson "moved"
++  | .released => toJson "released"
++
++def snapshot (st : CLPoly.Impl.SparseHeapStep.State) (k : Nat) : Except String Json := do
++  let (_, ps, _) ← fromAccess (pointerObject st.memory st.heap)
++  let mut hs : Array Json := #[]
++  for p in ps.slots do
++    let a ← fromAccess (value p)
++    hs := hs.push (toJson (← pointerId a))
++  let no ← fromAccess (getAt st.memory.nodes 0)
++  let mut ns : Array Json := #[]
++  for n in no.slots do
++    let n ← fromAccess (value n)
++    let d ← fromAccess (value n.mono)
++    let q ← fromAccess (value n.quotientIndex)
++    let it ← fromAccess (value n.divisorIterator)
++    let ptr ← fromAccess (value n.next)
++    match it.allocation with
++    | .null => pure ()
++    | _ => throw "test iterator not null"
++    ns := ns.push (Json.arr #[toJson d.toInt,toJson q.toNat,toJson (0 : Nat),toJson (← pointerId ptr)])
++  return Json.mkObj [ ("case",toJson k),("pc",toJson (reprStr st.point)),
++    ("size",toJson st.heapSize.toNat),("heap",Json.arr hs),("nodes",Json.arr ns),
++    ("unrelated",toJson st.frame.callerTag.toNat),
++    ("locals",Json.mkObj [("i",localJson st.i),("j",localJson st.j),("s",localJson st.s),("i1",localJson st.i1)]) ]
++
++def checked {α : Type} (x : Except String α) : IO α :=
++  match x with
++  | .ok x => pure x
++  | .error e => throw (IO.userError e)
++
++def main (args : List String) : IO Unit := do
++  let [input, output] := args | throw (IO.userError "expected cases.json output.ndjson")
++  let cases ← checked (Json.parse (← IO.FS.readFile input) >>= Json.getArr?)
++  let out ← IO.FS.Handle.mk output .write
++  for k in [:cases.size] do
++    let spec ← checked (fromAccess (getAt cases k))
++    let mut st ← checked (makeState spec)
++    out.putStrLn (← checked (snapshot st k)).compress
++    let mut terminal := false
++    -- An explicit finite observation schedule; exhaustion is a test failure,
++    -- never a semantic return or a replacement for proving termination.
++    for _ in List.range 200 do
++      unless terminal do
++        match step st with
++        | .invalidModel _ e => throw (IO.userError s!"unexpected invalid model {reprStr e}")
++        | .next next =>
++          st := next
++          out.putStrLn (← checked (snapshot st k)).compress
++        | .returned last =>
++          st := last
++          out.putStrLn (← checked (snapshot st k)).compress
++          terminal := true
++    unless terminal do throw (IO.userError "observation schedule incomplete; no normal return")
++  IO.println s!"recorded {cases.size} finite helper traces"
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/command-index.md b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/command-index.md
+new file mode 100644
+index 00000000..10ab541f
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/command-index.md
+@@ -0,0 +1,28 @@
++# S2b-1命令索引
++
++所有失败/成功/预期无匹配结果分别保存；源码检索及文档写入的工具轨迹另由聊天保留。
++
++| ID | argv | exit | meta | stdout | stderr |
++|---|---|---|---|---|---|
++| S2b1-001-debugger-probe | `lldb --batch -o 'breakpoint set --name main' -o run -o 'frame info' -- docs/research/cav-2027/ddf-collaboration-experiment/S2a/abi-probe` | 0 | [JSON](../logs/S2b1-001-debugger-probe.json) | [stdout](../logs/S2b1-001-debugger-probe.stdout) | [stderr](../logs/S2b1-001-debugger-probe.stderr) |
++| S2b1-002-build | `lake build CLPoly.Impl.SparseHeapStep` | 1 | [JSON](../logs/S2b1-002-build.json) | [stdout](../logs/S2b1-002-build.stdout) | [stderr](../logs/S2b1-002-build.stderr) |
++| S2b1-003-build | `lake build CLPoly.Impl.SparseHeapStep` | 1 | [JSON](../logs/S2b1-003-build.json) | [stdout](../logs/S2b1-003-build.stdout) | [stderr](../logs/S2b1-003-build.stderr) |
++| S2b1-004-build | `lake build CLPoly.Impl.SparseHeapStep` | 0 | [JSON](../logs/S2b1-004-build.json) | [stdout](../logs/S2b1-004-build.stdout) | [stderr](../logs/S2b1-004-build.stderr) |
++| S2b1-005-cpp-driver-generate | `python3 docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/make_cpp_driver.py` | 0 | [JSON](../logs/S2b1-005-cpp-driver-generate.json) | [stdout](../logs/S2b1-005-cpp-driver-generate.stdout) | [stderr](../logs/S2b1-005-cpp-driver-generate.stderr) |
++| S2b1-006-cpp-compile | `clang++ -std=c++17 -g -O0 -fno-inline -I. -I/opt/homebrew/Cellar/boost/1.92.0_1/include -I/opt/homebrew/Cellar/gmp/6.3.0/include docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/native-driver.cc -o docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/native-driver` | 0 | [JSON](../logs/S2b1-006-cpp-compile.json) | [stdout](../logs/S2b1-006-cpp-compile.stdout) | [stderr](../logs/S2b1-006-cpp-compile.stderr) |
++| S2b1-007-native-debug-trace | `lldb --batch -o 'command script import docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/lldb_trace.py' -o vhctrace -- docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/native-driver` | 0 | [JSON](../logs/S2b1-007-native-debug-trace.json) | [stdout](../logs/S2b1-007-native-debug-trace.stdout) | [stderr](../logs/S2b1-007-native-debug-trace.stderr) |
++| S2b1-008-lean-trace | `lake env lean --run /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/cases.json /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/lean-trace.ndjson` | 1 | [JSON](../logs/S2b1-008-lean-trace.json) | [stdout](../logs/S2b1-008-lean-trace.stdout) | [stderr](../logs/S2b1-008-lean-trace.stderr) |
++| S2b1-009-lean-trace | `lake env lean --run /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/cases.json /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/lean-trace.ndjson` | 1 | [JSON](../logs/S2b1-009-lean-trace.json) | [stdout](../logs/S2b1-009-lean-trace.stdout) | [stderr](../logs/S2b1-009-lean-trace.stderr) |
++| S2b1-010-lean-trace | `lake env lean --run /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/cases.json /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/lean-trace.ndjson` | 1 | [JSON](../logs/S2b1-010-lean-trace.json) | [stdout](../logs/S2b1-010-lean-trace.stdout) | [stderr](../logs/S2b1-010-lean-trace.stderr) |
++| S2b1-011-access-checks | `lake env lean --run /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/AccessChecks.lean` | 1 | [JSON](../logs/S2b1-011-access-checks.json) | [stdout](../logs/S2b1-011-access-checks.stdout) | [stderr](../logs/S2b1-011-access-checks.stderr) |
++| S2b1-012-lean-trace | `lake env lean --run /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/cases.json /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/lean-trace.ndjson` | 0 | [JSON](../logs/S2b1-012-lean-trace.json) | [stdout](../logs/S2b1-012-lean-trace.stdout) | [stderr](../logs/S2b1-012-lean-trace.stderr) |
++| S2b1-013-access-checks | `lake env lean --run /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/AccessChecks.lean` | 0 | [JSON](../logs/S2b1-013-access-checks.json) | [stdout](../logs/S2b1-013-access-checks.stdout) | [stderr](../logs/S2b1-013-access-checks.stderr) |
++| S2b1-014-compare | `python3 docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/compare_traces.py` | 0 | [JSON](../logs/S2b1-014-compare.json) | [stdout](../logs/S2b1-014-compare.stdout) | [stderr](../logs/S2b1-014-compare.stderr) |
++| S2b1-015-final-build | `lake build CLPoly.Impl.SparseHeapStep` | 0 | [JSON](../logs/S2b1-015-final-build.json) | [stdout](../logs/S2b1-015-final-build.stdout) | [stderr](../logs/S2b1-015-final-build.stderr) |
++| S2b1-016-final-access-checks | `lake env lean --run /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/AccessChecks.lean` | 0 | [JSON](../logs/S2b1-016-final-access-checks.json) | [stdout](../logs/S2b1-016-final-access-checks.stdout) | [stderr](../logs/S2b1-016-final-access-checks.stderr) |
++| S2b1-017-final-lean-trace | `lake env lean --run /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/cases.json /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/lean-trace.ndjson` | 0 | [JSON](../logs/S2b1-017-final-lean-trace.json) | [stdout](../logs/S2b1-017-final-lean-trace.stdout) | [stderr](../logs/S2b1-017-final-lean-trace.stderr) |
++| S2b1-018-api-checks | `lake env lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/ApiChecks.lean` | 1 | [JSON](../logs/S2b1-018-api-checks.json) | [stdout](../logs/S2b1-018-api-checks.stdout) | [stderr](../logs/S2b1-018-api-checks.stderr) |
++| S2b1-019-final-compare | `python3 docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/compare_traces.py` | 0 | [JSON](../logs/S2b1-019-final-compare.json) | [stdout](../logs/S2b1-019-final-compare.stdout) | [stderr](../logs/S2b1-019-final-compare.stderr) |
++| S2b1-020-final-api-checks | `lake env lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/ApiChecks.lean` | 0 | [JSON](../logs/S2b1-020-final-api-checks.json) | [stdout](../logs/S2b1-020-final-api-checks.stdout) | [stderr](../logs/S2b1-020-final-api-checks.stderr) |
++| S2b1-021-integrity | `python3 -c 'import pathlib,json,hashlib,subprocess; p=pathlib.Path("docs/research/cav-2027/ddf-collaboration-experiment"); ↵ for name in ["baseline-sha256.json","S1-delivery-sha256.json","S2a/delivery-sha256.json"]: ↵  rows=json.loads((p/name).read_text()); bad=[r["path"] for r in rows if hashlib.sha256(pathlib.Path(r["path"]).read_bytes()).hexdigest()!=r["sha256"]]; print(name,"entries",len(rows),"mismatches",bad) ↵ print("HEAD",subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()); print("status",subprocess.check_output(["git","status","--short"],text=True)); print("tracked diff",subprocess.check_output(["git","diff","--stat"],text=True)); print("module lines",len(pathlib.Path("proof/lean/CLPoly/Impl/SparseHeapStep.lean").read_text().splitlines())); data=subprocess.check_output(["ps","-axo","pid,ppid,etime,args"],text=True); print("active background", "\n".join(l for l in data.splitlines() if any(s in l for s in ["lake build CLPoly.Impl.SparseHeapStep","lldb --batch","lake env lean --run"]) and "python3 -c" not in l and "zsh -c" not in l))'` | 0 | [JSON](../logs/S2b1-021-integrity.json) | [stdout](../logs/S2b1-021-integrity.stdout) | [stderr](../logs/S2b1-021-integrity.stderr) |
++| S2b1-022-placeholder-scan | `rg -n 'sorry\|partial def\|fuel\|axiom\|SparsePolyZp.divmod\|HasPolyDivmod' proof/lean/CLPoly/Impl/SparseHeapStep.lean` | 1 | [JSON](../logs/S2b1-022-placeholder-scan.json) | [stdout](../logs/S2b1-022-placeholder-scan.stdout) | [stderr](../logs/S2b1-022-placeholder-scan.stderr) |
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/compare_traces.py b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/compare_traces.py
+new file mode 100644
+index 00000000..75b3bb0e
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/compare_traces.py
+@@ -0,0 +1,44 @@
++"""Compare actual native source stops with ordered Lean microstep observations.
++Not every instruction has a source stop (notably one-line insertion for loops).
++"""
++from pathlib import Path
++import json
++P=Path(__file__).resolve().parent
++A=json.loads((P/'native-trace.json').read_text())
++B=[json.loads(x) for x in (P/'lean-trace.ndjson').read_text().splitlines()]
++cases=json.loads((P/'cases.json').read_text())
++allowed={
++ 385:['insertEnter'],387:['emptyIncrement'],388:['emptyStore'],389:['emptyNext'],
++ 391:['returned'],393:['equalGuard'],394:['equalNext'],395:['equalStore'],397:['returned'],
++ 399:['rootGuard'],400:['rootInitI','rootIncrement','rootInitJ','rootTest','rootMove','rootSetI','rootSetJ'],
++ 401:['rootStore','rootNext'],403:['returned'],405:['parentInit','parentTest','parentUpdate'],
++ 406:['parentEqual'],408:['parentNext'],409:['parentStore'],410:['returned'],
++ 412:['slotInitI','slotIncrement','slotInitJ','slotTest','slotMove','slotSetI','slotSetJ'],
++ 413:['slotStore','slotNext'],416:['returned'],369:['extractDecrement'],
++ 370:['extractInitI','extractInitJ','extractTest','extractSetI','extractSetJ'],
++ 371:['extractChoose'],372:['extractOrder'],373:['extractMove'],375:['extractStore'],
++ 377:['extractSetI'],378:['extractStore'],380:['returned']}
++def pc(x):return x['pc'].split('.')[-1]
++def matches(a,b):
++ if any(a[x]!=b[x] for x in ('size','heap','nodes','unrelated')):return False
++ for k,v in b['locals'].items():
++  if v is not None and k in a['locals'] and v!=a['locals'][k]:return False
++ return True
++results=[]
++for k,c in enumerate(cases):
++ native=[a for a in A if a['case']==k]; lean=[b for b in B if b['case']==k]
++ cursor=0; mapping=[]
++ for a in native:
++  choices=['returned'] if a['phase']=='helper-return' else allowed.get(a['line'],[])
++  found=next((i for i in range(cursor,len(lean)) if pc(lean[i]) in choices and matches(a,lean[i])),None)
++  if found is None:
++   (P/'comparison-failure.json').write_text(json.dumps({'case':k,'native':a,'cursor':cursor,'choices':choices,'remaining':lean[cursor:]},indent=2)+'\n')
++   raise SystemExit(f'FAIL {c["name"]}: source line {a["line"]} unmatched; see comparison-failure.json')
++  cursor=found
++  mapping.append({'native_line':a['line'],'native_phase':a['phase'],'lean_step_index':found,'lean_pc':pc(lean[found])})
++ if native[-1]['phase']!='helper-return' or pc(lean[-1])!='returned' or not matches(native[-1],lean[-1]):
++  raise SystemExit('normal return was not observed in both traces')
++ results.append({'case':k,'name':c['name'],'native_stops':len(native),'lean_states':len(lean),'alignment':mapping,'status':'Checked; source-line projection only'})
++ print('MATCH',c['name'],'native stops',len(native),'Lean states',len(lean))
++(P/'trace-comparison.json').write_text(json.dumps(results,indent=2)+'\n')
++print('PASS',len(results),'production helper traces; full physical slots/nodes/size/caller witness and defined locals')
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/helper-nl-proof.md b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/helper-nl-proof.md
+new file mode 100644
+index 00000000..397716f8
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/helper-nl-proof.md
+@@ -0,0 +1,62 @@
++# VHC helper 局部不变量与选定度量草稿（未形式化）
++
++本轮只核查API/执行单步，不定义WF runner或任何保持/正确性定理。下面是一条待模拟审查的明确路径；不能把入口不变量当作已经由主除法证明的前提。
++
++## 共同表示与前提来源
++
++物理数组heap位于唯一live PointerAllocation，node地址映射到唯一live NodeAllocation。root bucket是某指数的有限next链，其节点mono相等；不同bucket链不交且无环。heap的活跃root按uless的signed degree构成最大堆。对helper未来调用侧：
++
++- insert由主循环restart/deferred分支调用时，newNode不在活跃heap链中，其mono已按实际有符号乘法计算；余下节点stream语义保持待主模块证明。任意generic调用不自动有此条件。
++- extract由主循环处理完当前root同次链后调用：heap[0]允许null/旧链头，不把该槽当有效bucket；原size n>0，heap[1..n)仍是有效bucket，新root来自原末槽。
++- allocation成功表示须给出真实pointer槽字节extent，故容量N≤floor(SIZE_MAX/8)（当前ABI pointer8）；仅有Lean Array.size关系不够导出该机器上界。这是实际内存表示责任，尚未建立，不是新增数学多项式长度限制。
++- 传入heap_size引用与存储数组/节点分离，普通frame保持；slot stores不能同时别名更改size。currentPrime、vector、node mono/cursor/iterator及无关对象保持，只需按单步定义和对象唯一性逐项证明。
++
++中间copy可能令heap两个槽暂时指向同一bucket，所以不要求所有活跃槽一直互异。用一个“hole位置”排除旧值/重复的来源槽；物理旧值不擦除，逻辑有效bucket集合按hole解释。
++
++## insertRoot：仅选定i.toNat作循环量
++
++设旧size=n≥1，new>root，容量至少n+1且索引/字段有效。初始化分步为i=n、size=n+1、j=parent(i)，其中数学parent(x)=(x−1)/2仅在x>0使用。
++
++循环头：0≤i≤n，除hole i之外沿祖先路径的bucket已向下搬移；j若i>0则等于parent(i)，是有效旧槽，j<i。guard i>0 false直接finish。
++
++true分支先heap[i]=heap[j]；其后i尚旧值，已复制bucket需用当前读写控制点标注hole尚未迁移；rootSetI使i'=j，逻辑hole移到j。因为j<i，量i.toNat严格减小。rootSetJ保留**机器**(旧j−1)>>1：若i'=j>0与数学parent一致；若i'=0，得到2^63−1，但下一guard只检查i，false，不再读heap[j]。所以不把j作为根分支递归量。
++
++所有移动完成后i=0，写root=new并new.next=null恢复完整heap。初始化、guard、store、i赋值、j赋值、finish分别有确定有限直线段；量只在一次完整循环body返回头时比较。将来局部step仿真证明先完成，再用这一量组合WF执行器，本轮没有把终止证明参数塞给调用者。
++
++## parent search与slot sift：明确定义祖先关系
++
++对自然索引x>0，p(x)=(x−1)/2；逻辑定义p(0)=0只为描述树，不声称等于机器0-parent更新。a是x的祖先，当且仅当有限次沿p到达a。对固定虚拟新槽n，初始化i1=p(n)。若n≥1，i1<n，且为n的祖先。
++
++parentTest true表示new>heap[i1]。沿最大堆上移时，i1=0不可能true：前面equalGuard false且rootGuard false已给new<root。因此true时i1>0，更新p(i1)<i1，以i1.toNat作唯一局部量；新i1仍为虚拟槽n的祖先。在停止时new≤heap[i1]，被越过的该祖先路径下方bucket都小于new。
++
++若等于该bucket，则new.next=heap[i1]，heap[i1]=new，size不变；要求new不已在活跃链中，才能保持无环/唯一所有权。**对alias root的实际调用helper会形成自环；测试已保留此真实行为，不把任意alias输入说成保持HeapRep。**
++
++若严格小于停止祖先bucket，则slot初始化i=n、size=n+1、j=p(n)。循环头：i在从n到停止祖先i1的链上，i>i1，j=p(i)，j≥i1；hole位于i。固定量为(i.toNat−i1.toNat)。guard j!=i1 true时，j>i1≥0，故j>0且j<i；copy heap[j]到heap[i]后i'=j，量严格减小，再计算j'=p(j)。此处更新结果必须沿祖先链走，不能允许0-parent wrap并说结果unused，因为下一guard读取j。最终j=i1时finish写heap[i]=new、next=null，恢复heap序。
++
++这也回答为什么parent search所得i1是slot的停止祖先：从共同虚拟槽n的p链开始，两循环只沿同一确定p走，前者返回其中一个祖先，后者必定遇到它。正式归纳和位宽观察桥仍Open。
++
++## extract：选定s.toNat−i.toNat，不再保留两个候选
++
++进入n>0；先机器size--，再s=size=n−1；初始化i=0、j=1。候选尾bucket一直位于原槽heap[s]，不在新活跃区[0,s)；它仍是物理可读槽。初始hole=0，heap[0]可以null。
++
++循环头：0≤i≤s，且s>0时i<s；j=2i+1（在已导出的机器无wrap界下解释）。对需要进入body的状态，进一步有j<s。物理可读区仍是原[0,n)，不把heap[s]错误要求为新活跃slot。
++
++| 控制点 | 关系/选择 | 进展与读取安全 |
++|---|---|---|
++| 初始化 | s=n−1,i=0,j=1；s=0直接guard false | 无s/degree下溢；size1允许root null |
++| guard true | j<s，因此j≤s−1，j+1≤s | 两个候选子槽在原分配内；j+1=s可读尾候选 |
++| choose | J=j或j+1；ties选右；J≥2i+1>i且J≤s | 与signed比较真实结果一致 |
++| order true | heap[J]>heap[s] | J=s时会比较同一mono不可能true，因此J<s；可安全copy |
++| move | heap[i]=heap[J] | 中间重复源指针只在逻辑hole关系中计一次 |
++| setI | i'=J，i<i'<s | s−i' < s−i，选定量严格下降 |
++| setJ | j'=2J+1 | 从成功分配extent N≤SIZE_MAX/8及J<N导出2J+1<SIZE_MAX，不wrap；仍保留真实机器操作直到该界被证明 |
++| break | order false | 直接finish，不需要量下降 |
++| finish | heap[i]=heap[s] | 源/目的允许同槽；s=0时heap[0]甚至可为null且新活跃区为空；旧inactive槽不清零 |
++
++在move分支i严格增大且<s，保证量是自然数、下降可翻译；其他控制点只有限直线前进。若未来从真实allocation关系无法导出位移界，要报告该缺口，不能把UInt64操作改成Nat或加未经审查的长度假设宣称完整。
++
++## 已实际核查的Lean API及剩余
++
++[ApiChecks.lean](ApiChecks.lean)对锁定Lean4.29.0实查：UInt64.toNat_add、toNat_sub（回绕公式）、toNat_sub_of_le、toNat_shiftLeft（mod 64及mod2^64）、toNat_shiftRight、toNat_lt_size；Nat.shiftRight_eq_div_pow、Nat.div_lt_self；Array.getElem?_eq_getElem、Array.getElem_mapIdx。日志018中的旧猜测`Array.getElem?_eq_some_getElem`不存在，已搜索本地源码改正，失败日志保留。
++
++后续可将getAt成功分支用getElem?引理导出界；putAt的frame与局部更新用mapIdx观察；parent下降先用sub_of_le消机器回绕再转/2，以Nat.div_lt_self配合基本算术；extract s−i下降需要严格i'>i和上界，不能只simp全式。引用拓扑/唯一链/heap序保持和C++/Lean逐控制点仿真尚无定理，相关关系的Lean定义与proof工程需要另轮审查。本轮只#check已有API并打印step定义依赖的公理，没有新增正确性证明。
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/lldb_trace.py b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/lldb_trace.py
+new file mode 100644
+index 00000000..fb13de28
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/lldb_trace.py
+@@ -0,0 +1,63 @@
++"""LLDB command: record actual unmodified production helper source-line stops."""
++import lldb,json,struct
++from pathlib import Path
++P=Path(__file__).resolve().parent
++
++def trace(debugger,command,result,internal_dict):
++ target=debugger.GetSelectedTarget()
++ target.BreakpointCreateByRegex('clpoly::VHC_(insert|extract)<')
++ process=target.LaunchSimple(None,None,str(P))
++ events=[]
++ def glob(name):
++  v=target.FindFirstGlobalVariable(name)
++  if not v.IsValid():raise RuntimeError('missing global '+name)
++  return v
++ def read(addr,n):
++  err=lldb.SBError();data=process.ReadMemory(addr,n,err)
++  if not err.Success():raise RuntimeError(str(err))
++  return data
++ def snapshot(frame,phase):
++  base=glob('trace_nodes').GetLoadAddress()
++  def ident(p):
++   if p==0:return -1
++   if p<base or p>=base+32*32 or (p-base)%32:raise RuntimeError('foreign node pointer '+hex(p))
++   return (p-base)//32
++  heap=[ident(x) for x in struct.unpack('<'+'Q'*32,read(glob('trace_heap').GetLoadAddress(),32*8))]
++  nodes=[]
++  raw=read(base,32*32)
++  for i in range(32):
++   degree,cursor,iterator,nxt=struct.unpack('<qQQQ',raw[i*32:(i+1)*32])
++   nodes.append([degree,cursor,iterator,ident(nxt)])
++  locals={}
++  for name in ('i','j','s','i1'):
++   v=frame.FindVariable(name)
++   if v.IsValid() and v.GetError().Success():locals[name]=v.GetValueAsUnsigned()
++  line=frame.GetLineEntry().GetLine()
++  return {'case':glob('trace_case').GetValueAsSigned(),'phase':phase,'line':line,
++          'size':glob('trace_size').GetValueAsUnsigned(),'heap':heap,'nodes':nodes,
++          'unrelated':glob('trace_unrelated').GetValueAsUnsigned(),'locals':locals}
++ calls=0
++ while process.GetState()==lldb.eStateStopped:
++  thread=process.GetSelectedThread();frame=thread.GetFrameAtIndex(0)
++  name=frame.GetFunctionName() or ''
++  if 'clpoly::VHC_insert<' not in name and 'clpoly::VHC_extract<' not in name:
++   raise RuntimeError('unexpected stop '+name)
++  calls+=1
++  steps=0
++  while 'clpoly::VHC_insert<' in name or 'clpoly::VHC_extract<' in name:
++   events.append(snapshot(frame,'source-line'))
++   thread.StepOver()
++   if process.GetState()!=lldb.eStateStopped:raise RuntimeError('helper lost normal stop')
++   frame=thread.GetFrameAtIndex(0);name=frame.GetFunctionName() or ''
++   steps+=1
++   if steps>500:raise RuntimeError('debugger observation interrupted; not normal return')
++  events.append(snapshot(frame,'helper-return'))
++  process.Continue()
++ if process.GetState()!=lldb.eStateExited or process.GetExitStatus()!=0:
++  raise RuntimeError('native process did not finish normally')
++ (P/'native-trace.json').write_text(json.dumps(events,indent=2)+'\n')
++ print('OBSERVED production helper calls',calls,'source stops',len(events),'native exit',process.GetExitStatus())
++ result.AppendMessage('native-trace.json written')
++
++def __lldb_init_module(debugger,internal_dict):
++ debugger.HandleCommand('command script add -f lldb_trace.trace vhctrace')
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/make_cpp_driver.py b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/make_cpp_driver.py
+new file mode 100644
+index 00000000..83b11660
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/make_cpp_driver.py
+@@ -0,0 +1,27 @@
++from pathlib import Path
++import json
++P=Path(__file__).resolve().parent
++cases=json.loads((P/'cases.json').read_text())
++s='''// Calls the unchanged production template bodies; no copied heap algorithm.
++#include <clpoly/polynomial_factorize_zp.hh>
++#include <iostream>
++using Node=clpoly::VHC<clpoly::umonomial,std::size_t,std::vector<std::pair<clpoly::umonomial,clpoly::Zp>>::const_iterator>;
++Node trace_nodes[32];
++Node* trace_heap[32];
++std::size_t trace_size;
++int trace_case;
++uint64_t trace_unrelated=0x123456789abcdef0ULL;
++int main(){
++ clpoly::uless comp;
++'''
++for k,c in enumerate(cases):
++ s+='trace_case='+str(k)+';\n'
++ s+='for(int i=0;i<32;++i){trace_nodes[i].mono=clpoly::umonomial(0);trace_nodes[i].v1_ptr=1000+i;trace_nodes[i].next=nullptr;trace_heap[i]=nullptr;}\n'
++ for i,d in enumerate(c['degrees']):s+=f'trace_nodes[{i}].mono=clpoly::umonomial({d});\n'
++ for i,n in enumerate(c['heap']):s+=f'trace_heap[{i}]='+('nullptr' if n<0 else f'&trace_nodes[{n}]')+';\n'
++ s+=f'trace_size={len(c["heap"])};\n'
++ s+=('clpoly::VHC_insert(trace_heap,trace_size,&trace_nodes['+str(c['new'])+'],comp);' if c['op']=='insert' else 'clpoly::VHC_extract(trace_heap,trace_size,comp);')+'\n'
++ s+='std::cout<<"CASE '+str(k)+' RETURN "<<trace_size<<"\\n";\n'
++s+='return 0;}\n'
++(P/'native-driver.cc').write_text(s)
++print('generated production-call driver',len(cases),'cases')
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/model-design.md b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/model-design.md
+new file mode 100644
+index 00000000..fe9438c1
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/model-design.md
+@@ -0,0 +1,49 @@
++# S2b-1：两个 VHC helper 的局部单步模型
++
++新增 [SparseHeapStep.lean](../../../../../proof/lean/CLPoly/Impl/SparseHeapStep.lean)，import冻结的SparseDivState，不修改其数据文件。目标精确为basic.hh366–417、umonomial/Zp/uless实例的VHC_insert/extract。当前只是操作模型；未定义WF循环执行器、整体除法run、表示保持或正确性定理。
++
++## 对象、访问、帧及错误（回应M3）
++
++- 继续使用HeapMemory的对象表。validate检查vectors/nodes/pointerArrays合并后ObjectId.serial唯一；同种重复和跨类型碰撞均为invalidModel，不能通过“选第一个”冒充有效对象。uniqueIndex只接受唯一匹配，查找失败给missingObject；若地址存在但对象种类不匹配，给wrongObjectKind。
++- Address保留allocation ID和UInt64元素offset；物理读取要求allocation live、count已初始化且等于slots.size、offset.toNat+index.toNat<count.toNat。节点/指针数组分别查找；null允许被存储，只在解引用时拒绝。这里Nat用于地址有效性观察，helper机器索引计算仍为UInt64。
++- getAt/putAt在实际缺槽时返回outOfBounds，不用get!/set!/default；putAt先验证位置，再以mapIdx只替换该项，其他槽不动。setNext只更改目标Node.next，保留mono/quotientIndex/divisorIterator；writeHeap只改指针数组指定槽；两者不更改其他allocation、currentPrime或vector。
++- entryExtent只在helper入口检查活跃size位于物理数组剩余范围。extract空size是invalidModel.emptyExtract（违背helper可用入口，不冒称C++主动throw）；insert满capacity仍可走不增长的equal分支，增长后到实际store才因越界拒绝。中间增长size但尚未写槽的状态能保留。
++- 生命周期/未初始化检查只对实际读到的对象和字段执行。Node外层构造完成可以含未初始化next等字段；写next不需要先读旧next。不对unused字段制造fault；不把C++std::move标量一概判成不可读。本模块没有move操作。
++- HelperFrame保存returnPoint与callerTag观察；不是将所有C++locals按值拷贝。heapSize是独立size_t引用的观察值，调用侧需提供与heap/node存储分离的size引用关系；正常returned后由未来调用者安装新size，不在本轮实现调用者。固定比较器uless无状态，直接执行signed degree的`>`；不是任意compare的模型。
++- 每step至多一个源码内存store，局部更新也分开；无效读/写返回Outcome.invalidModel(当前state,error)，不伪造helper返回，也不回滚此前已经完成的单步store。Outcome.next与returned分开；对returned状态再次step给wrongControlPoint。
++- 重复ID、无效模型地址和UB访问是模型无效状态报告，不是源C++的显式异常。原生C++越界/空指针等不拿来运行。此模块不分配内存，不生成allocation异常。
++
++## 逐分支控制点、读写与后置状态
++
++本表的入口前提和后置Heap结构是拟证规约；实际step仅执行列出的操作/访问检查。Object/field安全Open，测试只Checked。
++
++| PC（按执行顺序分组） | 基线源位置 | 读取条件 | 单步后置/写入 |
++|---|---|---|---|
++| insertEnter | 385 | identities唯一，heap对象live、size≤可用物理extent | size=0→emptyIncrement，非空→equalGuard |
++| emptyIncrement / emptyStore / emptyNext | 387/388/389 | store0在容量内；写next时newNode有效，next旧值可未初始化 | size+1 / heap[0]=new / new.next=null / returned |
++| equalGuard / equalNext / equalStore | 393/394/395 | 0活跃，两个mono可读；new与oldroot可alias | eq则new.next=oldroot后heap[0]=new，size不变；允许真实自环现象，不假修复 |
++| rootGuard | 399 | 两signed mono可读 | new>root→rootInitI，否则parentInit |
++| rootInitI / rootIncrement / rootInitJ | 400初始化 | old size机器值；i已写才能算parent | i=oldsize，size++，j=(i−1)>>1逐步分开 |
++| rootTest / rootMove / rootSetI / rootSetJ | 400循环 | i>0才读heap[j]/写heap[i]；i/j按PC初始化 | heap[i]=heap[j]，i=j，j=(j−1)>>1；末次unsigned wrap允许 |
++| rootStore / rootNext | 401 | heap[0]物理有效；newNode有效 | root=new，new.next=null，returned |
++| parentInit / parentTest / parentUpdate | 405 | init计算(heap_size−1)>>1；guard才读新mono及heap[i1].mono | guard true则i1=(i1−1)>>1；false→parentEqual；祖先/下降性质未证 |
++| parentEqual / parentNext / parentStore | 406/408/409 | heap[i1]有效 | eq则链入existing bucket；size不变、next及heap[i1]分步写 |
++| slotInitI / slotIncrement / slotInitJ | 412初始化 | old size值 | i=oldsize，size++，j=parent(i) |
++| slotTest / slotMove / slotSetI / slotSetJ | 412循环 | j!=i1才读heap[j]/写heap[i]，局部值已初始化 | copy父槽→i=j→j=parent(j)；不同于rootTest，guard读取j，不能将wrap值视为unused |
++| slotStore / slotNext | 413 | heap[i]有效；newNode有效 | heap[i]=new，next=null，returned |
++| extractDecrement / extractSetS | 369 | entryExtent且原size>0 | size--后s=size；两个单步保留中间值 |
++| extractInitI / extractInitJ / extractTest | 370 | s已初始化 | i=0,j=1；j<s才进extractChoose，否则finish |
++| extractChoose | 371 | heap[j]、heap[j+1]mono都可读，j+1允许等于s（原末槽，当前活跃范围外） | 若left>right保留j，否则j++（ties选右），不改heap |
++| extractOrder / extractMove | 372/373 | 选中child和候选heap[s]mono有效 | >则heap[i]=heap[j]，否则直接finish（break） |
++| extractSetI / extractSetJ | 370末次更新 | j是选中child | i=j，然后j=(j<<1)+1机器更新 |
++| extractStore | 378 | 读heap[s]/写heap[i]在原物理范围；源目的可相同；不需读node mono | heap[i]=heap[s]，returned；原size1可写null到已无活跃root的槽0 |
++
++复合表达式如i=heap_size++被拆成独立局部赋值和size更新，是对不同存储位置的选定微步线性化；只在两者都完成后读取j，不声称等于所有编译指令的内部顺序。原生trace按DWARF源码行投影核对这一点；后续C++仿真仍需证明此分解保持可观察行为。
++
++每个helper的i/j/s/i1是本帧Cell UInt64；没有相应源赋值则保持uninitialized。比较读取全部通过Mono/heapMono，signed Int64未换Nat。地址越界检查不把合法unsigned parent回绕改成signed异常。外部无效状态可能在之后访问失败或违反拟证结构前提；没有声称任意可构造State都满足HeapRep或一定结束。
++
++## 验收范围
++
++源码字段/PC对应：上表、模块实现及冻结源哈希。trace由LLDB直接观察未改生产helper，没有复制生产算法或给源加trace语句；比较方法与局限见[trace报告](trace-report.md)。数学不变量与唯一选定度量见[helper证明草稿](helper-nl-proof.md)，尚待监管批准。原主循环D时序修正见[修订增量](review-deltas.md)。
++
++本模块是本实验新写的局部操作模型，不是已由cpp2lean自动生成或已证明忠实的产物。S2a绑定提供源/AST稳定证据，手写微步到源表达式的仿真仍Open；后续不得省略这一层而只证明该模型自身的heap数学性质。
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/native-driver.cc b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/native-driver.cc
+new file mode 100644
+index 00000000..c80a63be
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/native-driver.cc
+@@ -0,0 +1,200 @@
++// Calls the unchanged production template bodies; no copied heap algorithm.
++#include <clpoly/polynomial_factorize_zp.hh>
++#include <iostream>
++using Node=clpoly::VHC<clpoly::umonomial,std::size_t,std::vector<std::pair<clpoly::umonomial,clpoly::Zp>>::const_iterator>;
++Node trace_nodes[32];
++Node* trace_heap[32];
++std::size_t trace_size;
++int trace_case;
++uint64_t trace_unrelated=0x123456789abcdef0ULL;
++int main(){
++ clpoly::uless comp;
++trace_case=0;
++for(int i=0;i<32;++i){trace_nodes[i].mono=clpoly::umonomial(0);trace_nodes[i].v1_ptr=1000+i;trace_nodes[i].next=nullptr;trace_heap[i]=nullptr;}
++trace_nodes[0].mono=clpoly::umonomial(5);
++trace_size=0;
++clpoly::VHC_insert(trace_heap,trace_size,&trace_nodes[0],comp);
++std::cout<<"CASE 0 RETURN "<<trace_size<<"\n";
++trace_case=1;
++for(int i=0;i<32;++i){trace_nodes[i].mono=clpoly::umonomial(0);trace_nodes[i].v1_ptr=1000+i;trace_nodes[i].next=nullptr;trace_heap[i]=nullptr;}
++trace_nodes[0].mono=clpoly::umonomial(8);
++trace_nodes[1].mono=clpoly::umonomial(8);
++trace_heap[0]=&trace_nodes[0];
++trace_size=1;
++clpoly::VHC_insert(trace_heap,trace_size,&trace_nodes[1],comp);
++std::cout<<"CASE 1 RETURN "<<trace_size<<"\n";
++trace_case=2;
++for(int i=0;i<32;++i){trace_nodes[i].mono=clpoly::umonomial(0);trace_nodes[i].v1_ptr=1000+i;trace_nodes[i].next=nullptr;trace_heap[i]=nullptr;}
++trace_nodes[0].mono=clpoly::umonomial(100);
++trace_nodes[1].mono=clpoly::umonomial(80);
++trace_nodes[2].mono=clpoly::umonomial(70);
++trace_nodes[3].mono=clpoly::umonomial(60);
++trace_nodes[4].mono=clpoly::umonomial(50);
++trace_nodes[5].mono=clpoly::umonomial(40);
++trace_nodes[6].mono=clpoly::umonomial(30);
++trace_nodes[7].mono=clpoly::umonomial(200);
++trace_heap[0]=&trace_nodes[0];
++trace_heap[1]=&trace_nodes[1];
++trace_heap[2]=&trace_nodes[2];
++trace_heap[3]=&trace_nodes[3];
++trace_heap[4]=&trace_nodes[4];
++trace_heap[5]=&trace_nodes[5];
++trace_heap[6]=&trace_nodes[6];
++trace_size=7;
++clpoly::VHC_insert(trace_heap,trace_size,&trace_nodes[7],comp);
++std::cout<<"CASE 2 RETURN "<<trace_size<<"\n";
++trace_case=3;
++for(int i=0;i<32;++i){trace_nodes[i].mono=clpoly::umonomial(0);trace_nodes[i].v1_ptr=1000+i;trace_nodes[i].next=nullptr;trace_heap[i]=nullptr;}
++trace_nodes[0].mono=clpoly::umonomial(100);
++trace_nodes[1].mono=clpoly::umonomial(80);
++trace_nodes[2].mono=clpoly::umonomial(70);
++trace_nodes[3].mono=clpoly::umonomial(60);
++trace_nodes[4].mono=clpoly::umonomial(50);
++trace_nodes[5].mono=clpoly::umonomial(40);
++trace_nodes[6].mono=clpoly::umonomial(30);
++trace_nodes[7].mono=clpoly::umonomial(60);
++trace_heap[0]=&trace_nodes[0];
++trace_heap[1]=&trace_nodes[1];
++trace_heap[2]=&trace_nodes[2];
++trace_heap[3]=&trace_nodes[3];
++trace_heap[4]=&trace_nodes[4];
++trace_heap[5]=&trace_nodes[5];
++trace_heap[6]=&trace_nodes[6];
++trace_size=7;
++clpoly::VHC_insert(trace_heap,trace_size,&trace_nodes[7],comp);
++std::cout<<"CASE 3 RETURN "<<trace_size<<"\n";
++trace_case=4;
++for(int i=0;i<32;++i){trace_nodes[i].mono=clpoly::umonomial(0);trace_nodes[i].v1_ptr=1000+i;trace_nodes[i].next=nullptr;trace_heap[i]=nullptr;}
++trace_nodes[0].mono=clpoly::umonomial(100);
++trace_nodes[1].mono=clpoly::umonomial(80);
++trace_nodes[2].mono=clpoly::umonomial(70);
++trace_nodes[3].mono=clpoly::umonomial(60);
++trace_nodes[4].mono=clpoly::umonomial(50);
++trace_nodes[5].mono=clpoly::umonomial(40);
++trace_nodes[6].mono=clpoly::umonomial(30);
++trace_nodes[7].mono=clpoly::umonomial(75);
++trace_heap[0]=&trace_nodes[0];
++trace_heap[1]=&trace_nodes[1];
++trace_heap[2]=&trace_nodes[2];
++trace_heap[3]=&trace_nodes[3];
++trace_heap[4]=&trace_nodes[4];
++trace_heap[5]=&trace_nodes[5];
++trace_heap[6]=&trace_nodes[6];
++trace_size=7;
++clpoly::VHC_insert(trace_heap,trace_size,&trace_nodes[7],comp);
++std::cout<<"CASE 4 RETURN "<<trace_size<<"\n";
++trace_case=5;
++for(int i=0;i<32;++i){trace_nodes[i].mono=clpoly::umonomial(0);trace_nodes[i].v1_ptr=1000+i;trace_nodes[i].next=nullptr;trace_heap[i]=nullptr;}
++trace_nodes[0].mono=clpoly::umonomial(100);
++trace_nodes[1].mono=clpoly::umonomial(90);
++trace_nodes[2].mono=clpoly::umonomial(85);
++trace_nodes[3].mono=clpoly::umonomial(70);
++trace_nodes[4].mono=clpoly::umonomial(68);
++trace_nodes[5].mono=clpoly::umonomial(65);
++trace_nodes[6].mono=clpoly::umonomial(60);
++trace_nodes[7].mono=clpoly::umonomial(50);
++trace_nodes[8].mono=clpoly::umonomial(49);
++trace_nodes[9].mono=clpoly::umonomial(48);
++trace_nodes[10].mono=clpoly::umonomial(47);
++trace_nodes[11].mono=clpoly::umonomial(46);
++trace_nodes[12].mono=clpoly::umonomial(45);
++trace_nodes[13].mono=clpoly::umonomial(44);
++trace_nodes[14].mono=clpoly::umonomial(43);
++trace_nodes[15].mono=clpoly::umonomial(88);
++trace_heap[0]=&trace_nodes[0];
++trace_heap[1]=&trace_nodes[1];
++trace_heap[2]=&trace_nodes[2];
++trace_heap[3]=&trace_nodes[3];
++trace_heap[4]=&trace_nodes[4];
++trace_heap[5]=&trace_nodes[5];
++trace_heap[6]=&trace_nodes[6];
++trace_heap[7]=&trace_nodes[7];
++trace_heap[8]=&trace_nodes[8];
++trace_heap[9]=&trace_nodes[9];
++trace_heap[10]=&trace_nodes[10];
++trace_heap[11]=&trace_nodes[11];
++trace_heap[12]=&trace_nodes[12];
++trace_heap[13]=&trace_nodes[13];
++trace_heap[14]=&trace_nodes[14];
++trace_size=15;
++clpoly::VHC_insert(trace_heap,trace_size,&trace_nodes[15],comp);
++std::cout<<"CASE 5 RETURN "<<trace_size<<"\n";
++trace_case=6;
++for(int i=0;i<32;++i){trace_nodes[i].mono=clpoly::umonomial(0);trace_nodes[i].v1_ptr=1000+i;trace_nodes[i].next=nullptr;trace_heap[i]=nullptr;}
++trace_nodes[0].mono=clpoly::umonomial(10);
++trace_heap[0]=nullptr;
++trace_size=1;
++clpoly::VHC_extract(trace_heap,trace_size,comp);
++std::cout<<"CASE 6 RETURN "<<trace_size<<"\n";
++trace_case=7;
++for(int i=0;i<32;++i){trace_nodes[i].mono=clpoly::umonomial(0);trace_nodes[i].v1_ptr=1000+i;trace_nodes[i].next=nullptr;trace_heap[i]=nullptr;}
++trace_nodes[0].mono=clpoly::umonomial(100);
++trace_nodes[1].mono=clpoly::umonomial(90);
++trace_nodes[2].mono=clpoly::umonomial(85);
++trace_nodes[3].mono=clpoly::umonomial(70);
++trace_nodes[4].mono=clpoly::umonomial(60);
++trace_nodes[5].mono=clpoly::umonomial(55);
++trace_nodes[6].mono=clpoly::umonomial(50);
++trace_heap[0]=nullptr;
++trace_heap[1]=&trace_nodes[1];
++trace_heap[2]=&trace_nodes[2];
++trace_heap[3]=&trace_nodes[3];
++trace_heap[4]=&trace_nodes[4];
++trace_heap[5]=&trace_nodes[5];
++trace_heap[6]=&trace_nodes[6];
++trace_size=7;
++clpoly::VHC_extract(trace_heap,trace_size,comp);
++std::cout<<"CASE 7 RETURN "<<trace_size<<"\n";
++trace_case=8;
++for(int i=0;i<32;++i){trace_nodes[i].mono=clpoly::umonomial(0);trace_nodes[i].v1_ptr=1000+i;trace_nodes[i].next=nullptr;trace_heap[i]=nullptr;}
++trace_nodes[0].mono=clpoly::umonomial(100);
++trace_nodes[1].mono=clpoly::umonomial(80);
++trace_nodes[2].mono=clpoly::umonomial(70);
++trace_nodes[3].mono=clpoly::umonomial(90);
++trace_heap[0]=nullptr;
++trace_heap[1]=&trace_nodes[1];
++trace_heap[2]=&trace_nodes[2];
++trace_heap[3]=&trace_nodes[3];
++trace_size=4;
++clpoly::VHC_extract(trace_heap,trace_size,comp);
++std::cout<<"CASE 8 RETURN "<<trace_size<<"\n";
++trace_case=9;
++for(int i=0;i<32;++i){trace_nodes[i].mono=clpoly::umonomial(0);trace_nodes[i].v1_ptr=1000+i;trace_nodes[i].next=nullptr;trace_heap[i]=nullptr;}
++trace_nodes[0].mono=clpoly::umonomial(100);
++trace_nodes[1].mono=clpoly::umonomial(70);
++trace_nodes[2].mono=clpoly::umonomial(80);
++trace_nodes[3].mono=clpoly::umonomial(60);
++trace_nodes[4].mono=clpoly::umonomial(55);
++trace_nodes[5].mono=clpoly::umonomial(58);
++trace_nodes[6].mono=clpoly::umonomial(50);
++trace_heap[0]=nullptr;
++trace_heap[1]=&trace_nodes[1];
++trace_heap[2]=&trace_nodes[2];
++trace_heap[3]=&trace_nodes[3];
++trace_heap[4]=&trace_nodes[4];
++trace_heap[5]=&trace_nodes[5];
++trace_heap[6]=&trace_nodes[6];
++trace_size=7;
++clpoly::VHC_extract(trace_heap,trace_size,comp);
++std::cout<<"CASE 9 RETURN "<<trace_size<<"\n";
++trace_case=10;
++for(int i=0;i<32;++i){trace_nodes[i].mono=clpoly::umonomial(0);trace_nodes[i].v1_ptr=1000+i;trace_nodes[i].next=nullptr;trace_heap[i]=nullptr;}
++trace_nodes[0].mono=clpoly::umonomial(100);
++trace_nodes[1].mono=clpoly::umonomial(80);
++trace_nodes[2].mono=clpoly::umonomial(80);
++trace_nodes[3].mono=clpoly::umonomial(30);
++trace_heap[0]=nullptr;
++trace_heap[1]=&trace_nodes[1];
++trace_heap[2]=&trace_nodes[2];
++trace_heap[3]=&trace_nodes[3];
++trace_size=4;
++clpoly::VHC_extract(trace_heap,trace_size,comp);
++std::cout<<"CASE 10 RETURN "<<trace_size<<"\n";
++trace_case=11;
++for(int i=0;i<32;++i){trace_nodes[i].mono=clpoly::umonomial(0);trace_nodes[i].v1_ptr=1000+i;trace_nodes[i].next=nullptr;trace_heap[i]=nullptr;}
++trace_nodes[0].mono=clpoly::umonomial(8);
++trace_heap[0]=&trace_nodes[0];
++trace_size=1;
++clpoly::VHC_insert(trace_heap,trace_size,&trace_nodes[0],comp);
++std::cout<<"CASE 11 RETURN "<<trace_size<<"\n";
++return 0;}
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/review-deltas.md b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/review-deltas.md
+new file mode 100644
+index 00000000..d13372fc
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/review-deltas.md
+@@ -0,0 +1,29 @@
++# 对S2a-R1剩余问题的追加回应（旧材料冻结）
++
++## M1：局部度量具化
++
++见[helper草稿](helper-nl-proof.md)：extract固定s−i；根上移固定i；parent search固定i1；slot固定i−i1，定义虚拟槽n到停止祖先i1的p链。逐初始化/guard/写入/更新/break/finish表给出关系、实际读取界和机器/Nat观察前提。本轮没有WF执行器或形式化定理。
++
++## M2：D的时序纠正，以实际submul完成点为界
++
++原S2a/control-points“节点先移到D、submul消债”的措辞不准确；不改冻结文件，现以下表为候选正确时序。未来主循环step不得按旧句实现。本模块不执行submul。
++
++设当前节点对应P=q_i*g_j*x^m，C=k*x^m。
++
++| 时点 | C/T/D及守恒 | 实际状态责任 |
++|---|---|---|
++| 进入submul前 | C=C₀，T=T₀含P，D=0；F=QG+R+C₀+U−T₀ | cursor仍指当前乘积 |
++| submul内部只更新prime/ninv/norm | 数值k未减P，C仍C₀；T=T₀，D=0 | PartialScalar状态记录字段赋值，不能声称完整ScalarRep一直成立；默认prime0变p及预计算分步需后续标量模块证明 |
++| product已计算但尚未写入k._i | 仍C₀/T₀/D=0；乘积暂存在标量帧 | 读写顺序按真实operator*、operator-=的AST；不虚构完成域减法 |
++| k的最终数值写入、submul返回，cursor尚未++ | C=C₀−P，T=T₀，**D=P**；F=QG+R+(C₀−P)+U−T₀+P | 仅在标量契约已证后可转成该域等式 |
++| cursor++完成 | C=C₀−P，T=T₀−P，D=0 | 移除ghost当前乘积，节点advance/defer/exhaust按真实控制点跟进 |
++
++D是正债，不能在submul前先把P从T移掉后仍套同一等式。实际标量内部不变量与完整主循环仍Open，必须在获准后单独实现/审查。
++
++## M3：状态访问已落实为显式失败
++
++见[model-design](model-design.md)与新模块。跨表唯一ID、类型/生命周期/extent/Cell检查；只改对应槽或next；末槽/未初始化next写入合法；callerTag/returnPoint保持。不用查找默认、不制造标量move fault。invalidModel不等于C++显式throw。别名newNode=active root按真实操作可形成自环：作为结构前提外案例保留，不算在合法主调用域中发现算法反例。
++
++## L1：source-drift负例重新准确归类
++
++旧S2a source-drift测试是“依赖哈希拒绝单元检查”：临时改写文件作为额外dependency、保留原哈希而被拒绝。它不是隔离源树重新编译include漂移实验，也不是未知构造的语义翻译器测试。本轮未声称补做这种更强实验；旧fresh检查只是原输入的重编一致性。S2b-1的C++ trace则直接调试未改生产helper，二者证据性质分开。
+
+diff --git a/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/trace-report.md b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/trace-report.md
+new file mode 100644
+index 00000000..24cef6ee
+--- /dev/null
++++ b/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/trace-report.md
+@@ -0,0 +1,39 @@
++# 实际生产 C++ / Lean trace 核对报告
++
++状态：有限检查Checked；不是源码仿真证明、heap保持或终止性定理。没有修改生产helper，没有复制它们的算法实现来冒充生产执行。
++
++## 原生观察方法
++
++[make_cpp_driver.py](make_cpp_driver.py)从[cases.json](cases.json)生成[native-driver.cc](native-driver.cc)，包含基线polynomial_factorize_zp.hh，直接调用clpoly::VHC_insert/extract的准确Node/uless类型。用Clang17 `-g -O0 -fno-inline`构建独立binary，只在实验目录。12例输入见JSON，helper函数体来自未改basic.hh。
++
++[lldb_trace.py](lldb_trace.py)通过LLDB断在真实模板入口，使用StepOver记录源码行停点及helper返回后的调用者状态；读取实际进程内存。Node当前ABI为32字节：mono8、quotient cursor8、iterator8、next8；pointer8。按已记录ABI，以native nodes[]基址和槽偏移归一化为节点ID；null为−1，超范围/不对齐地址直接观察失败，不按跨进程地址比较。
++
++每个停点保存：真实heap_size、全部32物理heap槽（包括inactive旧值）、32个Node的degree/cursor/iterator/next、无关全局sentinel、源码line、可见局部i/j/s/i1原值。未初始化局部的垃圾值也原样保留供追溯，但不会赋数学意义。entry和return均实际观察，native process必须正常退出才生成完成报告。
++
++S2b1-007真实LLDB进程退出0，原生程序12次helper正常返回，共110个源码停点/返回观察；[native-trace.json](native-trace.json)保存原始归一化数据。未把LLDB只启动或停在入口当返回。
++
++## Lean观察与比较
++
++[TraceDriver.lean](TraceDriver.lean)是独立有限测试日程：对每个输入按最多200个外部step指令观察单步函数；到Outcome.returned才记录正常返回，日程用尽仍未返回则整个测试失败。它不是模型提供的循环执行器，不将有限预算用尽变成正常结果；没有helper WF递归定义。
++
++[lean-trace.ndjson](lean-trace.ndjson)逐微步保存对应状态。原生/Lean输入分别从同一公开cases构建；测试构造器有显式零填充、cursor哨兵和地址映射，不使用语义访问失败fallback。
++
++[compare_traces.py](compare_traces.py)按明确source-line→PC集合，将每个原生观察匹配到按时间不倒退的Lean状态：全物理heap槽、全部node字段、size及caller witness必须相同；Lean的已初始化局部如果原生frame中可见则逐值相同；未初始化Cell不与C++垃圾值比较。最后双方都必须有真实正常返回。匹配表保存[trace-comparison.json](trace-comparison.json)。
++
++最终S2b1-017 Lean trace退出0；019比较退出0，12例全部匹配。覆盖：empty插入、equal root链、root多层sift/末次parent合法wrap、parent equal、slot多层sift、extract最后null root、左/右下移、break、同key ties选右、newNode别名root的真实自环。
++
++**粒度限制**：Clang DWARF按行停；源码400/405/412的一行for语句中间可能没有独立停点，因此原生观察不是每条Lean微步的逐指令审计。extract多行loop有多轮实际停点；insert的多次搬移由进入/退出for行、全heap及局部最终值对齐。匹配是源码行投影有限trace，允许同一模型状态对应C++空行/结束括号的重复停点，不能据此声称微步仿真已证。
++
++helper不接收f/g多项式；驱动未另外分配f/g容器来做完整主调用frame测试。保持观察覆盖helper所有nodes、physical heap及无关全局sentinel；完整输入/heap frame关系还需后续形式化。不对真实C++运行越界、无效node等UB负例。
++
++## 模型无效状态/边界检查
++
++[AccessChecks.lean](AccessChecks.lean)，最终S2b1-016退出0，共15项：12项invalidModel拒绝（entry active range、empty extract、duplicate identity、wrong kind、missing object、null node、offset、full capacity store、uninitialized local/slot、released allocation、extent mismatch），另3项核对未完工是next、alias next self保持、unsigned unused parent合法wrap。
++
++newNode=现有root的C++调用会返回自环，Lean同样执行，不假装自动纠正或把它当源显式异常。此例不符合未来主调用保持HeapRep所需的“new未在活跃链中”条件；不是在合法主调用域内发现的除法算法反例。无效模型访问报告与C++异常分别标注。
++
++## 构建与失败记录
++
++015最终目标build退出0。002首轮遇Lean关键字at，003重命名误改Address构造器；004修正后通过。008/009/010测试驱动先遇状态命名歧义与record布局语法，012修正后通过；011访问驱动布局错误，013修正后通过；018 API猜测名不存在，020改用实际存在引理后退出0。全部失败日志保留，不作为通过证据；失败elaboration输出中的临时sorry诊断不是源码加入sorry，最终成功文件不含该占位。#print axioms step仅[propext]，无自建算法公理或sorryAx。
++
++没有复跑已通过的全DDF构建，也未补造S1缺AST缓存检查通过；原B02与T01语义闭包、商余式和DDF目标仍Open。

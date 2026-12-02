@@ -1,0 +1,20 @@
+✔ [21/23] Built CLPoly.Impl.SparseHeapParentInit (3.5s)
+✖ [22/23] Building CLPoly.Impl.SparseHeapParentRound (808ms)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapParentRound.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapParentRound.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapParentRound.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentRound.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentRound.setup.json --json
+error: CLPoly/Impl/SparseHeapParentRound.lean:15:3: unknown tactic
+error: CLPoly/Impl/SparseHeapParentRound.lean:14:85: unsolved goals
+initial st : SparseHeapStep.State
+e : Entry initial
+r : Cursor e st Phase.test
+hg : e.key > (bucket e.fixed r.index.toNat ⋯).key
+⊢ 0 < r.index.toNat
+error: CLPoly/Impl/SparseHeapParentRound.lean:60:3: unknown tactic
+error: CLPoly/Impl/SparseHeapParentRound.lean:58:73: unsolved goals
+initial st : SparseHeapStep.State
+e : Entry initial
+r : Cursor e st Phase.update
+hg : e.key > (bucket e.fixed r.index.toNat ⋯).key
+⊢ 0 < r.index.toNat
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapParentRound

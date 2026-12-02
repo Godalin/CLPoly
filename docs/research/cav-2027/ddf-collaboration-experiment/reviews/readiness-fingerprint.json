@@ -1,0 +1,37 @@
+{
+  "utc": "2026-12-02T04:29:18.306358+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "head": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+  "rules": [
+    {
+      "path": "AGENTS.md",
+      "baseline_sha256": "6341e7e5be21b21adede1fff5bf8c38704a833b0c5c136d57dc493694a921e5d",
+      "worktree_sha256": "6341e7e5be21b21adede1fff5bf8c38704a833b0c5c136d57dc493694a921e5d",
+      "matches": true
+    },
+    {
+      "path": "CLAUDE.md",
+      "baseline_sha256": "7378da2a01e0270a0a1897752651de7d6c2788539a65908a992b61f68aa791b1",
+      "worktree_sha256": "7378da2a01e0270a0a1897752651de7d6c2788539a65908a992b61f68aa791b1",
+      "matches": true
+    },
+    {
+      "path": "docs/workflow.md",
+      "baseline_sha256": "0900df922af57d39bf909acff3b486d2d56e9890bba97b4a3a57e5e4e963af14",
+      "worktree_sha256": "0900df922af57d39bf909acff3b486d2d56e9890bba97b4a3a57e5e4e963af14",
+      "matches": true
+    },
+    {
+      "path": "proof/AGENTS.md",
+      "baseline_sha256": "6341e7e5be21b21adede1fff5bf8c38704a833b0c5c136d57dc493694a921e5d",
+      "worktree_sha256": "6341e7e5be21b21adede1fff5bf8c38704a833b0c5c136d57dc493694a921e5d",
+      "matches": true
+    },
+    {
+      "path": "proof/CLAUDE.md",
+      "baseline_sha256": "acd2eca84f94ee742ce8f750fb201f7aa598f4638f22001c1bdc8f32380541d8",
+      "worktree_sha256": "acd2eca84f94ee742ce8f750fb201f7aa598f4638f22001c1bdc8f32380541d8",
+      "matches": true
+    }
+  ]
+}

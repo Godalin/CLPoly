@@ -1,0 +1,27 @@
+✔ [20/21] Built CLPoly.Impl.SparseHeapRootRank (3.6s)
+✖ [21/21] Building CLPoly.Impl.SparseHeapRootValid (671ms)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapRootValid.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootValid.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapRootValid.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootValid.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapRootValid.setup.json --json
+warning: CLPoly/Impl/SparseHeapRootValid.lean:11:40: unused variable `hi`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+error: CLPoly/Impl/SparseHeapRootValid.lean:35:26: Unknown identifier `validate_of_distinct`
+error: CLPoly/Impl/SparseHeapRootValid.lean:35:50: Unknown identifier `except_bind_ok`
+error: CLPoly/Impl/SparseHeapRootValid.lean:35:79: Unknown identifier `except_pure`
+error: CLPoly/Impl/SparseHeapRootValid.lean:34:68: unsolved goals
+initial : SparseHeapStep.State
+e : Entry initial
+out prior : SparseHeapStep.State
+h : Joint e prior Phase.test
+hi : prior.i = Cell.value 0
+rv : ReturnView h out
+hd : SparseHeapEmpty.Distinct (returnedState h).memory
+⊢ (do
+      validate (SparseHeapNext.writeNext (pendingNode h) Address.null)
+      throw AccessError.wrongControlPoint) =
+    Except.ok
+      { memory := SparseHeapNext.writeNext (pendingNode h) Address.null, heap := prior.heap, heapSize := prior.heapSize,
+        newNode := prior.newNode, point := PC.returned, i := prior.i, j := prior.j, s := prior.s, i1 := prior.i1,
+        frame := prior.frame }
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapRootValid

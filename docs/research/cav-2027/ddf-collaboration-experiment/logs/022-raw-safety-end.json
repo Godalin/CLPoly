@@ -1,0 +1,14 @@
+{
+  "label": "022-raw-safety-end",
+  "start_utc": "2026-12-01T14:51:09.015689+00:00",
+  "end_utc": "2026-12-01T14:51:09.021077+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "sed",
+    "-n",
+    "348,450p",
+    "proof/lean/CLPoly/Impl/StrictDivremRefinement.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.005235750000000001
+}

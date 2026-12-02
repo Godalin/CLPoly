@@ -1,0 +1,740 @@
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapEqualParent.lean b/proof/lean/CLPoly/Impl/SparseHeapEqualParent.lean
+new file mode 100644
+index 00000000..3febd139
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapEqualParent.lean
+@@ -0,0 +1,164 @@
++/- S2b-13 derived finite equal-parent segment, no search runner.
++   Decomposition approved by supervisor Agent simulated S2b-12/R1. -/
++import CLPoly.Impl.SparseHeapParentRound
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapEqualParent
++open SparseDivState SparseHeapStep SparseHeapRelations SparseHeapEmpty SparseHeapNext SparseHeapAt
++open SparseHeapFixedMap
++
++/-- Internal layout presentation; the public bridge derives it from Cursor. -/
++structure Segment (st : SparseHeapStep.State) where
++  n : Nat
++  size : st.heapSize.toNat = n
++  point : st.point = .parentEqual
++  index : UInt64
++  i1 : st.i1 = .value index
++  bound : index.toNat < n
++  distinct : Distinct st.memory
++  heap : PointerFacts st.memory st.heap
++  active : heap.offset.toNat+n ≤ heap.count.toNat
++  newNode : NodeFacts st.memory st.newNode
++  old : Ownership st (fullShape n)
++  noCandidate : old.candidate = none
++  target : Bucket
++  pre : List (Nat × Bucket)
++  post : List (Nat × Bucket)
++  owners : old.owners = pre ++ (index.toNat,target) :: post
++  mono : newNode.node.mono = .value target.key
++  fresh : st.newNode ∉ old.owners.flatMap (fun ib => ib.2.members)
++  order : OrderedOutside old []
++
++variable {st : SparseHeapStep.State}
++theorem target_mem (s : Segment st) : (s.index.toNat,s.target) ∈ s.old.owners := by
++  rw [s.owners]; simp
++
++theorem target_read (s : Segment st) : readHeap st.memory st.heap s.index = .ok s.target.head := by
++  obtain ⟨i,hi,hr⟩ := s.old.slot _ (target_mem s)
++  have he : i = s.index := UInt64.toNat_inj.mp hi
++  simpa only [he] using hr
++
++theorem target_fresh (s : Segment st) : st.newNode ∉ s.target.members := by
++  intro hn
++  exact s.fresh (List.mem_flatMap.mpr ⟨_,target_mem s,hn⟩)
++
++theorem writable (s : Segment st) : s.heap.offset.toNat+s.index.toNat < s.heap.count.toNat := by
++  have hh := s.active; have hb := s.bound; omega
++
++def afterGuard (_s : Segment st) : SparseHeapStep.State := {st with point := .parentNext}
++def afterLink (s : Segment st) : SparseHeapStep.State :=
++  {st with point := .parentStore,memory := writeNext s.newNode s.target.head}
++def linkedHeap (s : Segment st) : PointerFacts (afterLink s).memory st.heap :=
++  pointerFacts_transport (writeNext_tags s.newNode s.target.head) rfl s.heap
++def afterStore (s : Segment st) : SparseHeapStep.State :=
++  {st with point := .returned,memory := writeAt (linkedHeap s) s.index st.newNode}
++
++theorem linked_distinct (s : Segment st) : Distinct (afterLink s).memory :=
++  sameTags_distinct (writeNext_tags s.newNode s.target.head) s.distinct
++
++theorem final_distinct (s : Segment st) : Distinct (afterStore s).memory :=
++  sameTags_distinct (tags (linkedHeap s) s.index st.newNode) (linked_distinct s)
++
++theorem guard_transition (s : Segment st) : transition st = .ok (afterGuard s) := by
++  have hn : mono st.memory st.newNode = .ok s.target.key := by
++    simp only [mono,node_resolves s.distinct s.newNode,except_bind_ok,s.mono,value]
++  have hc := s.old.chains _ (target_mem s)
++  have ht : heapMono st.memory st.heap s.index = .ok s.target.key := by
++    simp only [heapMono,target_read s,except_bind_ok]
++    exact SparseHeapRootInit.chain_mono hc.1 hc.2
++  simp only [transition,s.point,validate_of_distinct s.distinct,except_bind_ok,s.i1,value,
++    hn,ht,beq_self_eq_true,if_true,advance,except_pure,afterGuard]
++
++theorem link_transition (s : Segment st) : transition (afterGuard s) = .ok (afterLink s) := by
++  simp only [transition,afterGuard,validate_of_distinct s.distinct,except_bind_ok,s.i1,value,
++    target_read s,writeNext_ok s.distinct s.newNode s.target.head,except_pure,afterLink]
++
++theorem store_transition (s : Segment st) : transition (afterLink s) = .ok (afterStore s) := by
++  have hw := write_ok (linked_distinct s) (linkedHeap s) s.index st.newNode (writable s)
++  have hd := linked_distinct s
++  simp only [afterLink] at hw hd
++  simp only [transition,afterLink,validate_of_distinct hd,except_bind_ok,s.i1,value,
++    hw,except_pure,afterStore]
++
++theorem three_steps (s : Segment st) : step st = .next (afterGuard s) ∧
++    step (afterGuard s) = .next (afterLink s) ∧ step (afterLink s) = .returned (afterStore s) := by
++  simp only [step,guard_transition s,link_transition s,store_transition s]
++  exact ⟨rfl,rfl,rfl⟩
++
++def newBucket (s : Segment st) : Bucket := ⟨st.newNode,s.target.key,st.newNode::s.target.members⟩
++
++theorem linked_new_chain (s : Segment st) : Chain (afterLink s).memory s.target.key st.newNode
++    (st.newNode::s.target.members) := by
++  let p := afterWrite s.newNode s.target.head
++  have hc := s.old.chains _ (target_mem s)
++  exact Chain.cons st.newNode s.target.head s.target.members p.idx p.offset.toNat p.obj p.node
++    (node_resolves (linked_distinct s) p) s.mono rfl
++    (chain_writeNext s.distinct s.newNode s.target.head (target_fresh s) hc.2) (target_fresh s)
++
++theorem final_new_chain (s : Segment st) : Chain (afterStore s).memory s.target.key st.newNode
++    (st.newNode::s.target.members) :=
++  chain_preserved (linked_distinct s) (linkedHeap s) s.index st.newNode (linked_new_chain s)
++
++theorem other_member (s : Segment st) (ib : Nat × Bucket) (hi : ib ∈ s.pre++s.post) : ib ∈ s.old.owners := by
++  rw [s.owners]
++  rcases List.mem_append.mp hi with hp | ht
++  · exact List.mem_append_left _ hp
++  · exact List.mem_append_right _ (List.mem_cons_of_mem _ ht)
++
++theorem other_index (s : Segment st) (ib : Nat × Bucket) (hi : ib ∈ s.pre++s.post) : ib.1 ≠ s.index.toNat := by
++  have hd : (s.old.owners.map Prod.fst).Nodup := by
++    rw [s.old.domain,SparseHeapRootReturned.full_indices]; exact List.nodup_range
++  rw [s.owners,List.map_append,List.map_cons] at hd
++  rcases List.mem_append.mp hi with hp | ht
++  · exact (List.nodup_append.mp hd).2.2 _ (List.mem_map.mpr ⟨ib,hp,rfl⟩) _ (by simp)
++  · intro he
++    apply (List.nodup_cons.mp (List.nodup_append.mp hd).2.1).1
++    exact List.mem_map.mpr ⟨ib,ht,he⟩
++
++theorem linked_other_chain (s : Segment st) (ib : Nat × Bucket) (hi : ib ∈ s.pre++s.post) :
++    BucketRep (afterLink s).memory ib.2 := by
++  have hc := s.old.chains ib (other_member s ib hi)
++  have hf : st.newNode ∉ ib.2.members := by
++    intro hn; exact s.fresh (List.mem_flatMap.mpr ⟨ib,other_member s ib hi,hn⟩)
++  exact ⟨hc.1,chain_writeNext s.distinct s.newNode s.target.head hf hc.2⟩
++
++theorem final_other_chain (s : Segment st) (ib : Nat × Bucket) (hi : ib ∈ s.pre++s.post) :
++    BucketRep (afterStore s).memory ib.2 := by
++  have hc := linked_other_chain s ib hi
++  exact ⟨hc.1,chain_preserved (linked_distinct s) (linkedHeap s) s.index st.newNode hc.2⟩
++
++theorem final_target (s : Segment st) : readHeap (afterStore s).memory st.heap s.index = .ok st.newNode :=
++  read_target (linked_distinct s) (linkedHeap s) s.index st.newNode (writable s)
++
++theorem final_other_read (s : Segment st) (i : UInt64) (hi : i ≠ s.index) :
++    readHeap (afterStore s).memory st.heap i = readHeap st.memory st.heap i :=
++  (read_other (linked_distinct s) (linkedHeap s) s.index i st.newNode hi (writable s)).trans
++    (readHeap_writeNext s.newNode s.target.head i)
++
++def returnedList (s : Segment st) : List (Nat × Bucket) := s.pre++(s.index.toNat,newBucket s)::s.post
++
++theorem returned_domain (s : Segment st) : (returnedList s).map Prod.fst = List.range s.n := by
++  have hd := s.old.domain
++  rw [SparseHeapRootReturned.full_indices,s.owners] at hd
++  simpa only [returnedList,List.map_append,List.map_cons] using hd
++
++theorem returned_inventory_list (s : Segment st) :
++    ((returnedList s).flatMap fun ib => ib.2.members).Perm
++      ((s.old.owners.flatMap fun ib => ib.2.members)++[st.newNode]) := by
++  let l := s.pre.flatMap (fun ib => ib.2.members)
++  let tail := s.target.members++s.post.flatMap (fun ib => ib.2.members)
++  have hp := (List.perm_append_comm (l₁ := l) (l₂ := [st.newNode])).append_right tail
++  have hp' := hp.trans (List.perm_append_comm (l₁ := [st.newNode]) (l₂ := l++tail))
++  simpa only [returnedList,s.owners,List.flatMap_append,List.flatMap_cons,newBucket,
++    List.singleton_append,List.append_assoc,l,tail] using hp'
++
++theorem returned_nodup (s : Segment st) :
++    ((returnedList s).flatMap fun ib => ib.2.members).Nodup := by
++  have hn := s.old.noDuplicate
++  simp only [s.noCandidate,Option.toList_none,List.flatMap_nil,List.append_nil] at hn
++  have hh : (st.newNode::(s.old.owners.flatMap fun ib => ib.2.members)).Nodup :=
++    List.nodup_cons.mpr ⟨s.fresh,hn⟩
++  have ht : ((s.old.owners.flatMap fun ib => ib.2.members)++[st.newNode]).Nodup :=
++    (List.perm_append_comm (l₁ := [st.newNode]) (l₂ := _)).nodup_iff.mp hh
++  exact (returned_inventory_list s).nodup_iff.mpr ht
++
++end CLPoly.Impl.SparseHeapEqualParent
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapEqualParentOwnership.lean b/proof/lean/CLPoly/Impl/SparseHeapEqualParentOwnership.lean
+new file mode 100644
+index 00000000..c5b36f09
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapEqualParentOwnership.lean
+@@ -0,0 +1,118 @@
++/- S2b-13 precise nonzero/general-index owner replacement and pending candidate. -/
++import CLPoly.Impl.SparseHeapEqualParent
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapEqualParent
++open SparseDivState SparseHeapStep SparseHeapRelations SparseHeapEmpty SparseHeapNext SparseHeapAt SparseHeapFixedMap
++variable {st : SparseHeapStep.State}
++
++def returnedOwnership (s : Segment st) : Ownership (afterStore s) (fullShape s.n) where
++  owners := returnedList s
++  domain := (returned_domain s).trans (SparseHeapRootReturned.full_indices s.n).symm
++  slot := by
++    intro ib hi
++    rcases List.mem_append.mp hi with hp | ht
++    · have ho := other_member s ib (List.mem_append_left _ hp)
++      obtain ⟨i,hidx,hr⟩ := s.old.slot ib ho
++      have hne : i ≠ s.index := by
++        intro he; apply other_index s ib (List.mem_append_left _ hp)
++        rw [← hidx,he]
++      exact ⟨i,hidx,(final_other_read s i hne).trans hr⟩
++    · rcases List.mem_cons.mp ht with he | ht
++      · subst ib; exact ⟨s.index,rfl,final_target s⟩
++      · have ho := other_member s ib (List.mem_append_right _ ht)
++        obtain ⟨i,hidx,hr⟩ := s.old.slot ib ho
++        have hne : i ≠ s.index := by
++          intro he; apply other_index s ib (List.mem_append_right _ ht)
++          rw [← hidx,he]
++        exact ⟨i,hidx,(final_other_read s i hne).trans hr⟩
++  chains := by
++    intro ib hi
++    rcases List.mem_append.mp hi with hp | ht
++    · exact final_other_chain s ib (List.mem_append_left _ hp)
++    · rcases List.mem_cons.mp ht with he | ht
++      · subst ib; exact ⟨by simp [newBucket],final_new_chain s⟩
++      · exact final_other_chain s ib (List.mem_append_right _ ht)
++  candidate := none
++  candidateRep := by intro b h; cases h
++  noDuplicate := by simpa only [Option.toList_none,List.flatMap_nil,List.append_nil] using returned_nodup s
++
++theorem returned_inventory (s : Segment st) : Conserves (returnedOwnership s) []
++    ((s.old.owners.flatMap fun ib => ib.2.members)++[st.newNode]) := by
++  simpa only [Conserves,returnedOwnership,Option.toList_none,List.flatMap_nil,List.append_nil]
++    using returned_inventory_list s
++
++theorem owner_key_origin (s : Segment st) (ib : Nat × Bucket) (hi : ib ∈ returnedList s) :
++    ∃ old ∈ s.old.owners, old.1 = ib.1 ∧ old.2.key = ib.2.key := by
++  rcases List.mem_append.mp hi with hp | ht
++  · exact ⟨ib,other_member s ib (List.mem_append_left _ hp),rfl,rfl⟩
++  · rcases List.mem_cons.mp ht with he | ht
++    · subst ib; exact ⟨(s.index.toNat,s.target),target_mem s,rfl,rfl⟩
++    · exact ⟨ib,other_member s ib (List.mem_append_right _ ht),rfl,rfl⟩
++
++theorem returned_order (s : Segment st) : OrderedOutside (returnedOwnership s) [] := by
++  intro par child hp hc hpos hrel _
++  obtain ⟨op,hop,hip,hkp⟩ := owner_key_origin s par hp
++  obtain ⟨oc,hoc,hic,hkc⟩ := owner_key_origin s child hc
++  have hh := s.order op oc hop hoc (by omega) (by rw [hip,hic]; exact hrel) (by simp)
++  simpa only [hkp,hkc] using hh
++
++def linkedShape (s : Segment st) : Shape := ⟨s.n,some s.index.toNat,some s.index.toNat,none⟩
++
++theorem linked_domain (s : Segment st) :
++    (s.pre++s.post).map Prod.fst = ownedIndices (linkedShape s) := by
++  have hd : s.old.owners.map Prod.fst = List.range s.n := by
++    rw [s.old.domain,SparseHeapRootReturned.full_indices]
++  have hp : (s.pre.map Prod.fst).filter (fun k => some s.index.toNat != some k) = s.pre.map Prod.fst := by
++    apply List.filter_eq_self.mpr
++    intro k hk
++    obtain ⟨ib,hi,rfl⟩ := List.mem_map.mp hk
++    simpa using (other_index s ib (List.mem_append_left _ hi)).symm
++  have ht : (s.post.map Prod.fst).filter (fun k => some s.index.toNat != some k) = s.post.map Prod.fst := by
++    apply List.filter_eq_self.mpr
++    intro k hk
++    obtain ⟨ib,hi,rfl⟩ := List.mem_map.mp hk
++    simpa using (other_index s ib (List.mem_append_right _ hi)).symm
++  change _ = (List.range s.n).filter (fun k => some s.index.toNat != some k)
++  rw [← hd,s.owners]
++  simp only [List.map_append,List.map_cons,List.filter_append,List.filter_cons,
++    bne_self_eq_false,Bool.false_eq_true,if_false,hp,ht]
++
++theorem linked_inventory_list (s : Segment st) :
++    (((s.pre++s.post).flatMap fun ib => ib.2.members)++(newBucket s).members).Perm
++      ((s.old.owners.flatMap fun ib => ib.2.members)++[st.newNode]) := by
++  have hh := List.Perm.append_left (s.pre.flatMap fun ib => ib.2.members)
++    (List.perm_append_comm (l₁ := s.post.flatMap fun ib => ib.2.members) (l₂ := (newBucket s).members))
++  apply List.Perm.trans (l₂ := (returnedList s).flatMap fun ib => ib.2.members) ?_ (returned_inventory_list s)
++  simpa only [returnedList,List.flatMap_append,List.flatMap_cons,List.append_assoc] using hh
++
++def linkedOwnership (s : Segment st) : Ownership (afterLink s) (linkedShape s) where
++  owners := s.pre++s.post
++  domain := linked_domain s
++  slot := by
++    intro ib hi
++    obtain ⟨i,hidx,hr⟩ := s.old.slot ib (other_member s ib hi)
++    exact ⟨i,hidx,(readHeap_writeNext s.newNode s.target.head i).trans hr⟩
++  chains := linked_other_chain s
++  candidate := some (newBucket s)
++  candidateRep := by
++    intro b hb; cases hb
++    exact ⟨by simp [newBucket],linked_new_chain s⟩
++  noDuplicate := by
++    have hn := s.old.noDuplicate
++    simp only [s.noCandidate,Option.toList_none,List.flatMap_nil,List.append_nil] at hn
++    have hh := List.nodup_cons.mpr ⟨s.fresh,hn⟩
++    have ht : ((s.old.owners.flatMap fun ib => ib.2.members)++[st.newNode]).Nodup :=
++      (List.perm_append_comm (l₁ := [st.newNode]) (l₂ := _)).nodup_iff.mp hh
++    simpa only [Option.toList_some,List.flatMap_cons,List.flatMap_nil,List.append_nil]
++      using (linked_inventory_list s).nodup_iff.mpr ht
++
++theorem linked_inventory (s : Segment st) : Conserves (linkedOwnership s) []
++    ((s.old.owners.flatMap fun ib => ib.2.members)++[st.newNode]) := by
++  simpa only [Conserves,linkedOwnership,Option.toList_some,List.flatMap_cons,List.flatMap_nil,List.append_nil]
++    using linked_inventory_list s
++
++theorem linked_order (s : Segment st) : OrderedOutside (linkedOwnership s) [] := by
++  intro par child hp hc hpos hrel hex
++  exact s.order par child (other_member s par hp) (other_member s child hc) hpos hrel hex
++
++end CLPoly.Impl.SparseHeapEqualParent
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapEqualParentReturn.lean b/proof/lean/CLPoly/Impl/SparseHeapEqualParentReturn.lean
+new file mode 100644
+index 00000000..d5d32210
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapEqualParentReturn.lean
+@@ -0,0 +1,183 @@
++/- S2b-13 finite PC ledgers, exact returned specification and frame. -/
++import CLPoly.Impl.SparseHeapEqualParentOwnership
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapEqualParent
++open SparseDivState SparseHeapStep SparseHeapRelations SparseHeapEmpty SparseHeapNext SparseHeapAt SparseHeapFixedMap
++variable {st : SparseHeapStep.State}
++
++def finalNode (s : Segment st) : NodeFacts (afterStore s).memory st.newNode :=
++  nodeFacts_transport (tags (linkedHeap s) s.index st.newNode) rfl (afterWrite s.newNode s.target.head)
++
++theorem final_new_only (s : Segment st) :
++    (finalNode s).node = {s.newNode.node with next := .value s.target.head} := rfl
++
++theorem final_old_node (s : Segment st) {a : Address} (hne : a ≠ st.newNode)
++    {idx pos : Nat} {obj : NodeAllocation} {n : Node}
++    (hr : nodeObject st.memory a = .ok (idx,obj,pos,n)) :
++    ∃ ob, nodeObject (afterStore s).memory a = .ok (idx,ob,pos,n) := by
++  obtain ⟨ob,ht⟩ := node_observation_other s.distinct s.newNode s.target.head hne hr
++  exact ⟨ob,node_preserved (linked_distinct s) (linkedHeap s) s.index st.newNode ht⟩
++
++theorem final_frame (s : Segment st) :
++    ((afterStore s).heapSize,(afterStore s).heap,(afterStore s).newNode,(afterStore s).i,
++      (afterStore s).j,(afterStore s).s,(afterStore s).i1,(afterStore s).frame,
++      (afterStore s).memory.vectors,(afterStore s).memory.currentPrime) =
++    (st.heapSize,st.heap,st.newNode,st.i,st.j,st.s,st.i1,st.frame,st.memory.vectors,st.memory.currentPrime) ∧
++    identities (afterStore s).memory = identities st.memory :=
++  ⟨rfl,(sameTags_identities (tags (linkedHeap s) s.index st.newNode)).trans
++    (sameTags_identities (writeNext_tags s.newNode s.target.head))⟩
++
++theorem final_nodes_exact (s : Segment st) :
++    (afterStore s).memory.nodes = (writeNext s.newNode s.target.head).nodes := rfl
++
++theorem final_other_pointer_object (s : Segment st) (k : Nat) (hk : k ≠ s.heap.idx) :
++    (afterStore s).memory.pointerArrays[k]? = st.memory.pointerArrays[k]? :=
++  putAt_other (putAt_of_bound (Array.getElem?_eq_some_iff.mp s.heap.slot).choose _) hk
++
++theorem final_other_node_object (s : Segment st) (k : Nat) (hk : k ≠ s.newNode.idx) :
++    (afterStore s).memory.nodes[k]? = st.memory.nodes[k]? :=
++  putAt_other (putAt_of_bound (Array.getElem?_eq_some_iff.mp s.newNode.slot).choose _) hk
++
++theorem final_other_heap_slot (s : Segment st) (k : Nat)
++    (hk : k ≠ s.heap.offset.toNat+s.index.toNat) :
++    (pointerAfter (linkedHeap s) s.index st.newNode).obj.slots[k]? = s.heap.obj.slots[k]? := by
++  have hb : s.heap.offset.toNat+s.index.toNat < s.heap.obj.slots.size := by
++    simpa only [s.heap.extent] using writable s
++  exact putAt_other (putAt_of_bound hb _) hk
++
++theorem final_other_node_slot (s : Segment st) (k : Nat) (hk : k ≠ s.newNode.offset.toNat) :
++    (finalNode s).obj.slots[k]? = s.newNode.obj.slots[k]? :=
++  putAt_other (putAt_of_bound (by simpa only [s.newNode.extent] using s.newNode.writable) _) hk
++
++theorem final_metadata (s : Segment st) :
++    ((finalNode s).obj.objectId,(finalNode s).obj.count,(finalNode s).obj.life) =
++      (s.newNode.obj.objectId,s.newNode.obj.count,s.newNode.obj.life) ∧
++    ((pointerAfter (linkedHeap s) s.index st.newNode).obj.objectId,
++      (pointerAfter (linkedHeap s) s.index st.newNode).obj.count,
++      (pointerAfter (linkedHeap s) s.index st.newNode).obj.life) =
++      (s.heap.obj.objectId,s.heap.obj.count,s.heap.obj.life) := ⟨rfl,rfl⟩
++
++inductive Phase where
++  | equal | next | pending | returned
++  deriving DecidableEq
++
++def stateAt (s : Segment st) : Phase → SparseHeapStep.State
++  | .equal => st | .next => afterGuard s | .pending => afterLink s | .returned => afterStore s
++
++def shapeAt (s : Segment st) : Phase → Shape
++  | .pending => linkedShape s | _ => fullShape s.n
++
++structure Ledger where
++  owners : List (Nat × Bucket)
++  candidate : Option Bucket
++  loose : List Address
++
++def ledgerAt (s : Segment st) : Phase → Ledger
++  | .equal | .next => ⟨s.old.owners,none,[st.newNode]⟩
++  | .pending => ⟨s.pre++s.post,some (newBucket s),[]⟩
++  | .returned => ⟨returnedList s,none,[]⟩
++
++def PCRel (s : Segment st) (ph : Phase) (out : SparseHeapStep.State) (l : Ledger) : Prop :=
++  out = stateAt s ph ∧ l = ledgerAt s ph
++
++theorem pc_three_steps (s : Segment st) :
++    step (stateAt s .equal) = .next (stateAt s .next) ∧
++    step (stateAt s .next) = .next (stateAt s .pending) ∧
++    step (stateAt s .pending) = .returned (stateAt s .returned) := three_steps s
++
++theorem pc_inventory (s : Segment st) (ph : Phase) :
++    ((ledgerAt s ph).owners.flatMap (fun ib => ib.2.members) ++
++      (ledgerAt s ph).candidate.toList.flatMap Bucket.members ++ (ledgerAt s ph).loose).Perm
++      ((s.old.owners.flatMap fun ib => ib.2.members)++[st.newNode]) := by
++  cases ph with
++  | equal | next => simp [ledgerAt]
++  | pending => simpa only [ledgerAt,Option.toList_some,List.flatMap_cons,List.flatMap_nil,List.append_nil]
++      using linked_inventory_list s
++  | returned => simpa only [ledgerAt,Option.toList_none,List.flatMap_nil,List.append_nil]
++      using returned_inventory_list s
++
++theorem pc_nodup (s : Segment st) (ph : Phase) :
++    ((ledgerAt s ph).owners.flatMap (fun ib => ib.2.members) ++
++      (ledgerAt s ph).candidate.toList.flatMap Bucket.members ++ (ledgerAt s ph).loose).Nodup :=
++  (pc_inventory s ph).nodup_iff.mpr ((returned_inventory_list s).nodup_iff.mp (returned_nodup s))
++
++theorem pc_domain (s : Segment st) (ph : Phase) :
++    (ledgerAt s ph).owners.map Prod.fst = ownedIndices (shapeAt s ph) := by
++  cases ph with
++  | equal | next => exact s.old.domain
++  | pending => exact linked_domain s
++  | returned => exact (returnedOwnership s).domain
++
++theorem pc_shape (s : Segment st) (ph : Phase) :
++    shapeFor (stateAt s ph) s.n .equalParent = .ok (shapeAt s ph) ∧
++    (stateAt s ph).heapSize = st.heapSize := by
++  cases ph <;> simp [stateAt,shapeAt,shapeFor,s.point,afterGuard,afterLink,afterStore,
++    s.i1,value,linkedShape,fullShape]
++
++theorem pc_owners_realized (s : Segment st) (ph : Phase) :
++    ∀ ib ∈ (ledgerAt s ph).owners, ∃ i : UInt64, i.toNat = ib.1 ∧
++      readHeap (stateAt s ph).memory st.heap i = .ok ib.2.head ∧
++      BucketRep (stateAt s ph).memory ib.2 := by
++  cases ph with
++  | equal | next =>
++    intro ib hi
++    obtain ⟨i,hidx,hr⟩ := s.old.slot ib hi
++    exact ⟨i,hidx,hr,s.old.chains ib hi⟩
++  | pending =>
++    intro ib hi
++    obtain ⟨i,hidx,hr⟩ := (linkedOwnership s).slot ib hi
++    exact ⟨i,hidx,hr,(linkedOwnership s).chains ib hi⟩
++  | returned =>
++    intro ib hi
++    obtain ⟨i,hidx,hr⟩ := (returnedOwnership s).slot ib hi
++    exact ⟨i,hidx,hr,(returnedOwnership s).chains ib hi⟩
++
++theorem pc_candidate_realized (s : Segment st) (ph : Phase) :
++    ∀ b, (ledgerAt s ph).candidate = some b → BucketRep (stateAt s ph).memory b := by
++  cases ph with
++  | equal | next | returned => intro b hb; cases hb
++  | pending => exact (linkedOwnership s).candidateRep
++
++theorem pc_guard_preserves (s : Segment st) {cur : SparseHeapStep.State} {l : Ledger}
++    (h : PCRel s .equal cur l) : step cur = .next (stateAt s .next) ∧
++      PCRel s .next (stateAt s .next) (ledgerAt s .next) := by
++  rcases h with ⟨rfl,rfl⟩
++  exact ⟨(three_steps s).1,rfl,rfl⟩
++
++theorem pc_link_preserves (s : Segment st) {cur : SparseHeapStep.State} {l : Ledger}
++    (h : PCRel s .next cur l) : step cur = .next (stateAt s .pending) ∧
++      PCRel s .pending (stateAt s .pending) (ledgerAt s .pending) := by
++  rcases h with ⟨rfl,rfl⟩
++  exact ⟨(three_steps s).2.1,rfl,rfl⟩
++
++theorem pc_store_preserves (s : Segment st) {cur : SparseHeapStep.State} {l : Ledger}
++    (h : PCRel s .pending cur l) : step cur = .returned (stateAt s .returned) ∧
++      PCRel s .returned (stateAt s .returned) (ledgerAt s .returned) := by
++  rcases h with ⟨rfl,rfl⟩
++  exact ⟨(three_steps s).2.2,rfl,rfl⟩
++
++structure ReturnSpec (s : Segment st) (out : SparseHeapStep.State) where
++  actual : out = afterStore s
++  ownership : Ownership out (fullShape s.n)
++  domain : ownership.owners.map Prod.fst = List.range s.n
++  noCandidate : ownership.candidate = none
++  order : OrderedOutside ownership []
++  inventory : Conserves ownership [] ((s.old.owners.flatMap fun ib => ib.2.members)++[st.newNode])
++  point : out.point = .returned
++  size : out.heapSize.toNat = s.n
++  node : NodeFacts out.memory st.newNode
++  onlyNext : node.node = {s.newNode.node with next := .value s.target.head}
++
++def returnSpec (s : Segment st) : ReturnSpec s (afterStore s) where
++  actual := rfl
++  ownership := returnedOwnership s
++  domain := returned_domain s
++  noCandidate := rfl
++  order := returned_order s
++  inventory := returned_inventory s
++  point := rfl
++  size := s.size
++  node := finalNode s
++  onlyNext := rfl
++
++end CLPoly.Impl.SparseHeapEqualParent
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapEqualParentBridge.lean b/proof/lean/CLPoly/Impl/SparseHeapEqualParentBridge.lean
+new file mode 100644
+index 00000000..cacd35f9
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapEqualParentBridge.lean
+@@ -0,0 +1,67 @@
++/- S2b-13 public interface starts from the frozen parent Cursor plus equality.
++   Segment is a derived proof presentation, never an extra caller assumption. -/
++import CLPoly.Impl.SparseHeapEqualParentReturn
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapEqualParent
++open SparseDivState SparseHeapStep SparseHeapRelations SparseHeapEmpty SparseHeapFixedMap
++variable {initial st : SparseHeapStep.State} {e : SparseHeapParent.Entry initial}
++
++theorem equal_index_positive (r : SparseHeapParent.Cursor e st .equal)
++    (hk : e.key = (bucket e.fixed r.index.toNat r.bound).key) : 0 < r.index.toNat := by
++  by_cases hp : 0 < r.index.toNat
++  · exact hp
++  have hz : r.index.toNat = 0 := by omega
++  have he : e.key = (bucket e.fixed 0 e.positive).key := by simpa only [hz] using hk
++  have hl := Int64.lt_iff_toInt_lt.mp e.smaller
++  rw [he] at hl
++  omega
++
++theorem segment_of_cursor (r : SparseHeapParent.Cursor e st .equal)
++    (hk : e.key = (bucket e.fixed r.index.toNat r.bound).key) :
++    ∃ s : Segment st, s.index = r.index ∧ s.n = e.n ∧
++      s.target = bucket e.fixed r.index.toNat r.bound ∧ s.old.owners = e.fixed.old.owners := by
++  cases r with
++  | mk index actual bound passed path crossed pg stopped =>
++    subst st
++    let r : SparseHeapParent.Cursor e (SparseHeapParent.cursorState initial .equal index) .equal :=
++      ⟨index,rfl,bound,passed,path,crossed,pg,stopped⟩
++    have hm := bucket_member e.fixed index.toNat bound
++    obtain ⟨pre,post,hs⟩ := List.mem_iff_append.mp hm
++    let s : Segment (SparseHeapParent.cursorState initial .equal index) := {
++      n := e.n
++      size := e.size
++      point := rfl
++      index := index
++      i1 := rfl
++      bound := bound
++      distinct := e.distinct
++      heap := e.heap
++      active := e.extent
++      newNode := e.newNode
++      old := SparseHeapParent.cursorOwnership r
++      noCandidate := rfl
++      target := bucket e.fixed index.toNat bound
++      pre := pre
++      post := post
++      owners := hs
++      mono := e.mono.trans (congrArg Cell.value hk)
++      fresh := e.fresh
++      order := e.fixed.order }
++    exact ⟨s,rfl,rfl,rfl,rfl⟩
++
++/-- Same actual finite three-step result; no search runner or native claim. -/
++theorem cursor_three_step_return (r : SparseHeapParent.Cursor e st .equal)
++    (hk : e.key = (bucket e.fixed r.index.toNat r.bound).key) :
++    ∃ s : Segment st, s.index = r.index ∧ s.n = e.n ∧
++      s.target = bucket e.fixed r.index.toNat r.bound ∧ s.old.owners = e.fixed.old.owners ∧
++      step st = .next (afterGuard s) ∧ step (afterGuard s) = .next (afterLink s) ∧
++      step (afterLink s) = .returned (afterStore s) ∧ Nonempty (ReturnSpec s (afterStore s)) ∧
++      Conserves (returnedOwnership s) []
++        ((e.fixed.old.owners.flatMap fun ib => ib.2.members)++[initial.newNode]) := by
++  obtain ⟨s,hi,hn,ht,ho⟩ := segment_of_cursor r hk
++  obtain ⟨h1,h2,h3⟩ := three_steps s
++  refine ⟨s,hi,hn,ht,ho,h1,h2,h3,⟨returnSpec s⟩,?_⟩
++  have hnew : st.newNode = initial.newNode := by simp only [r.actual,SparseHeapParent.cursorState]
++  simpa only [ho,hnew] using returned_inventory s
++
++end CLPoly.Impl.SparseHeapEqualParent
+diff --git a/proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean b/proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean
+new file mode 100644
+index 00000000..2c5490f3
+--- /dev/null
++++ b/proof/lean/CLPoly/Impl/SparseHeapEqualParentExample.lean
+@@ -0,0 +1,178 @@
++/- S2b-13 lawful a=1, offset1/full heap, two-node old target chain. -/
++import CLPoly.Impl.SparseHeapEqualParentBridge
++set_option autoImplicit false
++namespace CLPoly.Impl.SparseHeapEqualParentExample
++open SparseDivState SparseHeapStep SparseHeapRelations SparseHeapEmpty SparseHeapAt SparseHeapFixedMap
++
++def addr (i : Nat) : Address := .at ⟨2⟩ (UInt64.ofNat i)
++def degree : Nat → Int64 | 0 => 100 | 2 => 70 | _ => 80
++def node (i : Nat) : Node := ⟨.value (degree i),.value (UInt64.ofNat (1000+i)),
++  .value ⟨⟨20⟩,.null,0⟩,
++  if i = 1 then .value (addr 3) else if i = 4 then .uninitialized else .value .null⟩
++def nodes : NodeAllocation := ⟨⟨2⟩,.value 5,.live,
++  #[.value (node 0),.value (node 1),.value (node 2),.value (node 3),.value (node 4)]⟩
++def pointers : PointerAllocation := ⟨⟨1⟩,.value 4,.live,
++  #[.uninitialized,.value (addr 0),.value (addr 1),.value (addr 2)]⟩
++def memory : HeapMemory := ⟨#[],#[nodes],#[pointers],.value 0⟩
++def initial : SparseHeapStep.State :=
++  {memory := memory,heap := .at ⟨1⟩ 1,heapSize := 3,newNode := addr 4,
++   point := .insertEnter,frame := ⟨.outerGuard,91⟩}
++
++theorem distinct : Distinct memory := by
++  simp [Distinct,identities,memory,nodes,pointers,List.eraseDups_cons]
++
++def heapFacts : PointerFacts memory initial.heap where
++  idx := 0
++  obj := pointers
++  offset := 1
++  count := 4
++  address := rfl
++  slot := rfl
++  unique := by decide
++  noNodes := by simp [memory,nodes,pointers]
++  noVectors := by simp [memory]
++  alive := rfl
++  countCell := rfl
++  extent := rfl
++  writable := by decide
++
++def nodeFacts (i : Fin 5) : NodeFacts memory (addr i.val) where
++  idx := 0
++  obj := nodes
++  offset := UInt64.ofNat i.val
++  count := 5
++  node := node i.val
++  address := rfl
++  slot := rfl
++  unique := by decide
++  noPointers := by simp [memory,nodes,pointers]
++  noVectors := by simp [memory]
++  alive := rfl
++  countCell := rfl
++  extent := rfl
++  writable := by
++    rcases i with ⟨k,hk⟩
++    have hh : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 := by omega
++    rcases hh with h|h|h|h|h <;> subst k <;> dsimp only <;> decide
++  nodeSlot := by
++    rcases i with ⟨k,hk⟩
++    have hh : k=0 ∨ k=1 ∨ k=2 ∨ k=3 ∨ k=4 := by omega
++    rcases hh with h|h|h|h|h <;> subst k <;> rfl
++
++def root : Bucket := ⟨addr 0,100,[addr 0]⟩
++def target : Bucket := ⟨addr 1,80,[addr 1,addr 3]⟩
++def other : Bucket := ⟨addr 2,70,[addr 2]⟩
++theorem root_chain : Chain memory 100 (addr 0) [addr 0] :=
++  Chain.cons (addr 0) .null [] 0 0 nodes (node 0)
++    (node_resolves distinct (nodeFacts 0)) rfl rfl Chain.nil (by simp)
++theorem tail_chain : Chain memory 80 (addr 3) [addr 3] :=
++  Chain.cons (addr 3) .null [] 0 3 nodes (node 3)
++    (node_resolves distinct (nodeFacts 3)) rfl rfl Chain.nil (by simp)
++theorem target_chain : Chain memory 80 (addr 1) [addr 1,addr 3] :=
++  Chain.cons (addr 1) (addr 3) [addr 3] 0 1 nodes (node 1)
++    (node_resolves distinct (nodeFacts 1)) rfl rfl tail_chain (by decide)
++theorem other_chain : Chain memory 70 (addr 2) [addr 2] :=
++  Chain.cons (addr 2) .null [] 0 2 nodes (node 2)
++    (node_resolves distinct (nodeFacts 2)) rfl rfl Chain.nil (by simp)
++
++def ownership : Ownership initial (fullShape 3) where
++  owners := [(0,root),(1,target),(2,other)]
++  domain := by decide
++  slot := by
++    intro ib hi
++    simp only [List.mem_cons,List.not_mem_nil,or_false] at hi
++    rcases hi with h|h|h <;> subst ib
++    · exact ⟨0,rfl,read_value distinct heapFacts 0 (addr 0) (by decide) rfl⟩
++    · exact ⟨1,rfl,read_value distinct heapFacts 1 (addr 1) (by decide) rfl⟩
++    · exact ⟨2,rfl,read_value distinct heapFacts 2 (addr 2) (by decide) rfl⟩
++  chains := by
++    intro ib hi
++    simp only [List.mem_cons,List.not_mem_nil,or_false] at hi
++    rcases hi with h|h|h <;> subst ib
++    · exact ⟨by simp [root],root_chain⟩
++    · exact ⟨by simp [target],target_chain⟩
++    · exact ⟨by simp [other],other_chain⟩
++  candidate := none
++  candidateRep := by intro b hb; cases hb
++  noDuplicate := by decide
++
++def fixed : FixedHeap initial 3 where
++  old := ownership
++  noCandidate := rfl
++  order := by
++    intro par child hp hc hpos hrel _
++    change par ∈ [(0,root),(1,target),(2,other)] at hp
++    change child ∈ [(0,root),(1,target),(2,other)] at hc
++    simp only [List.mem_cons,List.not_mem_nil,or_false] at hp hc
++    rcases hp with h|h|h <;> subst par
++    all_goals rcases hc with h|h|h <;> subst child
++    all_goals first | exact (by decide) | contradiction
++
++def entry : SparseHeapParent.Entry initial where
++  n := 3
++  positive := by decide
++  size := rfl
++  fixed := fixed
++  distinct := distinct
++  heap := heapFacts
++  extent := by decide
++  newNode := nodeFacts 4
++  key := 80
++  mono := rfl
++  smaller := by
++    have he := lookup_eq fixed (by decide : 0<3) (b := root) (by simp [fixed,ownership])
++    rw [← he]
++    decide
++  fresh := by decide
++
++def first := SparseHeapParentInit.firstCursor entry
++
++theorem equal_key : entry.key = (bucket entry.fixed first.index.toNat first.bound).key := by
++  change (80 : Int64) = (bucket fixed 1 (by decide)).key
++  have he := lookup_eq fixed (by decide : 1<3) (b := target) (by simp [fixed,ownership])
++  rw [← he]; rfl
++
++theorem not_greater : ¬entry.key > (bucket entry.fixed first.index.toNat first.bound).key := by
++  rw [equal_key]
++  exact Int64.not_lt.mpr (Int64.le_refl _)
++
++def stoppedCursor := SparseHeapParentRound.equalCursor first not_greater
++
++def stoppedState : SparseHeapStep.State := SparseHeapParentRound.equalState first
++
++def segment : SparseHeapEqualParent.Segment stoppedState where
++  n := 3
++  size := rfl
++  point := rfl
++  index := 1
++  i1 := rfl
++  bound := by decide
++  distinct := distinct
++  heap := heapFacts
++  active := by decide
++  newNode := nodeFacts 4
++  old := SparseHeapParent.cursorOwnership stoppedCursor
++  noCandidate := rfl
++  target := target
++  pre := [(0,root)]
++  post := [(2,other)]
++  owners := rfl
++  mono := rfl
++  fresh := by decide
++  order := fixed.order
++
++theorem lawful : Nonempty (SparseHeapParent.Entry initial) ∧
++    Nonempty (SparseHeapParent.Cursor entry stoppedState .equal) ∧
++    segment.index = 1 ∧ segment.heap.offset = 1 ∧
++    segment.heap.offset.toNat+segment.n = segment.heap.count.toNat ∧
++    segment.target.members.length = 2 ∧ segment.newNode.node.next = .uninitialized :=
++  ⟨⟨entry⟩,⟨stoppedCursor⟩,rfl,rfl,rfl,rfl,rfl⟩
++
++theorem actual_three_steps : step stoppedState = .next (SparseHeapEqualParent.afterGuard segment) ∧
++    step (SparseHeapEqualParent.afterGuard segment) = .next (SparseHeapEqualParent.afterLink segment) ∧
++    step (SparseHeapEqualParent.afterLink segment) = .returned (SparseHeapEqualParent.afterStore segment) :=
++  SparseHeapEqualParent.three_steps segment
++
++theorem actual_return_spec : Nonempty (SparseHeapEqualParent.ReturnSpec segment
++    (SparseHeapEqualParent.afterStore segment)) := ⟨SparseHeapEqualParent.returnSpec segment⟩
++end CLPoly.Impl.SparseHeapEqualParentExample

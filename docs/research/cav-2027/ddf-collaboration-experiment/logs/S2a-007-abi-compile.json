@@ -1,0 +1,18 @@
+{
+  "label": "S2a-007-abi-compile",
+  "start_utc": "2026-12-02T04:40:43.958356+00:00",
+  "end_utc": "2026-12-02T04:40:44.801579+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "clang++",
+    "-std=c++17",
+    "-I.",
+    "-I/opt/homebrew/Cellar/boost/1.92.0_1/include",
+    "-I/opt/homebrew/Cellar/gmp/6.3.0/include",
+    "docs/research/cav-2027/ddf-collaboration-experiment/S2a/abi-probe.cc",
+    "-o",
+    "docs/research/cav-2027/ddf-collaboration-experiment/S2a/abi-probe"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.8431084169999999
+}

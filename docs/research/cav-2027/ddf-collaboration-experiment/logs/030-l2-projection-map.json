@@ -1,0 +1,16 @@
+{
+  "label": "030-l2-projection-map",
+  "start_utc": "2026-12-01T14:51:49.995766+00:00",
+  "end_utc": "2026-12-01T14:51:50.019788+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "rg",
+    "-n",
+    "def toPoly|theorem.*divmod|toPoly.*divmod|divmod.*toPoly|def.*mod|%ₘ|modByMonic|theorem.*mod",
+    "proof/lean/CLPoly/Model.lean",
+    "proof/lean/CLPoly/Math/Univariate.lean",
+    "proof/lean/CLPoly/Algorithm/DDF.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.023784083
+}

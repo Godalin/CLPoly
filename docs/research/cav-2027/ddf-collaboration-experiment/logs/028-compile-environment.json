@@ -1,0 +1,19 @@
+{
+  "label": "028-compile-environment",
+  "start_utc": "2026-12-01T14:51:23.466782+00:00",
+  "end_utc": "2026-12-01T14:51:24.128540+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "clang++",
+    "-std=c++17",
+    "-I.",
+    "-Xclang",
+    "-ast-dump=json",
+    "-Xclang",
+    "-ast-dump-filter=__upoly_mod",
+    "-fsyntax-only",
+    "proof/cpp2lean_v2/tests/fixtures/instantiate.cc"
+  ],
+  "exit_code": 1,
+  "elapsed_seconds": 0.661296375
+}

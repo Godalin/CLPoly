@@ -1,0 +1,2 @@
+../../docs/research/cav-2027/ddf-collaboration-experiment/S2b-10/PackageCheck.lean:14:2: error: failed to synthesize instance for 'for_in%' notation
+  ForIn ?m.48 (List UInt64) ?m.60

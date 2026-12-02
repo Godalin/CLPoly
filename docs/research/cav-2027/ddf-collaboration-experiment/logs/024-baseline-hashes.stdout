@@ -1,0 +1,7 @@
+baseline 41b7dfa94d7f02f1f64be8014103a758da78a2e8
+tracked hashed files 308
+manifest_sha256 969b9965341a2f54839429fed492445433634a01c37a56e9aaf98dbc88efd9ff
+{'path': 'proof/cpp2lean_v2/tests/build_strict_ddf.py', 'sha256': '4e242ea8413ac82462c0a239742ea3e77dbd8343512207faad2781b4a9bfd07c'}
+{'path': 'proof/lean/CLPoly/Generated/StrictDDF.lean', 'sha256': '8604e84fd99a25ed56cdc1d5e9722b010f15deae0edcb09a571e5eeeed738301'}
+{'path': 'proof/lean/lake-manifest.json', 'sha256': '9fb1edc0505c1a499a754f94d7902f128caf1939f088d946602d71e40e58598f'}
+{'path': 'proof/lean/lean-toolchain', 'sha256': '85b71aa934e019c03eac6ec5ed97526956b4dff51b54c5d558fca8a5b34703e6'}

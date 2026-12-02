@@ -1,0 +1,14 @@
+{
+  "label": "S2b1-022-placeholder-scan",
+  "start_utc": "2026-12-02T05:03:07.520204+00:00",
+  "end_utc": "2026-12-02T05:03:07.534265+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "rg",
+    "-n",
+    "sorry|partial def|fuel|axiom|SparsePolyZp.divmod|HasPolyDivmod",
+    "proof/lean/CLPoly/Impl/SparseHeapStep.lean"
+  ],
+  "exit_code": 1,
+  "elapsed_seconds": 0.013940834000000001
+}

@@ -1,0 +1,13 @@
+{
+  "label": "032-build-progress",
+  "start_utc": "2026-12-01T14:51:59.776011+00:00",
+  "end_utc": "2026-12-01T14:51:59.859416+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "-c",
+    "import subprocess,pathlib; print(subprocess.check_output([\"ps\",\"-axo\",\"pid,ppid,etime,args\"],text=True).split(\"Command\")[0] if False else \"\"); s=subprocess.check_output([\"ps\",\"-axo\",\"pid,ppid,etime,args\"],text=True); print(\"\\n\".join(l for l in s.splitlines() if any(x in l for x in [\"lake build CLPoly.Generated.StrictDDF\",\"git clone\",\"git fetch\",\"lean --\"] ) and \"python3 -c\" not in l)); p=pathlib.Path(\"proof/lean/.lake/packages\"); print(\"packages\",[(x.name,x.is_symlink()) for x in p.iterdir()] if p.exists() else \"none\")"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.083285334
+}

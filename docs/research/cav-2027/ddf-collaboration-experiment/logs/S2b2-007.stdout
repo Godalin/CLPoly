@@ -1,0 +1,121 @@
+✖ [4/4] Building CLPoly.Impl.SparseHeapAccessLemmas (3.5s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapAccessLemmas.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapAccessLemmas.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapAccessLemmas.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapAccessLemmas.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapAccessLemmas.setup.json --json
+error: CLPoly/Impl/SparseHeapAccessLemmas.lean:86:4: Dependent elimination failed: Failed to solve equation
+  Except.ok (idx, obj, offset) =
+    match live w✝.life with
+    | Except.error err => Except.error err
+    | Except.ok v => (fun x => pure (ob, w✝, off)) v
+error: CLPoly/Impl/SparseHeapAccessLemmas.lean:106:4: Dependent elimination failed: Failed to solve equation
+  Except.ok (idx, obj, position, n) =
+    match value nn with
+    | Except.error err => Except.error err
+    | Except.ok v => (fun n => pure (ob, w✝, cell, n)) v
+error: CLPoly/Impl/SparseHeapAccessLemmas.lean:178:73: unsolved goals
+m out : HeapMemory
+a : Address
+i : UInt64
+p : Address
+h : writeHeap m a i p = Except.ok out
+hn : out.nodes = m.nodes
+hv : out.vectors = m.vectors
+left✝ : out.currentPrime = m.currentPrime
+hp :
+  Array.map (fun o => (o.objectId, o.count, o.life)) out.pointerArrays =
+    Array.map (fun o => (o.objectId, o.count, o.life)) m.pointerArrays
+hp' :
+  Array.map ((fun x => x.fst.serial) ∘ fun o => (o.objectId, o.count, o.life)) out.pointerArrays =
+    Array.map ((fun x => x.fst.serial) ∘ fun o => (o.objectId, o.count, o.life)) m.pointerArrays
+⊢ (Array.map (fun x => x.objectId.serial) m.vectors ++ Array.map (fun x => x.objectId.serial) m.nodes ++
+        Array.map (fun x => x.objectId.serial) out.pointerArrays).toList =
+    (Array.map (fun x => x.objectId.serial) m.vectors ++ Array.map (fun x => x.objectId.serial) m.nodes ++
+        Array.map (fun x => x.objectId.serial) m.pointerArrays).toList
+warning: CLPoly/Impl/SparseHeapAccessLemmas.lean:182:33: This simp argument is unused:
+  hp'
+
+Hint: Omit it from the simp argument list.
+  simp only [identities, hn, hv,̵ ̵h̵p̵'̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapAccessLemmas.lean:185:72: unsolved goals
+m out : HeapMemory
+p next : Address
+h : setNext m p next = Except.ok out
+hp : out.pointerArrays = m.pointerArrays
+hv : out.vectors = m.vectors
+left✝ : out.currentPrime = m.currentPrime
+hn :
+  Array.map (fun o => (o.objectId, o.count, o.life)) out.nodes =
+    Array.map (fun o => (o.objectId, o.count, o.life)) m.nodes
+hn' :
+  Array.map ((fun x => x.fst.serial) ∘ fun o => (o.objectId, o.count, o.life)) out.nodes =
+    Array.map ((fun x => x.fst.serial) ∘ fun o => (o.objectId, o.count, o.life)) m.nodes
+⊢ (Array.map (fun x => x.objectId.serial) m.vectors ++ Array.map (fun x => x.objectId.serial) out.nodes ++
+        Array.map (fun x => x.objectId.serial) m.pointerArrays).toList =
+    (Array.map (fun x => x.objectId.serial) m.vectors ++ Array.map (fun x => x.objectId.serial) m.nodes ++
+        Array.map (fun x => x.objectId.serial) m.pointerArrays).toList
+warning: CLPoly/Impl/SparseHeapAccessLemmas.lean:189:25: This simp argument is unused:
+  hn'
+
+Hint: Omit it from the simp argument list.
+  simp only [identities, hn̵'̵,̵ ̵h̵v, hp]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapAccessLemmas.lean:194:2: Tactic `split` failed: Could not split an `if` or `match` expression in the type
+  (have ids := identities m;
+    if (ids.eraseDups.length == ids.length) = true then Except.ok () else Except.error AccessError.duplicateIdentity) =
+    Except.ok ()
+of `h`
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+m : HeapMemory
+h :
+  (have ids := identities m;
+    if (ids.eraseDups.length == ids.length) = true then Except.ok () else Except.error AccessError.duplicateIdentity) =
+    Except.ok ()
+⊢ (identities m).eraseDups.length = (identities m).length
+error: CLPoly/Impl/SparseHeapAccessLemmas.lean:204:2: Tactic `split` failed: Could not split an `if` or `match` expression in the type
+  (have found :=
+      List.filter
+        (fun i =>
+          match xs[i]? with
+          | some x => id x == wanted
+          | none => false)
+        (List.range xs.size);
+    match found with
+    | [i] => Except.ok i
+    | [] => Except.error AccessError.missingObject
+    | x => Except.error AccessError.duplicateIdentity) =
+    Except.ok i
+of `h`
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+α : Type
+xs : Array α
+id : α → ObjectId
+wanted : ObjectId
+i : Nat
+h :
+  (have found :=
+      List.filter
+        (fun i =>
+          match xs[i]? with
+          | some x => id x == wanted
+          | none => false)
+        (List.range xs.size);
+    match found with
+    | [i] => Except.ok i
+    | [] => Except.error AccessError.missingObject
+    | x => Except.error AccessError.duplicateIdentity) =
+    Except.ok i
+⊢ List.filter
+      (fun j =>
+        match xs[j]? with
+        | some x => id x == wanted
+        | none => false)
+      (List.range xs.size) =
+    [i]
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapAccessLemmas

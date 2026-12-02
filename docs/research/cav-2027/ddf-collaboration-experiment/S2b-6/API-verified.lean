@@ -1,0 +1,20 @@
+import CLPoly.Impl.SparseHeapRootRound
+#check Nat.strongRecOn
+#check List.mem_iff_append
+#check List.pairwise_cons
+#check List.pairwise_append
+#check List.getLast?
+#check List.append_cons
+#check List.range_succ
+#check List.mem_map
+#check List.nodup_range
+#check CLPoly.Impl.SparseHeapOwnerRelocate.index_unique
+#check CLPoly.Impl.SparseHeapStep.parentNat_lt
+#check CLPoly.Impl.SparseHeapRelations.UpPath
+
+#check List.nodup_append
+#check List.pairwise_append
+#check List.pairwise_iff_getElem
+#check Int64.le_trans
+#check Int64.le_refl
+#check List.getElem?_eq_some_iff

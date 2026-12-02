@@ -1,0 +1,132 @@
+[
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.capacity_bound",
+    "file": "SparseHeapRootInit.lean",
+    "line": 10
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.increment_nat",
+    "file": "SparseHeapRootInit.lean",
+    "line": 15
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.size_nonzero",
+    "file": "SparseHeapRootInit.lean",
+    "line": 22
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.root_read",
+    "file": "SparseHeapRootInit.lean",
+    "line": 33
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.chain_mono",
+    "file": "SparseHeapRootInit.lean",
+    "line": 39
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.root_mono",
+    "file": "SparseHeapRootInit.lean",
+    "line": 46
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.new_mono",
+    "file": "SparseHeapRootInit.lean",
+    "line": 52
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.unequal_keys",
+    "file": "SparseHeapRootInit.lean",
+    "line": 56
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.entry_extent",
+    "file": "SparseHeapRootInit.lean",
+    "line": 63
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.enter_transition",
+    "file": "SparseHeapRootInit.lean",
+    "line": 89
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.equal_transition",
+    "file": "SparseHeapRootInit.lean",
+    "line": 95
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.guard_transition",
+    "file": "SparseHeapRootInit.lean",
+    "line": 102
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.initI_transition",
+    "file": "SparseHeapRootInit.lean",
+    "line": 108
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.increment_transition",
+    "file": "SparseHeapRootInit.lean",
+    "line": 113
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.initJ_transition",
+    "file": "SparseHeapRootInit.lean",
+    "line": 118
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.six_steps",
+    "file": "SparseHeapRootInit.lean",
+    "line": 123
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.ghost_tail",
+    "file": "SparseHeapRootInit.lean",
+    "line": 134
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.initialized_joint",
+    "file": "SparseHeapRootInit.lean",
+    "line": 169
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.initialized_order",
+    "file": "SparseHeapRootInit.lean",
+    "line": 173
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.machine_parent_nat",
+    "file": "SparseHeapRootInit.lean",
+    "line": 177
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.initialization_views",
+    "file": "SparseHeapRootInit.lean",
+    "line": 182
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.all_memory_frame",
+    "file": "SparseHeapRootInit.lean",
+    "line": 197
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.local_timing",
+    "file": "SparseHeapRootInit.lean",
+    "line": 203
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.first_map_inventory",
+    "file": "SparseHeapRootInit.lean",
+    "line": 210
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.no_growth_owner",
+    "file": "SparseHeapRootInit.lean",
+    "line": 219
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootInit.six_steps_initialized",
+    "file": "SparseHeapRootInit.lean",
+    "line": 226
+  }
+]

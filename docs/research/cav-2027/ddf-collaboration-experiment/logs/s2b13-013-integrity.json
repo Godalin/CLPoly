@@ -1,0 +1,12 @@
+{
+  "label": "s2b13-013-integrity",
+  "start_utc": "2026-12-02T08:56:02.084423+00:00",
+  "end_utc": "2026-12-02T08:56:02.538002+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "docs/research/cav-2027/ddf-collaboration-experiment/S2b-13/stage-audit.py"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.45339354099999996
+}

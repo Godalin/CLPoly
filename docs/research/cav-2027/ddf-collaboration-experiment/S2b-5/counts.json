@@ -1,0 +1,18 @@
+{
+  "SparseHeapOwnerRelocate.lean": {
+    "lines": 151,
+    "theorems": 12
+  },
+  "SparseHeapAtAccess.lean": {
+    "lines": 107,
+    "theorems": 8
+  },
+  "SparseHeapRootRound.lean": {
+    "lines": 378,
+    "theorems": 49
+  },
+  "SparseHeapRootRoundExample.lean": {
+    "lines": 114,
+    "theorems": 7
+  }
+}

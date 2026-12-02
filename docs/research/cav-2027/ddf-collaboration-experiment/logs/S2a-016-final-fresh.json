@@ -1,0 +1,18 @@
+{
+  "label": "S2a-016-final-fresh",
+  "start_utc": "2026-12-02T04:44:44.483775+00:00",
+  "end_utc": "2026-12-02T04:44:58.567644+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "proof/cpp2lean_v2/tests/sparse_div_binding.py",
+    "check",
+    "--bundle",
+    "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2",
+    "--expect-manifest-sha256",
+    "d0b44602ce51136865ee24701bd981fbf98e37e11495a34e9a1c77f7b9641098",
+    "--fresh"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 14.083741584
+}

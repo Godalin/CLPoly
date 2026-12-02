@@ -1,0 +1,12 @@
+import CLPoly.Impl.SparseHeapRootInit
+#check Prod.Lex
+#check Prod.Lex.left
+#check Prod.Lex.right
+#check Prod.lex
+#check InvImage.wf
+#check invImage
+#check WellFounded.fix
+#check WellFounded.fix_eq
+#check Nat.lt_wfRel
+#check CLPoly.Impl.SparseHeapNext.value_cell
+#check CLPoly.Impl.SparseHeapRootRound.parent_lt

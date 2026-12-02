@@ -1,0 +1,15 @@
+{
+  "label": "S2b1-013-access-checks",
+  "start_utc": "2026-12-02T04:57:40.495107+00:00",
+  "end_utc": "2026-12-02T04:57:42.936461+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+  "argv": [
+    "lake",
+    "env",
+    "lean",
+    "--run",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/AccessChecks.lean"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 2.441228083
+}

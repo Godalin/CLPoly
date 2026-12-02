@@ -1,0 +1,17 @@
+{
+  "label": "012-overloads",
+  "start_utc": "2026-12-01T14:50:42.633131+00:00",
+  "end_utc": "2026-12-01T14:50:42.673843+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "rg",
+    "-n",
+    "__pair_vec_div_compression|_poly_divrem|dense_upoly_zp|using upolynomial_|typedef.*upolynomial_|struct umonomial|class umonomial|is_divexact",
+    "clpoly/upolynomial.hh",
+    "clpoly/monomial.hh",
+    "clpoly/dense_upoly.hh",
+    "clpoly"
+  ],
+  "exit_code": 2,
+  "elapsed_seconds": 0.04054887499999999
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "path": "proof/lean/CLPoly/Impl/SparseHeapStep.lean",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "c45a1d11d74aee45b302e5928296031f1fdb77e641628345abee268e6daccfc6"
+  },
+  {
+    "path": "docs/devlog/2026-12-02-ddf-experiment-s2b1.md",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "a41a52a5c16af7c6e847ce2349dd88e9d98393ca93944a37ad7e8239bbf21bfe"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/AccessChecks.lean",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "ee2fde81d35ce9227b240f83ea4c14cabd4f4b35ef28410f3b865a62da7fba7f"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/ApiChecks.lean",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "e700d65266eb6e1bb3fbde61b09304d063a60cd95b340c6fc91977f399234143"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/README.md",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "f1cfd1db1147ce1b7cc2364e5836dad21322e859dd15b82ec00ce514104d4cc5"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "d05539a8be3d90a2eda3d192b7d462eb0ba8ea7b90532727bc9f7539162e667b"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/command-index.md",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "33ca23192a50c2260404caf8fb6f7b377d9cec3dcd20c6f3163147526c6de87d"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/compare_traces.py",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "9e57d72608b6c33e065e6811503df63f605541089d2c08825feec0d898be2fd5"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/helper-nl-proof.md",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "370229e5d96e0429077bb613dbd7cb31e21c4b25ab0b7e7bef9c833c501ad8e3"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/lldb_trace.py",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "b6d5c54d83e4ebaf6ff059036c1ef55a2a334dcce3d33ea55628ef9b1355bb6b"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/make_cpp_driver.py",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "0dcfd799e9888c008f0197d013abf4ce5974709bffae44b30e897b6c5d8cef04"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/model-design.md",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "5e6e6afad341891642b4704163f19e373003ed3f5e7f955051e0f49cb405ff76"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/native-driver.cc",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "14126ce42a69da222734e7a45d4808ab6027cfddf77dc8a9e4db50b97c573a87"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/review-deltas.md",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "66de0b9b58d92841d61b702b57654c49d1b2163c8048e305420348e717a232e3"
+  },
+  {
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/trace-report.md",
+    "diff_exit": 1,
+    "reason": "new file has differences",
+    "sha256": "219a8a27d761b98bdf06fc457e5b78e63c1db60f6c1207026202450a7536521b"
+  }
+]

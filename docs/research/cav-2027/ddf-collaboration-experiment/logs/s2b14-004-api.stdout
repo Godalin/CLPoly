@@ -1,0 +1,37 @@
+Prod.Lex.left.{u, v} {α : Type u} {β : Type v} {ra : α → α → Prop} {rb : β → β → Prop} {a₁ : α} (b₁ : β) {a₂ : α}
+  (b₂ : β) (h : ra a₁ a₂) : Prod.Lex ra rb (a₁, b₁) (a₂, b₂)
+Prod.Lex.right.{u, v} {α : Type u} {β : Type v} {ra : α → α → Prop} {rb : β → β → Prop} (a : α) {b₁ b₂ : β}
+  (h : rb b₁ b₂) : Prod.Lex ra rb (a, b₁) (a, b₂)
+Prod.lex.{u, v} {α : Type u} {β : Type v} (ha : WellFoundedRelation α) (hb : WellFoundedRelation β) :
+  WellFoundedRelation (α × β)
+InvImage.wf.{u, v} {α : Sort u} {β : Sort v} {r : β → β → Prop} (f : α → β) (h : WellFounded r) :
+  WellFounded (InvImage r f)
+WellFounded.fix.{u, v} {α : Sort u} {C : α → Sort v} {r : α → α → Prop} (hwf : WellFounded r)
+  (F : (x : α) → ((y : α) → r y x → C y) → C x) (x : α) : C x
+WellFounded.induction.{u} {α : Sort u} {r : α → α → Prop} (hwf : WellFounded r) {C : α → Prop} (a : α)
+  (h : ∀ (x : α), (∀ (y : α), r y x → C y) → C x) : C a
+Subtype.val.{u} {α : Sort u} {p : α → Prop} (self : Subtype p) : α
+Except.ok.inj.{u, v} {ε : Type u} {α : Type v} {a✝ a✝¹ : α} : Except.ok a✝ = Except.ok a✝¹ → a✝ = a✝¹
+CLPoly.Impl.SparseHeapParentRound.update_decreases {initial st : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial}
+  (r : CLPoly.Impl.SparseHeapParent.Cursor e st CLPoly.Impl.SparseHeapParent.Phase.update) :
+  ((r.index - 1) >>> 1).toNat < r.index.toNat
+CLPoly.Impl.SparseHeapParentInit.four_steps {initial : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapParent.Entry initial) (he : initial.point = CLPoly.Impl.SparseHeapStep.PC.insertEnter) :
+  CLPoly.Impl.SparseHeapStep.step initial =
+      CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapParentInit.equalState e) ∧
+    CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapParentInit.equalState e) =
+        CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapParentInit.guardState e) ∧
+      CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapParentInit.guardState e) =
+          CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapParentInit.initState e) ∧
+        CLPoly.Impl.SparseHeapStep.step (CLPoly.Impl.SparseHeapParentInit.initState e) =
+          CLPoly.Impl.SparseHeapStep.Outcome.next (CLPoly.Impl.SparseHeapParentInit.testState e)
+CLPoly.Impl.SparseHeapParent.Cursor.path {initial : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial} {st : CLPoly.Impl.SparseHeapStep.State}
+  {ph : CLPoly.Impl.SparseHeapParent.Phase} (self : CLPoly.Impl.SparseHeapParent.Cursor e st ph) :
+  CLPoly.Impl.SparseHeapRelations.UpPath e.n self.index.toNat (e.n :: (self.passed ++ [self.index.toNat]))
+CLPoly.Impl.SparseHeapParent.Cursor.stopped {initial : CLPoly.Impl.SparseHeapStep.State}
+  {e : CLPoly.Impl.SparseHeapParent.Entry initial} {st : CLPoly.Impl.SparseHeapStep.State}
+  {ph : CLPoly.Impl.SparseHeapParent.Phase} (self : CLPoly.Impl.SparseHeapParent.Cursor e st ph) :
+  ph = CLPoly.Impl.SparseHeapParent.Phase.equal →
+    e.key ≤ (CLPoly.Impl.SparseHeapFixedMap.bucket e.fixed self.index.toNat ⋯).key

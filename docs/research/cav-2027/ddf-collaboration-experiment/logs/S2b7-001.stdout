@@ -1,0 +1,29 @@
+List.mem_cons.{u_1} {α✝ : Type u_1} {b : α✝} {l : List α✝} {a : α✝} : a ∈ b :: l ↔ a = b ∨ a ∈ l
+List.mem_append.{u_1} {α : Type u_1} {a : α} {s t : List α} : a ∈ s ++ t ↔ a ∈ s ∨ a ∈ t
+List.pairwise_append.{u_1} {α : Type u_1} {R : α → α → Prop} {l₁ l₂ : List α} :
+  List.Pairwise R (l₁ ++ l₂) ↔ List.Pairwise R l₁ ∧ List.Pairwise R l₂ ∧ ∀ (a : α), a ∈ l₁ → ∀ (b : α), b ∈ l₂ → R a b
+List.nodup_append.{u_1} {α : Type u_1} {l₁ l₂ : List α} :
+  (l₁ ++ l₂).Nodup ↔ l₁.Nodup ∧ l₂.Nodup ∧ ∀ (a : α), a ∈ l₁ → ∀ (b : α), b ∈ l₂ → a ≠ b
+List.Perm.append_right.{u_1} {α : Type u_1} {l₁ l₂ : List α} (t₁ : List α) (p : l₁.Perm l₂) : (l₁ ++ t₁).Perm (l₂ ++ t₁)
+List.Perm.trans.{u} {α : Type u} {l₁ l₂ l₃ : List α} : l₁.Perm l₂ → l₂.Perm l₃ → l₁.Perm l₃
+Int64.le_trans {a b c : Int64} : a ≤ b → b ≤ c → a ≤ c
+CLPoly.Impl.SparseHeapAt.pointerAfter {m : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} (p : CLPoly.Impl.SparseHeapEmpty.PointerFacts m a) (i : UInt64)
+  (v : CLPoly.Impl.SparseDivState.Address) :
+  CLPoly.Impl.SparseHeapEmpty.PointerFacts (CLPoly.Impl.SparseHeapAt.writeAt p i v) a
+CLPoly.Impl.SparseHeapRootRound.copiedOwnership {st : CLPoly.Impl.SparseHeapStep.State}
+  (e : CLPoly.Impl.SparseHeapRootRound.Entry st) :
+  CLPoly.Impl.SparseHeapRelations.Ownership (CLPoly.Impl.SparseHeapRootRound.afterCopy e)
+    (CLPoly.Impl.SparseHeapRootRound.holeShape st.heapSize.toNat e.j.toNat)
+CLPoly.Impl.SparseHeapEmpty.nodeFacts_transport {m out : CLPoly.Impl.SparseDivState.HeapMemory}
+  {a : CLPoly.Impl.SparseDivState.Address} (tags : CLPoly.Impl.SparseHeapEmpty.SameTags m out)
+  (hn : out.nodes = m.nodes) (p : CLPoly.Impl.SparseHeapEmpty.NodeFacts m a) :
+  CLPoly.Impl.SparseHeapEmpty.NodeFacts out a
+CLPoly.Impl.SparseHeapOwnerRelocate.relocate_members {owners : List (Nat × CLPoly.Impl.SparseHeapRelations.Bucket)}
+  {i j : Nat} {ib : Nat × CLPoly.Impl.SparseHeapRelations.Bucket} :
+  ib ∈ CLPoly.Impl.SparseHeapOwnerRelocate.relocate i j owners ↔
+    ∃ old, old ∈ owners ∧ ib = (CLPoly.Impl.SparseHeapOwnerRelocate.moveIndex i j old.fst, old.snd)
+CLPoly.Impl.SparseHeapOwnerRelocate.relocate_inventory (owners : List (Nat × CLPoly.Impl.SparseHeapRelations.Bucket))
+  (i j : Nat) :
+  (List.flatMap (fun ib => ib.snd.members) (CLPoly.Impl.SparseHeapOwnerRelocate.relocate i j owners)).Perm
+    (List.flatMap (fun ib => ib.snd.members) owners)

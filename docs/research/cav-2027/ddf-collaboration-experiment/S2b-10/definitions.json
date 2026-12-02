@@ -1,0 +1,11 @@
+[
+  "CLPoly.Impl.SparseHeapRootRank.pcWeight",
+  "CLPoly.Impl.SparseHeapRootRank.package",
+  "CLPoly.Impl.SparseHeapRootRank.measure",
+  "CLPoly.Impl.SparseHeapRootRank.Before",
+  "CLPoly.Impl.SparseHeapRootRank.Drops",
+  "CLPoly.Impl.SparseHeapRootValid.Final",
+  "CLPoly.Impl.SparseHeapRootValid.Valid",
+  "CLPoly.Impl.SparseHeapRootValid.Certified",
+  "CLPoly.Impl.SparseHeapRootValid.CertifiedBefore"
+]

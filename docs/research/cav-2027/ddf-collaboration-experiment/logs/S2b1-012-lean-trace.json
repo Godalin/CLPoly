@@ -1,0 +1,17 @@
+{
+  "label": "S2b1-012-lean-trace",
+  "start_utc": "2026-12-02T04:57:26.769086+00:00",
+  "end_utc": "2026-12-02T04:57:30.995053+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+  "argv": [
+    "lake",
+    "env",
+    "lean",
+    "--run",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/TraceDriver.lean",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/cases.json",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/docs/research/cav-2027/ddf-collaboration-experiment/S2b-1/lean-trace.ndjson"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 4.225835583
+}

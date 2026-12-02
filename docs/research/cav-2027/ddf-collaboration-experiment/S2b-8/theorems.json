@@ -1,0 +1,147 @@
+[
+  {
+    "name": "CLPoly.Impl.SparseHeapRootFinish.hole_zero",
+    "file": "SparseHeapRootFinish.lean",
+    "line": 10
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootFinish.zero_transition",
+    "file": "SparseHeapRootFinish.lean",
+    "line": 21
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootFinish.store_transition",
+    "file": "SparseHeapRootFinish.lean",
+    "line": 27
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootFinish.pending_distinct",
+    "file": "SparseHeapRootFinish.lean",
+    "line": 33
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootFinish.next_transition",
+    "file": "SparseHeapRootFinish.lean",
+    "line": 36
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootFinish.zero_step",
+    "file": "SparseHeapRootFinish.lean",
+    "line": 44
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootFinish.store_step",
+    "file": "SparseHeapRootFinish.lean",
+    "line": 46
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootFinish.next_step",
+    "file": "SparseHeapRootFinish.lean",
+    "line": 48
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootFinish.pending_root",
+    "file": "SparseHeapRootFinish.lean",
+    "line": 87
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootFinish.final_distinct",
+    "file": "SparseHeapRootFinish.lean",
+    "line": 127
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootFinish.final_chain",
+    "file": "SparseHeapRootFinish.lean",
+    "line": 130
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootFinish.final_root",
+    "file": "SparseHeapRootFinish.lean",
+    "line": 135
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.old_fresh",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 12
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.cons_zero_domain",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 33
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.full_indices",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 43
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.root_key_dominates",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 76
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.returned_order",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 82
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.returned_inventory",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 91
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.new_only_next",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 102
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.old_node_full",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 105
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.returned_frame",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 112
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.other_pointer_object",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 121
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.other_node_object",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 125
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.other_heap_slot",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 129
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.other_node_slot",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 134
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.object_metadata",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 139
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.actual_shape_views",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 145
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.pending_domain_agrees",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 153
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootReturned.three_step_return",
+    "file": "SparseHeapRootReturned.lean",
+    "line": 184
+  }
+]

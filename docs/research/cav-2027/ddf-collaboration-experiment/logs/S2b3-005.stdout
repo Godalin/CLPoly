@@ -1,0 +1,61 @@
+⚠ [6/7] Built CLPoly.Impl.SparseHeapEmptyAccess (3.6s)
+warning: CLPoly/Impl/SparseHeapEmptyAccess.lean:229:41: This simp argument is unused:
+  except_pure
+
+Hint: Omit it from the simp argument list.
+  simp only [readHeap, pointer_resolves hd p, p.countCell, value, hi,
+  ̵  ̵ ̵ ̵getAt_of_slot hslot,
+  ̲  ̲ ̲ ̲except_bind_ok,̵ ̵e̵x̵c̵e̵p̵t̵_̵p̵u̵r̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✖ [7/7] Building CLPoly.Impl.SparseHeapEmptyInsert (636ms)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapEmptyInsert.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEmptyInsert.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapEmptyInsert.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEmptyInsert.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapEmptyInsert.setup.json --json
+error: CLPoly/Impl/SparseHeapEmptyInsert.lean:32:31: unsolved goals
+st : SparseHeapStep.State
+key : Int64
+e : Entry st key
+hle : ¬e.heap.offset.toNat + UInt64.toNat 0 > e.heap.count.toNat
+⊢ (if e.heap.offset.toNat + UInt64.toNat 0 > e.heap.obj.slots.size then throw AccessError.outOfBounds
+    else Except.ok PUnit.unit) =
+    Except.ok ()
+warning: CLPoly/Impl/SparseHeapEmptyInsert.lean:38:43: This simp argument is unused:
+  hle
+
+Hint: Omit it from the simp argument list.
+  simp only [entryExtent, pointer_resolves e.distinct e.heap, e.size,
+  ̵  ̵ ̵ ̵e.heap.countCell, value,
+  ̲  ̲ ̲ ̲e.heap.extent, bne_self_eq_false, Bool.false_eq_true,
+  ̵  ̵ ̵ ̵if_false, except_bind_ok, except_pure,̵ ̵h̵l̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: CLPoly/Impl/SparseHeapEmptyInsert.lean:57:53: unsolved goals
+st : SparseHeapStep.State
+key : Int64
+e : Entry st key
+hd : Distinct (heapWrite e.heap st.newNode)
+hw : setNext (heapWrite e.heap st.newNode) st.newNode Address.null = Except.ok (nodeWrite (storedNode e))
+⊢ (do
+      validate (heapWrite e.heap st.newNode)
+      Except.ok
+          { memory := nodeWrite (storedNode e), heap := st.heap, heapSize := 1, newNode := st.newNode,
+            point := PC.returned, i := st.i, j := st.j, s := st.s, i1 := st.i1, frame := st.frame }) =
+    Except.ok
+      { memory := nodeWrite (storedNode e), heap := st.heap, heapSize := 1, newNode := st.newNode, point := PC.returned,
+        i := st.i, j := st.j, s := st.s, i1 := st.i1, frame := st.frame }
+warning: CLPoly/Impl/SparseHeapEmptyInsert.lean:61:25: This simp argument is unused:
+  validate_of_distinct hd
+
+Hint: Omit it from the simp argument list.
+  simp only [transition, v̵a̵l̵i̵d̵a̵t̵e̵_̵o̵f̵_̵d̵i̵s̵t̵i̵n̵c̵t̵ ̵h̵d̵,̵ ̵except_bind_ok, afterStore] at *
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/SparseHeapEmptyInsert.lean:61:50: This simp argument is unused:
+  except_bind_ok
+
+Hint: Omit it from the simp argument list.
+  simp only [transition, validate_of_distinct hd, e̵x̵c̵e̵p̵t̵_̵b̵i̵n̵d̵_̵o̵k̵,̵ ̵afterStore] at *
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapEmptyInsert

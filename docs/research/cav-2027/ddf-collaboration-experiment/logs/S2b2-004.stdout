@@ -1,0 +1,51 @@
+✖ [4/4] Building CLPoly.Impl.SparseHeapAccessLemmas (3.0s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapAccessLemmas.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapAccessLemmas.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapAccessLemmas.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapAccessLemmas.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapAccessLemmas.setup.json --json
+error: CLPoly/Impl/SparseHeapAccessLemmas.lean:80:30: Application type mismatch: The argument
+  h
+has type
+  (match (id, off) with
+    | (id, offset) =>
+      have __do_jp := fun y => do
+        let idx ← uniqueIndex m.pointerArrays PointerAllocation.objectId id
+        let obj ← getAt m.pointerArrays idx
+        live obj.life
+        pure (idx, obj, offset);
+      if ((m.nodes.any fun x => x.objectId == id) || m.vectors.any fun x => x.objectId == id) = true then do
+        let y ← throw AccessError.wrongObjectKind
+        __do_jp y
+      else do
+        let y ← pure PUnit.unit
+        __do_jp y) =
+    Except.ok (idx, obj, offset)
+but is expected to have type
+  ?m.73 >>= ?m.74 = Except.ok ?m.75
+in the application
+  bind_ok h
+error: CLPoly/Impl/SparseHeapAccessLemmas.lean:94:30: Application type mismatch: The argument
+  h
+has type
+  (match (id, off) with
+    | (id, offset) =>
+      have __do_jp := fun y => do
+        let idx ← uniqueIndex m.nodes NodeAllocation.objectId id
+        let obj ← getAt m.nodes idx
+        live obj.life
+        let count ← value obj.count
+        let position ← physicalIndex offset 0 count obj.slots.size
+        let cell ← getAt obj.slots position
+        let n ← value cell
+        pure (idx, obj, position, n);
+      if ((m.pointerArrays.any fun x => x.objectId == id) || m.vectors.any fun x => x.objectId == id) = true then do
+        let y ← throw AccessError.wrongObjectKind
+        __do_jp y
+      else do
+        let y ← pure PUnit.unit
+        __do_jp y) =
+    Except.ok (idx, obj, position, n)
+but is expected to have type
+  ?m.82 >>= ?m.83 = Except.ok ?m.84
+in the application
+  bind_ok h
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapAccessLemmas

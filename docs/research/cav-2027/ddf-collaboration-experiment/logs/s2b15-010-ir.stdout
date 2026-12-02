@@ -1,0 +1,294 @@
+{
+  "roots": [
+    "lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_search___redArg",
+    "lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchRun_run___redArg"
+  ],
+  "reachable_function_count": 37,
+  "edges": {
+    "lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchRun_run___redArg": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchRank_package",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_step"
+    ],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_step": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_instBEqPC_beq",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_transition"
+    ],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_transition": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_advance",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_entryExtent",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_heapMono",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_mono",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_readHeap",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_setNext",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_validate",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_value___redArg",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_writeHeap"
+    ],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_advance": [],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_heapMono": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_mono",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_readHeap"
+    ],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_readHeap": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_getAt___redArg",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_physicalIndex",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_pointerObject",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_value___redArg"
+    ],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_physicalIndex": [],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_value___redArg": [],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_pointerObject": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_getAt___redArg",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_live",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_splitAddress",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_uniqueIndex___redArg",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_validate",
+      "lp_CLPoly___private_Init_Data_Array_Basic_0__Array_anyMUnsafe_any___at___00CLPoly_Impl_SparseHeapStep_pointerObject_spec__0",
+      "lp_CLPoly___private_Init_Data_Array_Basic_0__Array_anyMUnsafe_any___at___00CLPoly_Impl_SparseHeapStep_pointerObject_spec__1"
+    ],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_uniqueIndex___redArg": [
+      "lp_CLPoly_List_filterTR_loop___at___00CLPoly_Impl_SparseHeapStep_uniqueIndex_spec__0___redArg"
+    ],
+    "lp_CLPoly_List_filterTR_loop___at___00CLPoly_Impl_SparseHeapStep_uniqueIndex_spec__0___redArg": [],
+    "lp_CLPoly___private_Init_Data_Array_Basic_0__Array_anyMUnsafe_any___at___00CLPoly_Impl_SparseHeapStep_pointerObject_spec__0": [],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_getAt___redArg": [],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_splitAddress": [],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_validate": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_identities",
+      "lp_CLPoly_List_eraseDups___at___00CLPoly_Impl_SparseHeapStep_validate_spec__0"
+    ],
+    "lp_CLPoly_List_eraseDups___at___00CLPoly_Impl_SparseHeapStep_validate_spec__0": [],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_identities": [
+      "lp_CLPoly___private_Init_Data_Array_Basic_0__Array_mapMUnsafe_map___at___00CLPoly_Impl_SparseHeapStep_identities_spec__0",
+      "lp_CLPoly___private_Init_Data_Array_Basic_0__Array_mapMUnsafe_map___at___00CLPoly_Impl_SparseHeapStep_identities_spec__1",
+      "lp_CLPoly___private_Init_Data_Array_Basic_0__Array_mapMUnsafe_map___at___00CLPoly_Impl_SparseHeapStep_identities_spec__2"
+    ],
+    "lp_CLPoly___private_Init_Data_Array_Basic_0__Array_mapMUnsafe_map___at___00CLPoly_Impl_SparseHeapStep_identities_spec__1": [],
+    "lp_CLPoly___private_Init_Data_Array_Basic_0__Array_mapMUnsafe_map___at___00CLPoly_Impl_SparseHeapStep_identities_spec__0": [],
+    "lp_CLPoly___private_Init_Data_Array_Basic_0__Array_mapMUnsafe_map___at___00CLPoly_Impl_SparseHeapStep_identities_spec__2": [],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_live": [],
+    "lp_CLPoly___private_Init_Data_Array_Basic_0__Array_anyMUnsafe_any___at___00CLPoly_Impl_SparseHeapStep_pointerObject_spec__1": [],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_mono": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_nodeObject",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_value___redArg"
+    ],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_nodeObject": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_getAt___redArg",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_live",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_physicalIndex",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_splitAddress",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_uniqueIndex___redArg",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_validate",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_value___redArg",
+      "lp_CLPoly___private_Init_Data_Array_Basic_0__Array_anyMUnsafe_any___at___00CLPoly_Impl_SparseHeapStep_nodeObject_spec__0",
+      "lp_CLPoly___private_Init_Data_Array_Basic_0__Array_anyMUnsafe_any___at___00CLPoly_Impl_SparseHeapStep_pointerObject_spec__0"
+    ],
+    "lp_CLPoly___private_Init_Data_Array_Basic_0__Array_anyMUnsafe_any___at___00CLPoly_Impl_SparseHeapStep_nodeObject_spec__0": [],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_setNext": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_nodeObject",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_putAt___redArg"
+    ],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_putAt___redArg": [
+      "lp_CLPoly_Array_mapFinIdxM_map___at___00CLPoly_Impl_SparseHeapStep_putAt_spec__0___redArg",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_getAt___redArg"
+    ],
+    "lp_CLPoly_Array_mapFinIdxM_map___at___00CLPoly_Impl_SparseHeapStep_putAt_spec__0___redArg": [],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_entryExtent": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_pointerObject",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_value___redArg"
+    ],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_writeHeap": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_physicalIndex",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_pointerObject",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_putAt___redArg",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_value___redArg"
+    ],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_instBEqPC_beq": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_PC_ctorIdx"
+    ],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapStep_PC_ctorIdx": [],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchRank_package": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchRank_pcKind"
+    ],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchRank_pcKind": [],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_search___redArg": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_fourCalls",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchRank_package",
+      "lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchRun_run___redArg"
+    ],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_fourCalls": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_advance"
+    ],
+    "lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_advance": [
+      "lp_CLPoly_CLPoly_Impl_SparseHeapStep_step"
+    ]
+  },
+  "files": {
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentSearchEntryRun.c": "2f7cceec98e81b7770c93d00f94f88ea5462bdc6eb0494d44357ddd79cb7aaba",
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentSearchExample.c": "a2847795e56ad2da8cb5b0b4bb42459d48e1c394ee35bccae182e1eabe98b3d0",
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentSearchRank.c": "1a3d3c319abe565b422d06f5eedd7736a0caa894660ad5b1b8d2382e5c9c04a7",
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapParentSearchRun.c": "5307813a3b1f13d166ff9c402ba4ad088b0d83234375614f010a722a4e87364e",
+    "proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapStep.c": "412f9ac98d2f0c8170fb1e4bc7b0fd85e52af15dedbd5ea2f48ccc3bd50be1bf"
+  },
+  "scope": "actual generated-C function graph, CLPoly calls resolved; standard runtime primitives trusted; no native/compiler proof",
+  "generic_wrappers": "public root/run wrappers retain unused generic parameters; reduced runtime entry/core take only State/Ranked; proof and Entry never read to compute output"
+}
+
+LEAN_EXPORT lean_object* lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_search___redArg(lean_object* x_1) {
+_start:
+{
+lean_object* x_2; 
+x_2 = lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_fourCalls(x_1);
+if (lean_obj_tag(x_2) == 0)
+{
+lean_object* x_3; lean_object* x_4; lean_object* x_5; lean_object* x_6; 
+x_3 = lean_ctor_get(x_2, 0);
+lean_inc_ref(x_3);
+lean_dec_ref(x_2);
+x_4 = lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchRank_package(x_3);
+x_5 = lean_ctor_get(x_4, 0);
+lean_inc(x_5);
+lean_dec_ref(x_4);
+x_6 = lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchRun_run___redArg(x_5);
+return x_6;
+}
+else
+{
+lean_object* x_7; 
+x_7 = lean_alloc_ctor(1, 1, 0);
+lean_ctor_set(x_7, 0, x_2);
+return x_7;
+}
+}
+}
+
+LEAN_EXPORT lean_object* lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchRun_run___redArg(lean_object* x_1) {
+_start:
+{
+lean_object* x_2; lean_object* x_3; 
+x_2 = lean_ctor_get(x_1, 0);
+lean_inc_ref(x_2);
+lean_dec_ref(x_1);
+x_3 = lp_CLPoly_CLPoly_Impl_SparseHeapStep_step(x_2);
+if (lean_obj_tag(x_3) == 0)
+{
+lean_object* x_4; lean_object* x_5; uint8_t x_6; 
+x_4 = lean_ctor_get(x_3, 0);
+lean_inc_ref(x_4);
+lean_dec_ref(x_3);
+lean_inc_ref(x_4);
+x_5 = lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchRank_package(x_4);
+x_6 = !lean_is_exclusive(x_5);
+if (x_6 == 0)
+{
+lean_object* x_7; uint8_t x_8; 
+x_7 = lean_ctor_get(x_5, 0);
+x_8 = lean_ctor_get_uint8(x_7, sizeof(void*)*1 + 8);
+if (x_8 == 2)
+{
+lean_dec(x_7);
+lean_ctor_set_tag(x_5, 0);
+lean_ctor_set(x_5, 0, x_4);
+return x_5;
+}
+else
+{
+lean_free_object(x_5);
+lean_dec_ref(x_4);
+x_1 = x_7;
+goto _start;
+}
+}
+else
+{
+lean_object* x_10; uint8_t x_11; 
+x_10 = lean_ctor_get(x_5, 0);
+lean_inc(x_10);
+lean_dec(x_5);
+x_11 = lean_ctor_get_uint8(x_10, sizeof(void*)*1 + 8);
+if (x_11 == 2)
+{
+lean_object* x_12; 
+lean_dec(x_10);
+x_12 = lean_alloc_ctor(0, 1, 0);
+lean_ctor_set(x_12, 0, x_4);
+return x_12;
+}
+else
+{
+lean_dec_ref(x_4);
+x_1 = x_10;
+goto _start;
+}
+}
+}
+else
+{
+lean_object* x_14; 
+x_14 = lean_alloc_ctor(1, 1, 0);
+lean_ctor_set(x_14, 0, x_3);
+return x_14;
+}
+}
+}
+
+LEAN_EXPORT lean_object* lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_search(lean_object* x_1, lean_object* x_2, lean_object* x_3) {
+_start:
+{
+lean_object* x_4; 
+x_4 = lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_search___redArg(x_1);
+return x_4;
+}
+}
+
+LEAN_EXPORT lean_object* lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchRun_run(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4) {
+_start:
+{
+lean_object* x_5; 
+x_5 = lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchRun_run___redArg(x_3);
+return x_5;
+}
+}
+
+LEAN_EXPORT lean_object* lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_fourCalls(lean_object* x_1) {
+_start:
+{
+lean_object* x_2; lean_object* x_3; lean_object* x_4; lean_object* x_5; lean_object* x_6; 
+x_2 = lean_alloc_ctor(0, 1, 0);
+lean_ctor_set(x_2, 0, x_1);
+x_3 = lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_advance(x_2);
+x_4 = lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_advance(x_3);
+x_5 = lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_advance(x_4);
+x_6 = lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_advance(x_5);
+return x_6;
+}
+}
+
+LEAN_EXPORT lean_object* lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_advance(lean_object* x_1) {
+_start:
+{
+if (lean_obj_tag(x_1) == 0)
+{
+lean_object* x_2; lean_object* x_3; 
+x_2 = lean_ctor_get(x_1, 0);
+lean_inc_ref(x_2);
+lean_dec_ref(x_1);
+x_3 = lp_CLPoly_CLPoly_Impl_SparseHeapStep_step(x_2);
+return x_3;
+}
+else
+{
+return x_1;
+}
+}
+}
+
+static lean_object* _init_lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchExample_result___closed__0(void) {
+_start:
+{
+lean_object* x_1; lean_object* x_2; 
+x_1 = lp_CLPoly_CLPoly_Impl_SparseHeapParentExample_initial;
+x_2 = lp_CLPoly_CLPoly_Impl_SparseHeapParentSearchEntryRun_search___redArg(x_1);
+return x_2;
+}
+}

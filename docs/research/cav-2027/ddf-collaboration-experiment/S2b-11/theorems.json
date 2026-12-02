@@ -1,0 +1,194 @@
+[
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRun.next_active",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRun.lean",
+    "line": 9
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRun.no_package_error",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRun.lean",
+    "line": 14
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRun.run_correct",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRun.lean",
+    "line": 36
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootEntryRun.prefix_actual",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootEntryRun.lean",
+    "line": 20
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootEntryRun.prefix_active",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootEntryRun.lean",
+    "line": 25
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootEntryRun.prefix_not_returned",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootEntryRun.lean",
+    "line": 31
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootEntryRun.prefix_not_invalid",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootEntryRun.lean",
+    "line": 35
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootEntryRun.prefix_package_active",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootEntryRun.lean",
+    "line": 39
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootEntryRun.prefix_no_package_error",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootEntryRun.lean",
+    "line": 44
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootEntryRun.prefix_execution",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootEntryRun.lean",
+    "line": 58
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootEntryRun.root_correct",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootEntryRun.lean",
+    "line": 64
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunSpec.joint_tags",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean",
+    "line": 10
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunSpec.original_node_at_endpoint",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean",
+    "line": 24
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunSpec.final_old_node",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean",
+    "line": 31
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunSpec.final_frame",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean",
+    "line": 40
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunSpec.final_new_node",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean",
+    "line": 51
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunSpec.final_ownership",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean",
+    "line": 67
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunSpec.endpoint_new_layout",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean",
+    "line": 75
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunSpec.final_nodes_exact",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean",
+    "line": 88
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunSpec.final_other_pointer_object",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean",
+    "line": 95
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunSpec.final_heap_layout",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean",
+    "line": 102
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunSpec.root_model_correct",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunSpec.lean",
+    "line": 116
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunFrame.observe_write",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunFrame.lean",
+    "line": 14
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunFrame.round_observe",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunFrame.lean",
+    "line": 29
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunFrame.store_observe",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunFrame.lean",
+    "line": 51
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunFrame.next_slot",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunFrame.lean",
+    "line": 62
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunFrame.returned_slot",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunFrame.lean",
+    "line": 93
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunFrame.execution_slot",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunFrame.lean",
+    "line": 116
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunFrame.root_outside_slots",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunFrame.lean",
+    "line": 122
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunExample.distinct",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunExample.lean",
+    "line": 22
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunExample.chain",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunExample.lean",
+    "line": 66
+  },
+  {
+    "name": "CLPoly.Impl.SparseHeapRootRunExample.lawful",
+    "kind": "theorem",
+    "path": "proof/lean/CLPoly/Impl/SparseHeapRootRunExample.lean",
+    "line": 153
+  }
+]

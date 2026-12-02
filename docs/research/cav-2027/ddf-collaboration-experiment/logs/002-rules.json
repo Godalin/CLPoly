@@ -1,0 +1,16 @@
+{
+  "label": "002-rules",
+  "start_utc": "2026-12-01T14:49:51.148580+00:00",
+  "end_utc": "2026-12-01T14:49:51.153025+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "cat",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "docs/workflow.md",
+    "proof/AGENTS.md",
+    "proof/CLAUDE.md"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.0043166249999999975
+}

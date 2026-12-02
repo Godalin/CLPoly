@@ -1,0 +1,11 @@
+proof/lean/CLPoly/Impl/StrictWordArithmetic.lean
+proof/lean/CLPoly/Refinement/Hensel.lean
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean
+proof/lean/CLPoly/Refinement/EDF.lean
+proof/lean/CLPoly/Impl/RawPolynomialRep.lean
+proof/lean/CLPoly/Refinement/Recombine.lean
+proof/lean/CLPoly/Refinement/ZZArith.lean
+proof/lean/CLPoly/Refinement/Basic.lean
+proof/lean/CLPoly/Refinement/SquarefreeZp.lean
+proof/lean/CLPoly/Refinement/ZpArith.lean
+proof/lean/CLPoly/Refinement/DDF.lean

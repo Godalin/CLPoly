@@ -1,0 +1,13 @@
+{
+  "label": "S2a-011-state-final-build",
+  "start_utc": "2026-12-02T04:41:09.425372+00:00",
+  "end_utc": "2026-12-02T04:41:15.458374+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+  "argv": [
+    "lake",
+    "build",
+    "CLPoly.Impl.SparseDivState"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 6.032716832999999
+}

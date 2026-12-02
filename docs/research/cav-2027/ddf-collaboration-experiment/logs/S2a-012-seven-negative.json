@@ -1,0 +1,15 @@
+{
+  "label": "S2a-012-seven-negative",
+  "start_utc": "2026-12-02T04:43:52.359012+00:00",
+  "end_utc": "2026-12-02T04:43:55.309725+00:00",
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+  "argv": [
+    "python3",
+    "proof/cpp2lean_v2/tests/sparse_div_binding.py",
+    "negative-tests",
+    "--bundle",
+    "docs/research/cav-2027/ddf-collaboration-experiment/S2a/binding-v2"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 2.9505319169999997
+}

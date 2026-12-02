@@ -1,0 +1,21 @@
+✖ [16/16] Building CLPoly.Impl.SparseHeapJointRound (3.4s)
+trace: .> LEAN_PATH=/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean /Users/godalin/.elan/toolchains/leanprover--lean4---v4.29.0/bin/lean /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/CLPoly/Impl/SparseHeapJointRound.lean -o /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapJointRound.olean -i /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/lib/lean/CLPoly/Impl/SparseHeapJointRound.ilean -c /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapJointRound.c --setup /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/build/ir/CLPoly/Impl/SparseHeapJointRound.setup.json --json
+error: CLPoly/Impl/SparseHeapJointRound.lean:116:56: don't know how to synthesize placeholder for argument `hk`
+context:
+initial st : SparseHeapStep.State
+e : Entry initial
+h : Joint e st Phase.test
+i : UInt64
+hi : st.i = Cell.value i
+hp : 0 < i.toNat
+hold : ((roundEntry h i hi hp).j.toNat, (roundEntry h i hi hp).source) ∈ (roundEntry h i hi hp).old.owners
+hib :
+  (moveIndex (roundEntry h i hi hp).i.toNat (roundEntry h i hi hp).j.toNat
+        ((roundEntry h i hi hp).j.toNat, (roundEntry h i hi hp).source).fst,
+      ((roundEntry h i hi hp).j.toNat, (roundEntry h i hi hp).source).snd) ∈
+    (copiedOwners h i hi hp).owners
+hj : ((roundEntry h i hi hp).j.toNat, (roundEntry h i hi hp).source).fst = ((i - 1) >>> 1).toNat
+⊢ parentNat h.progress.hole < e.n
+error: Lean exited with code 1
+Some required targets logged failures:
+- CLPoly.Impl.SparseHeapJointRound
