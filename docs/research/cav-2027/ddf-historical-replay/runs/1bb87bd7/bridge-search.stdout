@@ -1,0 +1,24 @@
+proof/lean/CLPoly/Refinement/DDF.lean:5:  `Generated.__upoly_mod_ir`, whose body dispatches directly to the hand-written
+proof/lean/CLPoly/Refinement/DDF.lean:131:def strictModIR (this : DenseUPolyZp) (dividend divisor : SparsePolyZp)
+proof/lean/CLPoly/Refinement/DDF.lean:152:theorem strictModIR_refines_modByMonic
+proof/lean/CLPoly/Refinement/DDF.lean:162:      strictModIR this dividend divisor workspace = .ok remainder ∧
+proof/lean/CLPoly/Refinement/DDF.lean:258:  · simp [strictModIR, hdividendRun, hdivisorRun, hdivRun, hremainderRun]
+proof/lean/CLPoly/Refinement/DDF.lean:627:  strictModIR this product modulus (modProvider.workspace product)
+proof/lean/CLPoly/Refinement/DDF.lean:653:  rcases strictModIR_refines_modByMonic this hcfg product modulus
+proof/lean/CLPoly/Refinement/DDF.lean:697:    match strictModIR this base modulus (modProvider.workspace base) with
+proof/lean/CLPoly/Refinement/DDF.lean:1618:  rcases strictModIR_refines_modByMonic this hcfg base modulus
+proof/lean/CLPoly/Refinement/DDF.lean:1771:      strictModIR this hPow (SparsePolyZp.normalization quotient)
+proof/lean/CLPoly/Refinement/DDF.lean:1845:  rcases strictModIR_refines_modByMonic this providers.hcfg hPow quotient
+proof/lean/CLPoly/Refinement/DDF.lean:1849:  have hmodGenerated : strictModIR this hPow
+proof/lean/CLPoly/Refinement/DDF.lean:1936:    strictModIR this dividend divisor
+proof/lean/CLPoly/Refinement/DDF.lean:2018:    rcases strictModIR_refines_modByMonic this providers.hcfg hPow quotient
+proof/lean/CLPoly/Refinement/SquarefreeZp.lean:6330:theorem pairVecDivVHCSelectFrontier_preserves_remaining_below
+proof/lean/CLPoly/Refinement/SquarefreeZp.lean:6692:theorem pairVecDivVHCSelectFrontier_remaining_dividend_below (p : Nat)
+proof/lean/CLPoly/Refinement/SquarefreeZp.lean:8194:theorem pairVecDivVHCFrontierBelow_of_remaining_owned
+proof/lean/CLPoly/Refinement/SquarefreeZp.lean:16410:theorem pairVecDivVHCCanonicalInitialRemainingBelow (p : Nat)
+proof/lean/CLPoly/Refinement/SquarefreeZp.lean:17679:  · exact pairVecDivVHCSelectFrontier_remaining_dividend_below p dividend
+proof/lean/CLPoly/Refinement/SquarefreeZp.lean:18365:      have hfrontierBelow := pairVecDivVHCFrontierBelow_of_remaining_owned
+proof/lean/CLPoly/Refinement/SquarefreeZp.lean:18371:        pairVecDivVHCSelectFrontier_preserves_remaining_below degreeLimit
+proof/lean/CLPoly/Refinement/SquarefreeZp.lean:18571:        have hfrontierBelow := pairVecDivVHCFrontierBelow_of_remaining_owned
+proof/lean/CLPoly/Refinement/SquarefreeZp.lean:18869:  have hremaining := pairVecDivVHCCanonicalInitialRemainingBelow
+proof/lean/CLPoly/Refinement/SquarefreeZp.lean:20106:    exact pairVecDivVHCCanonicalInitialRemainingBelow this._p.toNat dividend

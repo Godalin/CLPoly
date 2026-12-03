@@ -1,0 +1,14 @@
+{
+  "0d582189": {
+    "ddf-cases-diagnostic": "4f4058955727e0390bab5c99f4fb19ba0acb3d0c3c4c1fe006599691c6b2ad1e",
+    "test/clpoly_test.hh": "485e2a6d58fd51042f6ffa80265a92b0a46c5b2783a3b89d1962b6839d6404cd",
+    "test/test_factorize_zp.cc": "a2c2c77b39bf64c9bc447f2217f9279009f82058a0e3a06473d0f8049d657484",
+    "clpoly/upolynomial.cc": "6b3401fe1ccf4ab7740cb8f3eef59762f8211ba008a6016b904282abbdf3e00d"
+  },
+  "1bb87bd7": {
+    "ddf-cases-diagnostic": "b2aff5af1d99d0442a5db7b3a30e30a34829c22c9af02a7021081154e3027d6f",
+    "test/clpoly_test.hh": "485e2a6d58fd51042f6ffa80265a92b0a46c5b2783a3b89d1962b6839d6404cd",
+    "test/test_factorize_zp.cc": "a2c2c77b39bf64c9bc447f2217f9279009f82058a0e3a06473d0f8049d657484",
+    "clpoly/upolynomial.cc": "6b3401fe1ccf4ab7740cb8f3eef59762f8211ba008a6016b904282abbdf3e00d"
+  }
+}

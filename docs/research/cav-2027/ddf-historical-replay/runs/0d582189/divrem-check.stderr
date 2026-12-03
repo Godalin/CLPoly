@@ -1,0 +1,13 @@
+
+  CLANG ERRORS (1):
+    /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/variable.hh:16:10: fatal error: 'boost/container_hash/hash.hpp' file not found
+Traceback (most recent call last):
+  File "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/proof/cpp2lean_v2/tests/check_strict_divrem.py", line 108, in <module>
+    raise SystemExit(main())
+  File "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/proof/cpp2lean_v2/tests/check_strict_divrem.py", line 79, in main
+    check_ast()
+  File "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/proof/cpp2lean_v2/tests/check_strict_divrem.py", line 49, in check_ast
+    ast = dense_method_ast("_poly_divrem")
+  File "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/proof/cpp2lean_v2/tests/build_strict_gcd.py", line 87, in dense_method_ast
+    raise RuntimeError("missing dense_upoly_zp record AST")
+RuntimeError: missing dense_upoly_zp record AST

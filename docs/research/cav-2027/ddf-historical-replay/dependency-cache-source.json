@@ -1,0 +1,59 @@
+{
+  "source": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages",
+  "packages": [
+    {
+      "name": "mathlib",
+      "expected": "8a178386ffc0f5fef0b77738bb5449d50efeea95",
+      "actual": "8a178386ffc0f5fef0b77738bb5449d50efeea95",
+      "tracked_status": ""
+    },
+    {
+      "name": "plausible",
+      "expected": "83e90935a17ca19ebe4b7893c7f7066e266f50d3",
+      "actual": "83e90935a17ca19ebe4b7893c7f7066e266f50d3",
+      "tracked_status": ""
+    },
+    {
+      "name": "LeanSearchClient",
+      "expected": "c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+      "actual": "c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+      "tracked_status": ""
+    },
+    {
+      "name": "importGraph",
+      "expected": "48d5698bc464786347c1b0d859b18f938420f060",
+      "actual": "48d5698bc464786347c1b0d859b18f938420f060",
+      "tracked_status": ""
+    },
+    {
+      "name": "proofwidgets",
+      "expected": "3c52dee17f0cd89c1ec14de78920d1bdaa3d26b3",
+      "actual": "3c52dee17f0cd89c1ec14de78920d1bdaa3d26b3",
+      "tracked_status": ""
+    },
+    {
+      "name": "aesop",
+      "expected": "7152850e7b216a0d409701617721b6e469d34bf6",
+      "actual": "7152850e7b216a0d409701617721b6e469d34bf6",
+      "tracked_status": ""
+    },
+    {
+      "name": "Qq",
+      "expected": "707efb56d0696634e9e965523a1bbe9ac6ce141d",
+      "actual": "707efb56d0696634e9e965523a1bbe9ac6ce141d",
+      "tracked_status": ""
+    },
+    {
+      "name": "batteries",
+      "expected": "756e3321fd3b02a85ffda19fef789916223e578c",
+      "actual": "756e3321fd3b02a85ffda19fef789916223e578c",
+      "tracked_status": ""
+    },
+    {
+      "name": "Cli",
+      "expected": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+      "actual": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+      "tracked_status": ""
+    }
+  ]
+}

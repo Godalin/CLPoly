@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task/docs/research/cav-2027/ddf-historical-replay/replay.py",
+    "--baseline",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7",
+    "--commit",
+    "1bb87bd7",
+    "--output",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task/docs/research/cav-2027/ddf-historical-replay/runs/1bb87bd7",
+    "--phase",
+    "build"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task",
+  "start_utc": "2026-12-03T02:02:47.083345+00:00",
+  "end_utc": "2026-12-03T02:14:19.458551+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 2800
+}

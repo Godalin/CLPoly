@@ -1,0 +1,371 @@
+theorem Refinement.StrictDDF.__ddf_Zp_raw_ir_refines_ddf : ∀ (this : DenseUPolyZp)
+  [inst : Fact (Nat.Prime this._p.toNat)] (providers : Refinement.StrictDDF.DDFRawProviders this) (f : SparsePolyZp)
+  (hfPrime : f[0]!.2.prime = this._p) (hfCanonical : CLPoly.Math.SparsePolyZp.Canonical this._p.toNat f)
+  (hfDegree : ∀ term ∈ f.toList, term.1.deg < 2 ^ 62)
+  (hfMonic : (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat f).Monic)
+  (hfSquarefree : Squarefree (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat f)),
+  ∃ output,
+    Generated.StrictDDF.__ddf_Zp_raw_ir
+          (Refinement.StrictDDF.strictDDFRawOps this providers (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat f)) f ⋯ =
+        Except.ok output ∧
+      Refinement.StrictDDF.ddfResultToL2 this._p.toNat output = ddf (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat f) :=
+fun this [Fact (Nat.Prime this._p.toNat)] providers f hfPrime hfCanonical hfDegree hfMonic hfSquarefree =>
+  Refinement.StrictDDF.strictDDFEntryIR_refines_ddf this providers f hfPrime hfCanonical hfDegree hfMonic hfSquarefree
+structure Refinement.StrictDDF.DDFRawProviders (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)] : Type
+number of parameters: 2
+fields:
+  Refinement.StrictDDF.DDFRawProviders.hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this
+  Refinement.StrictDDF.DDFRawProviders.h2p : 2 * this._p.toNat ≤ UInt64.size
+  Refinement.StrictDDF.DDFRawProviders.mul : Refinement.StrictDDF.RawMulWorkspaceProvider this
+  Refinement.StrictDDF.DDFRawProviders.mod : (modulus : SparsePolyZp) →
+      Refinement.StrictDDF.RawModWorkspaceProvider this modulus
+  Refinement.StrictDDF.DDFRawProviders.gcd : (left right : SparsePolyZp) →
+      Refinement.StrictDDF.RawGCDWorkspace this left right
+constructor:
+  Refinement.StrictDDF.DDFRawProviders.mk {this : DenseUPolyZp} [Fact (Nat.Prime this._p.toNat)]
+    (hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this) (h2p : 2 * this._p.toNat ≤ UInt64.size)
+    (mul : Refinement.StrictDDF.RawMulWorkspaceProvider this)
+    (mod : (modulus : SparsePolyZp) → Refinement.StrictDDF.RawModWorkspaceProvider this modulus)
+    (gcd : (left right : SparsePolyZp) → Refinement.StrictDDF.RawGCDWorkspace this left right) :
+    Refinement.StrictDDF.DDFRawProviders this
+structure Refinement.StrictDDF.RawGCDWorkspace (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
+  (left right : SparsePolyZp) : Type
+number of parameters: 4
+fields:
+  Refinement.StrictDDF.RawGCDWorkspace.M : HgcdMat
+  Refinement.StrictDDF.RawGCDWorkspace.hM : self.M.Valid
+  Refinement.StrictDDF.RawGCDWorkspace.resultPtr : RawPtr UInt64
+  Refinement.StrictDDF.RawGCDWorkspace.leftPtr : RawPtr UInt64
+  Refinement.StrictDDF.RawGCDWorkspace.rightPtr : RawPtr UInt64
+  Refinement.StrictDDF.RawGCDWorkspace.aBuf : RawPtr UInt64
+  Refinement.StrictDDF.RawGCDWorkspace.bBuf : RawPtr UInt64
+  Refinement.StrictDDF.RawGCDWorkspace.J : RawPtr UInt64
+  Refinement.StrictDDF.RawGCDWorkspace.Q : RawPtr UInt64
+  Refinement.StrictDDF.RawGCDWorkspace.R : RawPtr UInt64
+  Refinement.StrictDDF.RawGCDWorkspace.W3 : RawPtr Word3
+  Refinement.StrictDDF.RawGCDWorkspace.W : RawPtr UInt64
+  Refinement.StrictDDF.RawGCDWorkspace.scratch : RawPtr UInt64
+  Refinement.StrictDDF.RawGCDWorkspace.euclidQ : RawPtr UInt64
+  Refinement.StrictDDF.RawGCDWorkspace.euclidR : RawPtr UInt64
+  Refinement.StrictDDF.RawGCDWorkspace.euclidW3 : RawPtr Word3
+  Refinement.StrictDDF.RawGCDWorkspace.heap : RawHeap
+  Refinement.StrictDDF.RawGCDWorkspace.hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this
+  Refinement.StrictDDF.RawGCDWorkspace.hp : 1 < this._p.toNat
+  Refinement.StrictDDF.RawGCDWorkspace.loopDecrease : Generated.StrictGCDHGCD.HgcdGcdLoopLengthDecreases this self.M ⋯
+      self.W self.scratch
+  Refinement.StrictDDF.RawGCDWorkspace.leftValid : self.heap.ValidU64Slice self.leftPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left)
+  Refinement.StrictDDF.RawGCDWorkspace.rightValid : self.heap.ValidU64Slice self.rightPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right)
+  Refinement.StrictDDF.RawGCDWorkspace.leftBound : CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left ≤
+      2 ^ 63
+  Refinement.StrictDDF.RawGCDWorkspace.rightBound : CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right ≤
+      2 ^ 63
+  Refinement.StrictDDF.RawGCDWorkspace.inputsDisjoint : CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint self.rightPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right) self.leftPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left)
+  Refinement.StrictDDF.RawGCDWorkspace.readyAB : (finalHeap : RawHeap) →
+      CLPoly.Impl.StrictEuclidRefinement.RawDensePolyRep this finalHeap self.leftPtr
+          (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left)
+          (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat left) →
+        CLPoly.Impl.StrictEuclidRefinement.RawDensePolyRep this finalHeap self.rightPtr
+            (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right)
+            (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat right) →
+          CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady this ⋯ ⋯ self.M ⋯ self.resultPtr self.leftPtr
+            self.rightPtr self.aBuf self.bBuf self.J self.Q self.R self.W3 self.W self.scratch self.euclidQ self.euclidR
+            self.euclidW3 (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left)
+            (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right) finalHeap
+            (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat left) (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat right)
+  Refinement.StrictDDF.RawGCDWorkspace.readyBA : (finalHeap : RawHeap) →
+      CLPoly.Impl.StrictEuclidRefinement.RawDensePolyRep this finalHeap self.leftPtr
+          (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left)
+          (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat left) →
+        CLPoly.Impl.StrictEuclidRefinement.RawDensePolyRep this finalHeap self.rightPtr
+            (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right)
+            (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat right) →
+          CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady this ⋯ ⋯ self.M ⋯ self.resultPtr self.rightPtr
+            self.leftPtr self.aBuf self.bBuf self.J self.Q self.R self.W3 self.W self.scratch self.euclidQ self.euclidR
+            self.euclidW3 (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right)
+            (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left) finalHeap
+            (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat right) (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat left)
+constructor:
+  Refinement.StrictDDF.RawGCDWorkspace.mk {this : DenseUPolyZp} [Fact (Nat.Prime this._p.toNat)]
+    {left right : SparsePolyZp} (M : HgcdMat) (hM : M.Valid)
+    (resultPtr leftPtr rightPtr aBuf bBuf J Q R : RawPtr UInt64) (W3 : RawPtr Word3)
+    (W scratch euclidQ euclidR : RawPtr UInt64) (euclidW3 : RawPtr Word3) (heap : RawHeap)
+    (hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this) (hp : 1 < this._p.toNat)
+    (loopDecrease : Generated.StrictGCDHGCD.HgcdGcdLoopLengthDecreases this M hM W scratch)
+    (leftValid : heap.ValidU64Slice leftPtr (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left))
+    (rightValid : heap.ValidU64Slice rightPtr (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right))
+    (leftBound : CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left ≤ 2 ^ 63)
+    (rightBound : CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right ≤ 2 ^ 63)
+    (inputsDisjoint :
+      CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint rightPtr
+        (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right) leftPtr
+        (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left))
+    (readyAB :
+      (finalHeap : RawHeap) →
+        CLPoly.Impl.StrictEuclidRefinement.RawDensePolyRep this finalHeap leftPtr
+            (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left)
+            (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat left) →
+          CLPoly.Impl.StrictEuclidRefinement.RawDensePolyRep this finalHeap rightPtr
+              (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right)
+              (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat right) →
+            CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady this hcfg hp M hM resultPtr leftPtr rightPtr
+              aBuf bBuf J Q R W3 W scratch euclidQ euclidR euclidW3
+              (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left)
+              (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right) finalHeap
+              (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat left)
+              (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat right))
+    (readyBA :
+      (finalHeap : RawHeap) →
+        CLPoly.Impl.StrictEuclidRefinement.RawDensePolyRep this finalHeap leftPtr
+            (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left)
+            (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat left) →
+          CLPoly.Impl.StrictEuclidRefinement.RawDensePolyRep this finalHeap rightPtr
+              (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right)
+              (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat right) →
+            CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady this hcfg hp M hM resultPtr rightPtr leftPtr
+              aBuf bBuf J Q R W3 W scratch euclidQ euclidR euclidW3
+              (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right)
+              (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left) finalHeap
+              (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat right)
+              (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat left)) :
+    Refinement.StrictDDF.RawGCDWorkspace this left right
+structure CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady (this : DenseUPolyZp)
+  [Fact (Nat.Prime this._p.toNat)] (hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this)
+  (hp : 1 < this._p.toNat) (M : HgcdMat) (hM : M.Valid) (G large small aBuf bBuf J Q R : RawPtr UInt64)
+  (W3 : RawPtr Word3) (W scratch euclidQ euclidR : RawPtr UInt64) (euclidW3 : RawPtr Word3) (lenLarge lenSmall : ℕ)
+  (heap : RawHeap) (left right : Polynomial (ZMod this._p.toNat)) : Type
+number of parameters: 25
+fields:
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.capacity : ℕ
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.initialDivrem : CLPoly.Impl.StrictGCDHGCDRefinement.GcdHgcdDynamicDivremWorkspaceProvider
+      this large small Q R W3
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.initialHgcd : CLPoly.Impl.StrictGCDHGCDRefinement.GcdHgcdInitialHgcdWorkspaceProvider
+      this hcfg hp M hM G J small R W scratch lenSmall
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.loopDivrem : CLPoly.Impl.StrictGCDHGCDRefinement.GcdHgcdDynamicDivremWorkspaceProvider
+      this G J Q R W3
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.loopEuclid : CLPoly.Impl.StrictGCDHGCDRefinement.GcdHgcdDynamicEuclidWorkspaceProvider
+      this G J R aBuf bBuf euclidQ euclidR euclidW3
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.loopHgcd : CLPoly.Impl.StrictGCDHGCDRefinement.GcdHgcdDynamicHgcdWorkspaceProvider
+      this hcfg hp M hM G J R W scratch
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.leftRep : CLPoly.Impl.StrictEuclidRefinement.RawDensePolyRep
+      this heap large lenLarge left
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.rightRep : CLPoly.Impl.StrictEuclidRefinement.RawDensePolyRep
+      this heap small lenSmall right
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.validGLarge : heap.ValidU64Slice G lenLarge
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.validGSmall : heap.ValidU64Slice G lenSmall
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.gLargeRegion : G.region ≠ large.region
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.gSmallRegion : G.region ≠ small.region
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.euclid : CLPoly.Impl.StrictEuclidRefinement.GcdEuclidRawWorkspace
+      heap G large small aBuf bBuf Q R W3 self.capacity
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.lenLargeCapacity : lenLarge ≤ self.capacity
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.lenSmallCapacity : lenSmall ≤ self.capacity
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.capacityBound : self.capacity <
+      CLPoly.Impl.StrictWordArithmetic.limbBase
+constructor:
+  CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady.mk {this : DenseUPolyZp}
+    [Fact (Nat.Prime this._p.toNat)] {hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this}
+    {hp : 1 < this._p.toNat} {M : HgcdMat} {hM : M.Valid} {G large small aBuf bBuf J Q R : RawPtr UInt64}
+    {W3 : RawPtr Word3} {W scratch euclidQ euclidR : RawPtr UInt64} {euclidW3 : RawPtr Word3} {lenLarge lenSmall : ℕ}
+    {heap : RawHeap} {left right : Polynomial (ZMod this._p.toNat)} (capacity : ℕ)
+    (initialDivrem : CLPoly.Impl.StrictGCDHGCDRefinement.GcdHgcdDynamicDivremWorkspaceProvider this large small Q R W3)
+    (initialHgcd :
+      CLPoly.Impl.StrictGCDHGCDRefinement.GcdHgcdInitialHgcdWorkspaceProvider this hcfg hp M hM G J small R W scratch
+        lenSmall)
+    (loopDivrem : CLPoly.Impl.StrictGCDHGCDRefinement.GcdHgcdDynamicDivremWorkspaceProvider this G J Q R W3)
+    (loopEuclid :
+      CLPoly.Impl.StrictGCDHGCDRefinement.GcdHgcdDynamicEuclidWorkspaceProvider this G J R aBuf bBuf euclidQ euclidR
+        euclidW3)
+    (loopHgcd :
+      CLPoly.Impl.StrictGCDHGCDRefinement.GcdHgcdDynamicHgcdWorkspaceProvider this hcfg hp M hM G J R W scratch)
+    (leftRep : CLPoly.Impl.StrictEuclidRefinement.RawDensePolyRep this heap large lenLarge left)
+    (rightRep : CLPoly.Impl.StrictEuclidRefinement.RawDensePolyRep this heap small lenSmall right)
+    (validGLarge : heap.ValidU64Slice G lenLarge) (validGSmall : heap.ValidU64Slice G lenSmall)
+    (gLargeRegion : G.region ≠ large.region) (gSmallRegion : G.region ≠ small.region)
+    (euclid : CLPoly.Impl.StrictEuclidRefinement.GcdEuclidRawWorkspace heap G large small aBuf bBuf Q R W3 capacity)
+    (lenLargeCapacity : lenLarge ≤ capacity) (lenSmallCapacity : lenSmall ≤ capacity)
+    (capacityBound : capacity < CLPoly.Impl.StrictWordArithmetic.limbBase) :
+    CLPoly.Impl.StrictPolynomialGCDRefinement.DenseGcdOrderedReady this hcfg hp M hM G large small aBuf bBuf J Q R W3 W
+      scratch euclidQ euclidR euclidW3 lenLarge lenSmall heap left right
+'Refinement.StrictDDF.__ddf_Zp_raw_ir_refines_ddf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Refinement.StrictDDF.strictModIR_refines_modByMonic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Refinement.StrictDDF.strictExactDivIR_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Refinement.StrictDDF.RawModWorkspace (this : DenseUPolyZp) (dividend divisor : SparsePolyZp) : Type
+number of parameters: 3
+fields:
+  Refinement.StrictDDF.RawModWorkspace.heap : RawHeap
+  Refinement.StrictDDF.RawModWorkspace.dividendPtr : RawPtr UInt64
+  Refinement.StrictDDF.RawModWorkspace.divisorPtr : RawPtr UInt64
+  Refinement.StrictDDF.RawModWorkspace.quotientPtr : RawPtr UInt64
+  Refinement.StrictDDF.RawModWorkspace.remainderPtr : RawPtr UInt64
+  Refinement.StrictDDF.RawModWorkspace.scratchPtr : RawPtr Word3
+  Refinement.StrictDDF.RawModWorkspace.dividendValid : self.heap.ValidU64Slice self.dividendPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength dividend)
+  Refinement.StrictDDF.RawModWorkspace.divisorValid : self.heap.ValidU64Slice self.divisorPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength divisor)
+  Refinement.StrictDDF.RawModWorkspace.quotientValid : self.heap.ValidU64Slice self.quotientPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength dividend -
+        (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength divisor - 1))
+  Refinement.StrictDDF.RawModWorkspace.remainderValid : self.heap.ValidU64Slice self.remainderPtr
+      ((CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength dividend).min
+        (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength divisor - 1))
+  Refinement.StrictDDF.RawModWorkspace.scratchValid : self.heap.ValidWord3Slice self.scratchPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength dividend)
+  Refinement.StrictDDF.RawModWorkspace.inputsDisjoint : CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint
+      self.divisorPtr (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength divisor) self.dividendPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength dividend)
+  Refinement.StrictDDF.RawModWorkspace.remainderDividendDisjoint : self.remainderPtr.region ≠ self.dividendPtr.region
+  Refinement.StrictDDF.RawModWorkspace.scratchDividendDisjoint : self.scratchPtr.region ≠ self.dividendPtr.region
+  Refinement.StrictDDF.RawModWorkspace.scratchDivisorDisjoint : self.scratchPtr.region ≠ self.divisorPtr.region
+  Refinement.StrictDDF.RawModWorkspace.quotientDivisorDisjoint : self.quotientPtr.region ≠ self.divisorPtr.region
+  Refinement.StrictDDF.RawModWorkspace.quotientScratchDisjoint : self.quotientPtr.region ≠ self.scratchPtr.region
+  Refinement.StrictDDF.RawModWorkspace.remainderScratchDisjoint : self.remainderPtr.region ≠ self.scratchPtr.region
+  Refinement.StrictDDF.RawModWorkspace.remainderQuotientDisjoint : self.remainderPtr.region ≠ self.quotientPtr.region
+  Refinement.StrictDDF.RawModWorkspace.remainderDivisorDisjoint : self.remainderPtr.region ≠ self.divisorPtr.region
+  Refinement.StrictDDF.RawModWorkspace.quotientCapacity : CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength
+          dividend -
+        (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength divisor - 1) <
+      CLPoly.Impl.StrictWordArithmetic.limbBase
+constructor:
+  Refinement.StrictDDF.RawModWorkspace.mk {this : DenseUPolyZp} {dividend divisor : SparsePolyZp} (heap : RawHeap)
+    (dividendPtr divisorPtr quotientPtr remainderPtr : RawPtr UInt64) (scratchPtr : RawPtr Word3)
+    (dividendValid :
+      heap.ValidU64Slice dividendPtr (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength dividend))
+    (divisorValid : heap.ValidU64Slice divisorPtr (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength divisor))
+    (quotientValid :
+      heap.ValidU64Slice quotientPtr
+        (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength dividend -
+          (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength divisor - 1)))
+    (remainderValid :
+      heap.ValidU64Slice remainderPtr
+        ((CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength dividend).min
+          (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength divisor - 1)))
+    (scratchValid :
+      heap.ValidWord3Slice scratchPtr (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength dividend))
+    (inputsDisjoint :
+      CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint divisorPtr
+        (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength divisor) dividendPtr
+        (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength dividend))
+    (remainderDividendDisjoint : remainderPtr.region ≠ dividendPtr.region)
+    (scratchDividendDisjoint : scratchPtr.region ≠ dividendPtr.region)
+    (scratchDivisorDisjoint : scratchPtr.region ≠ divisorPtr.region)
+    (quotientDivisorDisjoint : quotientPtr.region ≠ divisorPtr.region)
+    (quotientScratchDisjoint : quotientPtr.region ≠ scratchPtr.region)
+    (remainderScratchDisjoint : remainderPtr.region ≠ scratchPtr.region)
+    (remainderQuotientDisjoint : remainderPtr.region ≠ quotientPtr.region)
+    (remainderDivisorDisjoint : remainderPtr.region ≠ divisorPtr.region)
+    (quotientCapacity :
+      CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength dividend -
+          (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength divisor - 1) <
+        CLPoly.Impl.StrictWordArithmetic.limbBase) :
+    Refinement.StrictDDF.RawModWorkspace this dividend divisor
+structure Refinement.StrictDDF.RawModWorkspaceProvider (this : DenseUPolyZp) (modulus : SparsePolyZp) : Type
+number of parameters: 2
+fields:
+  Refinement.StrictDDF.RawModWorkspaceProvider.workspace : (dividend : SparsePolyZp) →
+      Refinement.StrictDDF.RawModWorkspace this dividend modulus
+constructor:
+  Refinement.StrictDDF.RawModWorkspaceProvider.mk {this : DenseUPolyZp} {modulus : SparsePolyZp}
+    (workspace : (dividend : SparsePolyZp) → Refinement.StrictDDF.RawModWorkspace this dividend modulus) :
+    Refinement.StrictDDF.RawModWorkspaceProvider this modulus
+structure Refinement.StrictDDF.RawMulWorkspace (this : DenseUPolyZp) (left right : SparsePolyZp) : Type
+number of parameters: 3
+fields:
+  Refinement.StrictDDF.RawMulWorkspace.heap : RawHeap
+  Refinement.StrictDDF.RawMulWorkspace.leftPtr : RawPtr UInt64
+  Refinement.StrictDDF.RawMulWorkspace.rightPtr : RawPtr UInt64
+  Refinement.StrictDDF.RawMulWorkspace.outputPtr : RawPtr UInt64
+  Refinement.StrictDDF.RawMulWorkspace.scratchPtr : RawPtr UInt64
+  Refinement.StrictDDF.RawMulWorkspace.leftValid : self.heap.ValidU64Slice self.leftPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left)
+  Refinement.StrictDDF.RawMulWorkspace.rightValid : self.heap.ValidU64Slice self.rightPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right)
+  Refinement.StrictDDF.RawMulWorkspace.outputValid : self.heap.ValidU64Slice self.outputPtr
+      (2 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left - 1)
+  Refinement.StrictDDF.RawMulWorkspace.scratchValid : self.heap.ValidU64Slice self.scratchPtr
+      (8 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left)
+  Refinement.StrictDDF.RawMulWorkspace.inputsDisjoint : CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint self.rightPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right) self.leftPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left)
+  Refinement.StrictDDF.RawMulWorkspace.outputLeftDisjoint : CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint
+      self.outputPtr (2 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left - 1) self.leftPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left)
+  Refinement.StrictDDF.RawMulWorkspace.outputRightDisjoint : CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint
+      self.outputPtr (2 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left - 1) self.rightPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right)
+  Refinement.StrictDDF.RawMulWorkspace.outputScratchDisjoint : CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint
+      self.outputPtr (2 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left - 1) self.scratchPtr
+      (8 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left)
+  Refinement.StrictDDF.RawMulWorkspace.scratchLeftDisjoint : CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint
+      self.scratchPtr (8 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left) self.leftPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left)
+  Refinement.StrictDDF.RawMulWorkspace.scratchRightDisjoint : CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint
+      self.scratchPtr (8 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left) self.rightPtr
+      (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right)
+  Refinement.StrictDDF.RawMulWorkspace.leftLengthWord : CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength
+        left <
+      CLPoly.Impl.StrictWordArithmetic.limbBase
+constructor:
+  Refinement.StrictDDF.RawMulWorkspace.mk {this : DenseUPolyZp} {left right : SparsePolyZp} (heap : RawHeap)
+    (leftPtr rightPtr outputPtr scratchPtr : RawPtr UInt64)
+    (leftValid : heap.ValidU64Slice leftPtr (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left))
+    (rightValid : heap.ValidU64Slice rightPtr (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right))
+    (outputValid :
+      heap.ValidU64Slice outputPtr (2 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left - 1))
+    (scratchValid :
+      heap.ValidU64Slice scratchPtr (8 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left))
+    (inputsDisjoint :
+      CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint rightPtr
+        (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right) leftPtr
+        (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left))
+    (outputLeftDisjoint :
+      CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint outputPtr
+        (2 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left - 1) leftPtr
+        (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left))
+    (outputRightDisjoint :
+      CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint outputPtr
+        (2 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left - 1) rightPtr
+        (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right))
+    (outputScratchDisjoint :
+      CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint outputPtr
+        (2 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left - 1) scratchPtr
+        (8 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left))
+    (scratchLeftDisjoint :
+      CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint scratchPtr
+        (8 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left) leftPtr
+        (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left))
+    (scratchRightDisjoint :
+      CLPoly.Impl.StrictMulRefinement.U64SlicesDisjoint scratchPtr
+        (8 * CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left) rightPtr
+        (CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength right))
+    (leftLengthWord :
+      CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength left < CLPoly.Impl.StrictWordArithmetic.limbBase) :
+    Refinement.StrictDDF.RawMulWorkspace this left right
+structure Refinement.StrictDDF.RawMulWorkspaceProvider (this : DenseUPolyZp) : Type
+number of parameters: 1
+fields:
+  Refinement.StrictDDF.RawMulWorkspaceProvider.workspace : (left right : SparsePolyZp) →
+      0 < Array.size left → 0 < Array.size right → Refinement.StrictDDF.RawMulWorkspace this left right
+constructor:
+  Refinement.StrictDDF.RawMulWorkspaceProvider.mk {this : DenseUPolyZp}
+    (workspace :
+      (left right : SparsePolyZp) →
+        0 < Array.size left → 0 < Array.size right → Refinement.StrictDDF.RawMulWorkspace this left right) :
+    Refinement.StrictDDF.RawMulWorkspaceProvider this
+def CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured : DenseUPolyZp → Prop :=
+fun this =>
+  this._p ≠ 0 ∧
+    this._norm = CLPoly.Impl.StrictWordArithmetic.denseNorm this._p ∧
+      this._ninv = Generated.StrictGCD.dense_upoly_zp___preinvert_limb_ir (this._p <<< this._norm)
+def Generated.StrictGCDHGCD.HgcdGcdLoopLengthDecreases : DenseUPolyZp →
+  (M : HgcdMat) → M.Valid → RawPtr UInt64 → RawPtr UInt64 → Prop :=
+fun this M hM W scratch =>
+  ∀ (heap : RawHeap) (G J R : RawPtr UInt64) (lenG lenJ lenR : ℕ) (result : Generated.StrictHGCD.HgcdRecursiveResult),
+    0 < lenR →
+      lenR < lenJ →
+        Generated.StrictHGCD.hgcdRecursiveCallChecked this M hM false G J J R lenJ lenR W scratch heap =
+            Except.ok result →
+          result.lenB < lenJ
+'ddf_correct' depends on axioms: [propext, Classical.choice, Quot.sound]

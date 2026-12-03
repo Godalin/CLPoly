@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "git",
+    "log",
+    "--format=%H %aI %s",
+    "41b7dfa^..1bb87bd7",
+    "--",
+    "proof/lean/CLPoly/Refinement/DDF.lean",
+    "proof/cpp2lean_v2/tests/build_strict_ddf.py"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task",
+  "start_utc": "2026-12-03T01:53:03.159908+00:00",
+  "end_utc": "2026-12-03T01:53:03.205541+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 30
+}

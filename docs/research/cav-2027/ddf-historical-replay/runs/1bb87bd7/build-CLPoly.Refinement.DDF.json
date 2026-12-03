@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "env",
+    "LEAN_NUM_THREADS=2",
+    "lake",
+    "build",
+    "CLPoly.Refinement.DDF"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7/proof/lean",
+  "start_utc": "2026-12-03T02:04:02.772816+00:00",
+  "end_utc": "2026-12-03T02:14:09.937333+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 900
+}

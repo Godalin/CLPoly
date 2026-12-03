@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task/docs/research/cav-2027/ddf-historical-replay/replay.py",
+    "--baseline",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189",
+    "--commit",
+    "0d582189",
+    "--output",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task/docs/research/cav-2027/ddf-historical-replay/runs/0d582189",
+    "--phase",
+    "audit",
+    "--audit",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task/docs/research/cav-2027/ddf-historical-replay/diagnostics/Axioms-boundary.lean"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task",
+  "start_utc": "2026-12-03T02:15:13.579027+00:00",
+  "end_utc": "2026-12-03T02:15:19.527286+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 200
+}

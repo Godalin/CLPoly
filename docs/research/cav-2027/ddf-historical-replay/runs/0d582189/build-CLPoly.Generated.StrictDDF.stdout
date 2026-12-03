@@ -1,0 +1,87 @@
+⚠ [2/3] Built CLPoly.Model (9.9s)
+warning: CLPoly/Model.lean:62:18: `Int.ediv_add_emod` has been deprecated: Use `Int.mul_ediv_add_emod` instead
+warning: CLPoly/Model.lean:1512:5: unused variable `hq`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:1608:48: unused variable `hgp`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:1627:30: unused variable `hq`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:1669:22: This simp argument is unused:
+  hrl
+
+Hint: Omit it from the simp argument list.
+  simp only [hhead, h̵r̵l̵,̵ ̵List.tail_cons]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Model.lean:1840:13: unused variable `hRdef`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:1931:5: unused variable `hg`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:1934:7: unused variable `hr`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:1935:12: unused variable `hd`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+info: CLPoly/Model.lean:2000:0: (#[({ deg := 1 }, { val := 1, prime := 5 }), ({ deg := 0 }, { val := 1, prime := 5 })], #[])
+info: CLPoly/Model.lean:2006:0: #[({ deg := 1 }, { val := 1, prime := 5 }), ({ deg := 0 }, { val := 4, prime := 5 })]
+info: CLPoly/Model.lean:2013:0: #[({ deg := 2 }, { val := 3, prime := 7 }), ({ deg := 1 }, { val := 3, prime := 7 }),
+  ({ deg := 0 }, { val := 4, prime := 7 })]
+info: CLPoly/Model.lean:2018:0: #[]
+info: CLPoly/Model.lean:2023:0: #[({ deg := 2 }, { val := 1, prime := 7 }), ({ deg := 0 }, { val := 6, prime := 7 })]
+info: CLPoly/Model.lean:2028:0: #[]
+warning: CLPoly/Model.lean:2190:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+info: CLPoly/Model.lean:2224:0: (true, 5)
+info: CLPoly/Model.lean:2225:0: (false, 0)
+info: CLPoly/Model.lean:2226:0: (true, 8)
+info: CLPoly/Model.lean:2227:0: (true, 2)
+info: CLPoly/Model.lean:2228:0: (false, 0)
+info: CLPoly/Model.lean:2229:0: (true, 1)
+info: CLPoly/Model.lean:2254:0: 3
+info: CLPoly/Model.lean:2255:0: -4
+info: CLPoly/Model.lean:2256:0: 1
+info: CLPoly/Model.lean:2257:0: 1
+info: CLPoly/Model.lean:2267:0: 0.000000
+info: CLPoly/Model.lean:2268:0: 1.000000
+info: CLPoly/Model.lean:2269:0: 2.302585
+info: CLPoly/Model.lean:2270:0: 4.605170
+info: CLPoly/Model.lean:2396:0: 1
+info: CLPoly/Model.lean:2397:0: 1
+info: CLPoly/Model.lean:2398:0: 2
+info: CLPoly/Model.lean:2399:0: 3
+info: CLPoly/Model.lean:2400:0: 4
+info: CLPoly/Model.lean:2401:0: 3
+info: CLPoly/Model.lean:2495:0: 2
+info: CLPoly/Model.lean:2496:0: 6
+info: CLPoly/Model.lean:2497:0: 0
+info: CLPoly/Model.lean:2789:0: #[({ deg := 1 }, 6), ({ deg := 0 }, 5)]
+info: CLPoly/Model.lean:2794:0: #[({ deg := 2 }, 7), ({ deg := 1 }, 2), ({ deg := 0 }, 1)]
+info: CLPoly/Model.lean:2799:0: #[({ deg := 2 }, { val := 2, prime := 5 }), ({ deg := 1 }, { val := 3, prime := 5 })]
+info: CLPoly/Model.lean:2804:0: 2
+info: CLPoly/Model.lean:2808:0: #[({ deg := 2 }, 1), ({ deg := 1 }, 2), ({ deg := 0 }, 3)]
+info: CLPoly/Model.lean:2813:0: 2
+info: CLPoly/Model.lean:2819:0: 1
+info: CLPoly/Model.lean:2824:0: 6
+info: CLPoly/Model.lean:2829:0: #[({ deg := 2 }, -1), ({ deg := 0 }, -2)]
+info: CLPoly/Model.lean:3167:0: { val := 4, prime := 5 }
+info: CLPoly/Model.lean:3168:0: { val := 0, prime := 3 }
+info: CLPoly/Model.lean:3169:0: { val := 7, prime := 13 }
+info: CLPoly/Model.lean:3170:0: { val := 15, prime := 17 }
+info: CLPoly/Model.lean:3173:0: { val := 1, prime := 7 }
+info: CLPoly/Model.lean:3174:0: { val := 1, prime := 7 }
+info: CLPoly/Model.lean:3177:0: 5
+info: CLPoly/Model.lean:3180:0: 3
+info: CLPoly/Model.lean:3183:0: #[({ deg := 2 }, { val := 1, prime := 5 }), ({ deg := 0 }, { val := 1, prime := 5 })]
+info: CLPoly/Model.lean:3186:0: { val := 4, prime := 7 }
+info: CLPoly/Model.lean:3187:0: { val := 10, prime := 13 }
+info: CLPoly/Model.lean:3188:0: { val := 1, prime := 11 }
+info: CLPoly/Model.lean:3189:0: { val := 5, prime := 11 }
+✔ [3/3] Built CLPoly.Generated.StrictDDF (605ms)
+Build completed successfully (3 jobs).

@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "clang++",
+    "--version"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189",
+  "start_utc": "2026-12-03T01:46:58.297625+00:00",
+  "end_utc": "2026-12-03T01:46:58.483242+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 90
+}

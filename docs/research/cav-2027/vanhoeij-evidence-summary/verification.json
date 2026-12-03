@@ -1,0 +1,2027 @@
+{
+  "archive_files": 32,
+  "checks": [
+    {
+      "check": "sha256:results.json",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:manifest.json",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:build-manifest.json",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:run-context.json",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:quadratic-presafety-r24.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:quadratic-presafety-r32.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:quadratic-safetynet-r24.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:quadratic-safetynet-r32.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:quadratic-repaired-r24.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:quadratic-repaired-r32.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:nonmonic-repaired-r24.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:nonmonic-repaired-r32.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:nonmonic-safetynet-r24.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:nonmonic-safetynet-r32.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:nonmonic-presafety-r24.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:nonmonic-presafety-r32.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:hard-presafety-r24.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:hard-presafety-r32.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:hard-safetynet-r24.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:hard-safetynet-r32.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:hard-repaired-r24.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:hard-repaired-r32.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:b2b-final.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:native-profile.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:benchmark-run.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:audits.json",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:static-checks.log",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:lake-build.log.gz",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:native-full.log.gz",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:public-audit.log.gz",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:retry-audit.log.gz",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "sha256:separation-audit.log.gz",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "benchmark source hash",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "presafety:compiler flags",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "presafety:certificate flag",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "presafety:commit header",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "presafety:clpoly/polynomial_factorize_univar.hh",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "presafety:benchmark",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "safetynet:compiler flags",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "safetynet:certificate flag",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "safetynet:commit header",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "safetynet:clpoly/polynomial_factorize_univar.hh",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "safetynet:benchmark",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "repaired:compiler flags",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "repaired:certificate flag",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "repaired:commit header",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "repaired:clpoly/polynomial_factorize_univar.hh",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "repaired:benchmark",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r24.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r24.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r24.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r24.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r24.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r24.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r24.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r24.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r24.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r24.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r24.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r24.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r24.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r24.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r32.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r32.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r32.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r32.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r32.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r32.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r32.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r32.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r32.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r32.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r32.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r32.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r32.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-presafety-r32.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r24.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r24.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r24.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r24.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r24.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r24.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r24.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r24.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r24.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r24.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r24.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r24.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r24.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r24.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r32.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r32.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r32.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r32.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r32.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r32.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r32.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r32.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r32.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r32.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r32.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r32.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r32.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-safetynet-r32.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:certificate coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:certificate path 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:certificate path 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r24.log:certificate path 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:certificate coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:certificate path 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:certificate path 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "quadratic-repaired-r32.log:certificate path 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:certificate coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:certificate path 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:certificate path 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r24.log:certificate path 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:certificate coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:certificate path 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:certificate path 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-repaired-r32.log:certificate path 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r24.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r24.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r24.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r24.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r24.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r24.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r24.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r24.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r24.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r24.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r24.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r24.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r24.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r24.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r32.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r32.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r32.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r32.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r32.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r32.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r32.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r32.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r32.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r32.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r32.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r32.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r32.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-safetynet-r32.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r24.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r24.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r24.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r24.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r24.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r24.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r24.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r24.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r24.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r24.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r24.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r24.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r24.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r24.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r32.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r32.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r32.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r32.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r32.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r32.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r32.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r32.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r32.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r32.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r32.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r32.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r32.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "nonmonic-presafety-r32.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r24.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r24.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r24.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r24.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r24.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r24.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r24.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r24.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r24.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r24.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r24.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r24.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r24.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r24.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r32.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r32.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r32.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r32.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r32.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r32.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r32.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-presafety-r32.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r24.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r24.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r24.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r24.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r24.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r24.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r24.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r24.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r24.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r24.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r24.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r24.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r32.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r32.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r32.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r32.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r32.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r32.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r32.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-safetynet-r32.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:certificate coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:certificate path 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:certificate path 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r24.log:certificate path 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:unique sample 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:unique sample 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:unique sample 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:repeat sequence",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:JSON times",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:JSON phases",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:JSON FLINT",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:FLINT coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:certificate coverage",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:timeout condition",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:runner status",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:JSON median",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:factor count 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:certificate path 0",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:factor count 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:certificate path 1",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:factor count 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "hard-repaired-r32.log:certificate path 2",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "combination keys",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total quadratic 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total quadratic 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total quadratic 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total quadratic 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total quadratic 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total quadratic 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total nonmonic 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total nonmonic 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total nonmonic 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total nonmonic 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total nonmonic 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total nonmonic 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total hard 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total hard 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total hard 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total hard 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total hard 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:total hard 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel quadratic 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll quadratic 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass quadratic 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass quadratic 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel quadratic 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll quadratic 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass quadratic 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass quadratic 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel quadratic 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll quadratic 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass quadratic 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass quadratic 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel quadratic 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll quadratic 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass quadratic 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass quadratic 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel quadratic 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll quadratic 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass quadratic 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass quadratic 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel quadratic 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll quadratic 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass quadratic 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass quadratic 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel nonmonic 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll nonmonic 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass nonmonic 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass nonmonic 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel nonmonic 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll nonmonic 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass nonmonic 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass nonmonic 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel nonmonic 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll nonmonic 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass nonmonic 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass nonmonic 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel nonmonic 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll nonmonic 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass nonmonic 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass nonmonic 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel nonmonic 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll nonmonic 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass nonmonic 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass nonmonic 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel nonmonic 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll nonmonic 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass nonmonic 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass nonmonic 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel hard 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll hard 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass hard 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass hard 24 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel hard 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll hard 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass hard 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass hard 24 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel hard 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll hard 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass hard 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass hard 24 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel hard 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll hard 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass hard 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass hard 32 presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel hard 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll hard 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass hard 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass hard 32 safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:hensel hard 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:lll hard 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:inner_zass hard 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:outer_zass hard 32 repaired",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:brief presafety",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:brief safetynet",
+      "detail": "",
+      "passed": true
+    },
+    {
+      "check": "report comparison:brief repaired",
+      "detail": "",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "report_cells_compared": 93
+}

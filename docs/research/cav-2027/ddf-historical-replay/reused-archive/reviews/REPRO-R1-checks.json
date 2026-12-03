@@ -1,0 +1,30 @@
+[
+  {
+    "label": "baseline-cached",
+    "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup",
+    "argv": [
+      "python3",
+      "docs/research/cav-2027/ddf-collaboration-experiment/reproduction/reproduce.py"
+    ],
+    "start_utc": "2026-12-02T10:25:48.017166+00:00",
+    "end_utc": "2026-12-02T10:25:48.309819+00:00",
+    "exit_code": 0,
+    "stdout": "REPRO-R1-baseline-cached.stdout",
+    "stderr": "REPRO-R1-baseline-cached.stderr"
+  },
+  {
+    "label": "lean-dispatch",
+    "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean",
+    "argv": [
+      "lake",
+      "env",
+      "lean",
+      "../../docs/research/cav-2027/ddf-collaboration-experiment/reproduction/DispatchCheck.lean"
+    ],
+    "start_utc": "2026-12-02T10:25:48.310230+00:00",
+    "end_utc": "2026-12-02T10:25:52.002276+00:00",
+    "exit_code": 0,
+    "stdout": "REPRO-R1-lean-dispatch.stdout",
+    "stderr": "REPRO-R1-lean-dispatch.stderr"
+  }
+]

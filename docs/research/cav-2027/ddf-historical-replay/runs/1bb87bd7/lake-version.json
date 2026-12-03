@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "lake",
+    "--version"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7/proof/lean",
+  "start_utc": "2026-12-03T01:47:03.156742+00:00",
+  "end_utc": "2026-12-03T01:47:03.292573+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 90
+}

@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "cp",
+    "-cR",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup/proof/lean/.lake/packages",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/proof/lean/.lake/packages"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task",
+  "start_utc": "2026-12-03T01:47:11.752931+00:00",
+  "end_utc": "2026-12-03T01:47:18.250266+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 180
+}

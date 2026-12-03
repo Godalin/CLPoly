@@ -1,0 +1,2765 @@
+⚠ [1914/2008] Replayed CLPoly.Spec
+warning: CLPoly/Spec.lean:151:59: unused variable `hd`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Spec.lean:240:24: unused variable `hf`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Spec.lean:265:49: This simp argument is unused:
+  List.map_map
+
+Hint: Omit it from the simp argument list.
+  simp only [hres, Polynomial.map_list_prod,̵ ̵L̵i̵s̵t̵.̵m̵a̵p̵_̵m̵a̵p̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [1916/2008] Replayed CLPoly.Algorithm.DDF
+warning: CLPoly/Algorithm/DDF.lean:248:26: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: CLPoly/Algorithm/DDF.lean:370:21: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: CLPoly/Algorithm/DDF.lean:401:21: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [1917/2008] Replayed CLPoly.Model
+warning: CLPoly/Model.lean:62:18: `Int.ediv_add_emod` has been deprecated: Use `Int.mul_ediv_add_emod` instead
+warning: CLPoly/Model.lean:445:52: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Model.lean:1744:5: unused variable `hq`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:1840:48: unused variable `hgp`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:1859:30: unused variable `hq`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:1901:22: This simp argument is unused:
+  hrl
+
+Hint: Omit it from the simp argument list.
+  simp only [hhead, h̵r̵l̵,̵ ̵List.tail_cons]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Model.lean:2072:13: unused variable `hRdef`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:2163:5: unused variable `hg`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:2166:7: unused variable `hr`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:2167:12: unused variable `hd`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+info: CLPoly/Model.lean:2232:0: (#[({ deg := 1 }, { val := 1, prime := 5 }), ({ deg := 0 }, { val := 1, prime := 5 })], #[])
+info: CLPoly/Model.lean:2238:0: #[({ deg := 1 }, { val := 1, prime := 5 }), ({ deg := 0 }, { val := 4, prime := 5 })]
+info: CLPoly/Model.lean:2245:0: #[({ deg := 2 }, { val := 3, prime := 7 }), ({ deg := 1 }, { val := 3, prime := 7 }),
+  ({ deg := 0 }, { val := 4, prime := 7 })]
+info: CLPoly/Model.lean:2250:0: #[]
+info: CLPoly/Model.lean:2255:0: #[({ deg := 2 }, { val := 1, prime := 7 }), ({ deg := 0 }, { val := 6, prime := 7 })]
+info: CLPoly/Model.lean:2260:0: #[]
+warning: CLPoly/Model.lean:2422:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+info: CLPoly/Model.lean:2456:0: (true, 5)
+info: CLPoly/Model.lean:2457:0: (false, 0)
+info: CLPoly/Model.lean:2458:0: (true, 8)
+info: CLPoly/Model.lean:2459:0: (true, 2)
+info: CLPoly/Model.lean:2460:0: (false, 0)
+info: CLPoly/Model.lean:2461:0: (true, 1)
+info: CLPoly/Model.lean:2486:0: 3
+info: CLPoly/Model.lean:2487:0: -4
+info: CLPoly/Model.lean:2488:0: 1
+info: CLPoly/Model.lean:2489:0: 1
+info: CLPoly/Model.lean:2499:0: 0.000000
+info: CLPoly/Model.lean:2500:0: 1.000000
+info: CLPoly/Model.lean:2501:0: 2.302585
+info: CLPoly/Model.lean:2502:0: 4.605170
+info: CLPoly/Model.lean:2628:0: 1
+info: CLPoly/Model.lean:2629:0: 1
+info: CLPoly/Model.lean:2630:0: 2
+info: CLPoly/Model.lean:2631:0: 3
+info: CLPoly/Model.lean:2632:0: 4
+info: CLPoly/Model.lean:2633:0: 3
+info: CLPoly/Model.lean:2727:0: 2
+info: CLPoly/Model.lean:2728:0: 6
+info: CLPoly/Model.lean:2729:0: 0
+info: CLPoly/Model.lean:3021:0: #[({ deg := 1 }, 6), ({ deg := 0 }, 5)]
+info: CLPoly/Model.lean:3026:0: #[({ deg := 2 }, 7), ({ deg := 1 }, 2), ({ deg := 0 }, 1)]
+info: CLPoly/Model.lean:3031:0: #[({ deg := 2 }, { val := 2, prime := 5 }), ({ deg := 1 }, { val := 3, prime := 5 })]
+info: CLPoly/Model.lean:3036:0: 2
+info: CLPoly/Model.lean:3040:0: #[({ deg := 2 }, 1), ({ deg := 1 }, 2), ({ deg := 0 }, 3)]
+info: CLPoly/Model.lean:3045:0: 2
+info: CLPoly/Model.lean:3051:0: 1
+info: CLPoly/Model.lean:3056:0: 6
+info: CLPoly/Model.lean:3061:0: #[({ deg := 2 }, -1), ({ deg := 0 }, -2)]
+info: CLPoly/Model.lean:3399:0: { val := 4, prime := 5 }
+info: CLPoly/Model.lean:3400:0: { val := 0, prime := 3 }
+info: CLPoly/Model.lean:3401:0: { val := 7, prime := 13 }
+info: CLPoly/Model.lean:3402:0: { val := 15, prime := 17 }
+info: CLPoly/Model.lean:3405:0: { val := 1, prime := 7 }
+info: CLPoly/Model.lean:3406:0: { val := 1, prime := 7 }
+info: CLPoly/Model.lean:3409:0: 5
+info: CLPoly/Model.lean:3412:0: 3
+info: CLPoly/Model.lean:3415:0: #[({ deg := 2 }, { val := 1, prime := 5 }), ({ deg := 0 }, { val := 1, prime := 5 })]
+info: CLPoly/Model.lean:3418:0: { val := 4, prime := 7 }
+info: CLPoly/Model.lean:3419:0: { val := 10, prime := 13 }
+info: CLPoly/Model.lean:3420:0: { val := 1, prime := 11 }
+info: CLPoly/Model.lean:3421:0: { val := 5, prime := 11 }
+⚠ [1918/2008] Replayed CLPoly.Generated.StrictDDF
+warning: CLPoly/Generated/StrictDDF.lean:114:34: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [1919/2008] Replayed CLPoly.Generated.StrictGCD
+warning: CLPoly/Generated/StrictGCD.lean:16:5: unused variable `h_c_nonzero`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [1920/2008] Replayed CLPoly.Generated.StrictDivrem
+warning: CLPoly/Generated/StrictDivrem.lean:10:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictDivrem.lean:24:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictDivrem.lean:65:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictDivrem.lean:126:29: This simp argument is unused:
+  hread
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵r̵e̵a̵d̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictDivrem.lean:128:21: This simp argument is unused:
+  hread
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵r̵e̵a̵d̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictDivrem.lean:153:31: This simp argument is unused:
+  hcopy
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵c̵o̵p̵y̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictDivrem.lean:165:31: This simp argument is unused:
+  hlead
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵l̵e̵a̵d̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictDivrem.lean:167:21: This simp argument is unused:
+  hlead
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵l̵e̵a̵d̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictDivrem.lean:170:33: This simp argument is unused:
+  hinit
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵i̵n̵i̵t̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictDivrem.lean:172:23: This simp argument is unused:
+  hinit
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵i̵n̵i̵t̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictDivrem.lean:177:35: This simp argument is unused:
+  hquot
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵q̵u̵o̵t̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictDivrem.lean:179:25: This simp argument is unused:
+  hquot
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵q̵u̵o̵t̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictDivrem.lean:183:37: This simp argument is unused:
+  hrem
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵r̵e̵m̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictDivrem.lean:185:27: This simp argument is unused:
+  hrem
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵r̵e̵m̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictDivrem.lean:189:39: This simp argument is unused:
+  hnormQ
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵n̵o̵r̵m̵Q̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictDivrem.lean:191:29: This simp argument is unused:
+  hnormQ
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵n̵o̵r̵m̵Q̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictDivrem.lean:195:41: This simp argument is unused:
+  hnormR
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵n̵o̵r̵m̵R̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [3292/3317] Replayed CLPoly.Impl.StrictWordArithmetic
+warning: CLPoly/Impl/StrictWordArithmetic.lean:197:39: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: CLPoly/Impl/StrictWordArithmetic.lean:235:39: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: CLPoly/Impl/StrictWordArithmetic.lean:240:40: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: CLPoly/Impl/StrictWordArithmetic.lean:642:4: Try `simp at hiPos` instead of `simpa using hiPos`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictWordArithmetic.lean:744:40: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: CLPoly/Impl/StrictWordArithmetic.lean:1149:45: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: CLPoly/Impl/StrictWordArithmetic.lean:2158:51: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [3293/3317] Replayed CLPoly.Generated.StrictEuclidGCD
+warning: CLPoly/Generated/StrictEuclidGCD.lean:33:15: unused variable `heap`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictEuclidGCD.lean:33:20: unused variable `A`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictEuclidGCD.lean:33:22: unused variable `lenA`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictEuclidGCD.lean:33:27: unused variable `B`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictEuclidGCD.lean:33:34: unused variable `R`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3294/3317] Replayed CLPoly.Impl.StrictDivremRefinement
+warning: CLPoly/Impl/StrictDivremRefinement.lean:279:5: unused variable `hvalidBefore`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:337:29: This simp argument is unused:
+  hread
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵r̵e̵a̵d̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:339:21: This simp argument is unused:
+  hread
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵r̵e̵a̵d̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:807:42: unused variable `hi`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:890:15: This simp argument is unused:
+  Word3StagedBudget
+
+Hint: Omit it from the simp argument list.
+  simp only [W̵o̵r̵d̵3̵S̵t̵a̵g̵e̵d̵B̵u̵d̵g̵e̵t̵,̵ ̵hin, ↓reduceIte] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:1029:5: unused variable `hi`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:1099:28: unused variable `hj`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:1150:28: unused variable `hj`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:1210:28: unused variable `hj`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:1270:28: unused variable `hj`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:1767:8: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:1867:5: unused variable `hvalid`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:1905:5: unused variable `hfinalValues`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:1952:5: unused variable `hfinalValues`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:3221:31: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:3272:31: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:3295:23: unused variable `hi`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:3333:23: unused variable `hi`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:3385:23: unused variable `hi`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:3821:27: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4117:29: This simp argument is unused:
+  hcopy
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵c̵o̵p̵y̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4119:21: This simp argument is unused:
+  hcopy
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵c̵o̵p̵y̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4126:29: This simp argument is unused:
+  hread
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵r̵e̵a̵d̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4128:19: This simp argument is unused:
+  hread
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵r̵e̵a̵d̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4132:31: This simp argument is unused:
+  hinit
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵i̵n̵i̵t̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4134:21: This simp argument is unused:
+  hinit
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵i̵n̵i̵t̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4138:33: This simp argument is unused:
+  hquot
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵q̵u̵o̵t̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4140:23: This simp argument is unused:
+  hquot
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵q̵u̵o̵t̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4144:35: This simp argument is unused:
+  hrem
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵r̵e̵m̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4146:25: This simp argument is unused:
+  hrem
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵r̵e̵m̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4150:37: This simp argument is unused:
+  hnormQ
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵n̵o̵r̵m̵Q̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4152:27: This simp argument is unused:
+  hnormQ
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵n̵o̵r̵m̵Q̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4156:39: This simp argument is unused:
+  hnormR
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵n̵o̵r̵m̵R̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4158:29: This simp argument is unused:
+  hnormR
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵n̵o̵r̵m̵R̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4210:47: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4279:29: This simp argument is unused:
+  hcopy
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵c̵o̵p̵y̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4303:29: This simp argument is unused:
+  hlead
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵l̵e̵a̵d̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4305:19: This simp argument is unused:
+  hlead
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵l̵e̵a̵d̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4308:31: This simp argument is unused:
+  hinit
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵i̵n̵i̵t̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4310:21: This simp argument is unused:
+  hinit
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵i̵n̵i̵t̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4316:33: This simp argument is unused:
+  hquot
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵q̵u̵o̵t̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4318:23: This simp argument is unused:
+  hquot
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵q̵u̵o̵t̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4322:35: This simp argument is unused:
+  hrem
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵r̵e̵m̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4324:25: This simp argument is unused:
+  hrem
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵r̵e̵m̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4328:37: This simp argument is unused:
+  hnormQ
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵n̵o̵r̵m̵Q̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4330:27: This simp argument is unused:
+  hnormQ
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵n̵o̵r̵m̵Q̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictDivremRefinement.lean:4334:39: This simp argument is unused:
+  hnormR
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵n̵o̵r̵m̵R̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [3295/3317] Replayed CLPoly.Generated.StrictPolyAddSub
+warning: CLPoly/Generated/StrictPolyAddSub.lean:17:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictPolyAddSub.lean:34:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictPolyAddSub.lean:51:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3296/3317] Replayed CLPoly.Generated.StrictMul
+warning: CLPoly/Generated/StrictMul.lean:13:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictMul.lean:40:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictMul.lean:57:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictMul.lean:97:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictMul.lean:114:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictMul.lean:179:9: unused variable `hn`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictMul.lean:187:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3297/3317] Replayed CLPoly.Generated.StrictHGCD
+warning: CLPoly/Generated/StrictHGCD.lean:585:17: unused variable `off`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCD.lean:585:21: unused variable `heap`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCD.lean:647:17: unused variable `off`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCD.lean:647:21: unused variable `heap`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCD.lean:996:25: This simp argument is unused:
+  hB
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵B̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictHGCD.lean:999:15: This simp argument is unused:
+  hB
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵B̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictHGCD.lean:1003:27: This simp argument is unused:
+  hLiftB
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵L̵i̵f̵t̵B̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictHGCD.lean:1005:17: This simp argument is unused:
+  hLiftB
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵L̵i̵f̵t̵B̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictHGCD.lean:1013:29: This simp argument is unused:
+  hA
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵A̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictHGCD.lean:1016:19: This simp argument is unused:
+  hA
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵A̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictHGCD.lean:1020:31: This simp argument is unused:
+  hLiftA
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵L̵i̵f̵t̵A̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictHGCD.lean:1114:26: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hboth,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictHGCD.lean:1179:17: unused variable `hC`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCD.lean:1179:22: unused variable `heap`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCD.lean:1263:5: unused variable `hrun`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCD.lean:1339:5: unused variable `hrun`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCD.lean:1550:16: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Generated/StrictHGCD.lean:1545:53: This simp argument is unused:
+  hM.2
+
+Hint: Omit it from the simp argument list.
+  simp [hgcdMatLenRaw, next, nextLen, index,̵ ̵h̵M̵.̵2̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictHGCD.lean:1660:10: This simp argument is unused:
+  hdiv
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵h̵d̵i̵v̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Generated/StrictHGCD.lean:1803:20: unused variable `hPoly`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3298/3317] Replayed CLPoly.Generated.StrictHGCDChecked
+warning: CLPoly/Generated/StrictHGCDChecked.lean:18:13: unused variable `horder`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCDChecked.lean:19:15: unused variable `hdecrease`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCDChecked.lean:28:17: unused variable `hM`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCDChecked.lean:28:20: unused variable `computeM`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCDChecked.lean:28:29: unused variable `A`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCDChecked.lean:28:31: unused variable `B`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCDChecked.lean:28:33: unused variable `a`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCDChecked.lean:28:35: unused variable `b`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCDChecked.lean:28:42: unused variable `lenB`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCDChecked.lean:28:47: unused variable `W`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCDChecked.lean:28:49: unused variable `scratch`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictHGCDChecked.lean:28:57: unused variable `heap`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3299/3317] Replayed CLPoly.Generated.StrictGCDHGCD
+warning: CLPoly/Generated/StrictGCDHGCD.lean:24:5: unused variable `lenG`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictGCDHGCD.lean:44:12: unused variable `hdiv`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictGCDHGCD.lean:47:20: unused variable `lenQ`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictGCDHGCD.lean:58:16: unused variable `hcall`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictGCDHGCD.lean:65:15: unused variable `heap`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/StrictGCDHGCD.lean:65:20: unused variable `lenG`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3300/3317] Replayed CLPoly.Impl.StrictEuclidRefinement
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:401:15: unused variable `heap`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:401:20: unused variable `A`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:401:22: unused variable `lenA`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:401:27: unused variable `B`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:401:34: unused variable `R`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:401:36: unused variable `dividend`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:401:45: unused variable `divisor`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:443:15: unused variable `heap`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:443:20: unused variable `A`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:443:22: unused variable `lenA`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:443:27: unused variable `B`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:443:34: unused variable `R`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:443:36: unused variable `heap'`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:443:42: unused variable `out`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictEuclidRefinement.lean:443:46: unused variable `outLen`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3301/3317] Replayed CLPoly.Impl.StrictPolyAddSubRefinement
+warning: CLPoly/Impl/StrictPolyAddSubRefinement.lean:186:5: unused variable `hp`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictPolyAddSubRefinement.lean:204:39: unused variable `hi`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictPolyAddSubRefinement.lean:458:39: unused variable `hi`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictPolyAddSubRefinement.lean:651:39: unused variable `hi`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictPolyAddSubRefinement.lean:916:49: This simp argument is unused:
+  maxLen
+
+Hint: Omit it from the simp argument list.
+  simp [dense_upoly_zp__poly_add_ir, minLen, m̵a̵x̵L̵e̵n̵,̵ ̵hloop, tail, htail] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictPolyAddSubRefinement.lean:1009:49: This simp argument is unused:
+  maxLen
+
+Hint: Omit it from the simp argument list.
+  simp [dense_upoly_zp__poly_add_ir, minLen, m̵a̵x̵L̵e̵n̵,̵ ̵hloop, tail, htail] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [3302/3317] Replayed CLPoly.Impl.StrictMulRefinement
+warning: CLPoly/Impl/StrictMulRefinement.lean:495:5: unused variable `hvalid`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictMulRefinement.lean:660:9: unused variable `hn`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictMulRefinement.lean:689:47: unused variable `hn`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictMulRefinement.lean:1467:12: This simp argument is unused:
+  hdst
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵h̵d̵s̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictMulRefinement.lean:1469:14: This simp argument is unused:
+  hdst
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵d̵s̵t̵,̵ ̵h̵s̵u̵b̵]̵[̲h̲s̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictMulRefinement.lean:1469:20: This simp argument is unused:
+  hsub
+
+Hint: Omit it from the simp argument list.
+  simp [hdst,̵ ̵h̵s̵u̵b̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictMulRefinement.lean:1472:16: This simp argument is unused:
+  hdst
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵d̵s̵t̵,̵ ̵h̵s̵u̵b̵,̵[̲h̲s̲u̲b̲,̲ hwrite]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictMulRefinement.lean:1472:22: This simp argument is unused:
+  hsub
+
+Hint: Omit it from the simp argument list.
+  simp [hdst, hs̵u̵b̵,̵ ̵h̵write]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictMulRefinement.lean:1473:21: This simp argument is unused:
+  hdst
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵d̵s̵t̵,̵ ̵h̵s̵u̵b̵,̵[̲h̲s̲u̲b̲,̲ hwrite]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictMulRefinement.lean:1473:27: This simp argument is unused:
+  hsub
+
+Hint: Omit it from the simp argument list.
+  simp only [hdst, hs̵u̵b̵,̵ ̵h̵write]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictMulRefinement.lean:1475:22: This simp argument is unused:
+  hdone
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵h̵d̵o̵n̵e̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictMulRefinement.lean:2025:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictMulRefinement.lean:2042:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictMulRefinement.lean:2414:5: unused variable `hk`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3304/3317] Replayed CLPoly.Impl.StrictMulDispatchRefinement
+warning: CLPoly/Impl/StrictMulDispatchRefinement.lean:196:62: This simp argument is unused:
+  karScratch
+
+Hint: Omit it from the simp argument list.
+  simp [dense_upoly_zp__mul_ir, hassert, hschool, bPad, k̵a̵r̵S̵c̵r̵a̵t̵c̵h̵,̵hcopy] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictMulDispatchRefinement.lean:201:66: This simp argument is unused:
+  karScratch
+
+Hint: Omit it from the simp argument list.
+  simp [dense_upoly_zp__mul_ir, hassert, hschool, bPad, k̵a̵r̵S̵c̵r̵a̵t̵c̵h̵,̵hcopy, hzero] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [3306/3317] Replayed CLPoly.Impl.StrictHGCDRawRefinement
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:1559:12: This simp argument is unused:
+  Nat.add_comm
+
+Hint: Omit it from the simp argument list.
+  simp [hgcdRecursiveMulTerm, hLeftPos, hRightPos, horder, hrun,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵N̵a̵t̵.̵a̵d̵d̵_̵c̵o̵m̵m̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:1647:12: This simp argument is unused:
+  Nat.add_comm
+
+Hint: Omit it from the simp argument list.
+  simp [hgcdRecursiveMulTerm, hLeftPos, hRightPos, horder, hrun,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵N̵a̵t̵.̵a̵d̵d̵_̵c̵o̵m̵m̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:2151:6: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:2445:15: This simp argument is unused:
+  hcopy
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵h̵c̵o̵p̵y̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3547:6: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3549:6: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3550:46: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3551:44: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3553:6: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3555:6: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3556:44: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3557:42: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3714:12: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3755:16: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3758:16: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3760:16: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3762:16: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3765:16: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3768:16: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3770:16: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:3772:16: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:5326:24: This simp argument is unused:
+  HgcdMatrixCoefficientBound
+
+Hint: Omit it from the simp argument list.
+  simp [H̵g̵c̵d̵M̵a̵t̵r̵i̵x̵C̵o̵e̵f̵f̵i̵c̵i̵e̵n̵t̵B̵o̵u̵n̵d̵,̵ ̵hgcdMatLen, hMatrix]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:6730:16: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:6962:18: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:6963:18: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:6864:17: This simp argument is unused:
+  hmul
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵m̵u̵l̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:6870:29: This simp argument is unused:
+  hadd
+
+Hint: Omit it from the simp argument list.
+  simp [̵h̵a̵d̵d̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictHGCDRawRefinement.lean:6873:19: This simp argument is unused:
+  hadd
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵a̵d̵d̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [3310/3317] Replayed CLPoly.Impl.StrictHGCDContinuationRefinement
+warning: CLPoly/Impl/StrictHGCDContinuationRefinement.lean:257:15: This simp argument is unused:
+  hone
+
+Hint: Omit it from the simp argument list.
+  simp only [h̵o̵n̵e̵,̵ ̵↓reduceIte, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictHGCDContinuationRefinement.lean:263:17: This simp argument is unused:
+  hone
+
+Hint: Omit it from the simp argument list.
+  simp only [ho̵n̵e̵,̵ ̵h̵copyA, ↓reduceIte, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictHGCDContinuationRefinement.lean:268:19: This simp argument is unused:
+  hone
+
+Hint: Omit it from the simp argument list.
+  simp only [ho̵n̵e̵,̵ ̵h̵copyA, hcopyB, ↓reduceIte, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictHGCDContinuationRefinement.lean:270:19: This simp argument is unused:
+  hone
+
+Hint: Omit it from the simp argument list.
+  simp only [ho̵n̵e̵,̵ ̵h̵copyA, hcopyB, ↓reduceIte, Except.map,
+  ̵  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵HgcdIterState.toRecursiveBaseResult]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Impl/StrictHGCDContinuationRefinement.lean:844:8: unused variable `ws`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictHGCDContinuationRefinement.lean:1622:17: unused variable `hbase`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictHGCDContinuationRefinement.lean:1718:11: unused variable `hbase`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictHGCDContinuationRefinement.lean:1720:14: unused variable `hbase`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3313/3317] Replayed CLPoly.Math.Univariate
+warning: CLPoly/Math/Univariate.lean:28:7: 'Mathlib.Algebra.Polynomial.Degree.Definitions' has been deprecated: please replace this import by
+
+import Mathlib.Algebra.Polynomial.Degree.Defs
+
+
+Note: This linter can be disabled with `set_option linter.deprecated.module false`
+warning: CLPoly/Math/Univariate.lean:224:12: `Polynomial.monomial_add` has been deprecated: Use `map_add` instead
+
+Note: The updated constant has a different type:
+  ∀ {M : Type u_4} {N : Type u_5} {F : Type u_9} [inst : Add M] [inst_1 : Add N] [inst_2 : FunLike F M N]
+    [AddHomClass F M N] (f : F) (x y : M), f (x + y) = f x + f y
+instead of
+  ∀ {R : Type u} [inst : Semiring R] (n : ℕ) (r s : R), (monomial n) (r + s) = (monomial n) r + (monomial n) s
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.monomial_add` to `map_add x`).
+warning: CLPoly/Math/Univariate.lean:261:8: `Polynomial.monomial_add` has been deprecated: Use `map_add` instead
+
+Note: The updated constant has a different type:
+  ∀ {M : Type u_4} {N : Type u_5} {F : Type u_9} [inst : Add M] [inst_1 : Add N] [inst_2 : FunLike F M N]
+    [AddHomClass F M N] (f : F) (x y : M), f (x + y) = f x + f y
+instead of
+  ∀ {R : Type u} [inst : Semiring R] (n : ℕ) (r s : R), (monomial n) (r + s) = (monomial n) r + (monomial n) s
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.monomial_add` to `map_add x`).
+warning: CLPoly/Math/Univariate.lean:364:13: This simp argument is unused:
+  SparsePolyZp.WellFormed_arr
+
+Hint: Omit it from the simp argument list.
+  simp only [̵S̵p̵a̵r̵s̵e̵P̵o̵l̵y̵Z̵p̵.̵W̵e̵l̵l̵F̵o̵r̵m̵e̵d̵_̵a̵r̵r̵,̵ ̵N̵e̵g̵.̵n̵e̵g̵,̵[̲N̲e̲g̲.̲n̲e̲g̲,̲ SparsePolyZp.negImpl, Array.toList_map, List.mem_map] at hx
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Math/Univariate.lean:1171:8: unused variable `a`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Math/Univariate.lean:1171:10: unused variable `b`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Math/Univariate.lean:1171:12: unused variable `c`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Math/Univariate.lean:1403:24: unused variable `hc_red`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Math/Univariate.lean:1404:5: unused variable `hf_nz`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3316/3323] Replayed CLPoly.Impl.StrictGCDHGCDRefinement
+warning: CLPoly/Impl/StrictGCDHGCDRefinement.lean:2593:11: unused variable `hbase`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictGCDHGCDRefinement.lean:2595:14: unused variable `hbase`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Impl/StrictGCDHGCDRefinement.lean:3382:8: The declaration 'dense_upoly_zp__gcd_hgcd_raw_ir_succeeds' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+⚠ [3318/3323] Replayed CLPoly.Algorithm.SquarefreeZp
+warning: CLPoly/Algorithm/SquarefreeZp.lean:113:7: unused variable `hy_le`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Algorithm/SquarefreeZp.lean:584:19: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: CLPoly/Algorithm/SquarefreeZp.lean:830:19: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: CLPoly/Algorithm/SquarefreeZp.lean:873:19: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: CLPoly/Algorithm/SquarefreeZp.lean:878:6: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: CLPoly/Algorithm/SquarefreeZp.lean:785:5: unused variable `hf_ne`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Algorithm/SquarefreeZp.lean:786:5: unused variable `hw₀_sqf`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Algorithm/SquarefreeZp.lean:973:17: This simp argument is unused:
+  frobenius_def
+
+Hint: Omit it from the simp argument list.
+  simp [f̵r̵o̵b̵e̵n̵i̵u̵s̵_̵d̵e̵f̵,̵ ̵ZMod.pow_card a]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Algorithm/SquarefreeZp.lean:973:32: This simp argument is unused:
+  ZMod.pow_card a
+
+Hint: Omit it from the simp argument list.
+  simp [frobenius_def,̵ ̵Z̵M̵o̵d̵.̵p̵o̵w̵_̵c̵a̵r̵d̵ ̵a̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Algorithm/SquarefreeZp.lean:1374:28: This simp argument is unused:
+  w₀
+
+Hint: Omit it from the simp argument list.
+  simp [w̵₀̵,̵ ̵mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Algorithm/SquarefreeZp.lean:1454:23: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: CLPoly/Algorithm/SquarefreeZp.lean:1676:33: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [3319/3323] Replayed CLPoly.Generated.Corpus
+warning: CLPoly/Generated/Corpus.lean:71:9: unused variable `i_2`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/Corpus.lean:71:24: unused variable `k_2`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/Corpus.lean:71:29: unused variable `n`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/Corpus.lean:73:9: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/Corpus.lean:203:7: unused variable `hdec`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/Corpus.lean:224:9: unused variable `hdec`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Generated/Corpus.lean:249:11: unused variable `hdec`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3320/3323] Replayed CLPoly.Refinement.SquarefreeZp
+warning: CLPoly/Refinement/SquarefreeZp.lean:928:20: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [heq,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:930:20: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [heq,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:1054:20: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hne,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:1236:49: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, hpos, ↓reduceDIte, hparent,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:1248:22: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hne,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:1329:23: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hempty,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:1334:23: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hempty,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:1339:25: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hequal,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:1344:25: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hequal,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:1346:29: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hgreater,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:1354:29: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hgreater,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:1388:12: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [ha, ↓reduceDIte, hanchorMonoRaw, hequalAnchor, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵hset]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:1397:12: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [ha, ↓reduceDIte, hanchorMonoRaw, hequalAnchor, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵hset, hbubble]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:1784:32: unused variable `hholeLimit`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:1967:7: unused variable `hipos`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:2457:4: This simp argument is unused:
+  ↓reduceDIte
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.size_set, hsize, Nat.reduceSub, Nat.reduceLT,
+  ̵  ̵ ̵ ̵↓̵r̵e̵d̵u̵c̵e̵D̵I̵t̵e̵,̵ ̵Array.getElem?_set_self hnonempty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:2490:35: This simp argument is unused:
+  ↓reduceDIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hshiftSize, hpop,̵ ̵↓̵r̵e̵d̵u̵c̵e̵D̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:2622:42: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:2623:44: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:3370:40: This simp argument is unused:
+  ↓reduceDIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hchildBound, hparentBound,̵ ̵↓̵r̵e̵d̵u̵c̵e̵D̵I̵t̵e̵] at hchildGet hparentGet
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:3601:36: This simp argument is unused:
+  true_and
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, hlimit, hlastMono,̵ ̵t̵r̵u̵e̵_̵a̵n̵d̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:4277:36: This simp argument is unused:
+  if_pos rfl
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.getElem?_push,̵ ̵i̵f̵_̵p̵o̵s̵ ̵r̵f̵l̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:4293:36: This simp argument is unused:
+  if_pos rfl
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.getElem?_push,̵ ̵i̵f̵_̵p̵o̵s̵ ̵r̵f̵l̵] at hget
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:4316:36: This simp argument is unused:
+  if_pos rfl
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.getElem?_push,̵ ̵i̵f̵_̵p̵o̵s̵ ̵r̵f̵l̵] at hchildGet
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:4358:36: This simp argument is unused:
+  if_pos rfl
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.getElem?_push,̵ ̵i̵f̵_̵p̵o̵s̵ ̵r̵f̵l̵] at hchildGet
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:4448:14: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:4531:18: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:4590:25: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:4765:48: This simp argument is unused:
+  if_pos rfl
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.getElem?_push, ↓reduceIte,̵ ̵i̵f̵_̵p̵o̵s̵ ̵r̵f̵l̵] at hsource
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:4821:40: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:5074:27: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hexhausted, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵hexhaustionOrder hexhausted]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:5115:16: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:5500:9: unused variable `hmem`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:5887:7: unused variable `hsize`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:5926:29: This simp argument is unused:
+  dif_pos trivial
+
+Hint: Omit it from the simp argument list.
+  simp only [d̵i̵f̵_̵p̵o̵s̵ ̵t̵r̵i̵v̵i̵a̵l̵,̵ ̵hconsume] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:5984:5: unused variable `hreset`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:6192:17: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵,̵ ̵hdegree, if_pos] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:6195:17: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵,̵ ̵hdegree, if_neg] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:6195:39: This simp argument is unused:
+  if_neg
+
+Hint: Omit it from the simp argument list.
+  simp only [Except.bind, hdegree,̵ ̵i̵f̵_̵n̵e̵g̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:6198:15: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [̵E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵]̵ ̵at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:6900:9: unused variable `hmem`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:6916:9: unused variable `hmem`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:7024:9: unused variable `hmem`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:7599:25: This simp argument is unused:
+  hmono
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵h̵m̵o̵n̵o̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:7600:21: This simp argument is unused:
+  hmono
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵h̵m̵o̵n̵o̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8367:17: This simp argument is unused:
+  owners'
+
+Hint: Omit it from the simp argument list.
+  simp only [o̵w̵n̵e̵r̵s̵'̵,̵ ̵if_pos rfl, hrightNew, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8367:26: This simp argument is unused:
+  if_pos rfl
+
+Hint: Omit it from the simp argument list.
+  simp only [owners', i̵f̵_̵p̵o̵s̵ ̵r̵f̵l̵,̵ ̵hrightNew, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8381:19: This simp argument is unused:
+  owners'
+
+Hint: Omit it from the simp argument list.
+  simp only [o̵w̵n̵e̵r̵s̵'̵,̵ ̵hleftNew, ↓reduceIte, if_pos rfl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8381:50: This simp argument is unused:
+  if_pos rfl
+
+Hint: Omit it from the simp argument list.
+  simp only [owners', hleftNew, ↓reduceIte,̵ ̵i̵f̵_̵p̵o̵s̵ ̵r̵f̵l̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8645:17: This simp argument is unused:
+  owners'
+
+Hint: Omit it from the simp argument list.
+  simp only [o̵w̵n̵e̵r̵s̵'̵,̵ ̵if_pos rfl, hrightNew, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8645:26: This simp argument is unused:
+  if_pos rfl
+
+Hint: Omit it from the simp argument list.
+  simp only [owners', i̵f̵_̵p̵o̵s̵ ̵r̵f̵l̵,̵ ̵hrightNew, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8667:19: This simp argument is unused:
+  owners'
+
+Hint: Omit it from the simp argument list.
+  simp only [o̵w̵n̵e̵r̵s̵'̵,̵ ̵hleftNew, ↓reduceIte, if_pos rfl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8667:50: This simp argument is unused:
+  if_pos rfl
+
+Hint: Omit it from the simp argument list.
+  simp only [owners', hleftNew, ↓reduceIte,̵ ̵i̵f̵_̵p̵o̵s̵ ̵r̵f̵l̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8843:43: This simp argument is unused:
+  Except.ok.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [E̵x̵c̵e̵p̵t̵.̵o̵k̵.̵i̵n̵j̵E̵q̵,̵ ̵Prod.mk.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8843:60: This simp argument is unused:
+  Prod.mk.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [Except.ok.injEq,̵ ̵P̵r̵o̵d̵.̵m̵k̵.̵i̵n̵j̵E̵q̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8863:47: This simp argument is unused:
+  Except.ok.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [E̵x̵c̵e̵p̵t̵.̵o̵k̵.̵i̵n̵j̵E̵q̵,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵Prod.mk.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8864:38: This simp argument is unused:
+  Prod.mk.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [Except.ok.injEq,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵P̵r̵o̵d̵.̵m̵k̵.̵i̵n̵j̵E̵q̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8971:43: This simp argument is unused:
+  Except.ok.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [E̵x̵c̵e̵p̵t̵.̵o̵k̵.̵i̵n̵j̵E̵q̵,̵ ̵Prod.mk.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8971:60: This simp argument is unused:
+  Prod.mk.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [Except.ok.injEq,̵ ̵P̵r̵o̵d̵.̵m̵k̵.̵i̵n̵j̵E̵q̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8991:47: This simp argument is unused:
+  Except.ok.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [E̵x̵c̵e̵p̵t̵.̵o̵k̵.̵i̵n̵j̵E̵q̵,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵Prod.mk.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:8992:38: This simp argument is unused:
+  Prod.mk.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [Except.ok.injEq,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵P̵r̵o̵d̵.̵m̵k̵.̵i̵n̵j̵E̵q̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:9499:43: This simp argument is unused:
+  Except.ok.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [E̵x̵c̵e̵p̵t̵.̵o̵k̵.̵i̵n̵j̵E̵q̵,̵ ̵Prod.mk.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:9499:60: This simp argument is unused:
+  Prod.mk.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [Except.ok.injEq,̵ ̵P̵r̵o̵d̵.̵m̵k̵.̵i̵n̵j̵E̵q̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:9516:47: This simp argument is unused:
+  Except.ok.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [E̵x̵c̵e̵p̵t̵.̵o̵k̵.̵i̵n̵j̵E̵q̵,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵Prod.mk.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:9517:38: This simp argument is unused:
+  Prod.mk.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [Except.ok.injEq,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵P̵r̵o̵d̵.̵m̵k̵.̵i̵n̵j̵E̵q̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:9860:43: This simp argument is unused:
+  Except.ok.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [E̵x̵c̵e̵p̵t̵.̵o̵k̵.̵i̵n̵j̵E̵q̵,̵ ̵Prod.mk.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:9860:60: This simp argument is unused:
+  Prod.mk.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [Except.ok.injEq,̵ ̵P̵r̵o̵d̵.̵m̵k̵.̵i̵n̵j̵E̵q̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:9901:47: This simp argument is unused:
+  Except.ok.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [E̵x̵c̵e̵p̵t̵.̵o̵k̵.̵i̵n̵j̵E̵q̵,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵Prod.mk.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:9902:38: This simp argument is unused:
+  Prod.mk.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [Except.ok.injEq,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵P̵r̵o̵d̵.̵m̵k̵.̵i̵n̵j̵E̵q̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:10017:21: This simp argument is unused:
+  Except.ok.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [E̵x̵c̵e̵p̵t̵.̵o̵k̵.̵i̵n̵j̵E̵q̵,̵ ̵Prod.mk.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:10017:38: This simp argument is unused:
+  Prod.mk.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [Except.ok.injEq,̵ ̵P̵r̵o̵d̵.̵m̵k̵.̵i̵n̵j̵E̵q̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:10082:17: This simp argument is unused:
+  Except.ok.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [E̵x̵c̵e̵p̵t̵.̵o̵k̵.̵i̵n̵j̵E̵q̵,̵ ̵Prod.mk.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:10082:34: This simp argument is unused:
+  Prod.mk.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [Except.ok.injEq,̵ ̵P̵r̵o̵d̵.̵m̵k̵.̵i̵n̵j̵E̵q̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:10272:17: This simp argument is unused:
+  Except.ok.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [E̵x̵c̵e̵p̵t̵.̵o̵k̵.̵i̵n̵j̵E̵q̵,̵ ̵Prod.mk.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:10272:34: This simp argument is unused:
+  Prod.mk.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [Except.ok.injEq,̵ ̵P̵r̵o̵d̵.̵m̵k̵.̵i̵n̵j̵E̵q̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:10307:21: This simp argument is unused:
+  Except.ok.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [E̵x̵c̵e̵p̵t̵.̵o̵k̵.̵i̵n̵j̵E̵q̵,̵ ̵Prod.mk.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:10307:38: This simp argument is unused:
+  Prod.mk.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [Except.ok.injEq,̵ ̵P̵r̵o̵d̵.̵m̵k̵.̵i̵n̵j̵E̵q̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:11107:5: unused variable `hactive`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:11270:12: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:11590:15: This simp argument is unused:
+  Finset.mem_univ
+
+Hint: Omit it from the simp argument list.
+  simp only [Finset.mem_u̵n̵i̵v̵,̵ ̵F̵i̵n̵s̵e̵t̵.̵m̵e̵m̵_̵Ico]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:11636:28: This simp argument is unused:
+  if_neg
+
+Hint: Omit it from the simp argument list.
+  simp only [hdegree,̵ ̵i̵f̵_̵n̵e̵g̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:11774:29: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:11797:31: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:11802:33: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:11807:12: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:12154:5: unused variable `hownership`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:13474:29: This simp argument is unused:
+  UMonomial.deg
+
+Hint: Omit it from the simp argument list.
+  simp only [̵U̵M̵o̵n̵o̵m̵i̵a̵l̵.̵d̵e̵g̵]̵ ̵at hmonoDegree
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:14497:21: This simp argument is unused:
+  dif_pos trivial
+
+Hint: Omit it from the simp argument list.
+  simp only [d̵i̵f̵_̵p̵o̵s̵ ̵t̵r̵i̵v̵i̵a̵l̵,̵ ̵hconsume]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:14587:29: This simp argument is unused:
+  dif_pos trivial
+
+Hint: Omit it from the simp argument list.
+  simp only [d̵i̵f̵_̵p̵o̵s̵ ̵t̵r̵i̵v̵i̵a̵l̵,̵ ̵hconsume] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:14640:29: This simp argument is unused:
+  dif_pos trivial
+
+Hint: Omit it from the simp argument list.
+  simp only [d̵i̵f̵_̵p̵o̵s̵ ̵t̵r̵i̵v̵i̵a̵l̵,̵ ̵hconsume] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:14704:29: This simp argument is unused:
+  dif_pos trivial
+
+Hint: Omit it from the simp argument list.
+  simp only [d̵i̵f̵_̵p̵o̵s̵ ̵t̵r̵i̵v̵i̵a̵l̵,̵ ̵hconsume] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:14821:29: This simp argument is unused:
+  dif_pos trivial
+
+Hint: Omit it from the simp argument list.
+  simp only [d̵i̵f̵_̵p̵o̵s̵ ̵t̵r̵i̵v̵i̵a̵l̵,̵ ̵hconsume] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:14963:29: This simp argument is unused:
+  dif_pos trivial
+
+Hint: Omit it from the simp argument list.
+  simp only [d̵i̵f̵_̵p̵o̵s̵ ̵t̵r̵i̵v̵i̵a̵l̵,̵ ̵hconsume] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:15022:29: This simp argument is unused:
+  dif_pos trivial
+
+Hint: Omit it from the simp argument list.
+  simp only [d̵i̵f̵_̵p̵o̵s̵ ̵t̵r̵i̵v̵i̵a̵l̵,̵ ̵hconsume] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:15101:29: This simp argument is unused:
+  dif_pos trivial
+
+Hint: Omit it from the simp argument list.
+  simp only [d̵i̵f̵_̵p̵o̵s̵ ̵t̵r̵i̵v̵i̵a̵l̵,̵ ̵hconsume] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:15185:29: This simp argument is unused:
+  dif_pos trivial
+
+Hint: Omit it from the simp argument list.
+  simp only [d̵i̵f̵_̵p̵o̵s̵ ̵t̵r̵i̵v̵i̵a̵l̵,̵ ̵hconsume] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:15303:29: This simp argument is unused:
+  dif_pos trivial
+
+Hint: Omit it from the simp argument list.
+  simp only [d̵i̵f̵_̵p̵o̵s̵ ̵t̵r̵i̵v̵i̵a̵l̵,̵ ̵hconsume] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:15564:29: This simp argument is unused:
+  dif_pos trivial
+
+Hint: Omit it from the simp argument list.
+  simp only [d̵i̵f̵_̵p̵o̵s̵ ̵t̵r̵i̵v̵i̵a̵l̵,̵ ̵hconsume] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:15627:29: This simp argument is unused:
+  dif_pos trivial
+
+Hint: Omit it from the simp argument list.
+  simp only [d̵i̵f̵_̵p̵o̵s̵ ̵t̵r̵i̵v̵i̵a̵l̵,̵ ̵hconsume] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:15902:4: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:16691:29: This simp argument is unused:
+  dif_pos trivial
+
+Hint: Omit it from the simp argument list.
+  simp only [d̵i̵f̵_̵p̵o̵s̵ ̵t̵r̵i̵v̵i̵a̵l̵,̵ ̵hconsume] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:16838:17: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:16838:28: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [Bind.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:16845:21: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:16845:32: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [Bind.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:16851:25: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind, Except.ok.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:16851:36: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [Bind.bind, Except.b̵i̵n̵d̵,̵ ̵E̵x̵c̵e̵p̵t̵.̵ok.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:16879:27: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [hconsume, B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:16879:38: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [hconsume, Bind.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:16885:28: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [hemit, B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:16885:39: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [hemit, Bind.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:16890:36: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [hreinsert, B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind, Except.ok.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:16890:47: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [hreinsert, Bind.bind, Except.b̵i̵n̵d̵,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵E̵x̵c̵e̵p̵t̵.̵ok.injEq] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18023:5: unused variable `hcanonical`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18102:31: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18383:21: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18383:32: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [Bind.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18386:21: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18386:32: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [Bind.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18408:25: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18408:36: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [Bind.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18411:25: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18411:36: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [Bind.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18442:29: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18442:40: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [Bind.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18445:29: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18445:40: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [Bind.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18483:17: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18483:28: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [Bind.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18489:21: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18489:32: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [Bind.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18496:25: This simp argument is unused:
+  Bind.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [B̵i̵n̵d̵.̵b̵i̵n̵d̵,̵ ̵Except.bind] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18496:36: This simp argument is unused:
+  Except.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [Bind.bind,̵ ̵E̵x̵c̵e̵p̵t̵.̵b̵i̵n̵d̵] at hrun
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18511:5: unused variable `hdone`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18517:11: unused variable `hdecrease`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18888:4: This simp argument is unused:
+  nodes
+
+Hint: Omit it from the simp argument list.
+  simp only [pairVecDivGeneralBranchIR, hdividend, hdivisor, ↓reduceDIte,̵
+  ̵ ̵ ̵ ̵ ̵n̵o̵d̵e̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18897:5: unused variable `hdivisorEmpty`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18899:10: unused variable `hdividendEmpty`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:18901:10: unused variable `hsingle`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:19462:13: This simp argument is unused:
+  PairVecDivVHCIterationResult.quotient
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵P̵a̵i̵r̵V̵e̵c̵D̵i̵v̵V̵H̵C̵I̵t̵e̵r̵a̵t̵i̵o̵n̵R̵e̵s̵u̵l̵t̵.̵q̵u̵o̵t̵i̵e̵n̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:20396:17: unused variable `hdec`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:21050:5: unused variable `hcfg`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:21180:15: unused variable `hdec`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:21212:25: unused variable `hdec`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:21457:4: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:21574:4: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:21908:4: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/SquarefreeZp.lean:21929:4: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [3321/3323] Replayed CLPoly.Refinement.DDFSubtractX
+warning: CLPoly/Refinement/DDFSubtractX.lean:31:10: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:37:45: This simp argument is unused:
+  add_assoc
+
+Hint: Omit it from the simp argument list.
+  simp [Array.push, listSum_append, listSum,̵ ̵a̵d̵d̵_̵a̵s̵s̵o̵c̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:101:0: automatically included section variable(s) unused in theorem `Refinement.canonicalRep_iff_canonical`:
+  hp
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hp in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:128:0: automatically included section variable(s) unused in theorem `Refinement.normalization_canonical_of_chain_allReduced`:
+  hp
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hp in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:144:8: automatically included section variable(s) unused in theorem `_private.CLPoly.Refinement.DDFSubtractX.0.Refinement.normalization_allReduced`:
+  hp
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hp in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:168:4: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:152:8: automatically included section variable(s) unused in theorem `_private.CLPoly.Refinement.DDFSubtractX.0.Refinement.zp_sub_reduced`:
+  hp
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hp in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:174:8: automatically included section variable(s) unused in theorem `_private.CLPoly.Refinement.DDFSubtractX.0.Refinement.allReduced_push`:
+  hp
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hp in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:186:8: automatically included section variable(s) unused in theorem `_private.CLPoly.Refinement.DDFSubtractX.0.Refinement.allReduced_drop`:
+  hp
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hp in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:396:26: This simp argument is unused:
+  hbefore
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓reduceIte, Bool.not_true, Bool.false_and,
+  ̵  ̵ ̵ ̵ ̵ ̵Bool.false_eq_true, h̵b̵e̵f̵o̵r̵e̵,̵ ̵term]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:396:35: This simp argument is unused:
+  term
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓reduceIte, Bool.not_true, Bool.false_and,
+  ̵  ̵ ̵ ̵ ̵ ̵Bool.false_eq_true, hbefore,̵ ̵t̵e̵r̵m̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:398:15: This simp argument is unused:
+  hdec
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵d̵e̵c̵,̵ ̵d̵i̵f̵_̵p̵o̵s̵]̵[̲d̲i̲f̲_̲p̲o̲s̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:405:19: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hi,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:574:8: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:476:15: This simp argument is unused:
+  hdec
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵d̵e̵c̵,̵ ̵d̵i̵f̵_̵p̵o̵s̵]̵[̲d̲i̲f̲_̲p̲o̲s̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:482:10: This simp argument is unused:
+  result'
+
+Hint: Omit it from the simp argument list.
+  simp [r̵e̵s̵u̵l̵t̵'̵,̵ ̵minusX, Array.toList_push, List.append_assoc]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:482:19: This simp argument is unused:
+  minusX
+
+Hint: Omit it from the simp argument list.
+  simp [result', m̵i̵n̵u̵s̵X̵,̵ ̵Array.toList_push, List.append_assoc]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:511:21: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵hbefore, term]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:514:17: This simp argument is unused:
+  hdec
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵d̵e̵c̵,̵ ̵d̵i̵f̵_̵p̵o̵s̵]̵[̲d̲i̲f̲_̲p̲o̲s̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:585:21: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵hbefore, term]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:588:17: This simp argument is unused:
+  hdec
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵d̵e̵c̵,̵ ̵d̵i̵f̵_̵p̵o̵s̵]̵[̲d̲i̲f̲_̲p̲o̲s̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:594:19: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵Bool.not_false, ↓reduceIte]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:594:47: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓reduceIte, Bool.not_false,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:519:10: 'norm_num' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:525:8: 'norm_num' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:580:33: 'norm_num' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:580:33: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:603:0: automatically included section variable(s) unused in theorem `Refinement.__upoly_subtract_x_ir_eq_normalization_trace`:
+  hp
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hp in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:603:8: The declaration '__upoly_subtract_x_ir_eq_normalization_trace' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:660:4: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:666:8: This simp argument is unused:
+  ha_prime
+
+Hint: Omit it from the simp argument list.
+  simp [ha̵_̵p̵r̵i̵m̵e̵,̵ ̵h̵b_prime]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:666:18: This simp argument is unused:
+  hb_prime
+
+Hint: Omit it from the simp argument list.
+  simp [ha_prime,̵ ̵h̵b̵_̵p̵r̵i̵m̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:739:4: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:742:27: This simp argument is unused:
+  hsub_lt
+
+Hint: Omit it from the simp argument list.
+  simp only [UInt64.toInt, h̵s̵u̵b̵_̵l̵t̵,̵ ̵↓reduceIte, hsub, hemod,
+  ̵  ̵ ̵ ̵hnonneg, ↓reduceIte, Int.toNat_natCast]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:769:4: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:773:27: This simp argument is unused:
+  hsub_lt
+
+Hint: Omit it from the simp argument list.
+  simp only [UInt64.toInt, h̵s̵u̵b̵_̵l̵t̵,̵ ̵↓reduceIte, hsub, hemod,
+  ̵  ̵ ̵ ̵show ¬((q.toNat - 1 : Nat) : Int) < 0 by omega,
+      Int.toNat_natCast, htoNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:838:8: automatically included section variable(s) unused in theorem `_private.CLPoly.Refinement.DDFSubtractX.0.Refinement.front_prime_of_canonical`:
+  hp
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hp in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:846:10: This simp argument is unused:
+  getElem!_def
+
+Hint: Omit it from the simp argument list.
+  simp [getElem!̵_̵d̵e̵f̵,̵ ̵g̵e̵t̵E̵l̵e̵m̵?_def, hsize, hlen]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:846:24: This simp argument is unused:
+  getElem?_def
+
+Hint: Omit it from the simp argument list.
+  simp [getElem!_def, g̵e̵t̵E̵l̵e̵m̵?̵_̵d̵e̵f̵,̵ ̵hsize, hlen]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:846:45: This simp argument is unused:
+  hlen
+
+Hint: Omit it from the simp argument list.
+  simp [getElem!_def, getElem?_def, hsize,̵ ̵h̵l̵e̵n̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:870:29: This simp argument is unused:
+  listSum
+
+Hint: Omit it from the simp argument list.
+  simp [SparsePolyZp.toPoly, l̵i̵stS̵u̵m̵,̵ ̵s̵t̵rict_minus_one_toZMod q hq,
+  ̵  ̵ ̵ ̵Polynomial.monomial_one_one_eq_X]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:870:38: This simp argument is unused:
+  strict_minus_one_toZMod q hq
+
+Hint: Omit it from the simp argument list.
+  simp [SparsePolyZp.toPoly, listSum, s̵t̵r̵i̵c̵t̵_̵m̵i̵n̵u̵s̵_̵o̵n̵e̵_̵t̵o̵Z̵M̵o̵d̵ ̵q̵ ̵h̵q̵,̵
+  ̵ ̵ ̵ ̵ ̵Polynomial.monomial_one_one_eq_X]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:896:6: This simp argument is unused:
+  strict_subtract_x_loop_of_done
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+        Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1,
+  ̵  ̵ ̵ ̵ ̵ ̵s̵t̵r̵i̵ct̵_̵s̵u̵b̵t̵r̵a̵c̵t̵_̵x̵_̵l̵o̵o̵p̵_̵o̵f̵_̵d̵o̵n̵e̵,̵ ̵c̵', one, hz, normalization_toPoly,
+        SparsePolyZp.empty, SparsePolyZp.toPoly_empty, hdeg, hzero64, hzraw] at hc' ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:897:53: This simp argument is unused:
+  hdeg
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+        Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1, strict_subtract_x_loop_of_done, c',
+  ̲  ̲ ̲ ̲ ̲ ̲one, hz, normalization_toPoly, SparsePolyZp.empty, SparsePolyZp.toPoly_empty, h̵d̵e̵g̵,̵ ̵hzero64,
+  ̲  ̲ ̲ ̲ ̲ ̲hzraw] at hc' ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:897:59: This simp argument is unused:
+  hzero64
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+        Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1, strict_subtract_x_loop_of_done, c',
+  ̲  ̲ ̲ ̲ ̲ ̲one, hz, normalization_toPoly, SparsePolyZp.empty, SparsePolyZp.toPoly_empty, hdeg,
+  ̲  ̲ ̲ ̲ ̲ ̲h̵z̵e̵r̵o̵6̵4̵,̵ ̵hzraw] at hc' ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:897:68: This simp argument is unused:
+  hzraw
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+        Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1, strict_subtract_x_loop_of_done, c',
+  ̲  ̲ ̲ ̲ ̲ ̲one, hz, normalization_toPoly, SparsePolyZp.empty, SparsePolyZp.toPoly_empty, hdeg,
+  ̲  ̲ ̲ ̲ ̲ ̲h̵z̵e̵r̵o̵6̵4̵,̵ ̵h̵z̵r̵a̵w̵]̵h̲z̲e̲r̲o̲6̲4̲]̲ at hc' ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:903:6: This simp argument is unused:
+  show (1 : Int64).toNatClampNeg = 1 by rfl
+
+Hint: Omit it from the simp argument list.
+  simp [SparsePolyZp.toPoly, listSum, s̵h̵o̵w̵ ̵(̵1̵ ̵:̵ ̵I̵n̵t̵6̵4̵)̵.̵t̵o̵N̵a̵t̵C̵l̵a̵m̵p̵N̵e̵g̵ ̵=̵ ̵1̵ ̵b̵y̵ ̵r̵f̵l̵,̵Polynomial.monomial_one_one_eq_X]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:904:6: This simp argument is unused:
+  Polynomial.monomial_one_one_eq_X
+
+Hint: Omit it from the simp argument list.
+  simp [SparsePolyZp.toPoly, listSum, show (1 : Int64).toNatClampNeg = 1 by r̵f̵l̵,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵P̵o̵l̵y̵n̵o̵m̵i̵a̵l̵.̵m̵o̵n̵o̵m̵i̵a̵l̵_̵o̵n̵e̵_̵o̵n̵e̵_̵e̵q̵_̵X̵]̵r̲f̲l̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:914:6: This simp argument is unused:
+  strict_subtract_x_loop_of_done
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+        Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1,
+  ̵  ̵ ̵ ̵ ̵ ̵s̵t̵r̵i̵ct̵_̵s̵u̵b̵t̵r̵a̵c̵t̵_̵x̵_̵l̵o̵o̵p̵_̵o̵f̵_̵d̵o̵n̵e̵,̵ ̵c̵', one, hz, normalization_toPoly,
+        SparsePolyZp.empty, SparsePolyZp.toPoly_empty, toPoly_push, hdeg, hzero64,
+  ̵  ̵ ̵ ̵ ̵ ̵hzraw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:915:26: This simp argument is unused:
+  SparsePolyZp.toPoly_empty
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+        Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1, strict_subtract_x_loop_of_done, c',
+  ̲  ̲ ̲ ̲ ̲ ̲one, hz, normalization_toPoly, SparsePolyZp.empty, S̵p̵a̵r̵s̵e̵P̵o̵l̵y̵Z̵p̵.̵t̵o̵P̵o̵l̵y̵_̵e̵m̵p̵t̵y̵,̵ ̵toPoly_push, hdeg, hzero64, hzraw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:915:53: This simp argument is unused:
+  toPoly_push
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+        Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1, strict_subtract_x_loop_of_done, c',
+  ̲  ̲ ̲ ̲ ̲ ̲one, hz, normalization_toPoly, SparsePolyZp.empty, SparsePolyZp.toPoly_empty, t̵o̵P̵o̵l̵y̵_̵p̵u̵s̵h̵,̵ ̵hdeg, hzero64,
+        hzraw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:915:66: This simp argument is unused:
+  hdeg
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+        Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1, strict_subtract_x_loop_of_done, c',
+  ̲  ̲ ̲ ̲ ̲ ̲one, hz, normalization_toPoly, SparsePolyZp.empty, SparsePolyZp.toPoly_empty, toPoly_push,
+  ̲  ̲ ̲ ̲ ̲ ̲h̵d̵e̵g̵,̵ ̵hzero64, hzraw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:915:72: This simp argument is unused:
+  hzero64
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+        Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1, strict_subtract_x_loop_of_done, c',
+  ̲  ̲ ̲ ̲ ̲ ̲one, hz, normalization_toPoly, SparsePolyZp.empty, SparsePolyZp.toPoly_empty, toPoly_push,
+  ̲  ̲ ̲ ̲ ̲ ̲hdeg, h̵z̵e̵r̵o̵6̵4̵,̵hzraw]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:916:6: This simp argument is unused:
+  hzraw
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+        Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1, strict_subtract_x_loop_of_done, c',
+  ̲  ̲ ̲ ̲ ̲ ̲one, hz, normalization_toPoly, SparsePolyZp.empty, SparsePolyZp.toPoly_empty, toPoly_push,
+  ̲  ̲ ̲ ̲ ̲ ̲hdeg, h̵z̵e̵r̵o̵6̵4̵,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵h̵z̵r̵a̵w̵]̵h̲z̲e̲r̲o̲6̲4̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:933:4: This simp argument is unused:
+  strict_subtract_x_loop_of_done
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+      Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1,
+  ̵  ̵ ̵ ̵s̵t̵r̵i̵c̵t̵_̵s̵u̵b̵t̵r̵a̵c̵t̵_̵x̵_̵l̵o̵o̵p̵_̵o̵f̵_̵d̵o̵n̵e̵,̵ ̵hnotlt, hm32, hdeg1, hdegNat,
+      normalization_toPoly, toPoly_push, strict_minus_one_toZMod q hq,
+  ̵  ̵ ̵ ̵SparsePolyZp.empty,
+  ̲  ̲ ̲ ̲SparsePolyZp.toPoly_empty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:933:50: This simp argument is unused:
+  hdeg1
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+      Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1, strict_subtract_x_loop_of_done, hnotlt,
+  ̲  ̲ ̲ ̲hm32, h̵d̵e̵g̵1̵,̵ ̵hdegNat, normalization_toPoly, toPoly_push, strict_minus_one_toZMod q hq,
+      SparsePolyZp.empty, SparsePolyZp.toPoly_empty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:934:26: This simp argument is unused:
+  toPoly_push
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+      Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1,
+  ̵  ̵ ̵ ̵strict_subtract_x_loop_of_done, hnotlt,
+  ̲  ̲ ̲ ̲hm32, hdeg1, hdegNat,
+  ̵  ̵ ̵ ̵normalization_toPoly, t̵o̵P̵o̵l̵y̵_̵p̵u̵sh̵,̵ ̵s̵trict_minus_one_toZMod q hq,
+  ̵  ̵ ̵ ̵SparsePolyZp.empty,
+  ̲  ̲ ̲ ̲SparsePolyZp.toPoly_empty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:934:39: This simp argument is unused:
+  strict_minus_one_toZMod q hq
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+      Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1,
+  ̵  ̵ ̵ ̵strict_subtract_x_loop_of_done, hnotlt,
+  ̲  ̲ ̲ ̲hm32, hdeg1, hdegNat,
+  ̵  ̵ ̵ ̵normalization_toPoly, toPoly_push, s̵t̵r̵i̵c̵t̵_̵m̵i̵n̵u̵s̵_̵o̵n̵e̵_̵t̵o̵Z̵M̵o̵d̵ ̵q̵ ̵h̵q̵,̵
+  ̵ ̵ ̵ ̵ ̵SparsePolyZp.empty,
+  ̲  ̲ ̲ ̲SparsePolyZp.toPoly_empty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:935:24: This simp argument is unused:
+  SparsePolyZp.toPoly_empty
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+      Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1,
+  ̵  ̵ ̵ ̵strict_subtract_x_loop_of_done, hnotlt,
+  ̲  ̲ ̲ ̲hm32, hdeg1, hdegNat,
+  ̵  ̵ ̵ ̵normalization_toPoly, toPoly_push, strict_minus_one_toZMod q hq,
+      SparsePolyZp.empty,̵ ̵S̵p̵a̵r̵s̵e̵P̵o̵l̵y̵Z̵p̵.̵t̵o̵P̵o̵l̵y̵_̵e̵m̵p̵t̵y̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:953:4: This simp argument is unused:
+  strict_subtract_x_loop_of_done
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+      Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1,
+  ̵  ̵ ̵ ̵s̵t̵r̵i̵c̵t̵_̵s̵u̵b̵t̵r̵a̵c̵t̵_̵x̵_̵l̵o̵o̵p̵_̵o̵f̵_̵d̵o̵n̵e̵,̵ ̵hm, hm32, hdeg1, hdegNat,
+      normalization_toPoly, toPoly_push, strict_minus_one_toZMod q hq,
+  ̵  ̵ ̵ ̵SparsePolyZp.empty,
+  ̲  ̲ ̲ ̲SparsePolyZp.toPoly_empty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:953:46: This simp argument is unused:
+  hdeg1
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+      Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1, strict_subtract_x_loop_of_done, hm,
+  ̲  ̲ ̲ ̲hm32, h̵d̵e̵g̵1̵,̵ ̵hdegNat, normalization_toPoly, toPoly_push, strict_minus_one_toZMod q hq,
+      SparsePolyZp.empty, SparsePolyZp.toPoly_empty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:954:26: This simp argument is unused:
+  toPoly_push
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+      Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1,
+  ̵  ̵ ̵ ̵strict_subtract_x_loop_of_done, hm,
+  ̲  ̲ ̲ ̲hm32, hdeg1, hdegNat,
+  ̵  ̵ ̵ ̵normalization_toPoly, t̵o̵P̵o̵l̵y̵_̵p̵u̵sh̵,̵ ̵s̵trict_minus_one_toZMod q hq,
+  ̵  ̵ ̵ ̵SparsePolyZp.empty,
+  ̲  ̲ ̲ ̲SparsePolyZp.toPoly_empty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:954:39: This simp argument is unused:
+  strict_minus_one_toZMod q hq
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+      Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1,
+  ̵  ̵ ̵ ̵strict_subtract_x_loop_of_done, hm,
+  ̲  ̲ ̲ ̲hm32, hdeg1, hdegNat,
+  ̵  ̵ ̵ ̵normalization_toPoly, toPoly_push, s̵t̵r̵i̵c̵t̵_̵m̵i̵n̵u̵s̵_̵o̵n̵e̵_̵t̵o̵Z̵M̵o̵d̵ ̵q̵ ̵h̵q̵,̵
+  ̵ ̵ ̵ ̵ ̵SparsePolyZp.empty,
+  ̲  ̲ ̲ ̲SparsePolyZp.toPoly_empty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:955:24: This simp argument is unused:
+  SparsePolyZp.toPoly_empty
+
+Hint: Omit it from the simp argument list.
+  simp [Generated.StrictDDF.__upoly_subtract_x_ir,
+      Generated.StrictDDF._loop___upoly_subtract_x_0_ir.eq_1,
+  ̵  ̵ ̵ ̵strict_subtract_x_loop_of_done, hm,
+  ̲  ̲ ̲ ̲hm32, hdeg1, hdegNat,
+  ̵  ̵ ̵ ̵normalization_toPoly, toPoly_push, strict_minus_one_toZMod q hq,
+      SparsePolyZp.empty,̵ ̵S̵p̵a̵r̵s̵e̵P̵o̵l̵y̵Z̵p̵.̵t̵o̵P̵o̵l̵y̵_̵e̵m̵p̵t̵y̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1055:18: This simp argument is unused:
+  hzraw
+
+Hint: Omit it from the simp argument list.
+  simp [c', hz, hz̵r̵a̵w̵,̵ ̵h̵degNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1064:18: This simp argument is unused:
+  hzraw
+
+Hint: Omit it from the simp argument list.
+  simp [c', hz, hz̵r̵a̵w̵,̵ ̵h̵degNat, toPoly_push]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1099:6: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1130:6: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1150:23: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵hbefore, term]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1167:23: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵hbefore, term]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1187:21: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵hbefore, term]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1193:19: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hi,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1145:10: 'norm_num' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1231:8: The declaration '__upoly_subtract_x_ir_canonical' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1299:39: This simp argument is unused:
+  hdec
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓reduceIte, Bool.not_true, Bool.false_and,
+  ̵  ̵ ̵ ̵ ̵ ̵Bool.false_eq_true, hlinearBool, h̵d̵e̵c̵,̵ ̵term]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1308:19: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hi,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1312:23: This simp argument is unused:
+  listSum
+
+Hint: Omit it from the simp argument list.
+  simp [hdrop_empty,̵ ̵l̵i̵s̵t̵S̵u̵m̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1422:26: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1378:40: This simp argument is unused:
+  hdec
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓reduceIte, hbefore, h̵d̵e̵c̵,̵ ̵term]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1380:15: This simp argument is unused:
+  hdec
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵d̵e̵c̵,̵ ̵d̵i̵f̵_̵p̵o̵s̵]̵[̲d̲i̲f̲_̲p̲o̲s̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1432:21: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵hbefore, hdec, term]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1432:42: This simp argument is unused:
+  hdec
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓reduceIte, hbefore, h̵d̵e̵c̵,̵ ̵term]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1435:17: This simp argument is unused:
+  hdec
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵d̵e̵c̵,̵ ̵d̵i̵f̵_̵p̵o̵s̵]̵[̲d̲i̲f̲_̲p̲o̲s̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1483:45: This simp argument is unused:
+  decide_eq_true_eq
+
+Hint: Omit it from the simp argument list.
+  simp only [bne_iff_ne, ne_eq, ite_not,̵ ̵d̵e̵c̵i̵d̵e̵_̵e̵q̵_̵t̵r̵u̵e̵_̵e̵q̵] at hpost
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1522:21: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵hbefore, hdec, term]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1522:42: This simp argument is unused:
+  hdec
+
+Hint: Omit it from the simp argument list.
+  simp only [hi, ↓reduceIte, hbefore, h̵d̵e̵c̵,̵ ̵term]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1525:17: This simp argument is unused:
+  hdec
+
+Hint: Omit it from the simp argument list.
+  simp only [̵h̵d̵e̵c̵,̵ ̵d̵i̵f̵_̵p̵o̵s̵]̵[̲d̲i̲f̲_̲p̲o̲s̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1533:19: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [hi,̵ ̵↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Refinement/DDFSubtractX.lean:1537:33: This simp argument is unused:
+  listSum
+
+Hint: Omit it from the simp argument list.
+  simp [hdrop_empty, pendingX,̵ ̵l̵i̵s̵t̵S̵u̵m̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [3322/3323] Replayed CLPoly.Refinement.DDF
+warning: CLPoly/Refinement/DDF.lean:751:4: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/DDF.lean:1182:5: unused variable `hPowCanonical`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Refinement/DDF.lean:1523:28: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: CLPoly/Refinement/DDF.lean:1572:26: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: CLPoly/Refinement/DDF.lean:1613:4: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Refinement/DDF.lean:1940:4: Try this: intro d fStar h result prime hPow gdRaw gd quotient hNext hinvariant hactive hpowRun hgcdRun hsplit hmonicRun
+  hdivRun hmodRun
+warning: CLPoly/Refinement/DDF.lean:2031:4: Try this: intro d fStar h result prime hPow gdRaw hinvariant hactive hpowRun hgcdRun hnoSplit
+warning: CLPoly/Refinement/DDF.lean:2281:8: The declaration '_loop___ddf_Zp_raw_ir_refines_ddfLoop' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+warning: CLPoly/Refinement/DDF.lean:2429:8: The declaration '__upoly_subtract_x_ir_refines' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+⚠ [3323/3323] Built CLPoly.Generated.StrictDDFRefinement (4.4s)
+warning: CLPoly/Generated/StrictDDFRefinement.lean:12:8: The declaration '__ddf_Zp_raw_ir_refines_ddf' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+Build completed successfully (3323 jobs).

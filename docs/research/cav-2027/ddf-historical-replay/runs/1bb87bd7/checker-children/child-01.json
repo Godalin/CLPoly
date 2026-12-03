@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "g++",
+    "-E",
+    "-Wp,-v",
+    "-x",
+    "c++",
+    "-"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7",
+  "start_utc": "2026-12-03T01:59:57.585600+00:00",
+  "end_utc": "2026-12-03T01:59:57.661237+00:00",
+  "exit_code": 0,
+  "classification": "new harness observing unchanged historical checker; raw output gzip"
+}

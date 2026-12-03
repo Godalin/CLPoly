@@ -1,0 +1,247 @@
+[
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "clpoly/polynomial_factorize_zp.hh",
+    "sha256": "6f5f439bf4fdb5ba958cf99223e2a8446fb59016795870f634e3e88ae84cc6ef"
+  },
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "clpoly/polynomial_.hh",
+    "sha256": "bf616f1998a09cee1ab98bc52c3cd93affe1be867ce77fb63c20b3ab7b5c8f15"
+  },
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "clpoly/polynomial_gcd.hh",
+    "sha256": "6ca22a260afb0ce12b6ee82e0094ea02d69e90902052718c13952f12e6b9dfe4"
+  },
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "proof/lean/CLPoly/Generated/StrictDDF.lean",
+    "sha256": "8604e84fd99a25ed56cdc1d5e9722b010f15deae0edcb09a571e5eeeed738301"
+  },
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "proof/lean/CLPoly/Refinement/DDF.lean",
+    "sha256": "37f5eb48ec638182a32b89fbe1a96e4b0088ec6ca4f7aca5fd77fc6b00a35994"
+  },
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "proof/lean/CLPoly/Refinement/SquarefreeZp.lean",
+    "sha256": "144bc42beb87f8a3b79ec5f8e63945ab2ac7b1e9070ed8c4fb8a610ebea80d7e"
+  },
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "proof/cpp2lean_v2/tests/build_strict_ddf.py",
+    "sha256": "4e242ea8413ac82462c0a239742ea3e77dbd8343512207faad2781b4a9bfd07c"
+  },
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "proof/lean/lakefile.lean",
+    "sha256": "e4abe7591f5ac11dca9017302271615c520bc1d8900d12e2f75d14eeb74e591e"
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "clpoly/polynomial_factorize_zp.hh",
+    "sha256": "6f5f439bf4fdb5ba958cf99223e2a8446fb59016795870f634e3e88ae84cc6ef"
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "clpoly/polynomial_.hh",
+    "sha256": "bf616f1998a09cee1ab98bc52c3cd93affe1be867ce77fb63c20b3ab7b5c8f15"
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "clpoly/polynomial_gcd.hh",
+    "sha256": "6ca22a260afb0ce12b6ee82e0094ea02d69e90902052718c13952f12e6b9dfe4"
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "proof/lean/CLPoly/Generated/StrictDDF.lean",
+    "sha256": "bd744e7d6233df4b9c077429e9f4789ff155ae846f9ae78240a6d30144416301"
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "proof/lean/CLPoly/Refinement/DDF.lean",
+    "sha256": "37f5eb48ec638182a32b89fbe1a96e4b0088ec6ca4f7aca5fd77fc6b00a35994"
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "proof/lean/CLPoly/Refinement/SquarefreeZp.lean",
+    "sha256": "144bc42beb87f8a3b79ec5f8e63945ab2ac7b1e9070ed8c4fb8a610ebea80d7e"
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "proof/cpp2lean_v2/tests/build_strict_ddf.py",
+    "sha256": "9b4e84ee9d1686341da6320cce0c5384c432c296e0a688c2f3b20c3479e57b43"
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "proof/lean/lakefile.lean",
+    "sha256": "e4abe7591f5ac11dca9017302271615c520bc1d8900d12e2f75d14eeb74e591e"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "clpoly/polynomial_factorize_zp.hh",
+    "sha256": "6f5f439bf4fdb5ba958cf99223e2a8446fb59016795870f634e3e88ae84cc6ef"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "clpoly/polynomial_.hh",
+    "sha256": "bf616f1998a09cee1ab98bc52c3cd93affe1be867ce77fb63c20b3ab7b5c8f15"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "clpoly/polynomial_gcd.hh",
+    "sha256": "6ca22a260afb0ce12b6ee82e0094ea02d69e90902052718c13952f12e6b9dfe4"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Generated/StrictDDF.lean",
+    "sha256": "e58192dffa3f5f6d8bee66cbf17f6dd9400eb1e28c57d14aeadade63be855934"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Generated/StrictDDFRefinement.lean",
+    "sha256": "6ec05cd33b1623d37b2edb06652194bf52e38341dd0eb88c510d6297a19bb291"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Refinement/DDF.lean",
+    "sha256": "ef87fa86cd97da7f1f7b8099819aed16ce14261a1b33e01ddb70d40505574bc9"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Refinement/SquarefreeZp.lean",
+    "sha256": "6d4a027c1ab100a44b4ca50a3b984d3c8c840777c15103f9ad773cba4baf7324"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/cpp2lean_v2/tests/build_strict_ddf.py",
+    "sha256": "919f4fbdb0bf348a2846466baec73865ad24fbb515604e0046793ee33feeb8fd"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/lakefile.lean",
+    "sha256": "e4abe7591f5ac11dca9017302271615c520bc1d8900d12e2f75d14eeb74e591e"
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/ARCHIVE.md",
+    "sha256": "f39992c10448d8d3cdfcbb1786d1ddd4eda138a5711165db2c26e6b03eb9259b",
+    "classification": "前轮归档复用，非本轮运行"
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/reviews/REPRO-R1.md",
+    "sha256": "15972f25f39b4ad9c2864b4ba9f178e76ea1eaf638051fd75ac0a4571f66e6f2",
+    "classification": "前轮归档复用，非本轮运行"
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/reviews/REPRO-R1-checks.json",
+    "sha256": "0c677d747b980067e1f2f69f100b7fa4b8ca8c5eecdc51943fd0883cdfbb878c",
+    "classification": "前轮归档复用，非本轮运行"
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/reviews/REPRO-R1-lean-dispatch.stdout",
+    "sha256": "94c354b6c5739e3c293867fe587f2458286de1c80e7862d1a7b0f5533adf8a9b",
+    "classification": "前轮归档复用，非本轮运行"
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/reviews/REPRO-R1-lean-dispatch.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "classification": "前轮归档复用，非本轮运行"
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/reviews/REPRO-R1-baseline-cached.stdout",
+    "sha256": "e59bd9d6104a1eb3818778ed0398d662cb5eff594f614aedf21f19f820869473",
+    "classification": "前轮归档复用，非本轮运行"
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/reproduction/README.md",
+    "sha256": "3e97357f7acb04180d61135e2812450dbed0461accc0da93736b362e640a4036",
+    "classification": "前轮归档复用，非本轮运行"
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/reproduction/delivery-sha256.json",
+    "sha256": "fc7155ef52abdf49e6d788043daf373d38999ee29679467f03ad7a41406f0124",
+    "classification": "前轮归档复用，非本轮运行"
+  },
+  {
+    "commit": "5e53ab4b0d52c017d121b031ececaafda3b3c748",
+    "path": "docs/research/cav-2027/evaluation-plan.typ",
+    "sha256": "c855c0d54dcc1ff1047729f2e3fe3cfc6c1e98fb9f4c7481f9e5a20cbc466103",
+    "classification": "只读固定来源"
+  },
+  {
+    "commit": "5e53ab4b0d52c017d121b031ececaafda3b3c748",
+    "path": "docs/research/cav-2027/methodology-brief.html",
+    "sha256": "ce41b75f86da861dbf3ba37e149521f2d32db272bae07f7a647f42663a57c3d5",
+    "classification": "只读固定来源"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "clpoly/basic.hh",
+    "sha256": "9d34d711e6b279ad7474e1377e02ae044d9e84c4704121e1a55385bf314e6fab"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "clpoly/upolynomial.hh",
+    "sha256": "30f19b3aadc100022941cbfd8b1cdc79c290715901f73cb530a009ea43fba5e2"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly.lean",
+    "sha256": "458c39ba2ea923428fe367e7b7552de876948587cd6f9ec48f153730fcd3b781"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Model.lean",
+    "sha256": "c7416b4d70dd385fd29b99b98083972a53cd8e1586e9d956f2e0d9e1d262db91"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Impl/StrictPolynomialGCDRefinement.lean",
+    "sha256": "22d81be46cd61473c89a0595da4fe17a2d9984d426c7c89040367228a69998eb"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Impl/StrictDivremRefinement.lean",
+    "sha256": "dd6f00205925d7f37a10485cb3a5e6867352b5f0ea3e28523cd9858ab11b604e"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Generated/Corpus.lean",
+    "sha256": "0ab30bef778e6d891da73ea0d89a1d6961b38824853e298367cd59bfc68f4cf6"
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "proof/lean/CLPoly.lean",
+    "sha256": "92d85c295e9f720f5cbb1731d3ed1777833adf7dc7f602b76695b936aa570273"
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "clpoly/dense_upoly_zp.hh",
+    "sha256": "1cefb1a9268c81047715acc8f4cdbb951ba48afba57d42fcd735a64309993e9d"
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "proof/lean/CLPoly/Impl/StrictWordArithmetic.lean",
+    "sha256": "a73b6a34a050022554abc3f1fba912f1fe68789edf2ff6e547601141c1acd9cb"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "clpoly/dense_upoly_zp.hh",
+    "sha256": "6db1601fbc1e192f4bdb638a413e36f224c2efa33a689b425f7e3c3f95fddef4"
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Impl/StrictWordArithmetic.lean",
+    "sha256": "f880b5ef564497bbf044e68131d40771c89a89cd6f43b3a8a2cfb171d9992742"
+  }
+]

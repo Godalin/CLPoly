@@ -1,0 +1,27 @@
+{
+  "classification": "转录本轮初始工具输出，不补造缺失时间/argv元数据",
+  "initial_pwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task",
+  "initial_head": "f4f31a5eb22cbd86621ec8409519fbc78b0f72dd",
+  "initial_git_status_short": "",
+  "initial_branch": "agents/ddf-historical-replay-task",
+  "root_AGENTS_md": "absent; cat returned file-not-found, combined shell exit1",
+  "root_CLAUDE_md": "read",
+  "docs_workflow_md": "read",
+  "created_detached_worktrees": [
+    {
+      "path": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189",
+      "head": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+      "git_worktree_add_exit": 0
+    },
+    {
+      "path": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7",
+      "head": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+      "git_worktree_add_exit": 0
+    }
+  ],
+  "protected_worktrees": [
+    "/Users/godalin/Projects/CLPoly",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup"
+  ],
+  "not_modified": "no tracked historical source edits, no commits, no pushes"
+}

@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "rg",
+    "-n",
+    "pair_vec_div5|__upoly_mod_ir|strictModIR|pairVecDiv.*[Rr]em|[Ss]parse.*[Dd]ense.*[Ee]quiv|[Dd]ense.*[Ss]parse.*[Ee]quiv|pairVecDiv.*[Dd]ivrem",
+    "proof/lean/CLPoly/Refinement",
+    "proof/lean/CLPoly/Impl"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7",
+  "start_utc": "2026-12-03T01:53:03.054549+00:00",
+  "end_utc": "2026-12-03T01:53:03.134704+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 30
+}

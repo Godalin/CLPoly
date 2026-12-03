@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "clang++",
+    "-std=c++17",
+    "-I/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7",
+    "-Wno-parentheses",
+    "-I/opt/homebrew/include",
+    "-I/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+    "-I/Library/Developer/CommandLineTools/usr/lib/clang/17/include",
+    "-I/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include",
+    "-I/Library/Developer/CommandLineTools/usr/include",
+    "-I/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks (framework directory)",
+    "-I/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/SubFrameworks (framework directory)",
+    "-I/nix/store/1mi9ngqny23syw2kkrbcp7l9k0ywk951-gmp-with-cxx-6.3.0-dev/include",
+    "-Xclang",
+    "-ast-dump=json",
+    "-Xclang",
+    "-ast-dump-filter=dense_upoly_zp",
+    "-fsyntax-only",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7/proof/cpp2lean_v2/tests/fixtures/instantiate.cc"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7/proof/cpp2lean_v2",
+  "start_utc": "2026-12-03T01:59:57.677640+00:00",
+  "end_utc": "2026-12-03T02:00:07.279172+00:00",
+  "exit_code": 0,
+  "classification": "new harness observing unchanged historical checker; raw output gzip"
+}

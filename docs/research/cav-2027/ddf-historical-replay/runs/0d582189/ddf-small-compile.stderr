@@ -1,0 +1,57 @@
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task/docs/research/cav-2027/ddf-historical-replay/diagnostics/existing-ddf-cases.cc:2:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/polynomial_factorize_zp.hh:10:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/upolynomial.hh:8:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/polynomial.hh:9:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/polynomial_.hh:10:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/monomial.hh:16:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/monomial_order.hh:12:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/basic_monomial.hh:10:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/variable.hh:13:
+/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/basic.hh:117:17: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+  117 |                 else
+      |                 ^
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task/docs/research/cav-2027/ddf-historical-replay/diagnostics/existing-ddf-cases.cc:2:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/polynomial_factorize_zp.hh:10:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/upolynomial.hh:8:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/polynomial.hh:9:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/polynomial_.hh:10:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/monomial.hh:16:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/monomial_order.hh:12:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/basic_monomial.hh:10:
+/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/variable.hh:148:67: warning: comparisons like 'X<=Y<=Z' don't have their mathematical meaning [-Wparentheses]
+  148 |         return !variable_name.empty() && ( ( 'a'<=variable_name[0]<='z') || ( 'A'<=variable_name[0]<='Z'));
+      |                                                                   ^
+/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/variable.hh:148:100: warning: comparisons like 'X<=Y<=Z' don't have their mathematical meaning [-Wparentheses]
+  148 |         return !variable_name.empty() && ( ( 'a'<=variable_name[0]<='z') || ( 'A'<=variable_name[0]<='Z'));
+      |                                                                                                    ^
+/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/variable.hh:148:100: warning: result of comparison of constant 90 with expression of type 'bool' is always true [-Wtautological-constant-out-of-range-compare]
+  148 |         return !variable_name.empty() && ( ( 'a'<=variable_name[0]<='z') || ( 'A'<=variable_name[0]<='Z'));
+      |                                                                               ~~~~~~~~~~~~~~~~~~~~~^ ~~~
+/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/variable.hh:148:67: warning: result of comparison of constant 122 with expression of type 'bool' is always true [-Wtautological-constant-out-of-range-compare]
+  148 |         return !variable_name.empty() && ( ( 'a'<=variable_name[0]<='z') || ( 'A'<=variable_name[0]<='Z'));
+      |                                              ~~~~~~~~~~~~~~~~~~~~~^ ~~~
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task/docs/research/cav-2027/ddf-historical-replay/diagnostics/existing-ddf-cases.cc:2:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/polynomial_factorize_zp.hh:10:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/upolynomial.hh:8:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/polynomial.hh:9:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/polynomial_.hh:10:
+In file included from /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/monomial.hh:16:
+/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/monomial_order.hh:226:9: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+  226 |         else
+      |         ^
+/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/monomial_order.hh:448:9: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+  448 |         else    
+      |         ^
+7 warnings generated.
+Undefined symbols for architecture arm64:
+  "clpoly::uless::init", referenced from:
+      make_upoly_zp(std::initializer_list<std::__1::pair<long long, unsigned long long>>, unsigned long long) in existing-ddf-cases-81887a.o
+      _main in existing-ddf-cases-81887a.o
+      clpoly::__ddf_Zp(clpoly::basic_polynomial<clpoly::umonomial, clpoly::Zp, clpoly::uless> const&) in existing-ddf-cases-81887a.o
+      clpoly::__upoly_powmod(clpoly::basic_polynomial<clpoly::umonomial, clpoly::Zp, clpoly::uless> const&, clpoly::ZZ const&, clpoly::basic_polynomial<clpoly::umonomial, clpoly::Zp, clpoly::uless> const&) in existing-ddf-cases-81887a.o
+      clpoly::__upoly_subtract_x(clpoly::basic_polynomial<clpoly::umonomial, clpoly::Zp, clpoly::uless> const&, unsigned long long) in existing-ddf-cases-81887a.o
+      clpoly::polynomial_GCD(clpoly::basic_polynomial<clpoly::umonomial, clpoly::Zp, clpoly::uless> const&, clpoly::basic_polynomial<clpoly::umonomial, clpoly::Zp, clpoly::uless> const&) in existing-ddf-cases-81887a.o
+      clpoly::basic_polynomial<clpoly::umonomial, clpoly::Zp, clpoly::uless>::basic_polynomial(std::initializer_list<std::__1::pair<clpoly::umonomial, clpoly::Zp>>) in existing-ddf-cases-81887a.o
+      ...
+ld: symbol(s) not found for architecture arm64
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)

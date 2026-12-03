@@ -1,0 +1,24 @@
+worktree /Users/godalin/Projects/CLPoly
+HEAD 5e53ab4b0d52c017d121b031ececaafda3b3c748
+branch refs/heads/research/cav-2027-assessment
+
+worktree /Users/godalin/Projects/CLPoly.worktrees/ddf-collaboration-experiment-setup
+HEAD c8877a6b6ad38845c56a6d196ab626524010eb85
+branch refs/heads/experiment/ddf-refinement-collaboration-20261201
+
+worktree /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task
+HEAD f4f31a5eb22cbd86621ec8409519fbc78b0f72dd
+branch refs/heads/agents/ddf-historical-replay-task
+
+worktree /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189
+HEAD 0d5821896964d1a6f57a023f5ba845c64dcf0529
+detached
+
+worktree /Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7
+HEAD 1bb87bd7ebc5033e96ea3723e828fe8bf1665e08
+detached
+
+worktree /Users/godalin/Projects/CLPoly.worktrees/vanhoeij-evidence-verification-summary
+HEAD f4f31a5eb22cbd86621ec8409519fbc78b0f72dd
+branch refs/heads/agents/vanhoeij-evidence-verification-summary
+

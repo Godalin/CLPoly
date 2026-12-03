@@ -1,0 +1,93 @@
+⚠ [2/3] Built CLPoly.Model (8.0s)
+warning: CLPoly/Model.lean:62:18: `Int.ediv_add_emod` has been deprecated: Use `Int.mul_ediv_add_emod` instead
+warning: CLPoly/Model.lean:445:52: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CLPoly/Model.lean:1744:5: unused variable `hq`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:1840:48: unused variable `hgp`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:1859:30: unused variable `hq`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:1901:22: This simp argument is unused:
+  hrl
+
+Hint: Omit it from the simp argument list.
+  simp only [hhead, h̵r̵l̵,̵ ̵List.tail_cons]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CLPoly/Model.lean:2072:13: unused variable `hRdef`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:2163:5: unused variable `hg`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:2166:7: unused variable `hr`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CLPoly/Model.lean:2167:12: unused variable `hd`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+info: CLPoly/Model.lean:2232:0: (#[({ deg := 1 }, { val := 1, prime := 5 }), ({ deg := 0 }, { val := 1, prime := 5 })], #[])
+info: CLPoly/Model.lean:2238:0: #[({ deg := 1 }, { val := 1, prime := 5 }), ({ deg := 0 }, { val := 4, prime := 5 })]
+info: CLPoly/Model.lean:2245:0: #[({ deg := 2 }, { val := 3, prime := 7 }), ({ deg := 1 }, { val := 3, prime := 7 }),
+  ({ deg := 0 }, { val := 4, prime := 7 })]
+info: CLPoly/Model.lean:2250:0: #[]
+info: CLPoly/Model.lean:2255:0: #[({ deg := 2 }, { val := 1, prime := 7 }), ({ deg := 0 }, { val := 6, prime := 7 })]
+info: CLPoly/Model.lean:2260:0: #[]
+warning: CLPoly/Model.lean:2422:5: unused variable `h`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+info: CLPoly/Model.lean:2456:0: (true, 5)
+info: CLPoly/Model.lean:2457:0: (false, 0)
+info: CLPoly/Model.lean:2458:0: (true, 8)
+info: CLPoly/Model.lean:2459:0: (true, 2)
+info: CLPoly/Model.lean:2460:0: (false, 0)
+info: CLPoly/Model.lean:2461:0: (true, 1)
+info: CLPoly/Model.lean:2486:0: 3
+info: CLPoly/Model.lean:2487:0: -4
+info: CLPoly/Model.lean:2488:0: 1
+info: CLPoly/Model.lean:2489:0: 1
+info: CLPoly/Model.lean:2499:0: 0.000000
+info: CLPoly/Model.lean:2500:0: 1.000000
+info: CLPoly/Model.lean:2501:0: 2.302585
+info: CLPoly/Model.lean:2502:0: 4.605170
+info: CLPoly/Model.lean:2628:0: 1
+info: CLPoly/Model.lean:2629:0: 1
+info: CLPoly/Model.lean:2630:0: 2
+info: CLPoly/Model.lean:2631:0: 3
+info: CLPoly/Model.lean:2632:0: 4
+info: CLPoly/Model.lean:2633:0: 3
+info: CLPoly/Model.lean:2727:0: 2
+info: CLPoly/Model.lean:2728:0: 6
+info: CLPoly/Model.lean:2729:0: 0
+info: CLPoly/Model.lean:3021:0: #[({ deg := 1 }, 6), ({ deg := 0 }, 5)]
+info: CLPoly/Model.lean:3026:0: #[({ deg := 2 }, 7), ({ deg := 1 }, 2), ({ deg := 0 }, 1)]
+info: CLPoly/Model.lean:3031:0: #[({ deg := 2 }, { val := 2, prime := 5 }), ({ deg := 1 }, { val := 3, prime := 5 })]
+info: CLPoly/Model.lean:3036:0: 2
+info: CLPoly/Model.lean:3040:0: #[({ deg := 2 }, 1), ({ deg := 1 }, 2), ({ deg := 0 }, 3)]
+info: CLPoly/Model.lean:3045:0: 2
+info: CLPoly/Model.lean:3051:0: 1
+info: CLPoly/Model.lean:3056:0: 6
+info: CLPoly/Model.lean:3061:0: #[({ deg := 2 }, -1), ({ deg := 0 }, -2)]
+info: CLPoly/Model.lean:3399:0: { val := 4, prime := 5 }
+info: CLPoly/Model.lean:3400:0: { val := 0, prime := 3 }
+info: CLPoly/Model.lean:3401:0: { val := 7, prime := 13 }
+info: CLPoly/Model.lean:3402:0: { val := 15, prime := 17 }
+info: CLPoly/Model.lean:3405:0: { val := 1, prime := 7 }
+info: CLPoly/Model.lean:3406:0: { val := 1, prime := 7 }
+info: CLPoly/Model.lean:3409:0: 5
+info: CLPoly/Model.lean:3412:0: 3
+info: CLPoly/Model.lean:3415:0: #[({ deg := 2 }, { val := 1, prime := 5 }), ({ deg := 0 }, { val := 1, prime := 5 })]
+info: CLPoly/Model.lean:3418:0: { val := 4, prime := 7 }
+info: CLPoly/Model.lean:3419:0: { val := 10, prime := 13 }
+info: CLPoly/Model.lean:3420:0: { val := 1, prime := 11 }
+info: CLPoly/Model.lean:3421:0: { val := 5, prime := 11 }
+⚠ [3/3] Built CLPoly.Generated.StrictDDF (1.5s)
+warning: CLPoly/Generated/StrictDDF.lean:114:34: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+Build completed successfully (3 jobs).

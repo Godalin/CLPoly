@@ -1,0 +1,31 @@
+{
+  "report_workspace": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task",
+  "report_branch": "agents/ddf-historical-replay-task",
+  "report_initial_head": "f4f31a5eb22cbd86621ec8409519fbc78b0f72dd",
+  "baselines": [
+    {
+      "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+      "path": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189",
+      "head": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+      "tracked_diff": "",
+      "status": "?? ddf-cases-diagnostic\n",
+      "lean_toolchain": "leanprover/lean4:v4.29.0",
+      "lake_manifest_sha256": "9fb1edc0505c1a499a754f94d7902f128caf1939f088d946602d71e40e58598f"
+    },
+    {
+      "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+      "path": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7",
+      "head": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+      "tracked_diff": "",
+      "status": "?? ddf-cases-diagnostic\n",
+      "lean_toolchain": "leanprover/lean4:v4.29.0",
+      "lake_manifest_sha256": "9fb1edc0505c1a499a754f94d7902f128caf1939f088d946602d71e40e58598f"
+    }
+  ],
+  "reused_baseline": {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "archive": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "origin": "前轮归档复用，非本轮新运行"
+  },
+  "generated_utc": "2026-12-03T02:17:11.061165+00:00"
+}

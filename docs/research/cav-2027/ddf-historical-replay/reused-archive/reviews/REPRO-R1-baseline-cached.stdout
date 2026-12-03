@@ -1,0 +1,113 @@
+BASELINE clpoly/basic.hh 9d34d711e6b279ad7474e1377e02ae044d9e84c4704121e1a55385bf314e6fab
+BASELINE clpoly/polynomial_factorize_zp.hh 6f5f439bf4fdb5ba958cf99223e2a8446fb59016795870f634e3e88ae84cc6ef
+BASELINE clpoly/upolynomial.hh 30f19b3aadc100022941cbfd8b1cdc79c290715901f73cb530a009ea43fba5e2
+BASELINE clpoly/basic_polynomial.hh e1c9e6f443fd5531215ed4440a396ca18426b5e421d5f08377d790551fe5a10f
+BASELINE proof/cpp2lean_v2/class_map.py e4bfc28226401510d857a351c6cdefd7602ddb35972e3fc5ac33a4bf9e6fbde4
+BASELINE proof/cpp2lean_v2/tests/fixtures/instantiate.cc fd764637c68ebf70a6188ef4ac723037f3ab1a41205498fa62a28bba3fba53c9
+BASELINE proof/cpp2lean_v2/tests/build_strict_ddf.py 4e242ea8413ac82462c0a239742ea3e77dbd8343512207faad2781b4a9bfd07c
+BASELINE proof/lean/CLPoly/Model.lean f730b5b37deefc6cf26d0d738f7f0e4815986be008b82bdc79e4cfb2bcb95450
+BASELINE proof/lean/CLPoly/Generated/StrictDDF.lean 8604e84fd99a25ed56cdc1d5e9722b010f15deae0edcb09a571e5eeeed738301
+BASELINE proof/lean/CLPoly/Refinement/DDF.lean 37f5eb48ec638182a32b89fbe1a96e4b0088ec6ca4f7aca5fd77fc6b00a35994
+BASELINE proof/lean/CLPoly/Impl/StrictDivremRefinement.lean fc9de6ae00a7677a13415e6b81e81780f416c727078ce3db881b125ee1139586
+BASELINE proof/lean/lean-toolchain 85b71aa934e019c03eac6ec5ed97526956b4dff51b54c5d558fca8a5b34703e6
+BASELINE proof/lean/lake-manifest.json 9fb1edc0505c1a499a754f94d7902f128caf1939f088d946602d71e40e58598f
+BASELINE_CORPUS_UNCHANGED 308
+AST_RAW docs/research/cav-2027/ddf-collaboration-experiment/logs/035-target-ast-with-includes.stdout 91255fcec7534a4e362f98de72597fe7aa5d6835a50fe68a989b1b0c980719ce
+AST_RAW docs/research/cav-2027/ddf-collaboration-experiment/logs/040-pair-ast.stdout 09453009a60d6b4a71d7a4b4d4ec7c7135be5f67d547d46f7f4bf537a436956b
+CPP_MOD_CALLEE {"id": "0x8c2e3de50", "kind": "FunctionDecl", "name": "pair_vec_div", "type": {"qualType": "void (std::vector<std::pair<umonomial, Zp>> &, std::vector<std::pair<umonomial, Zp>> &, const std::vector<std::pair<umonomial, Zp>> &, const std::vector<std::pair<umonomial, Zp>> &, const clpoly::uless &)"}}
+CPP_FIVE_PARAM_BODY {"loc": {"offset": 23132, "line": 698, "col": 10, "tokLen": 12, "includedFrom": {"file": "./clpoly/variable.hh"}}, "type": {"qualType": "void (std::vector<std::pair<umonomial, Zp>> &, std::vector<std::pair<umonomial, Zp>> &, const std::vector<std::pair<umonomial, Zp>> &, const std::vector<std::pair<umonomial, Zp>> &, const clpoly::uless &)"}}
+CPP_BODY_CALLEES ['VHC_extract', 'VHC_insert', '__div', '__mono_mult__', '__pair_vec_div_compression', 'is_divexact', 'move', 'operator!=', 'pair_vec_div', 'set_zero', 'submul']
+clpoly/polynomial_factorize_zp.hh:39:     inline upolynomial_<Zp> __upoly_mod(
+clpoly/polynomial_factorize_zp.hh:40:         const upolynomial_<Zp>& f,
+clpoly/polynomial_factorize_zp.hh:41:         const upolynomial_<Zp>& g)
+clpoly/polynomial_factorize_zp.hh:42:     {
+clpoly/polynomial_factorize_zp.hh:43:         upolynomial_<Zp> q, r;
+clpoly/polynomial_factorize_zp.hh:44:         pair_vec_div(q.data(), r.data(), f.data(), g.data(), f.comp());
+clpoly/polynomial_factorize_zp.hh:45:         return r;
+clpoly/polynomial_factorize_zp.hh:46:     }
+clpoly/basic.hh:440:     constexpr bool __pair_vec_div_compression
+clpoly/basic.hh:441:     (
+clpoly/basic.hh:442:         std::vector<std::pair<T1,T2>>& new_v,
+clpoly/basic.hh:443:         std::vector<std::pair<T1,T2>>& R,
+clpoly/basic.hh:444:         const std::vector<std::pair<T1,T3>> & v1_,
+clpoly/basic.hh:445:         const std::vector<std::pair<T1,T4>> & v2_,
+clpoly/basic.hh:446:         const compare & comp
+clpoly/basic.hh:447:     )
+clpoly/basic.hh:448:     {
+clpoly/basic.hh:449:         return false;
+clpoly/basic.hh:698:     void pair_vec_div
+clpoly/basic.hh:699:     (
+clpoly/basic.hh:700:         std::vector<std::pair<T1,T2>>& new_v,
+clpoly/basic.hh:701:         std::vector<std::pair<T1,T2>>& R,
+clpoly/basic.hh:702:         const std::vector<std::pair<T1,T3>> & v1_,
+clpoly/basic.hh:703:         const std::vector<std::pair<T1,T4>> & v2_,
+clpoly/basic.hh:704:         const compare & comp
+clpoly/basic.hh:705:     )
+clpoly/basic.hh:815:                 //end:
+clpoly/basic.hh:837:                         }
+clpoly/basic.hh:848:                 VHC_insert(heap,heap_size,lin[--lin_size],comp);
+proof/cpp2lean_v2/class_map.py:545:     "pair_vec_div5": ("pair_vec_div5", "direct"),
+proof/cpp2lean_v2/class_map.py:767:     # pair_vec_div 有 2 个 overload — 按 arity 区分：
+proof/cpp2lean_v2/class_map.py:768:     "pair_vec_div#4": [0],               # (new_v&, v1, v2, comp)（basic.hh:568）
+proof/cpp2lean_v2/class_map.py:769:     "pair_vec_div#5": [0, 1],            # (new_v&, R&, v1, v2, comp)（basic.hh:698）
+proof/lean/CLPoly/Generated/StrictDDF.lean:40: def __upoly_mod_ir (f : SparsePolyZp) (g : SparsePolyZp) : SparsePolyZp :=
+proof/lean/CLPoly/Generated/StrictDDF.lean:41:   let q_1 : SparsePolyZp := (SparsePolyZp.empty)
+proof/lean/CLPoly/Generated/StrictDDF.lean:42:   let r_1 : SparsePolyZp := (SparsePolyZp.empty)
+proof/lean/CLPoly/Generated/StrictDDF.lean:43:   let __refret_0_1 : (SparsePolyZp × SparsePolyZp) := (pair_vec_div5 q_1 r_1 f g (SparsePolyZp.comp f))
+proof/lean/CLPoly/Generated/StrictDDF.lean:44:   let _q_2 : SparsePolyZp := __refret_0_1.fst
+proof/lean/CLPoly/Generated/StrictDDF.lean:45:   let r_2 : SparsePolyZp := __refret_0_1.snd
+proof/lean/CLPoly/Generated/StrictDDF.lean:46:   r_2
+proof/lean/CLPoly/Model.lean:883: def pair_vec_div5 {α : Type} [HasPolyDivmod α] {β : Type}
+proof/lean/CLPoly/Model.lean:884:     (_q_out _r_out v1 v2 : α) (_comp : β) : α × α :=
+proof/lean/CLPoly/Model.lean:885:   HasPolyDivmod.polyDivmod v1 v2
+proof/lean/CLPoly/Model.lean:1902: def divmod (f g : SparsePolyZp) : SparsePolyZp × SparsePolyZp :=
+proof/lean/CLPoly/Model.lean:1903:   if h : ¬ g.isEmpty ∧ ((g[0]!.snd.inv * (g[0]!).snd).val = 1) ∧ Sorted g ∧ Sorted f
+proof/lean/CLPoly/Model.lean:1904:       ∧ 0 < (g[0]!.snd.prime).toNat ∧ ReducedB g (g[0]!.snd.prime)
+proof/lean/CLPoly/Model.lean:1905:       ∧ ReducedB f (g[0]!.snd.prime) ∧ NonZeroB f then
+proof/lean/CLPoly/Model.lean:1906:     divmodAux g (g[0]!.fst.deg) (g[0]!.snd.inv) (g[0]!.snd.prime)
+proof/lean/CLPoly/Model.lean:1907:       h.2.2.2.2.1 h.1 h.2.2.2.2.2.1 rfl rfl h.2.1 h.2.2.1 #[] f
+proof/lean/CLPoly/Model.lean:1908:       h.2.2.2.1 h.2.2.2.2.2.2.1 h.2.2.2.2.2.2.2
+proof/lean/CLPoly/Model.lean:1909:   else (#[], f)
+proof/lean/CLPoly/Model.lean:1990: instance : HasPolyDivmod SparsePolyZp where
+proof/lean/CLPoly/Model.lean:1991:   polyDivmod := SparsePolyZp.divmod
+proof/lean/CLPoly/Refinement/DDF.lean:1: /-
+proof/lean/CLPoly/Refinement/DDF.lean:2:   Strict DDF refinement boundary.
+proof/lean/CLPoly/Refinement/DDF.lean:3: 
+proof/lean/CLPoly/Refinement/DDF.lean:4:   The previous contents proved modular exponentiation by importing the legacy
+proof/lean/CLPoly/Refinement/DDF.lean:5:   `Generated.__upoly_mod_ir`, whose body dispatches directly to the hand-written
+proof/lean/CLPoly/Refinement/DDF.lean:6:   `SparsePolyZp.divmod`.  That chain did not establish execution of the C++
+proof/lean/CLPoly/Refinement/DDF.lean:7:   polynomial-division loops, so it is no longer exported as L1→L2 refinement.
+proof/lean/CLPoly/Refinement/DDF.lean:8: 
+proof/lean/CLPoly/Refinement/DDF.lean:9:   DDF will be reopened only after the RawHeap `_poly_divrem` theorem proves the
+proof/lean/CLPoly/Refinement/DDF.lean:10:   quotient/remainder identity and remainder-degree bound from the four
+proof/lean/CLPoly/Refinement/DDF.lean:11:   cpp2lean-generated loops.  Powmod and the DDF loop must consume that theorem
+proof/lean/CLPoly/Refinement/DDF.lean:12:   directly.
+proof/lean/CLPoly/Refinement/DDF.lean:13: -/
+proof/lean/CLPoly/Refinement/DDF.lean:14: import CLPoly.Algorithm.DDF
+proof/lean/CLPoly/Refinement/DDF.lean:15: import CLPoly.Generated.StrictDDF
+proof/lean/CLPoly/Refinement/DDF.lean:16: import CLPoly.Impl.StrictDivremRefinement
+proof/lean/CLPoly/Refinement/DDF.lean:17: 
+proof/lean/CLPoly/Refinement/DDF.lean:18: set_option autoImplicit false
+proof/lean/CLPoly/Refinement/DDF.lean:19: 
+proof/lean/CLPoly/Refinement/DDF.lean:20: namespace Refinement
+proof/lean/CLPoly/Refinement/DDF.lean:21: 
+proof/lean/CLPoly/Refinement/DDF.lean:22: -- No DDF L1→L2 theorem is exported until raw division refinement closes.
+proof/lean/CLPoly/Refinement/DDF.lean:23: 
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:350: /-- Under exactly the capacities documented on the C++ raw API,
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:351: `_poly_divrem` cannot take `RawFault`.  This theorem is only the termination
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:352: and memory-safety bridge; the quotient/remainder algebraic invariant is the
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:353: next refinement obligation. -/
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:354: theorem polyDivrem_ok (this : DenseUPolyZp) (Q R A B : RawPtr UInt64)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:355:     (lenA lenB : Nat) (W3 : RawPtr Word3) (heap : RawHeap)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:356:     (hlenB : 0 < lenB)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:357:     (hA : heap.ValidU64Slice A lenA)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:358:     (hB : heap.ValidU64Slice B lenB)
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:359:     (hQ : heap.ValidU64Slice Q (lenA - (lenB - 1)))
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:360:     (hR : heap.ValidU64Slice R (Nat.min lenA (lenB - 1)))
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:361:     (hW3 : heap.ValidWord3Slice W3 lenA) :
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:362:     ∃ heap' lenQ lenR,
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:363:       dense_upoly_zp__poly_divrem_ir this Q R A lenA B lenB W3 heap =
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:364:         .ok (heap', lenQ, lenR) ∧
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:365:       lenQ ≤ lenA - (lenB - 1) ∧
+proof/lean/CLPoly/Impl/StrictDivremRefinement.lean:366:       lenR ≤ Nat.min lenA (lenB - 1) := by
+REPRODUCED: baseline actual-call / verification-coverage boundary; not a numerical counterexample or a false exported DDF theorem.

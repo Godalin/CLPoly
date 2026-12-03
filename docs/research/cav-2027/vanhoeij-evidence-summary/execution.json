@@ -1,0 +1,30 @@
+{
+  "utc_start": "2026-12-03T01:49:08.624366+00:00",
+  "utc_end": "2026-12-03T01:49:09.107980+00:00",
+  "cwd": "/tmp",
+  "argv": [
+    "python3",
+    "/Users/godalin/Projects/CLPoly.worktrees/vanhoeij-evidence-verification-summary/docs/research/cav-2027/vanhoeij-evidence-summary/summarize.py",
+    "--self-check"
+  ],
+  "exit_code": 0,
+  "stdout": "{\n  \"generated_files\": [\n    \"combinations.csv\",\n    \"evidence-index.json\",\n    \"evidence-index.md\",\n    \"samples.csv\",\n    \"source-hashes.json\",\n    \"summary.json\",\n    \"tables.md\",\n    \"tables.tex\",\n    \"verification.json\"\n  ],\n  \"output_dir\": \"/Users/godalin/Projects/CLPoly.worktrees/vanhoeij-evidence-verification-summary/docs/research/cav-2027/vanhoeij-evidence-summary\",\n  \"source_root\": \"/Users/godalin/Projects/CLPoly\",\n  \"verification_passed\": true\n}\n",
+  "stderr": "",
+  "independent_output_check": {
+    "utc": "2026-12-03T01:49:32.409621+00:00",
+    "argv": [
+      "python3",
+      "/Users/godalin/Projects/CLPoly.worktrees/vanhoeij-evidence-verification-summary/docs/research/cav-2027/vanhoeij-evidence-summary/summarize.py",
+      "--source-root",
+      "/Users/godalin/Projects/CLPoly",
+      "--output-dir",
+      "/var/folders/3q/654xm_6x2m7f6qt50nghq1cr0000gn/T/vscode-agent-codex-sandbox-shTUhh/tmp_1yvzc1v",
+      "--self-check"
+    ],
+    "cwd": "/",
+    "exit_code": 0,
+    "stdout": "{\n  \"generated_files\": [\n    \"combinations.csv\",\n    \"evidence-index.json\",\n    \"evidence-index.md\",\n    \"samples.csv\",\n    \"source-hashes.json\",\n    \"summary.json\",\n    \"tables.md\",\n    \"tables.tex\",\n    \"verification.json\"\n  ],\n  \"output_dir\": \"/private/var/folders/3q/654xm_6x2m7f6qt50nghq1cr0000gn/T/vscode-agent-codex-sandbox-shTUhh/tmp_1yvzc1v\",\n  \"source_root\": \"/Users/godalin/Projects/CLPoly\",\n  \"verification_passed\": true\n}\n",
+    "stderr": "",
+    "matches_delivery_bytes": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "rg",
+    "-n",
+    "ddf|DDF",
+    "proof/b2b/registry",
+    "proof/lean/B2B",
+    "proof/b2b/vectors"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7",
+  "start_utc": "2026-12-03T01:53:03.135757+00:00",
+  "end_utc": "2026-12-03T01:53:03.159033+00:00",
+  "exit_code": 1,
+  "timeout_seconds": 30
+}

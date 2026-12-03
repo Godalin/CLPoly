@@ -1,0 +1,82 @@
+{
+  "versions": [
+    {
+      "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+      "origin": "前轮归档复用",
+      "new_execution": false,
+      "entry_refinement": "withdrawn",
+      "open": [
+        "sparse native remainder execution bridge"
+      ]
+    },
+    {
+      "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+      "origin": "本轮新运行",
+      "generation_check": {
+        "exit_code": 1,
+        "reason": "65 missing AST caches"
+      },
+      "builds": {
+        "Generated.StrictDDF": 0,
+        "Refinement.DDF_initial": 124,
+        "Refinement.DDF_after_locked_cache": 0
+      },
+      "entry_refinement": "absent; narrowed admission roots",
+      "axiom_audit": {
+        "scope": "L2 ddf_correct only, not nonexistent entry",
+        "exit_code": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "cpp_only": {
+        "cases": 3,
+        "assertions": 10,
+        "passed": 10,
+        "B2B": false
+      }
+    },
+    {
+      "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+      "origin": "本轮新运行",
+      "generation_check": {
+        "exit_code": 1,
+        "reason": "65 missing AST caches"
+      },
+      "builds": {
+        "Generated.StrictDDF": 0,
+        "Refinement.DDF": 0,
+        "Generated.StrictDDFRefinement": 0
+      },
+      "entry_refinement": "checked conditional Lean model theorem",
+      "axiom_audit": {
+        "exit_code": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "scope": [
+          "entry",
+          "strictModIR_refines_modByMonic",
+          "strictExactDivIR_refines",
+          "L2 ddf_correct"
+        ]
+      },
+      "cpp_only": {
+        "cases": 3,
+        "assertions": 10,
+        "passed": 10,
+        "B2B": false
+      },
+      "open": [
+        "bridge from actual five-argument sparse C++ remainder execution to dense model",
+        "native provider construction/satisfaction",
+        "manual template/source execution correspondence"
+      ]
+    }
+  ],
+  "interpretation": "Different representations do not invalidate a theorem; checked Lean model theorems do not automatically establish native execution refinement."
+}

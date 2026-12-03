@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "env",
+    "CPATH=/opt/homebrew/include",
+    "python3",
+    "proof/cpp2lean_v2/tests/check_strict_divrem.py"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7",
+  "start_utc": "2026-12-03T01:49:23.790465+00:00",
+  "end_utc": "2026-12-03T01:49:33.593261+00:00",
+  "exit_code": 1,
+  "timeout_seconds": 180
+}

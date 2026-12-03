@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "env",
+    "CPATH=/opt/homebrew/include",
+    "python3",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task/docs/research/cav-2027/ddf-historical-replay/diagnostics/capture-checker.py",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task/docs/research/cav-2027/ddf-historical-replay/runs/0d582189/checker-children",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/proof/cpp2lean_v2/tests/check_strict_divrem.py"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189",
+  "start_utc": "2026-12-03T01:59:44.920455+00:00",
+  "end_utc": "2026-12-03T01:59:57.369496+00:00",
+  "exit_code": 1,
+  "timeout_seconds": 180
+}

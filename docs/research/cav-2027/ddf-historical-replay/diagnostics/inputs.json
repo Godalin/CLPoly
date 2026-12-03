@@ -1,0 +1,84 @@
+{
+  "classification": "single-language C++ checks; extracted unchanged historical cases, not B2B",
+  "source": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08:test/test_factorize_zp.cc:196-234; identical at 0d582189",
+  "cases": [
+    {
+      "name": "all_linear",
+      "p": 7,
+      "input_descending": [
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "expected_group_degrees": [
+        1
+      ],
+      "expected_factor_degrees": [
+        3
+      ],
+      "assertions": 3
+    },
+    {
+      "name": "irreducible_deg2",
+      "p": 5,
+      "input_descending": [
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "expected_group_degrees": [
+        2
+      ],
+      "assertions": 2
+    },
+    {
+      "name": "mixed_degrees",
+      "p": 5,
+      "input_descending": [
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "expected_group_degrees": [
+        1,
+        2
+      ],
+      "expected_factor_degrees": [
+        1,
+        2
+      ],
+      "assertions": 5
+    }
+  ]
+}

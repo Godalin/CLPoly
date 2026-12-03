@@ -11,6 +11,13 @@
 - [投稿评价执行计划：三页 PDF](../../../output/pdf/clpoly-cav-2027-evaluation-plan.pdf)（[源文件](evaluation-plan.typ)）
 - [方法论、论文组织与补证计划：四页 PDF](../../../output/pdf/clpoly-cav-methodology-brief.pdf)（[HTML 源文件](methodology-brief.html)）
 
+2026-12-03 补证材料：
+
+- [DDF 三阶段历史回放](ddf-historical-replay/README.md)：最终版的条件 Lean 入口通过构建；尚未找到实际 C++ 五参稀疏除法到 dense 模型的执行桥接。详见[源码审计](ddf-historical-replay/SOURCE-AUDIT.md)。
+- [van Hoeij 三版本归档核验](vanhoeij-evidence-summary/README.md)：从原始日志复算路径与耗时，附逐样本数据和论文表格。
+
+下文说明原评估报告及简报的制作过程。
+
 在仓库根目录执行：
 
 ```bash

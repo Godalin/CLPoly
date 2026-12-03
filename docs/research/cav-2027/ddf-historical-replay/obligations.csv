@@ -1,0 +1,9 @@
+obligation,source,model,required_contract,41b7dfa,0d582189,1bb87bd7,evidence_and_reason
+C++五参余式执行,factorize_zp.hh:44 → basic.hh:698,Model.pair_vec_div5 / strictModIR,实际sparse执行满足商余式并可组合至DDF,Open;旧分派已检查,Open;删除strict入口,Open;dense模型语义不自动建立sparse执行桥,SOURCE-AUDIT.md §1–2
+strict入口可用性,C++ __ddf_Zp:248,Generated.StrictDDF,明确入口与契约,撤回入口;仍残留mod/powmod,撤去残余L2分派;无DDF入口,有条件模型入口定理源码;实际构建另列,sources + runs
+dense raw模运算语义,dense_upoly_zp::_poly_divrem,strictModIR,Canonical/Monic/prime/config/workspace,不以dense安全界替代sparse余式,不是DDF入口闭合,条件模型定理;检查状态另列,"DDF.lean:131,152; StrictDivremRefinement:3991"
+精确商,factorize_zp.hh:277 四参,SQF.pairVecDivIR,规范输入、monic、整除、配置,不扩张旧证据,不是入口证明,复用四参商定理;非五参商余定理,DDF.lean:385;SquarefreeZp.lean:20212
+provider满足性,真实分配/预逆元/GCD readiness,DDFRawProviders,全称workspace、容量、分离、GCD下降与ready,N/A,N/A,Assumed;未证具体native provider存在/满足,"DDF.lean:40–124,542,616,707"
+shell/source对应,DDF C++循环,固定_raw_ddf_adapter模板,状态/分支/循环/各callee执行对应,人工源码对应仍需审,删除包装缩小边界,人工模板可合法但未自动证明与native调用对应,"build_strict_ddf.py:35,200;SOURCE-AUDIT.md"
+标准公理,Lean声明,打印审计,区分标准公理与显式参数,前轮复用不作本轮审计,本轮结果见runs,本轮结果见runs;不能消去provider义务,diagnostics/;runs/
+有限运行,历史3个DDF测试,C++本身,固定小输入预期断言,前轮非本轮,Checked:10/10,Checked:10/10,ddf-small-run.stdout;不是B2B

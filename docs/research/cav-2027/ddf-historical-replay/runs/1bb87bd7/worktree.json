@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "git",
+    "worktree",
+    "list",
+    "--porcelain"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7",
+  "start_utc": "2026-12-03T01:47:02.980203+00:00",
+  "end_utc": "2026-12-03T01:47:03.022818+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 90
+}

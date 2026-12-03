@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/proof/cpp2lean_v2/tests/check_strict_divrem.py", line 108, in <module>
+    raise SystemExit(main())
+  File "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/proof/cpp2lean_v2/tests/check_strict_divrem.py", line 79, in main
+    check_ast()
+  File "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/proof/cpp2lean_v2/tests/check_strict_divrem.py", line 53, in check_ast
+    raise RuntimeError(
+RuntimeError: _poly_divrem Clang AST drift: expected 6ed59f9a349887be5e6c3bc49f103a64d7df8d34ad0730f7a727ec9cb54f5c15, got 3aee1f55dc6c9843fbdfbc4a7008eab8dc8a5e5cc9004bc3ca090ec55341e59f

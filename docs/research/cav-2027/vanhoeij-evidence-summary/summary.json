@@ -1,0 +1,1259 @@
+{
+  "artifact_availability": [
+    {
+      "artifact": "commit header",
+      "available": true,
+      "matches_manifest": true,
+      "revision": "eb45ca4845640bd38d0a4d507cda86c3988f1a83",
+      "version": "presafety"
+    },
+    {
+      "actual_sha256": "ab5db9ea496575fcc8026fb21d5573cdd78b6f72831bcd9ea9d670f10feab03a",
+      "artifact": "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/presafety/clpoly/polynomial_factorize_univar.hh",
+      "available": true,
+      "expected_sha256": "ab5db9ea496575fcc8026fb21d5573cdd78b6f72831bcd9ea9d670f10feab03a",
+      "matches_manifest": true,
+      "version": "presafety"
+    },
+    {
+      "actual_sha256": "b5b5e3a1e5d93f959199e21a2e9999fad3e64aea3b5da34dcc728a15bd582513",
+      "artifact": "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/presafety/benchmark",
+      "available": true,
+      "expected_sha256": "b5b5e3a1e5d93f959199e21a2e9999fad3e64aea3b5da34dcc728a15bd582513",
+      "matches_manifest": true,
+      "version": "presafety"
+    },
+    {
+      "artifact": "commit header",
+      "available": true,
+      "matches_manifest": true,
+      "revision": "428a27fe2c22dcbeee100d1100e310d8a08f1e77",
+      "version": "safetynet"
+    },
+    {
+      "actual_sha256": "717cb299828abedd04617bf81f5401d4c96337f29e101b7748818683894deb2a",
+      "artifact": "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/safetynet/clpoly/polynomial_factorize_univar.hh",
+      "available": true,
+      "expected_sha256": "717cb299828abedd04617bf81f5401d4c96337f29e101b7748818683894deb2a",
+      "matches_manifest": true,
+      "version": "safetynet"
+    },
+    {
+      "actual_sha256": "3ec23e91fc196f9b46a9f01e747519cf47c97e84e99461e3e5b4ce1ddbef5fb2",
+      "artifact": "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/safetynet/benchmark",
+      "available": true,
+      "expected_sha256": "3ec23e91fc196f9b46a9f01e747519cf47c97e84e99461e3e5b4ce1ddbef5fb2",
+      "matches_manifest": true,
+      "version": "safetynet"
+    },
+    {
+      "artifact": "commit header",
+      "available": true,
+      "matches_manifest": true,
+      "revision": "2673cbe3571d7cf0b5af21a4766a6bea1381ad86",
+      "version": "repaired"
+    },
+    {
+      "actual_sha256": "86722b0afba196ec4ec41b8baee37cc8319016474a82203390eea8e27023d237",
+      "artifact": "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/repaired/clpoly/polynomial_factorize_univar.hh",
+      "available": true,
+      "expected_sha256": "86722b0afba196ec4ec41b8baee37cc8319016474a82203390eea8e27023d237",
+      "matches_manifest": true,
+      "version": "repaired"
+    },
+    {
+      "actual_sha256": "a160f016aa25863ee40ef5862711360e6af27035c1072210cc7e29229f4fec8a",
+      "artifact": "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/repaired/benchmark",
+      "available": true,
+      "expected_sha256": "a160f016aa25863ee40ef5862711360e6af27035c1072210cc7e29229f4fec8a",
+      "matches_manifest": true,
+      "version": "repaired"
+    }
+  ],
+  "build_manifest": {
+    "presafety": {
+      "binary_sha256": "b5b5e3a1e5d93f959199e21a2e9999fad3e64aea3b5da34dcc728a15bd582513",
+      "command": [
+        "/nix/store/0jd4fjnnrfz0dfxbc5lgfyxjfay73i77-clang-wrapper-19.1.7/bin/clang++",
+        "-std=c++17",
+        "-O2",
+        "-DCLPOLY_PROFILE",
+        "-DCLPOLY_PHASE_BENCH",
+        "-DCLPOLY_FLINT_REFERENCE",
+        "-I/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/presafety",
+        "-I/nix/store/1mi9ngqny23syw2kkrbcp7l9k0ywk951-gmp-with-cxx-6.3.0-dev/include",
+        "-I/nix/store/6ykbczwj77apyp4ja4c4ny6a0231rwhm-boost-1.87.0-dev/include",
+        "-I/nix/store/h4xmcb94mg0mjdiic8p9adfy2hcfdf7v-flint3-3.1.2/include",
+        "-I/nix/store/y4cffpfw4jv6ibsrq66vfh8q3rds9i9j-mpfr-4.2.1-dev/include",
+        "/Users/godalin/Projects/CLPoly/test/bench_vanhoeij_certificate.cc",
+        "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/presafety/clpoly/upolynomial.cc",
+        "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/presafety/clpoly/variable.cc",
+        "-L/nix/store/h4xmcb94mg0mjdiic8p9adfy2hcfdf7v-flint3-3.1.2/lib",
+        "-lflint",
+        "-L/nix/store/082dlcksz9vlc9mpypl9485c375kfk1h-gmp-with-cxx-6.3.0/lib",
+        "-lgmpxx",
+        "-lgmp",
+        "-o",
+        "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/presafety/benchmark"
+      ]
+    },
+    "repaired": {
+      "binary_sha256": "a160f016aa25863ee40ef5862711360e6af27035c1072210cc7e29229f4fec8a",
+      "command": [
+        "/nix/store/0jd4fjnnrfz0dfxbc5lgfyxjfay73i77-clang-wrapper-19.1.7/bin/clang++",
+        "-std=c++17",
+        "-O2",
+        "-DCLPOLY_PROFILE",
+        "-DCLPOLY_PHASE_BENCH",
+        "-DCLPOLY_FLINT_REFERENCE",
+        "-DCLPOLY_CERTIFICATE_BENCH",
+        "-I/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/repaired",
+        "-I/nix/store/1mi9ngqny23syw2kkrbcp7l9k0ywk951-gmp-with-cxx-6.3.0-dev/include",
+        "-I/nix/store/6ykbczwj77apyp4ja4c4ny6a0231rwhm-boost-1.87.0-dev/include",
+        "-I/nix/store/h4xmcb94mg0mjdiic8p9adfy2hcfdf7v-flint3-3.1.2/include",
+        "-I/nix/store/y4cffpfw4jv6ibsrq66vfh8q3rds9i9j-mpfr-4.2.1-dev/include",
+        "/Users/godalin/Projects/CLPoly/test/bench_vanhoeij_certificate.cc",
+        "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/repaired/clpoly/upolynomial.cc",
+        "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/repaired/clpoly/variable.cc",
+        "-L/nix/store/h4xmcb94mg0mjdiic8p9adfy2hcfdf7v-flint3-3.1.2/lib",
+        "-lflint",
+        "-L/nix/store/082dlcksz9vlc9mpypl9485c375kfk1h-gmp-with-cxx-6.3.0/lib",
+        "-lgmpxx",
+        "-lgmp",
+        "-o",
+        "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/repaired/benchmark"
+      ]
+    },
+    "safetynet": {
+      "binary_sha256": "3ec23e91fc196f9b46a9f01e747519cf47c97e84e99461e3e5b4ce1ddbef5fb2",
+      "command": [
+        "/nix/store/0jd4fjnnrfz0dfxbc5lgfyxjfay73i77-clang-wrapper-19.1.7/bin/clang++",
+        "-std=c++17",
+        "-O2",
+        "-DCLPOLY_PROFILE",
+        "-DCLPOLY_PHASE_BENCH",
+        "-DCLPOLY_FLINT_REFERENCE",
+        "-I/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/safetynet",
+        "-I/nix/store/1mi9ngqny23syw2kkrbcp7l9k0ywk951-gmp-with-cxx-6.3.0-dev/include",
+        "-I/nix/store/6ykbczwj77apyp4ja4c4ny6a0231rwhm-boost-1.87.0-dev/include",
+        "-I/nix/store/h4xmcb94mg0mjdiic8p9adfy2hcfdf7v-flint3-3.1.2/include",
+        "-I/nix/store/y4cffpfw4jv6ibsrq66vfh8q3rds9i9j-mpfr-4.2.1-dev/include",
+        "/Users/godalin/Projects/CLPoly/test/bench_vanhoeij_certificate.cc",
+        "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/safetynet/clpoly/upolynomial.cc",
+        "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/safetynet/clpoly/variable.cc",
+        "-L/nix/store/h4xmcb94mg0mjdiic8p9adfy2hcfdf7v-flint3-3.1.2/lib",
+        "-lflint",
+        "-L/nix/store/082dlcksz9vlc9mpypl9485c375kfk1h-gmp-with-cxx-6.3.0/lib",
+        "-lgmpxx",
+        "-lgmp",
+        "-o",
+        "/Users/godalin/Projects/CLPoly/_build/vanhoeij-benchmark/safetynet/benchmark"
+      ]
+    }
+  },
+  "combinations": [
+    {
+      "completed_n": 3,
+      "family": "quadratic",
+      "flint_median_ms": 1.11396,
+      "hensel_median_ms": 3.412167,
+      "inner_zass_median_ms": 0.606,
+      "json_pointer": "/0",
+      "lll_median_ms": 65.970624,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.0,
+      "planned_n": 3,
+      "process_elapsed_seconds": 1.3107840828597546,
+      "r": 24,
+      "source_log": "quadratic-presafety-r24.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 73.5337,
+      "version": "presafety"
+    },
+    {
+      "completed_n": 3,
+      "family": "quadratic",
+      "flint_median_ms": 2.28117,
+      "hensel_median_ms": 6.771667,
+      "inner_zass_median_ms": 1.026751,
+      "json_pointer": "/1",
+      "lll_median_ms": 220.596958,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.0,
+      "planned_n": 3,
+      "process_elapsed_seconds": 0.7587161660194397,
+      "r": 32,
+      "source_log": "quadratic-presafety-r32.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 236.458,
+      "version": "presafety"
+    },
+    {
+      "completed_n": 3,
+      "family": "quadratic",
+      "flint_median_ms": 1.02479,
+      "hensel_median_ms": 3.313166,
+      "inner_zass_median_ms": 0.573584,
+      "json_pointer": "/2",
+      "lll_median_ms": 63.320375,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.304583,
+      "planned_n": 3,
+      "process_elapsed_seconds": 0.6807699170894921,
+      "r": 24,
+      "source_log": "quadratic-safetynet-r24.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 70.8744,
+      "version": "safetynet"
+    },
+    {
+      "completed_n": 3,
+      "family": "quadratic",
+      "flint_median_ms": 2.20854,
+      "hensel_median_ms": 6.644459,
+      "inner_zass_median_ms": 0.960084,
+      "json_pointer": "/3",
+      "lll_median_ms": 215.453124,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.533125,
+      "planned_n": 3,
+      "process_elapsed_seconds": 0.7301645833067596,
+      "r": 32,
+      "source_log": "quadratic-safetynet-r32.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 231.366,
+      "version": "safetynet"
+    },
+    {
+      "completed_n": 3,
+      "family": "quadratic",
+      "flint_median_ms": 1.03442,
+      "hensel_median_ms": 4.149209,
+      "inner_zass_median_ms": 0.0,
+      "json_pointer": "/4",
+      "lll_median_ms": 73.775458,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.0,
+      "planned_n": 3,
+      "process_elapsed_seconds": 0.7076902501285076,
+      "r": 24,
+      "source_log": "quadratic-repaired-r24.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 78.9829,
+      "version": "repaired"
+    },
+    {
+      "completed_n": 3,
+      "family": "quadratic",
+      "flint_median_ms": 2.29392,
+      "hensel_median_ms": 6.600667,
+      "inner_zass_median_ms": 0.0,
+      "json_pointer": "/5",
+      "lll_median_ms": 192.220917,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.0,
+      "planned_n": 3,
+      "process_elapsed_seconds": 0.640126584097743,
+      "r": 32,
+      "source_log": "quadratic-repaired-r32.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 200.969,
+      "version": "repaired"
+    },
+    {
+      "completed_n": 3,
+      "family": "nonmonic",
+      "flint_median_ms": 1.19267,
+      "hensel_median_ms": 4.291458,
+      "inner_zass_median_ms": 0.0,
+      "json_pointer": "/6",
+      "lll_median_ms": 77.696833,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.0,
+      "planned_n": 3,
+      "process_elapsed_seconds": 0.3127012918703258,
+      "r": 24,
+      "source_log": "nonmonic-repaired-r24.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 83.1319,
+      "version": "repaired"
+    },
+    {
+      "completed_n": 3,
+      "family": "nonmonic",
+      "flint_median_ms": 2.88258,
+      "hensel_median_ms": 6.55725,
+      "inner_zass_median_ms": 0.0,
+      "json_pointer": "/7",
+      "lll_median_ms": 185.683459,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.0,
+      "planned_n": 3,
+      "process_elapsed_seconds": 0.6796709997579455,
+      "r": 32,
+      "source_log": "nonmonic-repaired-r32.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 194.616,
+      "version": "repaired"
+    },
+    {
+      "completed_n": 3,
+      "family": "nonmonic",
+      "flint_median_ms": 1.22837,
+      "hensel_median_ms": 4.433959,
+      "inner_zass_median_ms": 0.660208,
+      "json_pointer": "/8",
+      "lll_median_ms": 64.556625,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.347125,
+      "planned_n": 3,
+      "process_elapsed_seconds": 0.246993999928236,
+      "r": 24,
+      "source_log": "nonmonic-safetynet-r24.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 74.0913,
+      "version": "safetynet"
+    },
+    {
+      "completed_n": 3,
+      "family": "nonmonic",
+      "flint_median_ms": 2.88808,
+      "hensel_median_ms": 6.645916,
+      "inner_zass_median_ms": 1.122833,
+      "json_pointer": "/9",
+      "lll_median_ms": 229.902541,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.6845,
+      "planned_n": 3,
+      "process_elapsed_seconds": 0.8383480827324092,
+      "r": 32,
+      "source_log": "nonmonic-safetynet-r32.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 245.821,
+      "version": "safetynet"
+    },
+    {
+      "completed_n": 3,
+      "family": "nonmonic",
+      "flint_median_ms": 1.19762,
+      "hensel_median_ms": 4.440959,
+      "inner_zass_median_ms": 0.662376,
+      "json_pointer": "/10",
+      "lll_median_ms": 64.524958,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.0,
+      "planned_n": 3,
+      "process_elapsed_seconds": 0.2437900840304792,
+      "r": 24,
+      "source_log": "nonmonic-presafety-r24.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 73.7201,
+      "version": "presafety"
+    },
+    {
+      "completed_n": 3,
+      "family": "nonmonic",
+      "flint_median_ms": 2.91692,
+      "hensel_median_ms": 6.588584,
+      "inner_zass_median_ms": 1.135958,
+      "json_pointer": "/11",
+      "lll_median_ms": 231.080166,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.0,
+      "planned_n": 3,
+      "process_elapsed_seconds": 0.7962668752297759,
+      "r": 32,
+      "source_log": "nonmonic-presafety-r32.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 246.183,
+      "version": "presafety"
+    },
+    {
+      "completed_n": 3,
+      "family": "hard",
+      "flint_median_ms": 1.85688,
+      "hensel_median_ms": 4.263418,
+      "inner_zass_median_ms": 40755.173792,
+      "json_pointer": "/12",
+      "lll_median_ms": 99.996208,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.0,
+      "planned_n": 3,
+      "process_elapsed_seconds": 123.28384541673586,
+      "r": 24,
+      "source_log": "hard-presafety-r24.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 40864.2,
+      "version": "presafety"
+    },
+    {
+      "completed_n": 0,
+      "family": "hard",
+      "flint_median_ms": null,
+      "hensel_median_ms": null,
+      "inner_zass_median_ms": null,
+      "json_pointer": "/13",
+      "lll_median_ms": null,
+      "missing_n": 3,
+      "outer_zass_median_ms": null,
+      "planned_n": 3,
+      "process_elapsed_seconds": 300.00416225008667,
+      "r": 32,
+      "source_log": "hard-presafety-r32.log",
+      "status": "timeout",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": null,
+      "version": "presafety"
+    },
+    {
+      "completed_n": 2,
+      "family": "hard",
+      "flint_median_ms": null,
+      "hensel_median_ms": null,
+      "inner_zass_median_ms": null,
+      "json_pointer": "/14",
+      "lll_median_ms": null,
+      "missing_n": 1,
+      "outer_zass_median_ms": null,
+      "planned_n": 3,
+      "process_elapsed_seconds": 300.0100296670571,
+      "r": 24,
+      "source_log": "hard-safetynet-r24.log",
+      "status": "timeout",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": null,
+      "version": "safetynet"
+    },
+    {
+      "completed_n": 0,
+      "family": "hard",
+      "flint_median_ms": null,
+      "hensel_median_ms": null,
+      "inner_zass_median_ms": null,
+      "json_pointer": "/15",
+      "lll_median_ms": null,
+      "missing_n": 3,
+      "outer_zass_median_ms": null,
+      "planned_n": 3,
+      "process_elapsed_seconds": 300.02572899963707,
+      "r": 32,
+      "source_log": "hard-safetynet-r32.log",
+      "status": "timeout",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": null,
+      "version": "safetynet"
+    },
+    {
+      "completed_n": 3,
+      "family": "hard",
+      "flint_median_ms": 6.05513,
+      "hensel_median_ms": 12.173833,
+      "inner_zass_median_ms": 0.0,
+      "json_pointer": "/16",
+      "lll_median_ms": 3661.703709,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.0,
+      "planned_n": 3,
+      "process_elapsed_seconds": 13.687108917161822,
+      "r": 24,
+      "source_log": "hard-repaired-r24.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 3679.39,
+      "version": "repaired"
+    },
+    {
+      "completed_n": 3,
+      "family": "hard",
+      "flint_median_ms": 12.295,
+      "hensel_median_ms": 22.556708,
+      "inner_zass_median_ms": 0.0,
+      "json_pointer": "/17",
+      "lll_median_ms": 45413.232041,
+      "missing_n": 0,
+      "outer_zass_median_ms": 0.0,
+      "planned_n": 3,
+      "process_elapsed_seconds": 152.56964675011113,
+      "r": 32,
+      "source_log": "hard-repaired-r32.log",
+      "status": "passed",
+      "timeout_seconds_per_combination": 300.0,
+      "total_median_ms": 45454.6,
+      "version": "repaired"
+    }
+  ],
+  "comparisons": [
+    {
+      "claim": "total quadratic 24 presafety",
+      "matches": true,
+      "recomputed": 73.5337,
+      "reported": "73.534"
+    },
+    {
+      "claim": "total quadratic 24 safetynet",
+      "matches": true,
+      "recomputed": 70.8744,
+      "reported": "70.874"
+    },
+    {
+      "claim": "total quadratic 24 repaired",
+      "matches": true,
+      "recomputed": 78.9829,
+      "reported": "78.983"
+    },
+    {
+      "claim": "total quadratic 32 presafety",
+      "matches": true,
+      "recomputed": 236.458,
+      "reported": "236.458"
+    },
+    {
+      "claim": "total quadratic 32 safetynet",
+      "matches": true,
+      "recomputed": 231.366,
+      "reported": "231.366"
+    },
+    {
+      "claim": "total quadratic 32 repaired",
+      "matches": true,
+      "recomputed": 200.969,
+      "reported": "200.969"
+    },
+    {
+      "claim": "total nonmonic 24 presafety",
+      "matches": true,
+      "recomputed": 73.7201,
+      "reported": "73.720"
+    },
+    {
+      "claim": "total nonmonic 24 safetynet",
+      "matches": true,
+      "recomputed": 74.0913,
+      "reported": "74.091"
+    },
+    {
+      "claim": "total nonmonic 24 repaired",
+      "matches": true,
+      "recomputed": 83.1319,
+      "reported": "83.132"
+    },
+    {
+      "claim": "total nonmonic 32 presafety",
+      "matches": true,
+      "recomputed": 246.183,
+      "reported": "246.183"
+    },
+    {
+      "claim": "total nonmonic 32 safetynet",
+      "matches": true,
+      "recomputed": 245.821,
+      "reported": "245.821"
+    },
+    {
+      "claim": "total nonmonic 32 repaired",
+      "matches": true,
+      "recomputed": 194.616,
+      "reported": "194.616"
+    },
+    {
+      "claim": "total hard 24 presafety",
+      "matches": true,
+      "recomputed": 40864.2,
+      "reported": "40864.200"
+    },
+    {
+      "claim": "total hard 24 safetynet",
+      "matches": true,
+      "recomputed": null,
+      "reported": "300 秒限时；完成 2/3 次"
+    },
+    {
+      "claim": "total hard 24 repaired",
+      "matches": true,
+      "recomputed": 3679.39,
+      "reported": "3679.390"
+    },
+    {
+      "claim": "total hard 32 presafety",
+      "matches": true,
+      "recomputed": null,
+      "reported": "300 秒限时；完成 0/3 次"
+    },
+    {
+      "claim": "total hard 32 safetynet",
+      "matches": true,
+      "recomputed": null,
+      "reported": "300 秒限时；完成 0/3 次"
+    },
+    {
+      "claim": "total hard 32 repaired",
+      "matches": true,
+      "recomputed": 45454.6,
+      "reported": "45454.600"
+    },
+    {
+      "claim": "hensel quadratic 24 presafety",
+      "matches": true,
+      "recomputed": 3.412167,
+      "reported": "3.412"
+    },
+    {
+      "claim": "lll quadratic 24 presafety",
+      "matches": true,
+      "recomputed": 65.970624,
+      "reported": "65.971"
+    },
+    {
+      "claim": "inner_zass quadratic 24 presafety",
+      "matches": true,
+      "recomputed": 0.606,
+      "reported": "0.606"
+    },
+    {
+      "claim": "outer_zass quadratic 24 presafety",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "hensel quadratic 24 safetynet",
+      "matches": true,
+      "recomputed": 3.313166,
+      "reported": "3.313"
+    },
+    {
+      "claim": "lll quadratic 24 safetynet",
+      "matches": true,
+      "recomputed": 63.320375,
+      "reported": "63.320"
+    },
+    {
+      "claim": "inner_zass quadratic 24 safetynet",
+      "matches": true,
+      "recomputed": 0.573584,
+      "reported": "0.574"
+    },
+    {
+      "claim": "outer_zass quadratic 24 safetynet",
+      "matches": true,
+      "recomputed": 0.304583,
+      "reported": "0.305"
+    },
+    {
+      "claim": "hensel quadratic 24 repaired",
+      "matches": true,
+      "recomputed": 4.149209,
+      "reported": "4.149"
+    },
+    {
+      "claim": "lll quadratic 24 repaired",
+      "matches": true,
+      "recomputed": 73.775458,
+      "reported": "73.775"
+    },
+    {
+      "claim": "inner_zass quadratic 24 repaired",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "outer_zass quadratic 24 repaired",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "hensel quadratic 32 presafety",
+      "matches": true,
+      "recomputed": 6.771667,
+      "reported": "6.772"
+    },
+    {
+      "claim": "lll quadratic 32 presafety",
+      "matches": true,
+      "recomputed": 220.596958,
+      "reported": "220.597"
+    },
+    {
+      "claim": "inner_zass quadratic 32 presafety",
+      "matches": true,
+      "recomputed": 1.026751,
+      "reported": "1.027"
+    },
+    {
+      "claim": "outer_zass quadratic 32 presafety",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "hensel quadratic 32 safetynet",
+      "matches": true,
+      "recomputed": 6.644459,
+      "reported": "6.644"
+    },
+    {
+      "claim": "lll quadratic 32 safetynet",
+      "matches": true,
+      "recomputed": 215.453124,
+      "reported": "215.453"
+    },
+    {
+      "claim": "inner_zass quadratic 32 safetynet",
+      "matches": true,
+      "recomputed": 0.960084,
+      "reported": "0.960"
+    },
+    {
+      "claim": "outer_zass quadratic 32 safetynet",
+      "matches": true,
+      "recomputed": 0.533125,
+      "reported": "0.533"
+    },
+    {
+      "claim": "hensel quadratic 32 repaired",
+      "matches": true,
+      "recomputed": 6.600667,
+      "reported": "6.601"
+    },
+    {
+      "claim": "lll quadratic 32 repaired",
+      "matches": true,
+      "recomputed": 192.220917,
+      "reported": "192.221"
+    },
+    {
+      "claim": "inner_zass quadratic 32 repaired",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "outer_zass quadratic 32 repaired",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "hensel nonmonic 24 presafety",
+      "matches": true,
+      "recomputed": 4.440959,
+      "reported": "4.441"
+    },
+    {
+      "claim": "lll nonmonic 24 presafety",
+      "matches": true,
+      "recomputed": 64.524958,
+      "reported": "64.525"
+    },
+    {
+      "claim": "inner_zass nonmonic 24 presafety",
+      "matches": true,
+      "recomputed": 0.662376,
+      "reported": "0.662"
+    },
+    {
+      "claim": "outer_zass nonmonic 24 presafety",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "hensel nonmonic 24 safetynet",
+      "matches": true,
+      "recomputed": 4.433959,
+      "reported": "4.434"
+    },
+    {
+      "claim": "lll nonmonic 24 safetynet",
+      "matches": true,
+      "recomputed": 64.556625,
+      "reported": "64.557"
+    },
+    {
+      "claim": "inner_zass nonmonic 24 safetynet",
+      "matches": true,
+      "recomputed": 0.660208,
+      "reported": "0.660"
+    },
+    {
+      "claim": "outer_zass nonmonic 24 safetynet",
+      "matches": true,
+      "recomputed": 0.347125,
+      "reported": "0.347"
+    },
+    {
+      "claim": "hensel nonmonic 24 repaired",
+      "matches": true,
+      "recomputed": 4.291458,
+      "reported": "4.291"
+    },
+    {
+      "claim": "lll nonmonic 24 repaired",
+      "matches": true,
+      "recomputed": 77.696833,
+      "reported": "77.697"
+    },
+    {
+      "claim": "inner_zass nonmonic 24 repaired",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "outer_zass nonmonic 24 repaired",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "hensel nonmonic 32 presafety",
+      "matches": true,
+      "recomputed": 6.588584,
+      "reported": "6.589"
+    },
+    {
+      "claim": "lll nonmonic 32 presafety",
+      "matches": true,
+      "recomputed": 231.080166,
+      "reported": "231.080"
+    },
+    {
+      "claim": "inner_zass nonmonic 32 presafety",
+      "matches": true,
+      "recomputed": 1.135958,
+      "reported": "1.136"
+    },
+    {
+      "claim": "outer_zass nonmonic 32 presafety",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "hensel nonmonic 32 safetynet",
+      "matches": true,
+      "recomputed": 6.645916,
+      "reported": "6.646"
+    },
+    {
+      "claim": "lll nonmonic 32 safetynet",
+      "matches": true,
+      "recomputed": 229.902541,
+      "reported": "229.903"
+    },
+    {
+      "claim": "inner_zass nonmonic 32 safetynet",
+      "matches": true,
+      "recomputed": 1.122833,
+      "reported": "1.123"
+    },
+    {
+      "claim": "outer_zass nonmonic 32 safetynet",
+      "matches": true,
+      "recomputed": 0.6845,
+      "reported": "0.684"
+    },
+    {
+      "claim": "hensel nonmonic 32 repaired",
+      "matches": true,
+      "recomputed": 6.55725,
+      "reported": "6.557"
+    },
+    {
+      "claim": "lll nonmonic 32 repaired",
+      "matches": true,
+      "recomputed": 185.683459,
+      "reported": "185.683"
+    },
+    {
+      "claim": "inner_zass nonmonic 32 repaired",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "outer_zass nonmonic 32 repaired",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "hensel hard 24 presafety",
+      "matches": true,
+      "recomputed": 4.263418,
+      "reported": "4.263"
+    },
+    {
+      "claim": "lll hard 24 presafety",
+      "matches": true,
+      "recomputed": 99.996208,
+      "reported": "99.996"
+    },
+    {
+      "claim": "inner_zass hard 24 presafety",
+      "matches": true,
+      "recomputed": 40755.173792,
+      "reported": "40755.174"
+    },
+    {
+      "claim": "outer_zass hard 24 presafety",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "hensel hard 24 safetynet",
+      "matches": true,
+      "recomputed": null,
+      "reported": "—"
+    },
+    {
+      "claim": "lll hard 24 safetynet",
+      "matches": true,
+      "recomputed": null,
+      "reported": "—"
+    },
+    {
+      "claim": "inner_zass hard 24 safetynet",
+      "matches": true,
+      "recomputed": null,
+      "reported": "—"
+    },
+    {
+      "claim": "outer_zass hard 24 safetynet",
+      "matches": true,
+      "recomputed": null,
+      "reported": "—"
+    },
+    {
+      "claim": "hensel hard 24 repaired",
+      "matches": true,
+      "recomputed": 12.173833,
+      "reported": "12.174"
+    },
+    {
+      "claim": "lll hard 24 repaired",
+      "matches": true,
+      "recomputed": 3661.703709,
+      "reported": "3661.704"
+    },
+    {
+      "claim": "inner_zass hard 24 repaired",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "outer_zass hard 24 repaired",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "hensel hard 32 presafety",
+      "matches": true,
+      "recomputed": null,
+      "reported": "—"
+    },
+    {
+      "claim": "lll hard 32 presafety",
+      "matches": true,
+      "recomputed": null,
+      "reported": "—"
+    },
+    {
+      "claim": "inner_zass hard 32 presafety",
+      "matches": true,
+      "recomputed": null,
+      "reported": "—"
+    },
+    {
+      "claim": "outer_zass hard 32 presafety",
+      "matches": true,
+      "recomputed": null,
+      "reported": "—"
+    },
+    {
+      "claim": "hensel hard 32 safetynet",
+      "matches": true,
+      "recomputed": null,
+      "reported": "—"
+    },
+    {
+      "claim": "lll hard 32 safetynet",
+      "matches": true,
+      "recomputed": null,
+      "reported": "—"
+    },
+    {
+      "claim": "inner_zass hard 32 safetynet",
+      "matches": true,
+      "recomputed": null,
+      "reported": "—"
+    },
+    {
+      "claim": "outer_zass hard 32 safetynet",
+      "matches": true,
+      "recomputed": null,
+      "reported": "—"
+    },
+    {
+      "claim": "hensel hard 32 repaired",
+      "matches": true,
+      "recomputed": 22.556708,
+      "reported": "22.557"
+    },
+    {
+      "claim": "lll hard 32 repaired",
+      "matches": true,
+      "recomputed": 45413.232041,
+      "reported": "45413.232"
+    },
+    {
+      "claim": "inner_zass hard 32 repaired",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "outer_zass hard 32 repaired",
+      "matches": true,
+      "recomputed": 0.0,
+      "reported": "0.000"
+    },
+    {
+      "claim": "brief presafety",
+      "matches": true,
+      "recomputed": [
+        15,
+        1,
+        2,
+        0
+      ],
+      "reported": [
+        15,
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "claim": "brief safetynet",
+      "matches": true,
+      "recomputed": [
+        14,
+        2,
+        2,
+        1
+      ],
+      "reported": [
+        14,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "claim": "brief repaired",
+      "matches": true,
+      "recomputed": [
+        18,
+        0,
+        0,
+        0
+      ],
+      "reported": [
+        18,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "completed_samples": 47,
+  "historical_audits": [
+    {
+      "allowed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "audit": "VanHoeijRetryAudit",
+      "declarations": 34,
+      "passed": true,
+      "without_axioms": 0
+    },
+    {
+      "allowed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "audit": "FinalAxiomAudit",
+      "declarations": 340,
+      "passed": true,
+      "without_axioms": 2
+    },
+    {
+      "allowed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "audit": "VanHoeijSeparationAudit",
+      "declarations": 212,
+      "passed": true,
+      "without_axioms": 0
+    }
+  ],
+  "planned_samples": 54,
+  "run_context": {
+    "b2b_paused_during_measurement": true,
+    "background_load_observations": [
+      {
+        "top_processes": [
+          {
+            "cpu_percent": 100.0,
+            "pid": 53287,
+            "process": "benchmark"
+          },
+          {
+            "cpu_percent": 25.4,
+            "pid": 629,
+            "process": "WindowServer"
+          },
+          {
+            "cpu_percent": 11.0,
+            "pid": 49122,
+            "process": "Code Helper (Renderer)"
+          },
+          {
+            "cpu_percent": 7.1,
+            "pid": 3935,
+            "process": "WallpaperAerialsExtension"
+          },
+          {
+            "cpu_percent": 6.7,
+            "pid": 37464,
+            "process": "DingTalk"
+          },
+          {
+            "cpu_percent": 6.2,
+            "pid": 931,
+            "process": "mds_stores"
+          },
+          {
+            "cpu_percent": 6.0,
+            "pid": 658,
+            "process": "airportd"
+          },
+          {
+            "cpu_percent": 6.0,
+            "pid": 58458,
+            "process": "python3"
+          }
+        ],
+        "utc": "2026-10-16T12:55:11.175728+00:00"
+      }
+    ],
+    "benchmark_source_sha256": "2caee83e401158608d4f51feaa4ebc2f5d4bfafb99497904f0a3ebd1deef49ff",
+    "cpu_model": "Apple M3",
+    "identical_modular_sources_sha256": {
+      "dense_upoly_zp.hh": "6db1601fbc1e192f4bdb638a413e36f224c2efa33a689b425f7e3c3f95fddef4",
+      "polynomial_factorize_zp.hh": "6f5f439bf4fdb5ba958cf99223e2a8446fb59016795870f634e3e88ae84cc6ef"
+    },
+    "logical_cores": 8,
+    "machine": "arm64",
+    "modular_factor_rng_seed": 42,
+    "physical_cores": 8,
+    "release": "25.6.0",
+    "repaired_commit": "2673cbe3571d7cf0b5af21a4766a6bea1381ad86",
+    "system": "Darwin",
+    "timeout_seconds_per_version_family_r": 300,
+    "timing_caveat": "This task suspended its B2B interpreter, but other applications and OS services were observed using CPU. Wall-clock differences are descriptive and not isolated causal measurements."
+  },
+  "scope": "Historical archive dated 2026-10-16; not a new performance experiment",
+  "source_manifest": {
+    "presafety": {
+      "instrumented_header_sha256": "ab5db9ea496575fcc8026fb21d5573cdd78b6f72831bcd9ea9d670f10feab03a",
+      "revision": "eb45ca4845640bd38d0a4d507cda86c3988f1a83",
+      "source_header_sha256": "4537c39449e3b43a800ea84a965a76b3d4e00be7d5a090412763862f49a9d3b9"
+    },
+    "repaired": {
+      "instrumented_header_sha256": "86722b0afba196ec4ec41b8baee37cc8319016474a82203390eea8e27023d237",
+      "revision": "worktree",
+      "source_header_sha256": "bb9a94cad5234cdb61b72d879c8f2bb88ab034064b7ec252206b6c1290b65663"
+    },
+    "safetynet": {
+      "instrumented_header_sha256": "717cb299828abedd04617bf81f5401d4c96337f29e101b7748818683894deb2a",
+      "revision": "428a27fe2c22dcbeee100d1100e310d8a08f1e77",
+      "source_header_sha256": "1799605298ede7775db30eb4a98c3ed8958607f5f7cb5228075aebcc80940a7d"
+    }
+  },
+  "source_root": "/Users/godalin/Projects/CLPoly",
+  "versions": [
+    {
+      "certificate_observed_n": 0,
+      "certificate_total": null,
+      "combinations": 6,
+      "completed_samples": 15,
+      "flint_passed": 15,
+      "hensel_calls_total": 30,
+      "inner_zass_calls_total": 30,
+      "known_factor_passed": 15,
+      "lll_calls_total": 60,
+      "outer_zass_calls_total": 0,
+      "revision": "eb45ca4845640bd38d0a4d507cda86c3988f1a83",
+      "three_sample_combinations": 5,
+      "timeout_combinations": 1,
+      "version": "presafety"
+    },
+    {
+      "certificate_observed_n": 0,
+      "certificate_total": null,
+      "combinations": 6,
+      "completed_samples": 14,
+      "flint_passed": 14,
+      "hensel_calls_total": 28,
+      "inner_zass_calls_total": 28,
+      "known_factor_passed": 14,
+      "lll_calls_total": 56,
+      "outer_zass_calls_total": 14,
+      "revision": "428a27fe2c22dcbeee100d1100e310d8a08f1e77",
+      "three_sample_combinations": 4,
+      "timeout_combinations": 2,
+      "version": "safetynet"
+    },
+    {
+      "certificate_observed_n": 18,
+      "certificate_total": 18,
+      "combinations": 6,
+      "completed_samples": 18,
+      "flint_passed": 18,
+      "hensel_calls_total": 36,
+      "inner_zass_calls_total": 0,
+      "known_factor_passed": 18,
+      "lll_calls_total": 30,
+      "outer_zass_calls_total": 0,
+      "revision": "2673cbe3571d7cf0b5af21a4766a6bea1381ad86",
+      "three_sample_combinations": 6,
+      "timeout_combinations": 0,
+      "version": "repaired"
+    }
+  ]
+}

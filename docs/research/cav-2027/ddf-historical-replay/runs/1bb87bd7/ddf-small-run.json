@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7/ddf-cases-diagnostic"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7",
+  "start_utc": "2026-12-03T01:50:18.901307+00:00",
+  "end_utc": "2026-12-03T01:50:19.457710+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 60
+}

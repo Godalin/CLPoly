@@ -1,0 +1,284 @@
+[
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "clpoly/polynomial_factorize_zp.hh",
+    "stored": "sources/41b7dfa9/clpoly/polynomial_factorize_zp.hh",
+    "matches": true
+  },
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "clpoly/polynomial_.hh",
+    "stored": "sources/41b7dfa9/clpoly/polynomial_.hh",
+    "matches": true
+  },
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "clpoly/polynomial_gcd.hh",
+    "stored": "sources/41b7dfa9/clpoly/polynomial_gcd.hh",
+    "matches": true
+  },
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "proof/lean/CLPoly/Generated/StrictDDF.lean",
+    "stored": "sources/41b7dfa9/proof/lean/CLPoly/Generated/StrictDDF.lean",
+    "matches": true
+  },
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "proof/lean/CLPoly/Refinement/DDF.lean",
+    "stored": "sources/41b7dfa9/proof/lean/CLPoly/Refinement/DDF.lean",
+    "matches": true
+  },
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "proof/lean/CLPoly/Refinement/SquarefreeZp.lean",
+    "stored": "sources/41b7dfa9/proof/lean/CLPoly/Refinement/SquarefreeZp.lean",
+    "matches": true
+  },
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "proof/cpp2lean_v2/tests/build_strict_ddf.py",
+    "stored": "sources/41b7dfa9/proof/cpp2lean_v2/tests/build_strict_ddf.py",
+    "matches": true
+  },
+  {
+    "commit": "41b7dfa94d7f02f1f64be8014103a758da78a2e8",
+    "path": "proof/lean/lakefile.lean",
+    "stored": "sources/41b7dfa9/proof/lean/lakefile.lean",
+    "matches": true
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "clpoly/polynomial_factorize_zp.hh",
+    "stored": "sources/0d582189/clpoly/polynomial_factorize_zp.hh",
+    "matches": true
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "clpoly/polynomial_.hh",
+    "stored": "sources/0d582189/clpoly/polynomial_.hh",
+    "matches": true
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "clpoly/polynomial_gcd.hh",
+    "stored": "sources/0d582189/clpoly/polynomial_gcd.hh",
+    "matches": true
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "proof/lean/CLPoly/Generated/StrictDDF.lean",
+    "stored": "sources/0d582189/proof/lean/CLPoly/Generated/StrictDDF.lean",
+    "matches": true
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "proof/lean/CLPoly/Refinement/DDF.lean",
+    "stored": "sources/0d582189/proof/lean/CLPoly/Refinement/DDF.lean",
+    "matches": true
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "proof/lean/CLPoly/Refinement/SquarefreeZp.lean",
+    "stored": "sources/0d582189/proof/lean/CLPoly/Refinement/SquarefreeZp.lean",
+    "matches": true
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "proof/cpp2lean_v2/tests/build_strict_ddf.py",
+    "stored": "sources/0d582189/proof/cpp2lean_v2/tests/build_strict_ddf.py",
+    "matches": true
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "proof/lean/lakefile.lean",
+    "stored": "sources/0d582189/proof/lean/lakefile.lean",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "clpoly/polynomial_factorize_zp.hh",
+    "stored": "sources/1bb87bd7/clpoly/polynomial_factorize_zp.hh",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "clpoly/polynomial_.hh",
+    "stored": "sources/1bb87bd7/clpoly/polynomial_.hh",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "clpoly/polynomial_gcd.hh",
+    "stored": "sources/1bb87bd7/clpoly/polynomial_gcd.hh",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Generated/StrictDDF.lean",
+    "stored": "sources/1bb87bd7/proof/lean/CLPoly/Generated/StrictDDF.lean",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Generated/StrictDDFRefinement.lean",
+    "stored": "sources/1bb87bd7/proof/lean/CLPoly/Generated/StrictDDFRefinement.lean",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Refinement/DDF.lean",
+    "stored": "sources/1bb87bd7/proof/lean/CLPoly/Refinement/DDF.lean",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Refinement/SquarefreeZp.lean",
+    "stored": "sources/1bb87bd7/proof/lean/CLPoly/Refinement/SquarefreeZp.lean",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/cpp2lean_v2/tests/build_strict_ddf.py",
+    "stored": "sources/1bb87bd7/proof/cpp2lean_v2/tests/build_strict_ddf.py",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/lakefile.lean",
+    "stored": "sources/1bb87bd7/proof/lean/lakefile.lean",
+    "matches": true
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/ARCHIVE.md",
+    "stored": "reused-archive/ARCHIVE.md",
+    "matches": true
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/reviews/REPRO-R1.md",
+    "stored": "reused-archive/reviews/REPRO-R1.md",
+    "matches": true
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/reviews/REPRO-R1-checks.json",
+    "stored": "reused-archive/reviews/REPRO-R1-checks.json",
+    "matches": true
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/reviews/REPRO-R1-lean-dispatch.stdout",
+    "stored": "reused-archive/reviews/REPRO-R1-lean-dispatch.stdout",
+    "matches": true
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/reviews/REPRO-R1-lean-dispatch.stderr",
+    "stored": "reused-archive/reviews/REPRO-R1-lean-dispatch.stderr",
+    "matches": true
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/reviews/REPRO-R1-baseline-cached.stdout",
+    "stored": "reused-archive/reviews/REPRO-R1-baseline-cached.stdout",
+    "matches": true
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/reproduction/README.md",
+    "stored": "reused-archive/reproduction/README.md",
+    "matches": true
+  },
+  {
+    "commit": "c8877a6b6ad38845c56a6d196ab626524010eb85",
+    "path": "docs/research/cav-2027/ddf-collaboration-experiment/reproduction/delivery-sha256.json",
+    "stored": "reused-archive/reproduction/delivery-sha256.json",
+    "matches": true
+  },
+  {
+    "commit": "5e53ab4b0d52c017d121b031ececaafda3b3c748",
+    "path": "docs/research/cav-2027/evaluation-plan.typ",
+    "stored": "planning-sources/evaluation-plan.typ",
+    "matches": true
+  },
+  {
+    "commit": "5e53ab4b0d52c017d121b031ececaafda3b3c748",
+    "path": "docs/research/cav-2027/methodology-brief.html",
+    "stored": "planning-sources/methodology-brief.html",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "clpoly/basic.hh",
+    "stored": "sources/1bb87bd7/clpoly/basic.hh",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "clpoly/upolynomial.hh",
+    "stored": "sources/1bb87bd7/clpoly/upolynomial.hh",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly.lean",
+    "stored": "sources/1bb87bd7/proof/lean/CLPoly.lean",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Model.lean",
+    "stored": "sources/1bb87bd7/proof/lean/CLPoly/Model.lean",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Impl/StrictPolynomialGCDRefinement.lean",
+    "stored": "sources/1bb87bd7/proof/lean/CLPoly/Impl/StrictPolynomialGCDRefinement.lean",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Impl/StrictDivremRefinement.lean",
+    "stored": "sources/1bb87bd7/proof/lean/CLPoly/Impl/StrictDivremRefinement.lean",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Generated/Corpus.lean",
+    "stored": "sources/1bb87bd7/proof/lean/CLPoly/Generated/Corpus.lean",
+    "matches": true
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "proof/lean/CLPoly.lean",
+    "stored": "sources/0d582189/proof/lean/CLPoly.lean",
+    "matches": true
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "clpoly/dense_upoly_zp.hh",
+    "stored": "sources/0d582189/clpoly/dense_upoly_zp.hh",
+    "matches": true
+  },
+  {
+    "commit": "0d5821896964d1a6f57a023f5ba845c64dcf0529",
+    "path": "proof/lean/CLPoly/Impl/StrictWordArithmetic.lean",
+    "stored": "sources/0d582189/proof/lean/CLPoly/Impl/StrictWordArithmetic.lean",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "clpoly/dense_upoly_zp.hh",
+    "stored": "sources/1bb87bd7/clpoly/dense_upoly_zp.hh",
+    "matches": true
+  },
+  {
+    "commit": "1bb87bd7ebc5033e96ea3723e828fe8bf1665e08",
+    "path": "proof/lean/CLPoly/Impl/StrictWordArithmetic.lean",
+    "stored": "sources/1bb87bd7/proof/lean/CLPoly/Impl/StrictWordArithmetic.lean",
+    "matches": true
+  }
+]

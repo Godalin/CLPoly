@@ -1,0 +1,29 @@
+{
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "python_executable": "/Library/Developer/CommandLineTools/usr/bin/python3",
+  "environment": {
+    "PATH": "/opt/homebrew/bin:/opt/homebrew/sbin:/Users/godalin/Library/Application Support/Code/agent-host/sdk-cache/codex/0.170.0/darwin-arm64/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/codex-path:/Users/godalin/.opam/rocq-cats/bin:/Users/godalin/.elan/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/godalin/.codex/tmp/arg0-macos/codex-arg0HMVvqq:/Users/godalin/Library/Application Support/Code/agent-host/sdk-cache/codex/0.170.0/darwin-arm64/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/codex-path:/Users/godalin/.nix-profile/bin:/etc/profiles/per-user/godalin/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Users/godalin/.pack/bin:/Users/godalin/Library/Application Support/Coursier/bin:/nix/store/0rrs2ydp7qynml2n29d7v90ra01hxhax-curl-8.20.0-bin/bin:/nix/store/msr6sg7y8j1im01ccx0bcbpz5jirf2km-getconf-system_cmds-1039/bin:/nix/store/l8xcj3frck6mmilr69535n4z4phccllm-unzip-6.0/bin:/Users/godalin/.pack/bin",
+    "CPATH": "/usr/local/include",
+    "CPLUS_INCLUDE_PATH": null,
+    "LEAN_NUM_THREADS": null,
+    "ELAN_HOME": null
+  },
+  "cpp_external_files": {
+    "/opt/homebrew/include/gmp.h": {
+      "resolved": "/opt/homebrew/Cellar/gmp/6.3.0/include/gmp.h",
+      "sha256": "920496a9867a23dec3410e19da39ac446743694d539651bd78015240b0704e4b"
+    },
+    "/opt/homebrew/include/boost/version.hpp": {
+      "resolved": "/opt/homebrew/Cellar/boost/1.92.0_1/include/boost/version.hpp",
+      "sha256": "cf992d9d2c4f2294b69d8819e334927644a48b978bfea3c525e3f9c6dbc7cb9f"
+    },
+    "/opt/homebrew/lib/libgmp.dylib": {
+      "resolved": "/opt/homebrew/Cellar/gmp/6.3.0/lib/libgmp.10.dylib",
+      "sha256": "14123464af436d67ef69114810aa9e1e74de50e4097166fe8c110397b3ba6961"
+    },
+    "/opt/homebrew/lib/libgmpxx.dylib": {
+      "resolved": "/opt/homebrew/Cellar/gmp/6.3.0/lib/libgmpxx.4.dylib",
+      "sha256": "1125ffbace543d5bc01769bbe4a89ec56907313506f10d6c654c1aa8f9b582d1"
+    }
+  }
+}

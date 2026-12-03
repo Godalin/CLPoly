@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "rg",
+    "-n",
+    "pair_vec_div5|HasPolyDivmod|SparsePolyZp.divmod",
+    "proof/lean/CLPoly"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7",
+  "start_utc": "2026-12-03T01:56:25.249938+00:00",
+  "end_utc": "2026-12-03T01:56:25.302144+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 30
+}

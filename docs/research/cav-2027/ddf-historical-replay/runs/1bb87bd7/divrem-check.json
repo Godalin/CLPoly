@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "python3",
+    "proof/cpp2lean_v2/tests/check_strict_divrem.py"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7",
+  "start_utc": "2026-12-03T01:47:05.627249+00:00",
+  "end_utc": "2026-12-03T01:47:07.094772+00:00",
+  "exit_code": 1,
+  "timeout_seconds": 600
+}

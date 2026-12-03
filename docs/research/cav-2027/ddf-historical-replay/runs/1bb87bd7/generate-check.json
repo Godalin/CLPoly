@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "python3",
+    "proof/cpp2lean_v2/tests/build_strict_ddf.py",
+    "--check"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--1bb87bd7",
+  "start_utc": "2026-12-03T01:47:03.787122+00:00",
+  "end_utc": "2026-12-03T01:47:05.626015+00:00",
+  "exit_code": 1,
+  "timeout_seconds": 600
+}

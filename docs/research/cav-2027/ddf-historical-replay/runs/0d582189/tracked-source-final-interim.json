@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "HEAD",
+    "--"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189",
+  "start_utc": "2026-12-03T01:55:35.436318+00:00",
+  "end_utc": "2026-12-03T01:55:35.497640+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 30
+}

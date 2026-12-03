@@ -1,0 +1,28 @@
+1bb87bd7ebc5033e96ea3723e828fe8bf1665e08 2026-08-10T21:25:28+08:00 proof: close generated DDF entry refinement
+54309dc150a51e028a2718de26d6beb18ba51f66 2026-08-10T20:59:46+08:00 proof: package generated DDF recursive state
+e47370ac2370676a22ae575c1fa009318a580fc8 2026-08-10T20:50:27+08:00 proof: execute strict DDF branch suffixes
+7876be820dc78ba2fa2b5e3da7bb4b50cca3f98b 2026-08-10T20:35:45+08:00 proof: restore strict DDF build integrity
+17cf1f396cc2d832074ff48e6e04c53ba72b00b4 2026-08-10T20:16:03+08:00 proof: instantiate generated DDF with raw operations
+e5561dc58450ae3ab519a296dc8c51bd29622752 2026-08-10T20:10:20+08:00 proof: close the generated DDF split step
+7ceffd9d9887f6ebc2acc689eecdd42abfa51355 2026-08-10T20:06:01+08:00 proof: close the generated DDF no-split step
+7f09ad03b759730fa32afea1a8fe9cb6dfaf3ae0 2026-08-10T19:54:38+08:00 proof: expose the active DDF loop branch
+93bd77f46a8251b1c23f184b4c3681605d2cf106 2026-08-10T19:47:09+08:00 proof: cover the total DDF GCD boundary
+06ab628a6f3c41f5450a2b2a0d8439283edd8d99 2026-08-10T19:40:49+08:00 proof: establish generated DDF loop invariant
+26d3b476f75b4995755ba7bdfedf2746b55f044a 2026-08-10T19:29:04+08:00 proof: index raw DDF recursion by invariants
+2e74ab17fd554685936a463f267d981a1e4f4589 2026-08-10T19:23:35+08:00 proof: generate effectful raw DDF entry
+b30a88aef62ccb4d7b8999703aa24784989fb19d 2026-08-10T19:14:41+08:00 proof: regenerate strict DDF subtract without fallback
+f001a66b80bad28fdfa3d4a4f009f8f870fa52aa 2026-08-10T18:55:43+08:00 proof: connect DDF exact factor division
+98abf4ecff11a6feaf3833079fa6f78af81a9c5d 2026-08-10T18:52:45+08:00 proof: connect DDF to raw polynomial GCD
+f598f32e9d9b437a1516112dc72440071a5fce86 2026-08-10T18:48:06+08:00 proof: expose generated DDF subtract contract
+d7f17f1d1ffd938107ea72a92390f695c0073d04 2026-08-10T18:10:58+08:00 proof: close DDF subtract reduced invariant
+b8c992b6329cced8271a76cc864436557c879883 2026-08-10T15:48:15+08:00 proof: close generated DDF subtract-x semantics
+42723d7cc90e448a4592c0545d6c95d2e616bf4f 2026-08-10T14:04:19+08:00 proof: close strict DDF powmod entry
+fa3740799cb520b6457802ad049fbe44acc295eb 2026-08-10T13:59:54+08:00 proof: close well-founded DDF powmod loop
+65f30bcd0624b512ff82bd36e727fed09a068e6c 2026-08-10T13:53:14+08:00 proof: refine strict DDF multiply-reduce step
+ce4b9346e864799d922235a386deaa8815041ac3 2026-08-10T13:51:22+08:00 proof: define well-founded strict DDF powmod
+0c6c158dbea81e7c25f8ab8952778100012b3eb6 2026-08-10T13:47:48+08:00 proof: close strict DDF multiplication dispatch
+1083d4e845cf63f1eba5bda42ef89894f005d0fb 2026-08-10T13:41:44+08:00 proof: refine raw DDF multiplication
+bd102cd32dd29b3901bfe710659c13af449630b5 2026-08-10T13:38:40+08:00 proof: define strict raw DDF multiplication
+40704796641f3da31d14e26f97b9d442b75dabc9 2026-08-10T13:35:39+08:00 proof: refine raw DDF modular reduction
+6654a4b1b4ece4141e211ef39eeffe5e78e12c4b 2026-08-10T13:28:33+08:00 proof: define strict raw DDF modular reduction
+0d5821896964d1a6f57a023f5ba845c64dcf0529 2026-08-07T03:15:13+08:00 proof: remove residual L2 DDF dispatch

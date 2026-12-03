@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "0d582189",
+    "1bb87bd7",
+    "--",
+    "clpoly/dense_upoly_zp.hh"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task",
+  "start_utc": "2026-12-03T01:59:59.897922+00:00",
+  "end_utc": "2026-12-03T01:59:59.955139+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 30
+}

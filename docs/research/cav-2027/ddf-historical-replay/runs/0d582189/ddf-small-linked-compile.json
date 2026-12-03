@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "clang++",
+    "-std=c++17",
+    "-O1",
+    "-I/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189",
+    "-I/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/test",
+    "-I/opt/homebrew/include",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task/docs/research/cav-2027/ddf-historical-replay/diagnostics/existing-ddf-cases.cc",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/clpoly/upolynomial.cc",
+    "-L/opt/homebrew/lib",
+    "-lgmpxx",
+    "-lgmp",
+    "-o",
+    "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/ddf-cases-diagnostic"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189",
+  "start_utc": "2026-12-03T01:49:47.111706+00:00",
+  "end_utc": "2026-12-03T01:50:02.437046+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 180
+}

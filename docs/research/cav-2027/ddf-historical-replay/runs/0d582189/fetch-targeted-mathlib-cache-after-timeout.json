@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "env",
+    "LEAN_NUM_THREADS=2",
+    "lake",
+    "exe",
+    "cache",
+    "get",
+    "Mathlib.Algebra.CharP.Lemmas",
+    "Mathlib.Algebra.Polynomial.Degree.Defs",
+    "Mathlib.Algebra.Polynomial.FieldDivision",
+    "Mathlib.Algebra.Squarefree.Basic",
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.FieldTheory.Finite.Basic",
+    "Mathlib.FieldTheory.Separable",
+    "Mathlib.RingTheory.AdjoinRoot",
+    "Mathlib.RingTheory.MvPolynomial.Basic",
+    "Mathlib.RingTheory.Polynomial.Basic",
+    "Mathlib.RingTheory.Polynomial.Content",
+    "Mathlib.RingTheory.Polynomial.GaussLemma",
+    "Mathlib.RingTheory.UniqueFactorizationDomain.Defs"
+  ],
+  "cwd": "/Users/godalin/Projects/CLPoly.worktrees/ddf-historical-replay-task--0d582189/proof/lean",
+  "start_utc": "2026-12-03T02:14:22.086036+00:00",
+  "end_utc": "2026-12-03T02:14:44.290065+00:00",
+  "exit_code": 0,
+  "timeout_seconds": 240
+}
