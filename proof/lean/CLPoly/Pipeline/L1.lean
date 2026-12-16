@@ -223,8 +223,6 @@ The proof source remains the centralized generated refinement contract. -/
 theorem strictSQFStage
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
     (hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this)
-    (physical : Refinement.StrictSquarefreeZp.YunRawGCDWorkspaceProvider
-      this hcfg)
     (source : SparsePolyZp)
     (hcanonical : SparsePolyZp.Canonical this._p.toNat source)
     (hmonic : (SparsePolyZp.toPoly this._p.toNat source).Monic)
@@ -235,14 +233,14 @@ theorem strictSQFStage
     ∃ factors,
       Generated.StrictSquarefreeZp.__squarefree_Zp_raw_ir
           (Refinement.StrictSquarefreeEntry.strictSQFRawOps
-            this hcfg physical)
+            this hcfg)
           source (fun _ => ⟨hcanonical, hmonic, hnonempty, hpositive,
             hbound⟩) = .ok factors ∧
       toPolyList factors this._p.toNat =
         sqfZp (SparsePolyZp.toPoly this._p.toNat source) ∧
       ∀ item ∈ factors.toList,
         SparsePolyZp.Canonical this._p.toNat item.1 := by
-  exact Refinement.__squarefree_Zp_raw_ir_refines_sqfZp this hcfg physical
+  exact Refinement.__squarefree_Zp_raw_ir_refines_sqfZp this hcfg
     source hcanonical hmonic hnonempty hpositive hbound
 
 /-- Exact representation and L2 facts required to pass one concrete SQF
@@ -276,8 +274,6 @@ the proof follows membership in the actual generated array. -/
 theorem strictSQFStage_preparesDDF
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
     (hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this)
-    (physical : Refinement.StrictSquarefreeZp.YunRawGCDWorkspaceProvider
-      this hcfg)
     (source : SparsePolyZp)
     (hcanonical : SparsePolyZp.Canonical this._p.toNat source)
     (hmonic : (SparsePolyZp.toPoly this._p.toNat source).Monic)
@@ -290,14 +286,14 @@ theorem strictSQFStage_preparesDDF
     ∃ factors,
       Generated.StrictSquarefreeZp.__squarefree_Zp_raw_ir
           (Refinement.StrictSquarefreeEntry.strictSQFRawOps
-            this hcfg physical)
+            this hcfg)
           source (fun _ => ⟨hcanonical, hmonic, hnonempty, hpositive,
             hbound⟩) = .ok factors ∧
       toPolyList factors this._p.toNat =
         sqfZp (SparsePolyZp.toPoly this._p.toNat source) ∧
       ∀ item ∈ factors.toList,
         StrictSQFFactorDDFReady this item.1 := by
-  rcases strictSQFStage this hcfg physical source hcanonical hmonic
+  rcases strictSQFStage this hcfg source hcanonical hmonic
       hnonempty hpositive hbound with
     ⟨factors, hrun, hsemantic, hresultCanonical⟩
   refine ⟨factors, hrun, hsemantic, ?_⟩
@@ -360,8 +356,6 @@ the existential output is the result of that raw execution. -/
 theorem strictSQFStage_runsDDF
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
     (hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this)
-    (physical : Refinement.StrictSquarefreeZp.YunRawGCDWorkspaceProvider
-      this hcfg)
     (source : SparsePolyZp)
     (hcanonical : SparsePolyZp.Canonical this._p.toNat source)
     (hmonic : (SparsePolyZp.toPoly this._p.toNat source).Monic)
@@ -374,7 +368,7 @@ theorem strictSQFStage_runsDDF
     ∃ factors,
       Generated.StrictSquarefreeZp.__squarefree_Zp_raw_ir
           (Refinement.StrictSquarefreeEntry.strictSQFRawOps
-            this hcfg physical)
+            this hcfg)
           source (fun _ => ⟨hcanonical, hmonic, hnonempty, hpositive,
             hbound⟩) = .ok factors ∧
       toPolyList factors this._p.toNat =
@@ -390,7 +384,7 @@ theorem strictSQFStage_runsDDF
           (∀ component ∈ output.toList,
             0 < (SparsePolyZp.toPoly this._p.toNat component.1).natDegree) ∧
           ∀ component ∈ output.toList, 0 < component.2.toNat := by
-  rcases strictSQFStage_preparesDDF this hcfg physical source hcanonical
+  rcases strictSQFStage_preparesDDF this hcfg source hcanonical
       hmonic hnonempty hpositive hbound hsourceDegree with
     ⟨factors, hsqfRun, hsqfSemantic, hready⟩
   refine ⟨factors, hsqfRun, hsqfSemantic, ?_⟩
@@ -471,9 +465,8 @@ including the concrete RNG transition. -/
 theorem strictEDFStage
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : Refinement.StrictDDF.DDFRawProviders this)
     (termination : Generated.StrictEDF.EDFTermination
-      (Refinement.StrictEDF.strictEDFRawOps engine this providers))
+      (Refinement.StrictEDF.strictEDFRawOps engine this))
     (result : Array SparsePolyZp) (f : SparsePolyZp) (d : UInt64)
     (rng : State)
     (hinvariant : Refinement.StrictEDF.EDFEntryInvariant this f d)
@@ -481,8 +474,8 @@ theorem strictEDFStage
       SparsePolyZp.Canonical this._p.toNat factor) :
     ∃ output rng' factors,
       Generated.StrictEDF.__edf_Zp_raw_ir
-          (Refinement.StrictEDF.strictEDFRawOps engine this providers)
-          (Refinement.StrictEDF.strictEDFSplitLaw engine this providers)
+          (Refinement.StrictEDF.strictEDFRawOps engine this)
+          (Refinement.StrictEDF.strictEDFSplitLaw engine this)
           termination result f d rng hinvariant = .ok (output, rng') ∧
       Refinement.StrictEDF.edfResultToL2 this._p.toNat output =
         Refinement.StrictEDF.edfResultToL2 this._p.toNat result ++ factors ∧
@@ -490,7 +483,7 @@ theorem strictEDFStage
       (∀ factor ∈ output.toList, SparsePolyZp.Canonical this._p.toNat factor) ∧
       EDFRun (Refinement.StrictEDF.sourceEDFDraw engine this._p) d.toNat
         (SparsePolyZp.toPoly this._p.toNat f) rng factors rng' := by
-  exact Refinement.__edf_Zp_raw_ir_refines_edf engine this providers
+  exact Refinement.__edf_Zp_raw_ir_refines_edf engine this
     termination result f d rng hinvariant hresultCanonical
 
 /-- Genuine DDF-to-EDF execution composition.  Each concrete DDF component
@@ -499,9 +492,8 @@ state; the outgoing RNG state is the one returned by that raw execution. -/
 theorem strictDDFStage_runsEDF
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : Refinement.StrictDDF.DDFRawProviders this)
     (termination : Generated.StrictEDF.EDFTermination
-      (Refinement.StrictEDF.strictEDFRawOps engine this providers))
+      (Refinement.StrictEDF.strictEDFRawOps engine this))
     (f : SparsePolyZp) (hready : StrictSQFFactorDDFReady this f) :
     ∃ ddfOutput,
       Generated.StrictDDF.__ddf_Zp_raw_ir f =
@@ -514,8 +506,8 @@ theorem strictDDFStage_runsEDF
           (edfOutput : Array SparsePolyZp) (rng' : State)
           (factors : List (Polynomial (ZMod this._p.toNat))),
           Generated.StrictEDF.__edf_Zp_raw_ir
-              (Refinement.StrictEDF.strictEDFRawOps engine this providers)
-              (Refinement.StrictEDF.strictEDFSplitLaw engine this providers)
+              (Refinement.StrictEDF.strictEDFRawOps engine this)
+              (Refinement.StrictEDF.strictEDFSplitLaw engine this)
               termination #[] component.1 component.2 rng hinvariant =
             .ok (edfOutput, rng') ∧
           Refinement.StrictEDF.edfResultToL2 this._p.toNat edfOutput =
@@ -529,7 +521,7 @@ theorem strictDDFStage_runsEDF
   refine ⟨ddfOutput, hddfRun, hddfSemantic, ?_⟩
   intro component hcomponent rng
   have hinvariant := hreadyEDF component hcomponent
-  rcases strictEDFStage engine this providers termination #[] component.1
+  rcases strictEDFStage engine this termination #[] component.1
       component.2 rng hinvariant (by simp) with
     ⟨edfOutput, rng', factors, hedfRun, hedfSemantic, hcorrect,
       _hedfCanonical, habstract⟩
@@ -575,9 +567,9 @@ theorem strictHenselTreeBuildStage
     let tree := Refinement.StrictHensel.henselTreeBuildTopology
       0 factors.size 0
     ∃ output,
-      Generated.StrictHensel.__hensel_tree_build_raw_ir
-          (Refinement.StrictHensel.strictHenselTreeBuildRawOps
-            this mulProvider) factors this._p = .ok output ∧
+      Generated.Pass8HenselPipeline.treeRoot factors
+          (Generated.Pass8HenselPipeline.treeRun
+            (Refinement.StrictHensel.strictHenselTreeBuildRawOps this mulProvider) factors) = .ok output ∧
       ∃ hroot : 0 < output.size,
       output.size = tree.nodeCount ∧ tree.rootIndex = 0 ∧
       Refinement.StrictHensel.liftChildMatches
@@ -593,7 +585,6 @@ theorem strictHenselTreeBuildStage
         this._p.toNat factors 0 factors.size (getElem output 0 hroot) ∧
       Refinement.StrictHensel.HenselArrayCanonical output ∧
       Refinement.StrictHensel.HenselArrayHOneHead output := by
-  simp only [Refinement.HenselPass8Pipeline.strictTreeRoot_eq_source]
   exact Refinement.__hensel_tree_build_raw_ir_refines this hcfg
     mulProvider factors hfactors hfactorsNonempty hfactorsMonicAfterZero
       hpairwise htwo hfactorFits hfitsInt32
@@ -612,7 +603,7 @@ theorem strictHenselLiftUpolyStage
     (hfactorCount : 2 ≤ factors.size)
     (hfactorFits : factors.size < 2 ^ 31) :
     ∃ output,
-      Generated.StrictHensel.__hensel_lift_upoly_raw_ir
+      Generated.Pass8HenselPipeline.liftBody
           (Refinement.StrictHensel.strictHenselRawOps
             Refinement.StrictHensel.concreteDivmodTermination)
           (Refinement.StrictHensel.strictHenselTreeBuildRawOps
@@ -623,8 +614,6 @@ theorem strictHenselLiftUpolyStage
       Refinement.StrictHensel.HenselLiftEntryCorrect
         Refinement.StrictHensel.concreteDivmodTermination f factors this._p
         aTarget output := by
-  rw [Refinement.HenselPass8Pipeline.strictLift_eq_source _ _ _ _ _ _ _
-    hinvariant.sourceLeading hinvariant.exponent]
   exact Refinement.__hensel_lift_upoly_raw_ir_refines this hcfg
     mulProvider f factors aTarget hinvariant hfactorCount hfactorFits
 
@@ -635,23 +624,20 @@ theorem strictFactorZpStage
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
     (hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this)
-    (sqfPhysical : Refinement.StrictSquarefreeZp.YunRawGCDWorkspaceProvider
-      this hcfg)
-    (providers : Refinement.StrictDDF.DDFRawProviders this)
     (termination : Generated.StrictEDF.EDFTermination
-      (Refinement.StrictEDF.strictEDFRawOps engine this providers))
+      (Refinement.StrictEDF.strictEDFRawOps engine this))
     (initialRng : State) (f : SparsePolyZp)
     (hcanonical : SparsePolyZp.Canonical this._p.toNat f)
     (hnonempty : 0 < f.size)
     (hdegreeBound :
       (SparsePolyZp.toPoly this._p.toNat f).natDegree < 2 ^ 62) :
     let ops : Generated.StrictFactorZp.FactorZpRawOps State := {
-      makeMonic := Refinement.StrictSquarefreeZp.upolyMakeMonicIR this
+      makeMonic := Generated.StrictSelectPrime.makeMonic
       squarefree := Refinement.StrictFactorZp.strictSQFCall
-        this hcfg sqfPhysical
-      ddf := Refinement.StrictFactorZp.strictDDFCall this providers
+        this hcfg
+      ddf := Generated.StrictDDF.__ddf_Zp_raw_ir
       edf := Refinement.StrictFactorZp.strictEDFCall
-        engine this providers termination }
+        engine this termination }
     ∃ lc output,
       Generated.StrictFactorZp.__factor_Zp_raw_ir ops initialRng f =
         .ok (lc, output) ∧
@@ -663,7 +649,7 @@ theorem strictFactorZpStage
         SparsePolyZp.Canonical this._p.toNat item.1) ∧
       Refinement.StrictFactorZp.FactorDegreeOrdered output := by
   exact Refinement.__factor_Zp_raw_ir_refines_FactorZpCorrect engine this
-    hcfg sqfPhysical providers termination initialRng f hcanonical
+    hcfg termination initialRng f hcanonical
     hnonempty hdegreeBound
 
 /-- End-to-end pipeline boundary for the original generated C++
@@ -683,7 +669,7 @@ theorem strictFactorSquarefreePrimitiveZZStage
       let candidate := provider.physical selection.prime hp
       @Refinement.StrictHensel.HenselLiftRuntimeReadiness candidate.dense
         Refinement.StrictHensel.concreteDivmodTermination
-        candidate.providers.mul f selection.factors aTarget)
+        candidate.mul f selection.factors aTarget)
     (hcanonical : Refinement.StrictPolynomialMod.SparsePolyZZCanonical f)
     (hprimitive : (SparsePolyZZ.toPoly f).IsPrimitive)
     (hnonempty : 0 < f.size)

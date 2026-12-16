@@ -1,9 +1,11 @@
 -- Kernel-axiom report for the public strict C++ L1 → Lean L2 contracts.
 import CLPoly.Refinement.Generated
+import CLPoly.Refinement.HenselPass8Divmod
 import CLPoly.Refinement.DDFMod
 import CLPoly.Refinement.FactorZZ
 import CLPoly.Refinement.Recombine
 import CLPoly.Refinement.VanHoeijRetryTotal
+import CLPoly.Refinement.VanHoeijPass8Total
 
 #print axioms Refinement.__squarefree_Zp_raw_ir_refines_sqfZp
 #print axioms Refinement.StrictSquarefreeEntry.pass8Derivative_eq_derivativeIR
@@ -11,7 +13,12 @@ import CLPoly.Refinement.VanHoeijRetryTotal
 #print axioms Refinement.Pass8SparseDivision.divmod_eq_div_modByMonic
 #print axioms Refinement.Pass8SparseDivision.quotient_canonical
 #print axioms Refinement.Pass8SparseDivision.gcd_refines
+#print axioms Refinement.Pass8Dispatch.gcd_eq_dense
+#print axioms Refinement.Pass8Dispatch.gcd_eq_yun
+#print axioms Refinement.Pass8Dispatch.quotient_eq_pairVecDivIR
 #print axioms Refinement.StrictDDF.strictPowmodIR_refines
+#print axioms Refinement.StrictEDF.__upoly_random_raw_ir_terminates
+#print axioms Refinement.StrictEDF.__upoly_random_raw_ir_canonical
 #print axioms Refinement.StrictEDF.strictCandidateRun_charTwo_factor
 #print axioms Refinement.StrictEDF.strictCandidateRun_factor
 #print axioms Refinement.StrictEDF.strictRetryLoop_refines
@@ -371,3 +378,30 @@ import CLPoly.Refinement.VanHoeijRetryTotal
 #print axioms Refinement.StrictRecombine.concreteFactorSquarefree_refines_FactorZZCorrect
 #print axioms Refinement.StrictRecombine.startingPrecision_succeeds_positive
 #print axioms Refinement.StrictRecombine.concrete_lllFactorize_succeeds
+#print axioms Refinement.__select_prime_raw_ir_refines_SelectionCorrect
+#print axioms Refinement.__hensel_step_raw_ir_refines
+#print axioms Refinement.__hensel_lift_recursive_raw_ir_refines
+#print axioms Refinement.__hensel_extract_factors_raw_ir_refines
+#print axioms Refinement.StrictHensel.pass8_hensel_mul
+#print axioms Refinement.StrictHensel.pass8_hensel_add
+#print axioms Refinement.StrictHensel.pass8_hensel_sub
+#print axioms Refinement.StrictHensel.pass8_hensel_shifted_degree
+#print axioms Refinement.StrictHensel.pass8_hensel_shifted_degree_of_active
+#print axioms Refinement.StrictHensel.Pass8Divmod.mergeRun_of_strict
+#print axioms Refinement.StrictHensel.Pass8Divmod.outerRun_of_strict
+#print axioms Refinement.StrictHensel.Pass8Divmod.pass8_modDivmod_of_strict_success
+#print axioms Refinement.StrictHensel.Pass8Divmod.MergeRun.unique
+#print axioms Refinement.StrictHensel.Pass8Divmod.OuterRun.unique
+#print axioms Refinement.StrictHensel.Pass8Divmod.EntryRun.unique
+#print axioms Refinement.StrictHensel.Pass8Divmod.pass8_modDivmod_iff_strict
+#print axioms Refinement.StrictEDF.retryLoop_refines_source
+#print axioms Refinement.StrictSelectPrime.nextPrimeRaw_eq_corpus
+#print axioms Refinement.StrictFactorZp.pass8_makeMonic_eq
+#print axioms Refinement.StrictSelectPrime.pass8_makeMonic_eq
+
+#print axioms Refinement.VanHoeijPass8Pipeline.sourceMatrix_eq
+#print axioms Refinement.VanHoeijPass8Pipeline.starting_ready
+#print axioms Refinement.VanHoeijPass8Pipeline.lift_eq
+#print axioms Refinement.VanHoeijPass8Pipeline.evidence
+#print axioms Refinement.VanHoeijPass8Pipeline.lllFactorize_eq
+#print axioms Refinement.VanHoeijPass8Pipeline.concrete_lllFactorize_succeeds

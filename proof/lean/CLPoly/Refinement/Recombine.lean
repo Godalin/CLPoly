@@ -391,8 +391,7 @@ theorem appendCldColumn_shape
           (Except.ok ((appendZeroSuffix matrix 0).push
             (row.set (cld.size + existingColumns) 1 hidentity)) :
               RawExec Generated.StrictRecombine.LLLMatrix)
-        else Except.error (RawFault.outOfBounds
-          (cld.size + existingColumns) row.size)) =
+        else Except.error (RawFault.outOfBounds 1 (cld.size + existingColumns))) =
           Except.ok output at hrun
       split at hrun
       next hidentity =>
@@ -431,8 +430,7 @@ theorem appendCldColumn_data_entry
           (Except.ok ((appendZeroSuffix matrix 0).push
             (row.set (cld.size + existingColumns) 1 hidentity)) :
               RawExec Generated.StrictRecombine.LLLMatrix)
-        else Except.error (RawFault.outOfBounds
-          (cld.size + existingColumns) row.size)) =
+        else Except.error (RawFault.outOfBounds 1 (cld.size + existingColumns))) =
           Except.ok output at hrun
       split at hrun
       next hidentity =>

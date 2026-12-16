@@ -89,3 +89,7 @@ The five-factor native comparison was repeated with the independent
 source tree and source target calculation, including the default
 Mignotte branch. The tree fields, factor arrays and final modulus still
 match byte-for-byte.
+
+## 度量
+
+送审提交中，Hensel 回归通过 45 项。2026-12-16 新增 7 项运行时边界检查和 3 条编译期中点断言。

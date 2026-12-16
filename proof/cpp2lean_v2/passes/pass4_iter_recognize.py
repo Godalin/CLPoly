@@ -809,7 +809,10 @@ def _desugar_decomposition(rf: RangeForStmt) -> RangeForStmt:
             value=TupleExpr(elems=elems, ty=elem_ty),
         ))
 
-    return replace(rf, body=prelude + list(rf.body) + postlude,
+    # Clang may only expose value_type & for a decomposed map element.
+    # Retain the inferred pair type in the binder as well as its projections.
+    ty = replace(rf.var_ty, inner=elem_ty) if isinstance(rf.var_ty, RefType) else elem_ty
+    return replace(rf, var_ty=ty, body=prelude + list(rf.body) + postlude,
                    decomposition=[])
 
 

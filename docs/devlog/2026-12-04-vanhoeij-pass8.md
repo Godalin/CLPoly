@@ -39,3 +39,7 @@ Pass 1 now recognizes that copy from the desugared AST types and the
 constructor signature; other constructors still use the existing path.
 The polynomial's terms and comparator are unchanged by the C++ copy,
 and the accepted Pass 8 snapshot and Lean proof are unchanged.
+
+## 度量
+
+送审提交的最终审计覆盖 366 条定理。2026-12-16 补录 4 条公开定理、12 条 Hensel 辅助定理和 3 条 EDF 与选素数定理，共 385 条。

@@ -734,7 +734,7 @@ def henselTreeProductLoopRawIR (ops : HenselTreeBuildRawOps)
   | index, product =>
       if hmore : index < stop then
         match factors[index]? with
-        | none => .error (.outOfBounds factors.size index)
+        | none => .error (.outOfBounds 1 index)
         | some factor => do
             let next ← ops.mul product factor
             henselTreeProductLoopRawIR ops factors stop (index + 1) next
@@ -747,7 +747,7 @@ def henselTreeProductRangeRawIR (ops : HenselTreeBuildRawOps)
     RawExec SparsePolyZp :=
   if hnonempty : start < stop then
     match factors[start]? with
-    | none => .error (.outOfBounds factors.size start)
+    | none => .error (.outOfBounds 1 start)
     | some first =>
         henselTreeProductLoopRawIR ops factors stop (start + 1) first
   else .error .assertionFailure
@@ -755,7 +755,7 @@ def henselTreeProductRangeRawIR (ops : HenselTreeBuildRawOps)
 def henselTreeSetNodeRawIR (nodes : Array HenselNode) (index : Nat)
     (update : HenselNode → HenselNode) : RawExec (Array HenselNode) :=
   match nodes[index]? with
-  | none => .error (.outOfBounds nodes.size index)
+  | none => .error (.outOfBounds 0 index)
   | some node => .ok (nodes.set! index (update node))
 
 /-- The six consecutive writes to the current C++ tree node. -/

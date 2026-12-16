@@ -5,6 +5,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
+from functools import lru_cache
 import sys
 from textwrap import indent
 
@@ -18,7 +19,7 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 HEADERS = V2_ROOT.parents[1] / "clpoly"
 NODE_INIT = "@TREE_NODE_INIT@"
 SOURCE_NAMES = (
-    "polynomial_GCD", "__hensel_tree_build_recursive", "__hensel_tree_build",
+    "polynomial_GCD", "__hensel_midpoint", "__hensel_tree_build_recursive", "__hensel_tree_build",
     "__hensel_lift", "__hensel_factor_count_fits", "__mignotte_bound",
     "__binomial", "__isqrt_ceil", "__upoly_norm_l2_sq",
 )
@@ -35,8 +36,10 @@ ZP_EEA_TYPE = (
 SOURCE_ASSERTIONS = {
     "polynomial_GCD": ("!F.empty()&&!G.empty()", "!r0.empty()"),
     "__hensel_tree_build": ("factors.size()>=2",),
+    "__hensel_tree_build_recursive": ("0<=start&&start<=end&&end-start>=2",),
     "__hensel_lift": ("factors.size()>=2", "!f.empty()", "ok"),
     "__mignotte_bound": ("!f.empty()",),
+    "__upoly_divmod_mod": ("!g.empty()", "ok"),
 }
 
 
@@ -59,29 +62,38 @@ def verify_source_assertions(
     header = ("polynomial_gcd.hh" if name == "polynomial_GCD"
               else "polynomial_factorize_univar.hh")
     source = (HEADERS / header).read_bytes()
-    offsets = {
-        node["range"]["begin"]["expansionLoc"]["offset"]
-        for node in ast_nodes(ast)
-        if node.get("referencedDecl", {}).get("name") in
-        ("__assert_fail", "__assert_rtn", "__assert")
-    }
+    offsets = set()
+    for node in ast_nodes(ast):
+        if node.get("referencedDecl", {}).get("name") not in (
+            "__assert_fail", "__assert_rtn", "__assert"
+        ):
+            continue
+        loc = node.get("range", {}).get("begin", {}).get("expansionLoc", {})
+        if Path(loc.get("file", "")).resolve() != (HEADERS / header).resolve():
+            raise ValueError(f"{name}: unexpected assertion origin: {loc}")
+        offsets.add(loc["offset"])
     assertions = []
     for offset in sorted(offsets):
         invocation = re.match(rb"assert\s*\((.*?)\)\s*;", source[offset:], re.S)
         if invocation is None:
             raise ValueError(f"{name}: unrecognized source assertion at offset {offset}")
         assertions.append("".join(invocation[1].decode().split()))
-    if tuple(assertions) != (SOURCE_ASSERTIONS[name] if expected is None else expected):
+    if tuple(assertions) != (SOURCE_ASSERTIONS.get(name, ()) if expected is None else expected):
         raise ValueError(f"{name}: changed source assertions: {assertions}")
 
 
-def emit_source(name: str) -> str:
+@lru_cache(maxsize=None)
+def current_ast(name: str) -> dict:
     """Do not use the AST cache: the verification boundary is the current C++."""
     ast = dump_ast_json(name, overload=sparse_zp_eea) if name == "polynomial_GCD" else dump_ast_json(name)
     if ast is None:
         raise ValueError(f"could not extract the current C++ definition of {name}")
-    if name in SOURCE_ASSERTIONS:
-        verify_source_assertions(name, ast)
+    verify_source_assertions(name, ast)
+    return ast
+
+
+def emit_source(name: str) -> str:
+    ast = current_ast(name)
     if name == "__hensel_tree_build_recursive":
         gcd = [node["referencedDecl"] for node in ast_nodes(ast)
                if node.get("referencedDecl", {}).get("name") == "polynomial_GCD"]
@@ -191,7 +203,7 @@ def source_product_loops(tree: str) -> str:
   if index < stop then
     let offset := index.toInt64.toUInt64.toNat
     match factors[offset]? with
-    | none => .error (.outOfBounds factors.size offset)
+    | none => .error (.outOfBounds 1 offset)
     | some factor => do
         let next ← ops.mul product factor
         again (index + ({increment} : Int32)) next
@@ -202,7 +214,7 @@ def {side}ProductLoop (ops : HenselTreeBuildRawOps)
     (product : SparsePolyZp) : RawExec SparsePolyZp :=
   if index < stop then
     match factors[index]? with
-    | none => .error (.outOfBounds factors.size index)
+    | none => .error (.outOfBounds 1 index)
     | some factor => do
         let next ← ops.mul product factor
         {side}ProductLoop ops factors stop (index + {increment}) next
@@ -388,7 +400,7 @@ def productRange
     RawExec SparsePolyZp :=
   if start < stop then
     match factors[start]? with
-    | none => .error (.outOfBounds factors.size start)
+    | none => .error (.outOfBounds 1 start)
     | some first => loop ops factors stop (start + 1) first
   else .error .assertionFailure
 
@@ -641,6 +653,14 @@ def generate_pipeline_extension() -> tuple[str, str]:
     expected = dict(re.findall(r"^=== (\w+) ===\n(.*?)(?=^=== |\Z)", fixtures, re.M | re.S))
     for name, source in cfgs.items():
         check_cfg(source, expected[name].strip(), name)
+
+    # Inline the checked two-argument helper before opening the recursive CFG.
+    midpoint_sig, midpoint_expr = code(cfgs["__hensel_midpoint"]).splitlines()
+    call = "(__hensel_midpoint start «end»)"
+    tree = cfgs["__hensel_tree_build_recursive"]
+    if tree.count(call) != 1 or "(start : Int32) («end» : Int32)" not in midpoint_sig:
+        raise ValueError("unexpected midpoint invocation")
+    cfgs["__hensel_tree_build_recursive"] = tree.replace(call, midpoint_expr.strip())
 
     extension = (FIXTURES / "hensel_termination.lean.in").read_text()
     for token, arithmetic in source_bound_arithmetic(cfgs).items():

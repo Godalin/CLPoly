@@ -98,7 +98,7 @@ def _loop___upoly_random_0_ir {State : Type} (engine : RandomEngine State) (rng_
 termination_by (d_2.toInt + 1).toNat
 decreasing_by exact int64_sub_one_measure_lt _ ‹_›
 
-def __upoly_random_ir {State : Type} (engine : RandomEngine State) (max_deg : Int64) (p : UInt64) (rng : State) : (SparsePolyZp × State) :=
+private def __upoly_random_ir {State : Type} (engine : RandomEngine State) (max_deg : Int64) (p : UInt64) (rng : State) : (SparsePolyZp × State) :=
   let dist_1 : UInt64 := p
   let result_1 : SparsePolyZp := (SparsePolyZp.empty)
   let d_1 : Int64 := (max_deg - (1 : Int64))
@@ -107,15 +107,18 @@ def __upoly_random_ir {State : Type} (engine : RandomEngine State) (max_deg : In
   let rng_1 : State := __loop_ret___upoly_random_0_1.2.2
   (result_2, rng_1)
 
-/-- EDF draws nothing for a nonpositive degree. Positive degrees execute the
-same generated signed loop as Pass 8. -/
+/-- Discharge h_draw_positive before constructing the distribution, even
+when the loop has no iterations. Invalid bounds never reach the engine. -/
 def __upoly_random_raw_ir {State : Type} (engine : RandomEngine State)
     (maxDegree : Int64) (p : UInt64) (rng : State) :
     RawExec (SparsePolyZp × State) :=
-  if 0 < maxDegree then
-    .ok (__upoly_random_ir engine maxDegree p rng)
+  if 0 < p then
+    if 0 < maxDegree then
+      .ok (__upoly_random_ir engine maxDegree p rng)
+    else
+      .ok (#[], rng)
   else
-    .ok (#[], rng)
+    .error .arithmeticDomain
 
 structure EDFRawOps (State : Type) where
   random : Int64 → UInt64 → State → RawExec (SparsePolyZp × State)

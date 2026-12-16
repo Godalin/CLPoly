@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import argparse
-import json
 import re
 from pathlib import Path
 from textwrap import indent
 
-from build_pass8_corpus import AST_CACHE, emit_total_auxiliary_loop, lower_to_mir
-from lower_hensel_pipeline import generate_pipeline_extension
+from build_pass8_corpus import lower_to_mir
+from lower_hensel_pipeline import current_ast, generate_pipeline_extension
 from pass8_codegen import emit_mirfunc
-from pass9_refine_gen import LoopTermination
+from pass9_refine_gen import LoopTermination, strictify_loop
 
 
 OUT = (
@@ -55,8 +54,14 @@ def validate_cpp_source() -> None:
             raise SystemExit(f"strict multiplication source anchor missing: {fragment}")
 
 
+def emit_total_auxiliary_loop(name, loop_name, termination=None):
+    root = lower_to_mir(current_ast(name))
+    (loop,) = (aux for aux in root.aux_defs if aux.base_name == loop_name)
+    return strictify_loop(emit_mirfunc(loop), termination)
+
+
 def emit_hensel_parts(name: str) -> dict[str, str]:
-    root = lower_to_mir(json.loads((AST_CACHE / f"{name}.json").read_text()))
+    root = lower_to_mir(current_ast(name))
     callees = {"__upoly_mod_coeff": {"upoly"}, "__upoly_divmod_mod": {"upoly"}}
     return {fn.base_name: emit_mirfunc(fn, func_instances=callees).strip()
             for fn in (*root.aux_defs, root)}
@@ -735,7 +740,7 @@ end Generated.StrictHensel
 
 def generate_extract_factors() -> str:
     name = "__hensel_extract_factors"
-    root = lower_to_mir(json.loads((AST_CACHE / f"{name}.json").read_text()))
+    root = lower_to_mir(current_ast(name))
     if root.aux_defs:
         raise ValueError("unexpected Pass 8 auxiliaries for Hensel extraction")
     entry = emit_mirfunc(root, func_instances={name: {root.instance_suffix}})
@@ -805,7 +810,7 @@ def {name}_raw_ir (tree : HenselLiftTree) (nodes : Array HenselNode)
 
 def generate_recursive_lift() -> str:
     name = "__hensel_lift_recursive"
-    root = lower_to_mir(json.loads((AST_CACHE / f"{name}.json").read_text()))
+    root = lower_to_mir(current_ast(name))
     if root.aux_defs:
         raise ValueError("unexpected Pass 8 auxiliaries for recursive Hensel lifting")
     emitted = emit_mirfunc(

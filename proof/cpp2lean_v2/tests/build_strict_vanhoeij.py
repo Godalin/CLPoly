@@ -56,7 +56,7 @@ def singletonGroupsLoop (count index : Int32) (groups : Array (Array Int32)) :
       if hi : index.toInt64.toNat < groups.size then
         singletonGroupsLoop count (index + 1)
           (groups.set index.toInt64.toNat (groups[index.toInt64.toNat].push index))
-      else .error (.outOfBounds index.toInt64.toNat groups.size)
+      else .error (.outOfBounds 7 index.toInt64.toNat)
     else .error .assertionFailure
   else .ok groups
 termination_by (count.toInt - index.toInt).toNat
@@ -91,7 +91,7 @@ def partitionProductLoop (group : Array Int32) (lifted : Array SparsePolyZZ)
         let product' ← multiplyNormalizeModRaw product lifted[position] modulus
         partitionProductLoop group lifted modulus (index + 1) product'
           (degree + get_deg lifted[position])
-      else .error (.outOfBounds position lifted.size)
+      else .error (.outOfBounds 8 position)
   else .ok (product, degree)
 termination_by group.size - index
 decreasing_by omega
@@ -139,8 +139,8 @@ def fillCldColumnLoop (cld : Array SparsePolyZZ) (degree column index : Nat)
       if hc : column < matrix[index].size then
         fillCldColumnLoop cld degree column (index + 1)
           (matrix.set index (matrix[index].set column (sparseCoeff cld[index] degree)))
-      else .error (.outOfBounds column matrix[index].size)
-    else .error (.outOfBounds index matrix.size)
+      else .error (.outOfBounds 1 column)
+    else .error (.outOfBounds 0 index)
   else .ok matrix
 termination_by cld.size - index
 decreasing_by omega
@@ -154,7 +154,7 @@ def appendCldColumn (matrix : LLLMatrix) (cld : Array SparsePolyZZ)
   let row := zeroMatrixRow (column + 1)
   if hc : column < row.size then
     .ok (filled.push (row.set column modulus))
-  else .error (.outOfBounds column row.size)
+  else .error (.outOfBounds 1 column)
 
 def buildCldMatrixLoop (cld : Array SparsePolyZZ) (current target width : Nat)
     (modulus : ZZ) : (added : Nat) → LLLMatrix → RawExec (LLLMatrix × Nat)

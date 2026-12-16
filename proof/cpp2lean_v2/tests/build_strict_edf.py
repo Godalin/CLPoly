@@ -66,7 +66,8 @@ def generate_random() -> str:
         ("bb_7 d_2 rng_2 dist_1 p result_2", "bb_7 hmore rng_2 dist_1 p result_2"),
     )) + "\ntermination_by (d_2.toInt + 1).toNat\ndecreasing_by exact int64_sub_one_measure_lt _ ‹_›"
     entry = checked_edits(emit_mirfunc(root), (
-        ("partial def __upoly_random_ir", "def __upoly_random_ir {State : Type} (engine : RandomEngine State)"),
+        ("partial def __upoly_random_ir", "private def __upoly_random_ir {State : Type} (engine : RandomEngine State)"),
+        ("  -- require (h_draw_positive): (p > (0 : UInt64))\n", ""),
         ("(rng : Rng) : (SparsePolyZp × Rng)", "(rng : State) : (SparsePolyZp × State)"),
         ("(Int64 × SparsePolyZp × Rng)", "(Int64 × SparsePolyZp × State)"),
         ("_loop___upoly_random_0_ir rng d_1", "_loop___upoly_random_0_ir engine rng d_1"),
@@ -104,29 +105,29 @@ def generated_call(source: str, binding: str, callee: str, arity: int) -> list[s
 def generate_candidate(retry_source: str) -> str:
     # Separate the candidate CFG from the surrounding sample/continue/break
     # edges. The arithmetic and call arguments are read from that CFG.
-    char2_test = "      if (p_1 == (2 : UInt64)) then\n"
+    char2_test = "    if (p_1 == (2 : UInt64)) then\n"
     if retry_source.count(char2_test) != 1:
         raise ValueError("expected the Pass 8 characteristic branch")
-    even, separator, odd = retry_source.split(char2_test)[1].partition("      else\n")
-    if not separator or not even.endswith("        bb_18 f rng_2 d n_1 p_1 g_6\n"):
+    even, separator, odd = retry_source.split(char2_test)[1].partition("    else\n")
+    if not separator or not even.endswith("      bb_18 f rng_2 d n_1 p_1 g_6\n"):
         raise ValueError("expected the generated even candidate exit")
-    odd, sep, _ = odd.partition("        bb_18 f rng_2 d n_1 p_1 g_7\n")
-    if not sep:
+    odd, sep, trailing = odd.partition("      bb_18 f rng_2 d n_1 p_1 g_7")
+    if not sep or trailing.strip():
         raise ValueError("expected the generated odd candidate exit")
-    even = checked_edits(even.removesuffix("        bb_18 f rng_2 d n_1 p_1 g_6\n"), (
-        ("        let g_6 : SparsePolyZp := (polynomial_GCD g_3 f)\n", "        ops.gcd g_3 f\n"),
+    even = checked_edits(even.removesuffix("      bb_18 f rng_2 d n_1 p_1 g_6\n"), (
+        ("      let g_6 : SparsePolyZp := (polynomial_GCD g_3 f)\n", "      ops.gcd g_3 f\n"),
     ))
     odd = checked_edits(odd, (
-        ("        let g_pow_1 : SparsePolyZp := (__upoly_powmod_ir r_1 exp_1 f)\n",
-         "        match certifyRawExec (ops.powmod r_1 exp_1 f) with\n"
+        ("      let g_pow_1 : SparsePolyZp := (__upoly_powmod_ir r_1 exp_1 f)\n",
+         "      match certifyRawExec (ops.powmod r_1 exp_1 f) with\n"
+         "      | .error fault => .error fault\n"
+         "      | .ok hpow =>\n"),
+        ("      let g_pow_minus_1_1 : SparsePolyZp := (__upoly_subtract_one_ir g_pow_1 p_1)\n",
+         "        match certifyRawExec (__upoly_subtract_one_raw_ir hpow.val p_1) with\n"
          "        | .error fault => .error fault\n"
-         "        | .ok hpow =>\n"),
-        ("        let g_pow_minus_1_1 : SparsePolyZp := (__upoly_subtract_one_ir g_pow_1 p_1)\n",
-         "          match certifyRawExec (__upoly_subtract_one_raw_ir hpow.val p_1) with\n"
-         "          | .error fault => .error fault\n"
-         "          | .ok hminus =>\n"),
-        ("        let g_7 : SparsePolyZp := (polynomial_GCD g_pow_minus_1_1 f)\n",
-         "            ops.gcd hminus.val f\n"),
+         "        | .ok hminus =>\n"),
+        ("      let g_7 : SparsePolyZp := (polynomial_GCD g_pow_minus_1_1 f)\n",
+         "          ops.gcd hminus.val f\n"),
     ))
     # Normalize the source casts in the ZZ exponent. The literals are exact
     # in either width; the uint64 exponent converts to Nat without truncation.
@@ -134,27 +135,27 @@ def generate_candidate(retry_source: str) -> str:
         ("HPow.hPow ((p_1).toNat : Int) d", "HPow.hPow ((p_1).toNat : Int) d.toNat"),
         ("- ((1 : Int32)).toInt) / ((2 : Int32)).toInt)", "- (1 : Int)) / (2 : Int))"),
     ))
-    body = re.sub(r"\bp_1\b", "f[0]!.2.prime", char2_test + even + "      else\n" + odd)
+    body = re.sub(r"\bp_1\b", "f[0]!.2.prime", char2_test + even + "    else\n" + odd)
     body = re.sub(r"\br_1\b", "r", body)
     return """def candidateRun {State : Type} (ops : EDFRawOps State) (f : SparsePolyZp) (d : UInt64)
     (r : SparsePolyZp) (_hbudget : 0 < d.toNat ∧ d.toNat < UInt64.size) :
     RawExec SparsePolyZp :=
-""" + "\n".join(line[4:] for line in body.splitlines())
+""" + "\n".join(line[2:] for line in body.splitlines())
 
 
 def generate_retry_attempt(source: str) -> str:
     # Convert the Pass 8 self-tail calls into a continue decision. Pass 9
     # follows those edges via RetryTrace, whose finite length is evidence,
     # not a retry counter. The exit of `while true` is unreachable.
-    expect_statement_count(source, 29)
+    expect_statement_count(source, 26)
     sample = generated_call(source, "__refret_1_1", "__upoly_random_ir", 3)
     if sample != ["n_1", "p_1", "rng_1"]:
         raise ValueError("unexpected source sample binding")
     guards = re.findall(r"^ +if (.+) then$", source, re.MULTILINE)
-    proper, infinite, empty, _ = guards
-    if infinite != "true" or source.count("_loop___edf_Zp_1_ir rng_2 d f n_1 p_1") != 2:
+    proper, empty, _ = guards
+    if source.count("_loop___edf_Zp_1_ir rng_2 d f n_1 p_1") != 2:
         raise ValueError("expected both source continue edges with the advanced state")
-    if (source.count("((1 : Int64), g_8, rng_2, rng_2)") != 1
+    if (source.count("((0 : Int64), g_8, rng_2)") != 1
             or source.count("let rng_2 : Rng := __refret_1_1.snd") != 1
             or source.count("let r_1 : SparsePolyZp := __refret_1_1.fst") != 1):
         raise ValueError("unexpected source retry outputs")
@@ -181,7 +182,7 @@ def retryAttempt {{State : Type}} (ops : EDFRawOps State) (f : SparsePolyZp)
 def generate_entry(entry_source: str) -> str:
     # Substitute the values carried by the successful source calls into the
     # state record. The recursive targets and arguments come from Pass 8.
-    expect_statement_count(entry_source, 35)
+    expect_statement_count(entry_source, 30)
     left = generated_call(entry_source, "__refret_4_1", "__edf_Zp_ir", 4)
     right = generated_call(entry_source, "__refret_5_1", "__edf_Zp_ir", 4)
     values = {"result": "state.result", "g_9": "hgMonic.val", "d": "state.d",
@@ -207,22 +208,21 @@ def generate_entry(entry_source: str) -> str:
         "      let n_1 : Int64 := (get_deg f)\n",
         "(_loop___edf_Zp_1_ir rng d f n_1 p_1)\n",
         "      let g_8 : SparsePolyZp := __loop_ret___edf_Zp_1_1.2.1\n",
-        "      let rng_2 : Rng := __loop_ret___edf_Zp_1_1.2.2.2\n",
-        "      if (__loop_ret___edf_Zp_1__kind_1 == (0 : Int64)) then\n        (result, rng_1)\n",
-        "        let h_part_1 : SparsePolyZp := (SparsePolyZp.empty)\n",
+        "      let rng_2 : Rng := __loop_ret___edf_Zp_1_1.2.2\n",
+        "      let h_part_1 : SparsePolyZp := (SparsePolyZp.empty)\n",
         "let h_part_2 : SparsePolyZp := (pair_vec_div h_part_1 f g_8 (SparsePolyZp.comp f))\n",
         "let h_part_3 : SparsePolyZp := (SparsePolyZp.normalization h_part_2)\n",
         "let __refret_2_1 : (Zp × SparsePolyZp) := (__upoly_make_monic_ir g_8)\n",
-        "        let g_9 : SparsePolyZp := __refret_2_1.snd\n",
+        "      let g_9 : SparsePolyZp := __refret_2_1.snd\n",
         "let __refret_3_1 : (Zp × SparsePolyZp) := (__upoly_make_monic_ir h_part_3)\n",
-        "        let h_part_4 : SparsePolyZp := __refret_3_1.snd\n",
+        "      let h_part_4 : SparsePolyZp := __refret_3_1.snd\n",
         "let __refret_4_1 :",
-        "        let result_2 : Array SparsePolyZp := __refret_4_1.fst\n",
-        "        let rng_3 : Rng := __refret_4_1.snd\n",
+        "      let result_2 : Array SparsePolyZp := __refret_4_1.fst\n",
+        "      let rng_3 : Rng := __refret_4_1.snd\n",
         "let __refret_5_1 :",
-        "        let result_3 : Array SparsePolyZp := __refret_5_1.fst\n",
-        "        let rng_4 : Rng := __refret_5_1.snd\n",
-        "        (result_3, rng_4)",
+        "      let result_3 : Array SparsePolyZp := __refret_5_1.fst\n",
+        "      let rng_4 : Rng := __refret_5_1.snd\n",
+        "      (result_3, rng_4)",
     ))
     def state_guard(condition: str) -> str:
         return re.sub(r"\b[fd]\b", lambda m: "state." + m[0], condition)
@@ -341,15 +341,18 @@ def __upoly_subtract_one_raw_ir (h : SparsePolyZp) (p : UInt64) :
 
 ''' + generate_random() + r'''
 
-/-- EDF draws nothing for a nonpositive degree. Positive degrees execute the
-same generated signed loop as Pass 8. -/
+/-- Discharge h_draw_positive before constructing the distribution, even
+when the loop has no iterations. Invalid bounds never reach the engine. -/
 def __upoly_random_raw_ir {State : Type} (engine : RandomEngine State)
     (maxDegree : Int64) (p : UInt64) (rng : State) :
     RawExec (SparsePolyZp × State) :=
-  if 0 < maxDegree then
-    .ok (__upoly_random_ir engine maxDegree p rng)
+  if 0 < p then
+    if 0 < maxDegree then
+      .ok (__upoly_random_ir engine maxDegree p rng)
+    else
+      .ok (#[], rng)
   else
-    .ok (#[], rng)
+    .error .arithmeticDomain
 
 structure EDFRawOps (State : Type) where
   random : Int64 → UInt64 → State → RawExec (SparsePolyZp × State)
@@ -487,7 +490,7 @@ def main() -> int:
         for name in ("__upoly_random", "__edf_Zp"):
             root = lower_edf_source(name)
             for func in (*root.aux_defs, root):
-                if emit_mirfunc(func) not in corpus:
+                if emit_mirfunc(func, aggregate=True) not in corpus:
                     raise RuntimeError(f"committed Pass 8 EDF fragment changed: {func.lean_name}")
         print(f"PASS: {args.output} is reproducible, placeholder-free, and uses the committed Pass 8 EDF fragments")
         return 0

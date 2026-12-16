@@ -167,7 +167,7 @@ def entry_body(source: str) -> str:
         raise ValueError("expected the select-prime input assertion")
     body = body.split("  let __loop_ret___select_prime_upoly_2_1", 1)[0].rstrip()
     body = edit(body, "  let next_p_1 : UInt64 → UInt64 := (_lambda___select_prime_upoly_1_ir use_large_prime)\n", "")
-    body = edit(body, "let rng_1 : Rng := (Rng.mk (42 : UInt32))", "let rng_1 : State := initialRng")
+    body = edit(body, "let rng_1 : Rng := (Rng.mk (42 : Int32))", "let rng_1 : State := initialRng")
     body = edit(body, "((((- (1 : Int32))).toInt64.toUInt64) - (58 : UInt64))",
                 "((18446744073709551615 : UInt64) - 58)")
     return """def __select_prime_raw_ir {State : Type} (ops : SelectPrimeRawOps State)

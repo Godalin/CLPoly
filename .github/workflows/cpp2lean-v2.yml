@@ -52,7 +52,7 @@ jobs:
       - name: Generate AST cache (66 functions, --strict 防止模板未完整实例化)
         run: |
           cd proof/cpp2lean_v2
-          python3 scripts/survey_ast.py --strict 2>&1 | tail -25
+          python3 scripts/survey_ast.py --strict --refresh 2>&1 | tail -25
 
       - name: Verify cache populated
         run: |
@@ -111,3 +111,17 @@ jobs:
 
       - name: TRANSLATION_SCOPE_OUTPUT_PARAMS 一致性
         run: cd proof/cpp2lean_v2 && python3 tests/test_output_params_consistency.py 2>&1 | tail -5
+
+      - name: Check Pass 8 regeneration and refinement boundaries
+        working-directory: proof/cpp2lean_v2
+        run: |
+          python3 tests/test_pass8_emit_basics.py
+          python3 tests/test_pass8_cfg.py
+          python3 tests/test_pass8_review.py
+          python3 tests/check_corpus_reproducible.py
+          for generator in tests/build_strict_{ddf,squarefree,edf,factor_zp,select_prime,hensel,recombine,vanhoeij}.py tests/build_pass8_vanhoeij_pipeline.py; do
+            python3 "$generator" --check
+          done
+          python3 tests/check_strict_refinement_boundary.py
+          python3 tests/check_b2b_strict_runtime_isolation.py
+          python3 tests/check_verified_refinements.py

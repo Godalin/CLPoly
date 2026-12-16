@@ -18,7 +18,7 @@ theorem productWordBody_eq (ops : HenselTreeBuildRawOps)
     leftProductWordBody ops factors again (Int32.ofNat stop) (Int32.ofNat index) product =
       (if index < stop then
         match factors[index]? with
-        | none => .error (.outOfBounds factors.size index)
+        | none => .error (.outOfBounds 1 index)
         | some factor => do
             let next ← ops.mul product factor
             again (Int32.ofNat (index + 1)) next

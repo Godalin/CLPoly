@@ -734,6 +734,10 @@ CALL_OPERATOR_MAP = {
 
 # M2：TRANSLATION_SCOPE 中函数的输出参数（从 C++ 源码扫描）
 # func_name → [输出参数索引]（非 const 引用参数位置）
+# Optional output pointers become additional return values only at calls
+# that supply the address of a concrete destination.
+OPTIONAL_OUTPUT_POINTERS = {("__lll_reduce", 4): (3,)}
+
 TRANSLATION_SCOPE_OUTPUT_PARAMS = {
     "_umul128": [0, 1],                 # hi, lo
     "_add_carry3": [0],                 # word3 accumulator
@@ -753,7 +757,6 @@ TRANSLATION_SCOPE_OUTPUT_PARAMS = {
     "__vanhoeij_validate_partition": [4],
     "__vanhoeij_choose_parameters": [3],
     "__vanhoeij_truncate_cld": [0],
-    "__lll_reduce_with_norms": [0, 1, 3],
     "__lll_reduce": [0, 1],              # M, U
     "__si_vandermonde_solve": [2],       # coeffs
     "__si_theta_array_eval": [5],        # images（C++ 第 6 参数 = 索引 5；之前误填 6 越界）
@@ -816,7 +819,6 @@ TRANSLATION_SCOPE_NONVOID_REFOUT: set[str] = {
     "__build_cld_matrix",       # int
     "__vanhoeij_validate_partition",
     "__vanhoeij_choose_parameters",
-    "__lll_reduce_with_norms",
     "__lll_reduce",             # std::vector<size_t>
     "__si_vandermonde_solve",   # bool
     "__mtshl_zp_univar_mdp",    # bool
@@ -994,7 +996,7 @@ REFINEMENT_MAP = {
         "doc": "二次 Hensel 提升步骤",
         "verified_contract": {
             "theorem_name": "__hensel_step_raw_ir_refines",
-            "proof_import": "CLPoly.Refinement.HenselPass8Divmod",
+            "proof_import": "CLPoly.Refinement.Hensel",
             "proof_theorem": (
                 "Refinement.StrictHensel.__hensel_step_raw_ir_refines"
             ),

@@ -134,7 +134,7 @@ strict 生成执行体和相应精化实现上相同；公开包装及 Pass 9 �
    `strictModIR`。交付该 sparse 实例、实际调用包装及表示和分支契约，
    包括空被除式、单项式除数、一般 VHC 路径、可达失败行为；将非别名和
    非零除数证据接回调用点。可审查并正式接纳现有 Hensel 的
-   [VHC 模型](../../proof/lean/CLPoly/Refinement/Hensel.lean#L8586)，而非要求
+   [VHC 模型](../../proof/lean/CLPoly/Refinement/Hensel/DivmodVHC.lean#L541)，而非要求
    重写算法。四参 exact-div 不是该交付物。已有桥未以正式交付的 sparse L1
    为端点，不能关闭 T1。
 2. **T2：单变量 sparse 乘法。** [幂模](../../clpoly/polynomial_factorize_zp.hh#L59)、
@@ -154,7 +154,7 @@ strict 生成执行体和相应精化实现上相同；公开包装及 Pass 9 �
    从现有 Lean 文件回读并保留 EEA、树遍历、抽取和提升等扩展；检查通过
    不证明这些执行定义由固定输入重新交付。翻译器侧需交付可重现的扩展
    或明确维护的可信 lowering，固定依赖和模型来源。尤其
-   [EEA 的实际 divmod](../../proof/lean/CLPoly/Refinement/Hensel.lean#L8640)
+   [EEA 的实际 divmod](../../proof/lean/CLPoly/Refinement/Hensel/DivmodVHC.lean#L594)
    已用 sparse VHC，而不是 dense 替换；缺的是交付归属和绑定证据。
 4. **T4：固定外部执行语义。** [EDF 随机接口](../../proof/lean/CLPoly/Generated/StrictEDF.lean#L12)
    只保证取样上界，不固定 C++ 引擎与分布的状态转换；

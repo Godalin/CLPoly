@@ -39,6 +39,14 @@ private def expected : Array SparsePolyZp :=
     poly [(1, 1), (0, 3)], poly [(1, 1)]]
 
 unsafe def run : IO Unit := do
+  for degree in ([-1, 0, 1, 10] : List Int64) do
+    match __upoly_random_raw_ir stream degree 0 [1, 4] with
+    | .error .arithmeticDomain => pure ()
+    | _ => throw (IO.userError s!"zero sampling bound accepted at degree {degree}")
+  for degree in ([-1, 0] : List Int64) do
+    match __upoly_random_raw_ir stream degree 5 [1, 4] with
+    | .ok (#[], [1, 4]) => pure ()
+    | _ => throw (IO.userError "empty sampler advanced its state")
   -- At p = 2, passing p - 1 as an exclusive bound would erase every 1.
   match __upoly_random_raw_ir stream 1 2 [1, 4] with
   | .ok (sample, remaining) =>
@@ -66,6 +74,17 @@ unsafe def run : IO Unit := do
       throw (IO.userError s!"unexpected ordered factors or remaining draws: {repr (output.toList.map coefficients, remaining)}")
     IO.println "PASS: EDF empty/failed/successful retries and left-to-right RNG threading"
 
+-- CI runs this case in its own process. A deterministic fault never advances
+-- the RNG and cannot be retried to obtain a successful trace.
+unsafe def runFault : IO Unit := do
+  let broken := { EDFRuntime.ops stream with random := fun _ _ _ => .error .arithmeticDomain }
+  match EDFRuntime.buildRetryTrace broken input 1 draws with
+  | .empty .. => throw (IO.userError "fault became empty")
+  | .failed .. => throw (IO.userError "fault became a failed draw")
+  | .success .. => throw (IO.userError "fault became a successful draw")
+
 end B2B.TestEDFIdealRandom
 
-unsafe def main : IO Unit := B2B.TestEDFIdealRandom.run
+unsafe def main (args : List String) : IO Unit :=
+  if args == ["--fault"] then B2B.TestEDFIdealRandom.runFault
+  else B2B.TestEDFIdealRandom.run

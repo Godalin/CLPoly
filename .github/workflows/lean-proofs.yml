@@ -5,11 +5,17 @@ on:
     branches: [master, feature/formal-proofs]
     paths:
       - 'proof/lean/**'
+      - 'proof/b2b/**'
+      - 'proof/cpp2lean_v2/**'
+      - 'clpoly/**'
       - '.github/workflows/lean-proofs.yml'
   pull_request:
     branches: [master, feature/formal-proofs]
     paths:
       - 'proof/lean/**'
+      - 'proof/b2b/**'
+      - 'proof/cpp2lean_v2/**'
+      - 'clpoly/**'
       - '.github/workflows/lean-proofs.yml'
   workflow_dispatch:
 
@@ -85,7 +91,7 @@ jobs:
           )
           mods=()
           for f in "${audits[@]}"; do m=${f%.lean}; mods+=("${m//\//.}"); done
-          lake build "${mods[@]}" 2>&1 | tail -20
+          lake build CLPoly.Generated.Corpus CLPoly.Pipeline.L1 "${mods[@]}" 2>&1 | tail -20
           for f in "${audits[@]}"; do
             out="/tmp/$(basename "$f" .lean).out"
             if ! lake env lean "$f" > "$out" 2>&1; then
@@ -99,3 +105,26 @@ jobs:
         run: |
           cd proof/lean
           lake build B2B.Registry B2B.Driver 2>&1 | tail -10
+
+      - name: Exercise Lean B2B models
+        working-directory: proof/lean
+        run: |
+          for test in B2B/Test*.lean; do
+            lake env lean --run "$test"
+          done
+
+      - name: Check that a deterministic EDF fault terminates the driver
+        working-directory: proof/lean
+        run: |
+          status=0
+          timeout 60s lake env lean --run B2B/TestEDFIdealRandom.lean --fault > /tmp/edf-fault.log 2>&1 || status=$?
+          cat /tmp/edf-fault.log
+          test "$status" -eq 1
+          grep -F 'EDF retry fault: RawFault.arithmeticDomain' /tmp/edf-fault.log
+
+      - name: Compare native and Lean executions
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libboost-dev libgmp-dev
+          make -C proof/b2b cpp_driver
+          python3 proof/b2b/runner/runner.py proof/b2b/vectors

@@ -116,6 +116,7 @@ def _get_factorize_instances() -> list[tuple[str, dict]]:
                    for c in n.get("inner", []) if isinstance(c, dict))
 
     def suffix_of(qt: str) -> str:
+        qt = qt.replace("clpoly::", "")
         if "upolynomial_<ZZ>" in qt: return "upoly"
         if "grlex_<less>" in qt: return "grlex"
         if "lex_<less>" in qt: return "lex"

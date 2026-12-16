@@ -44,7 +44,7 @@ from ir_types import (
     BreakStmt, ContinueStmt, ReturnStmt, RequireStmt, ExprStmt, BlockStmt,
     HIRFunc, StmtIR, ExprIR, TranslationError,
 )
-from class_map import get_output_params, is_callee_nonvoid
+from class_map import OPTIONAL_OUTPUT_POINTERS, get_output_params, is_callee_nonvoid
 
 
 _FIELD_NAMES = ["fst", "snd"]
@@ -97,6 +97,21 @@ def _is_lvalue(e: ExprIR) -> bool:
     return _unwrap_to_lvalue(e) is not None
 
 
+def _call_outputs(call: Call) -> tuple[Call, list[int]]:
+    # Preserve the C++ symbol. An optional pointer contributes an output
+    # only at a call site passing the address of a writable local variable.
+    args = list(call.args)
+    indices = list(get_output_params(call.callee, len(args)))
+    for index in OPTIONAL_OUTPUT_POINTERS.get((call.callee, len(args)), ()):
+        pointer = args[index]
+        if isinstance(pointer, UnaryOp) and pointer.op == "&":
+            if not isinstance(pointer.operand, Var):
+                raise ValueError(f"unsupported output pointer: {call.callee}[{index}]")
+            args[index] = pointer.operand
+            indices.append(index)
+    return Call(call.callee, args, call.ty), indices
+
+
 def _ref_elim_call_at_stmt(call: Call, counter: list[int],
                            callee_filter: set[str] | None = None) -> list[StmtIR] | None:
     """对 Call 节点尝试做 ref-elim 改写。返回 None 表示不需改写。
@@ -109,7 +124,7 @@ def _ref_elim_call_at_stmt(call: Call, counter: list[int],
         return None
     if callee_filter is not None and callee not in callee_filter:
         return None
-    out_indices = get_output_params(callee, len(call.args))
+    call, out_indices = _call_outputs(call)
     if not out_indices:
         return None
 
@@ -251,7 +266,7 @@ def _hoist_one_call(call: Call, counter: list[int],
         return None
     if callee_filter is not None and callee not in callee_filter:
         return None
-    out_indices = get_output_params(callee, len(call.args))
+    call, out_indices = _call_outputs(call)
     if not out_indices:
         return None
 

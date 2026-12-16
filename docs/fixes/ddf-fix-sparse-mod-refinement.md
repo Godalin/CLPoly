@@ -1,5 +1,11 @@
 # DDF：五参 sparse 取模的精化桥
 
+## 2026-12-16 复核
+
+下文记录迁移前的方案。PR #28 的 DDF 已执行 Pass 8 的稀疏取模和幂模。
+当前的四参商与 GCD 由 Model.lean 的实例提供。将其与已有原始执行联系起来
+仍需分别证明具体数组相等。五参 VHC 与稀疏乘法的原生实现仍在可信边界。
+
 ## 定位与根因
 
 [Issue #1](https://github.com/Godalin/CLPoly/issues/1) 中的差异可在
@@ -43,6 +49,6 @@ printf '#include "clpoly/clpoly.hh"\n' |
    得到 sparse 余式解码为 `%ₘ`。再用 `strictModIR_refines_modByMonic`
    得到实际 dense 模型成功并返回同一数学余式。两边均规范，用
    `SparsePolyZp.toPoly_inj_canonical` 得到同一个具体 sparse 数组。
-4. 把结论加入默认 Lean 构建及公理审计。保留原来的 dense 执行绑定；
+4. 把结论加入默认 Lean 构建及公理审计。该阶段曾保留原来的 dense 执行绑定，
    dense workspace 仍是显式前提，桥不建立该前提的原生满足性，也不宣称
    覆盖 DDF 外壳、其他运算或两个完整因式分解入口。

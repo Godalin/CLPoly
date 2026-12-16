@@ -34,7 +34,7 @@ unsafe def dispatch (fn : String) (args : Array Json) : Except String Json := do
       let ctx := StrictRuntime.denseContext p
       let execution := Refinement.StrictRecombine.concreteVanHoeijRetryExecution ctx
         Refinement.StrictHensel.concreteDivmodTermination (StrictRuntime.rawMulProvider ctx)
-      match Generated.StrictVanHoeijRetry.lllFactorize execution f factors p hp with
+      match Generated.Pass8VanHoeijPipeline.lllFactorize execution f factors p hp with
       | .error fault => throw s!"strict van Hoeij retry failed: {repr fault}"
       | .ok result =>
         return Json.arr ((result.map encodeSparsePolyZZ).toList.mergeSort
@@ -48,7 +48,7 @@ unsafe def dispatch (fn : String) (args : Array Json) : Except String Json := do
     if lifted.size < 2 || modulus ≤ 1 || get_deg f ≤ 0 then
       throw "invalid try-recombine test input"
     if hfits : lifted.size < 2^31 then
-      match Generated.StrictVanHoeijEntry.tryRecombine
+      match Generated.Pass8VanHoeijPipeline.recombine
           (Refinement.StrictRecombine.concreteVanHoeijEntryExecution
             Refinement.StrictHensel.concreteDivmodTermination) f lifted modulus hfits with
       | .error fault => throw s!"strict try-recombine failed: {repr fault}"
@@ -89,17 +89,17 @@ unsafe def dispatch (fn : String) (args : Array Json) : Except String Json := do
     let target ← args[0]!.getNat?
     let width ← args[1]!.getNat?
     if target = 0 || width ≥ 2^31 || target > width then throw "require 0 < target <= width < 2^31"
-    return toJson (Generated.StrictVanHoeij.nextCldTarget
+    return toJson (Generated.Pass8VanHoeijPipeline.targetStep
       target.toUInt32.toInt32 width.toUInt32.toInt32).toInt
   | "__vanhoeij_clamp_precision" =>
     let bits ← args[0]!.getNat?
     if bits ≥ 2^64 then throw "invalid float bits"
-    return toJson (Generated.StrictVanHoeijHeuristic.clampPrecision (Float.ofBits bits.toUInt64)).toInt
+    return toJson (Generated.Pass8VanHoeijPipeline.sourceClamp (Float.ofBits bits.toUInt64)).toInt
   | "__vanhoeij_full_precision" =>
     let prime ← args[0]!.getNat?
     if prime < 2 || prime ≥ 2^64 then throw "invalid prime"
     let target ← parseZZ args[1]!
-    match Generated.StrictVanHoeijHeuristic.fullPrecision prime.toUInt64 target with
+    match Generated.Pass8VanHoeijPipeline.sourceFull prime.toUInt64 target with
     | .error fault => throw s!"full precision failed: {repr fault}"
     | .ok exponent => return toJson exponent.toInt
   | "__heuristic_starting_precision" =>
@@ -107,14 +107,14 @@ unsafe def dispatch (fn : String) (args : Array Json) : Except String Json := do
     let count ← args[1]!.getNat?
     let prime ← args[2]!.getNat?
     if count ≥ 2^31 || prime < 2 || prime ≥ 2^64 then throw "invalid heuristic input"
-    match Generated.StrictVanHoeijHeuristic.startingPrecision f (Int32.ofNat count) prime.toUInt64 with
+    match Generated.Pass8VanHoeijPipeline.sourceStarting f (Int32.ofNat count) prime.toUInt64 with
     | .error fault => throw s!"heuristic failed: {repr fault}"
     | .ok result => return Json.arr #[toJson result.1.toInt, toJson result.2.toInt]
   | "__vanhoeij_next_precision" =>
     let precision ← args[0]!.getNat?
     let full ← args[1]!.getNat?
     if precision ≥ 2^31 || full ≥ 2^31 then throw "precision exceeds int range"
-    match Generated.StrictVanHoeijRetry.nextPrecision (Int32.ofNat precision) (Int32.ofNat full) with
+    match Generated.Pass8VanHoeijPipeline.precisionStep (Int32.ofNat precision) (Int32.ofNat full) with
     | .ok next => return Json.mkObj [("value", toJson next.toInt)]
     | .error .arithmeticOverflow => return Json.mkObj [("overflow", toJson true)]
     | .error fault => throw s!"unexpected precision fault: {repr fault}"

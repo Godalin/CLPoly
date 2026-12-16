@@ -9,6 +9,7 @@ import CLPoly.Refinement.VanHoeijRetryRecovery
 import CLPoly.Refinement.VanHoeijRetryCorrectness
 import CLPoly.Refinement.VanHoeijFactorZZ
 import CLPoly.Refinement.VanHoeijRetryTotal
+import CLPoly.Refinement.VanHoeijPass8Total
 
 #print axioms Refinement.StrictHensel.henselTreeInternalNodeCount_add_one
 #print axioms Refinement.StrictHensel.extract_factors_success_size
@@ -44,3 +45,10 @@ import CLPoly.Refinement.VanHoeijRetryTotal
 #print axioms Refinement.StrictRecombine.concreteRetryAtPrime
 #print axioms Refinement.StrictRecombine.concreteSelectedPrime
 #print axioms Refinement.StrictRecombine.concreteFactorSquarefree_refines_FactorZZCorrect
+
+#print axioms Refinement.VanHoeijPass8Pipeline.sourceMatrix_eq
+#print axioms Refinement.VanHoeijPass8Pipeline.starting_ready
+#print axioms Refinement.VanHoeijPass8Pipeline.lift_eq
+#print axioms Refinement.VanHoeijPass8Pipeline.evidence
+#print axioms Refinement.VanHoeijPass8Pipeline.lllFactorize_eq
+#print axioms Refinement.VanHoeijPass8Pipeline.concrete_lllFactorize_succeeds

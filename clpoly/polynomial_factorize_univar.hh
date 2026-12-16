@@ -17,7 +17,6 @@
 #include <vector>
 #include <algorithm>
 #include <numeric>
-#include <limits>
 #include <stdexcept>
 #include <cassert>
 #include <climits>
@@ -332,6 +331,13 @@ namespace clpoly{
         int leaf_end;           // 叶子范围结束
     };
 
+    static_assert(INT_MAX == 2147483647, "Lean Int32 requires 32-bit signed indices");
+
+    inline constexpr int __hensel_midpoint(int start, int end)
+    {
+        return start + (end - start) / 2;
+    }
+
     inline bool __hensel_factor_count_fits(size_t factor_count)
     {
         return factor_count <= static_cast<size_t>(INT_MAX);
@@ -356,7 +362,8 @@ namespace clpoly{
         int start, int end,   // factors[start..end)
         int parent_idx)       // 在 nodes 中的索引
     {
-        int mid = start + (end - start) / 2;
+        assert(0 <= start && start <= end && end - start >= 2);
+        int mid = __hensel_midpoint(start, end);
 
         // 计算 g = product of factors[start..mid)
         upolynomial_<Zp> g_zp = factors[start];

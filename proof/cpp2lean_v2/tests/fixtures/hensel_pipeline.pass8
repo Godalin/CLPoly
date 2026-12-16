@@ -92,6 +92,10 @@ def polynomial_GCD_ir (F : SparsePolyZp) (G : SparsePolyZp) (_s : SparsePolyZp) 
   let t_1 : SparsePolyZp := (id t0_5)
   (r0_5, s_1, t_1)
 
+=== __hensel_midpoint ===
+partial def __hensel_midpoint_ir (start : Int32) («end» : Int32) : Int32 :=
+  (start + ((«end» - start) / (2 : Int32)))
+
 === __hensel_tree_build_recursive ===
 partial def _loop___hensel_tree_build_recursive_0_ir (i_2 : Int32) (g_zp_2 : SparsePolyZp) (factors : Array SparsePolyZp) (mid_1 : Int32) : (Int64 × SparsePolyZp) :=
   if (i_2 < mid_1) then
@@ -122,7 +126,7 @@ partial def __hensel_tree_build_recursive_ir (nodes : Array HenselNode) (factors
     else
       let nodes_15 : Array HenselNode := (Array.set! nodes_11 (((parent_idx).toInt64.toUInt64)).toNat ({ (nodes_11[((parent_idx).toInt64.toUInt64).toNat]!) with right := (- (1 : Int32)) }))
       bb_14 nodes_15
-  let mid_1 : Int32 := (start + ((«end» - start) / (2 : Int32)))
+  let mid_1 : Int32 := (__hensel_midpoint start «end»)
   let g_zp_1 : SparsePolyZp := (factors[((start).toInt64.toUInt64).toNat]!)
   let i_1 : Int32 := (start + (1 : Int32))
   let __loop_ret___hensel_tree_build_recursive_0_1 : (Int64 × SparsePolyZp) := (_loop___hensel_tree_build_recursive_0_ir i_1 g_zp_1 factors mid_1)

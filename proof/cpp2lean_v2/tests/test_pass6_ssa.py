@@ -25,7 +25,7 @@ from ir_types import (
     BaseType, NamedType, UnknownType, RefType, ArrayType,
     Var, Lit, BinOp, Call, FieldAccess, ArrayAccess,
     LetStmt, AssignStmt, IfStmt, WhileStmt, BreakStmt, ContinueStmt, ReturnStmt,
-    RangeForStmt,
+    RangeForStmt, ForStmt,
     HIRFunc, HIRParam, MIRFunc,
     PhiStmt, JumpTerm, CondJumpTerm, ReturnTerm,
     BasicBlock, CFG,
@@ -467,7 +467,30 @@ def test_invariant_rejects_no_cfg():
 # Runner
 # ============================================================
 
+def test_unconditional_value_loops():
+    for loop in (WhileStmt, ForStmt):
+        body = [IfStmt(Var("ready", ty=BaseType.BOOL), [ReturnStmt(Lit(9, BaseType.INT64))], [])]
+        cond = Lit(True, BaseType.BOOL)
+        stmt = loop(cond=cond, body=body) if loop is WhileStmt else loop(init=[], cond=cond, step=[], body=body)
+        cfg = cfg_from_hir([stmt], BaseType.INT64)
+        reachable = set()
+        pending = [cfg.entry]
+        while pending:
+            n = pending.pop()
+            if n in reachable:
+                continue
+            reachable.add(n)
+            term = cfg.blocks[n].terminator
+            if isinstance(term, JumpTerm):
+                pending.append(term.target)
+            elif isinstance(term, CondJumpTerm):
+                pending.extend([term.then_bb, term.else_bb])
+        returns = [cfg.blocks[i].terminator for i in reachable if isinstance(cfg.blocks[i].terminator, ReturnTerm)]
+        assert len(returns) == 1 and returns[0].value is not None
+
+
 if __name__ == "__main__":
+    test_unconditional_value_loops()
     tests = [
         test_trivial_passthrough,
         test_linear_assign_versions,

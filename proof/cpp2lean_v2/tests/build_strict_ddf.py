@@ -16,7 +16,7 @@ sys.path.insert(0, str(V2_ROOT / "passes"))
 sys.path.insert(0, str(V2_ROOT / "tests"))
 
 from build_pass8_corpus import generate_corpus
-from pass8_codegen import codegen_corpus, emit_mirfunc
+from pass8_codegen import codegen_corpus
 
 
 OUT = V2_ROOT.parent / "lean" / "CLPoly" / "Generated" / "StrictDDF.lean"
@@ -54,27 +54,34 @@ def generate_strict_ddf() -> str:
     source = source.removesuffix(marker) + _raw_ddf_adapter() + "\n" + marker
     if "sorry" in source or "partial def" in source:
         raise RuntimeError("strict DDF output contains an opaque placeholder")
-    forbidden_dispatch = (
-        "      default", "polynomial_GCD", "pair_vec_div", "HasPolyDivmod", "SparsePolyZp.divmod",
-        "Array.get!", "Array.set!", "front!", "back!",
-    )
-    # The sole default branch belongs to the exact Pass 8 DDF loop. The
-    # refinement proves that its descent guard holds at every recursive call.
-    remainder = source
-    checked_entries = (
-        mir
-        for root in selected
-        if root.base_name not in {"__make_zp", "__upoly_subtract_x"}
-        for mir in (*root.aux_defs, root)
-    )
-    for mir in checked_entries:
-        declaration = emit_mirfunc(mir)
-        if not declaration.startswith("def ") or source.count(declaration) != 1:
-            raise RuntimeError(f"expected one total Pass 8 declaration for {mir.base_name}")
-        remainder = remainder.replace(declaration, "", 1)
-    if any(token in remainder for token in forbidden_dispatch):
-        raise RuntimeError("unexpected polynomial-division dispatch in strict DDF")
+    check_dispatch(source)
     return source
+
+
+def check_dispatch(source: str) -> None:
+    """Check every line, including every loop and entry emitted by Pass 8."""
+    from collections import Counter
+    import re
+
+    # Only the exact call sites below are permitted. Additional occurrences,
+    # including an extra occurrence on the same line, change the multiset.
+    allowed = Counter([
+        'let __rangefor_cont_0_3 : SparsePolyZp := (Array.set! __rangefor_cont_0_2 __rangefor_idx_0_2 term_2)',
+        'let lc_1 : Zp := (SparsePolyZp.front! f).snd',
+        'let __refret_0_1 : (SparsePolyZp × SparsePolyZp) := (pair_vec_div5 q_1 r_1 f g (SparsePolyZp.comp f))',
+        'let p_1 : UInt64 := (SparsePolyZp.front! modpoly).snd.prime',
+        'default',
+        'let gd_1 : SparsePolyZp := (polynomial_GCD h_minus_x_1 f_star_2)',
+        'let f_new_2 : SparsePolyZp := (pair_vec_div f_new_1 f_star_2 gd_2 (SparsePolyZp.comp f_star_2))',
+        'let p_1 : UInt64 := (SparsePolyZp.front! f).snd.prime',
+    ])
+    forbidden_dispatch = re.compile(
+        r"\b(?:default|polynomial_GCD|pair_vec_div5?|HasPolyDivmod|SparsePolyZp\.divmod)\b"
+        r"|Array\.(?:get|set)!|front!|back!"
+    )
+    actual = Counter(line.strip() for line in source.splitlines() if forbidden_dispatch.search(line))
+    if actual != allowed:
+        raise RuntimeError(f"unexpected DDF dispatch: {actual - allowed}, missing: {allowed - actual}")
 
 
 def main() -> int:

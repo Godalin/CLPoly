@@ -99,7 +99,7 @@ noncomputable def concreteHenselLift {State : Type}
         (StrictHensel.strictHenselRawOps
           StrictHensel.concreteDivmodTermination)
         (StrictHensel.strictHenselTreeBuildRawOps candidate.dense
-          candidate.providers.mul)
+          candidate.mul)
         f factors p aTarget candidate.prime.two_le
     else .error .assertionFailure
 
@@ -144,14 +144,14 @@ theorem concreteHenselLift_factorCountFits_of_success {State : Type}
         (StrictHensel.strictHenselRawOps
           StrictHensel.concreteDivmodTermination)
         (StrictHensel.strictHenselTreeBuildRawOps candidate.dense
-          candidate.providers.mul)
+          candidate.mul)
         f factors p aTarget candidate.prime.two_le = .ok output := by
     simpa [concreteHenselLift, hp, candidate] using hrun
   exact StrictHensel.__hensel_lift_upoly_raw_ir_factorCountFits_of_success
     (StrictHensel.strictHenselRawOps
       StrictHensel.concreteDivmodTermination)
     (StrictHensel.strictHenselTreeBuildRawOps candidate.dense
-      candidate.providers.mul)
+      candidate.mul)
     f factors p aTarget candidate.prime.two_le output hrun'
 
 /-- A successful call of `concreteHenselLift` is the literal generated
@@ -167,7 +167,7 @@ theorem concreteHenselLift_success {State : Type}
       let candidate := provider.physical p hp
       @HenselLiftEntryReadiness candidate.dense
         StrictHensel.concreteDivmodTermination
-        candidate.providers.mul f factors aTarget)
+        candidate.mul f factors aTarget)
     (output : Array SparsePolyZZ × ZZ)
     (hrun : concreteHenselLift engine provider f factors p aTarget =
       .ok output) :
@@ -181,7 +181,7 @@ theorem concreteHenselLift_success {State : Type}
         (StrictHensel.strictHenselRawOps
           StrictHensel.concreteDivmodTermination)
         (StrictHensel.strictHenselTreeBuildRawOps candidate.dense
-          candidate.providers.mul)
+          candidate.mul)
         f factors p aTarget candidate.prime.two_le = .ok output := by
     simpa [concreteHenselLift, hp, candidate] using hrun
   have hfactorFits : factors.size < 2 ^ 31 :=
@@ -192,11 +192,11 @@ theorem concreteHenselLift_success {State : Type}
       (StrictHensel.strictHenselRawOps
         StrictHensel.concreteDivmodTermination)
       (StrictHensel.strictHenselTreeBuildRawOps candidate.dense
-        candidate.providers.mul)
+        candidate.mul)
       f factors p aTarget candidate.prime.two_le output hrun'
   rcases StrictHensel.__hensel_lift_upoly_raw_ir_refines candidate.dense
       candidate.configured
-      StrictHensel.concreteDivmodTermination candidate.providers.mul
+      StrictHensel.concreteDivmodTermination candidate.mul
       f factors aTarget hreadiness hfactorCount hfactorFits with
         ⟨actual, hactualRun, hcorrect⟩
   have houtput : actual = output := by
@@ -205,7 +205,7 @@ theorem concreteHenselLift_success {State : Type}
           (StrictHensel.strictHenselRawOps
             StrictHensel.concreteDivmodTermination)
           (StrictHensel.strictHenselTreeBuildRawOps candidate.dense
-            candidate.providers.mul)
+            candidate.mul)
           f factors p aTarget candidate.prime.two_le = .ok actual := by
       simpa [candidate] using hactualRun
     rw [hactualRun'] at hrun'
@@ -5715,7 +5715,7 @@ theorem concreteHenselLift_success_of_selection {State : Type}
     (hruntime :
       let candidate := provider.physical selection.prime hp
       @HenselLiftRuntimeReadiness candidate.dense
-        StrictHensel.concreteDivmodTermination candidate.providers.mul
+        StrictHensel.concreteDivmodTermination candidate.mul
         f selection.factors aTarget)
     (output : Array SparsePolyZZ × ZZ)
     (hrun : concreteHenselLift engine provider f selection.factors
@@ -5731,7 +5731,7 @@ theorem concreteHenselLift_success_of_selection {State : Type}
         (StrictHensel.strictHenselRawOps
           StrictHensel.concreteDivmodTermination)
         (StrictHensel.strictHenselTreeBuildRawOps candidate.dense
-          candidate.providers.mul)
+          candidate.mul)
         f selection.factors selection.prime aTarget
           candidate.prime.two_le = .ok output := by
     simpa [concreteHenselLift, hp, candidate] using hrun
@@ -5740,12 +5740,12 @@ theorem concreteHenselLift_success_of_selection {State : Type}
       (StrictHensel.strictHenselRawOps
         StrictHensel.concreteDivmodTermination)
       (StrictHensel.strictHenselTreeBuildRawOps candidate.dense
-        candidate.providers.mul)
+        candidate.mul)
       f selection.factors selection.prime aTarget candidate.prime.two_le
       output hrunRaw
   have hinvariant :
       @StrictHensel.HenselLiftEntryInvariant candidate.dense
-        StrictHensel.concreteDivmodTermination candidate.providers.mul
+        StrictHensel.concreteDivmodTermination candidate.mul
         f selection.factors aTarget := by
     refine
       { sourceLeading := ⟨f[0], Array.getElem?_eq_getElem hnonempty⟩
@@ -6095,7 +6095,7 @@ theorem concreteSelectHensel___factor_squarefree_primitive_ZZ_raw_ir_refines
       (hp : Nat.Prime selection.prime.toNat) (aTarget : Int32),
       let candidate := provider.physical selection.prime hp
       @HenselLiftRuntimeReadiness candidate.dense
-        StrictHensel.concreteDivmodTermination candidate.providers.mul
+        StrictHensel.concreteDivmodTermination candidate.mul
         f selection.factors aTarget)
     (hcanonical : StrictPolynomialMod.SparsePolyZZCanonical f)
     (hprimitive : (SparsePolyZZ.toPoly f).IsPrimitive)

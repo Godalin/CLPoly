@@ -314,7 +314,6 @@ pipeline.  The returned candidate is the normalized GCD of the actual raw
 powmod result minus one with the input polynomial. -/
 theorem strictOddCandidateIR_refines
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : StrictDDF.DDFRawProviders this)
     (f : SparsePolyZp) (d : UInt64) (r : SparsePolyZp)
     (hfCanonical : SparsePolyZp.Canonical this._p.toNat f)
     (hrCanonical : SparsePolyZp.Canonical this._p.toNat r)
@@ -379,7 +378,6 @@ theorem strictOddCandidateIR_refines
 pipeline.  The divisor is the actual raw GCD output returned above. -/
 theorem strictOddCandidateIR_factor
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : StrictDDF.DDFRawProviders this)
     (f : SparsePolyZp) (d : UInt64) (r : SparsePolyZp)
     (hfCanonical : SparsePolyZp.Canonical this._p.toNat f)
     (hrCanonical : SparsePolyZp.Canonical this._p.toNat r)
@@ -397,7 +395,7 @@ theorem strictOddCandidateIR_factor
               ((this._p.toNat ^ d.toNat - 1) / 2) %ₘ
                 SparsePolyZp.toPoly this._p.toNat f) - 1)
           (SparsePolyZp.toPoly this._p.toNat f)) := by
-  rcases strictOddCandidateIR_refines this providers f d r hfCanonical
+  rcases strictOddCandidateIR_refines this f d r hfCanonical
       hrCanonical hfNonempty hfMonic hfDegree with
     ⟨factor, hrun, hcanonical, hsemantic⟩
   let candidateBase :=
@@ -476,8 +474,7 @@ shell.  Every computational field is an executable L1 boundary; proof
 obligations live separately in `EDFSplitLaw`. -/
 noncomputable def strictEDFRawOps
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
-    (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (_providers : StrictDDF.DDFRawProviders this) :
+    (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)] :
     Generated.StrictEDF.EDFRawOps State where
   random := Generated.StrictEDF.__upoly_random_raw_ir engine
   powmod := StrictDDF.strictPowmodIR
@@ -493,7 +490,6 @@ substituted for the actual return value. -/
 theorem strictCandidateRun_charTwo_factor
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : StrictDDF.DDFRawProviders this)
     (f : SparsePolyZp) (d : UInt64) (r : SparsePolyZp)
     (hinvariant : EDFEntryInvariant this f d)
     (hrCanonical : SparsePolyZp.Canonical this._p.toNat r)
@@ -501,7 +497,7 @@ theorem strictCandidateRun_charTwo_factor
     (hcharTwo : (f[0]!.2.prime == 2) = true) :
     ∃ factor,
       Generated.StrictEDF.candidateRun
-          (strictEDFRawOps engine this providers) f d r hbudget = .ok factor ∧
+          (strictEDFRawOps engine this) f d r hbudget = .ok factor ∧
       SparsePolyZp.Canonical this._p.toNat factor ∧
       (SparsePolyZp.toPoly this._p.toNat factor).Monic ∧
       (SparsePolyZp.toPoly this._p.toNat factor ∣ SparsePolyZp.toPoly this._p.toNat f) ∧
@@ -556,7 +552,6 @@ powmod/subtract-one/GCD pipeline. -/
 theorem strictCandidateRun_odd_factor
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : StrictDDF.DDFRawProviders this)
     (f : SparsePolyZp) (d : UInt64) (r : SparsePolyZp)
     (hinvariant : EDFEntryInvariant this f d)
     (hrCanonical : SparsePolyZp.Canonical this._p.toNat r)
@@ -564,7 +559,7 @@ theorem strictCandidateRun_odd_factor
     (hodd : (f[0]!.2.prime == 2) = false) :
     ∃ factor,
       Generated.StrictEDF.candidateRun
-          (strictEDFRawOps engine this providers) f d r hbudget = .ok factor ∧
+          (strictEDFRawOps engine this) f d r hbudget = .ok factor ∧
       SparsePolyZp.Canonical this._p.toNat factor ∧
       (SparsePolyZp.toPoly this._p.toNat factor).Monic ∧
       (SparsePolyZp.toPoly this._p.toNat factor ∣ SparsePolyZp.toPoly this._p.toNat f) ∧
@@ -575,7 +570,7 @@ theorem strictCandidateRun_odd_factor
                 SparsePolyZp.toPoly this._p.toNat f) - 1)
           (SparsePolyZp.toPoly this._p.toNat f)) := by
   have hfNonempty := hinvariant.nonempty
-  rcases strictOddCandidateIR_factor this providers f d r
+  rcases strictOddCandidateIR_factor this f d r
       hinvariant.canonical hrCanonical hfNonempty hinvariant.monic
       hinvariant.degreePositive with
     ⟨factor, hrun, hfactorCanonical, hfactorMonic, hfactorDivides, hsemantic⟩
@@ -598,17 +593,17 @@ theorem strictCandidateRun_odd_factor
           contradiction
       | ok hminus =>
           have hpowOps :
-              (strictEDFRawOps engine this providers).powmod r
+              (strictEDFRawOps engine this).powmod r
                   (((f[0]!.2.prime.toNat : Int) ^ d.toNat - 1) / 2) f =
                 .ok hpow := hpowRun
           have hgcdOps :
-              (strictEDFRawOps engine this providers).gcd hminus f =
+              (strictEDFRawOps engine this).gcd hminus f =
                 .ok factor := by
             simpa [strictEDFRawOps] using hrun
           refine ⟨factor, ?_, hfactorCanonical, hfactorMonic,
             hfactorDivides, hsemantic⟩
           exact candidateRun_odd_run
-            (strictEDFRawOps engine this providers) f d r hpow hminus factor
+            (strictEDFRawOps engine this) f d r hpow hminus factor
             hbudget hodd hpowOps hminusRun hgcdOps
 
 /-- Uniform correctness of the exact generated candidate execution.  The
@@ -617,14 +612,13 @@ raw branches above. -/
 theorem strictCandidateRun_factor
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : StrictDDF.DDFRawProviders this)
     (f : SparsePolyZp) (d : UInt64) (r : SparsePolyZp)
     (hinvariant : EDFEntryInvariant this f d)
     (hrCanonical : SparsePolyZp.Canonical this._p.toNat r)
     (hbudget : 0 < d.toNat ∧ d.toNat < UInt64.size) :
     ∃ factor,
       Generated.StrictEDF.candidateRun
-          (strictEDFRawOps engine this providers) f d r hbudget = .ok factor ∧
+          (strictEDFRawOps engine this) f d r hbudget = .ok factor ∧
       SparsePolyZp.Canonical this._p.toNat factor ∧
       (SparsePolyZp.toPoly this._p.toNat factor).Monic ∧
       (SparsePolyZp.toPoly this._p.toNat factor ∣ SparsePolyZp.toPoly this._p.toNat f) ∧
@@ -634,7 +628,7 @@ theorem strictCandidateRun_factor
   cases hcharacteristic : (f[0]!.2.prime == 2) with
   | false =>
       obtain ⟨factor, hrun, hc, hm, hdvd, hsemantic⟩ :=
-        strictCandidateRun_odd_factor engine this providers f d r
+        strictCandidateRun_odd_factor engine this f d r
           hinvariant hrCanonical hbudget hcharacteristic
       have hp : this._p.toNat ≠ 2 := by
         intro heq
@@ -644,7 +638,7 @@ theorem strictCandidateRun_factor
         by simpa only [edfCandidate, if_neg hp] using hsemantic⟩
   | true =>
       obtain ⟨factor, hrun, hc, hm, hdvd, hsemantic⟩ :=
-        strictCandidateRun_charTwo_factor engine this providers f d r
+        strictCandidateRun_charTwo_factor engine this f d r
           hinvariant hrCanonical hbudget hcharacteristic
       have hp : this._p.toNat = 2 := by
         have hword : this._p = (2 : UInt64) := by simpa [hprime] using hcharacteristic
@@ -664,10 +658,9 @@ def sourceEDFDraw {State : Type} (engine : Generated.StrictEDF.RandomEngine Stat
 private theorem strictRandomRun_refines
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : StrictDDF.DDFRawProviders this)
     (f : SparsePolyZp) (d : UInt64) (rngBefore rngAfter : State) (r : SparsePolyZp)
     (hinvariant : EDFEntryInvariant this f d)
-    (hrandom : (strictEDFRawOps engine this providers).random
+    (hrandom : (strictEDFRawOps engine this).random
       (get_deg f) f[0]!.2.prime rngBefore = .ok (r, rngAfter)) :
     SparsePolyZp.Canonical this._p.toNat r ∧
       sourceEDFDraw engine this._p (SparsePolyZp.toPoly this._p.toNat f) rngBefore
@@ -696,23 +689,22 @@ trace, identifying the specific candidate with the L2 candidate function. -/
 theorem strictSuccessfulCandidate_factor
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : StrictDDF.DDFRawProviders this)
     (f : SparsePolyZp) (d : UInt64)
     (rngBefore rngAfter : State) (r g : SparsePolyZp)
     (hinvariant : EDFEntryInvariant this f d)
-    (hrandom : (strictEDFRawOps engine this providers).random
+    (hrandom : (strictEDFRawOps engine this).random
       (get_deg f) f[0]!.2.prime rngBefore = .ok (r, rngAfter))
     (hbudget : 0 < d.toNat ∧ d.toNat < UInt64.size)
     (hcandidate : Generated.StrictEDF.candidateRun
-      (strictEDFRawOps engine this providers) f d r hbudget = .ok g) :
+      (strictEDFRawOps engine this) f d r hbudget = .ok g) :
     SparsePolyZp.Canonical this._p.toNat g ∧
       (SparsePolyZp.toPoly this._p.toNat g).Monic ∧
       (SparsePolyZp.toPoly this._p.toNat g ∣ SparsePolyZp.toPoly this._p.toNat f) ∧
       SparsePolyZp.toPoly this._p.toNat g = edfCandidate
         (SparsePolyZp.toPoly this._p.toNat f) d.toNat (SparsePolyZp.toPoly this._p.toNat r) := by
-  obtain ⟨hrCanonical, _⟩ := strictRandomRun_refines engine this providers f d
+  obtain ⟨hrCanonical, _⟩ := strictRandomRun_refines engine this f d
     rngBefore rngAfter r hinvariant hrandom
-  rcases strictCandidateRun_factor engine this providers f d r hinvariant
+  rcases strictCandidateRun_factor engine this f d r hinvariant
       hrCanonical hbudget with
     ⟨candidate, hcandidateStrict, hcanonical, hmonic, hdivides, hsemantic⟩
   rw [hcandidate] at hcandidateStrict
@@ -725,20 +717,19 @@ preserve the concrete factor and quotient, whose L2 product is the input. -/
 theorem strictSplitCalls_refine
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : StrictDDF.DDFRawProviders this)
     (f : SparsePolyZp) (d : UInt64)
     (rngBefore rngAfter : State) (r g hRaw gMonic hMonic : SparsePolyZp)
     (hinvariant : EDFEntryInvariant this f d)
-    (hrandom : (strictEDFRawOps engine this providers).random
+    (hrandom : (strictEDFRawOps engine this).random
       (get_deg f) f[0]!.2.prime rngBefore = .ok (r, rngAfter))
     (hbudget : 0 < d.toNat ∧ d.toNat < UInt64.size)
     (hcandidate : Generated.StrictEDF.candidateRun
-      (strictEDFRawOps engine this providers) f d r hbudget = .ok g)
-    (hdivRun : (strictEDFRawOps engine this providers).exactDiv f g =
+      (strictEDFRawOps engine this) f d r hbudget = .ok g)
+    (hdivRun : (strictEDFRawOps engine this).exactDiv f g =
       .ok hRaw)
-    (hgMonicRun : (strictEDFRawOps engine this providers).makeMonic g =
+    (hgMonicRun : (strictEDFRawOps engine this).makeMonic g =
       .ok gMonic)
-    (hhMonicRun : (strictEDFRawOps engine this providers).makeMonic
+    (hhMonicRun : (strictEDFRawOps engine this).makeMonic
       hRaw.normalization = .ok hMonic) :
     gMonic = g ∧
     SparsePolyZp.toPoly this._p.toNat hMonic = normalize
@@ -746,7 +737,7 @@ theorem strictSplitCalls_refine
     SparsePolyZp.toPoly this._p.toNat gMonic *
         SparsePolyZp.toPoly this._p.toNat hMonic =
       SparsePolyZp.toPoly this._p.toNat f := by
-  rcases strictSuccessfulCandidate_factor engine this providers f d rngBefore
+  rcases strictSuccessfulCandidate_factor engine this f d rngBefore
       rngAfter r g hinvariant hrandom hbudget hcandidate with
     ⟨hgCanonical, hgMonic, hgDivides, _⟩
   have hgNonempty :=
@@ -807,20 +798,19 @@ the already-monic factor/quotient consumed by the generated state machine. -/
 theorem strictSplitCalls_terminate
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : StrictDDF.DDFRawProviders this)
     (f : SparsePolyZp) (d : UInt64)
     (split : Generated.StrictEDF.SplitState
-      (strictEDFRawOps engine this providers) f d)
+      (strictEDFRawOps engine this) f d)
     (hinvariant : EDFEntryInvariant this f d) :
     ∃ hRaw gMonic hMonic,
-      (strictEDFRawOps engine this providers).exactDiv f split.factor =
+      (strictEDFRawOps engine this).exactDiv f split.factor =
           .ok hRaw ∧
-      (strictEDFRawOps engine this providers).makeMonic split.factor =
+      (strictEDFRawOps engine this).makeMonic split.factor =
           .ok gMonic ∧
-      (strictEDFRawOps engine this providers).makeMonic
+      (strictEDFRawOps engine this).makeMonic
           hRaw.normalization = .ok hMonic := by
   rcases split.candidateRun with ⟨hbudget, hcandidate⟩
-  rcases strictSuccessfulCandidate_factor engine this providers f d
+  rcases strictSuccessfulCandidate_factor engine this f d
       split.rngBefore split.rng split.randomPoly split.factor hinvariant
       split.randomRun hbudget hcandidate with
     ⟨hgCanonical, hgMonic, hgDivides, _⟩
@@ -932,23 +922,22 @@ relation with the same final factor and the same advanced RNG. -/
 theorem strictRetryLoop_refines
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : StrictDDF.DDFRawProviders this)
     (f : SparsePolyZp) (d : UInt64) (rng : State) (hvalid : EDFEntryInvariant this f d)
-    (trace : Generated.StrictEDF.RetryTrace (strictEDFRawOps engine this providers) f d rng)
-    (split : Generated.StrictEDF.SplitState (strictEDFRawOps engine this providers) f d)
-    (hrun : Generated.StrictEDF.retryLoop (strictEDFRawOps engine this providers) f d rng trace =
+    (trace : Generated.StrictEDF.RetryTrace (strictEDFRawOps engine this) f d rng)
+    (split : Generated.StrictEDF.SplitState (strictEDFRawOps engine this) f d)
+    (hrun : Generated.StrictEDF.retryLoop (strictEDFRawOps engine this) f d rng trace =
       .ok split) :
     EDFRetry (sourceEDFDraw engine this._p) (SparsePolyZp.toPoly this._p.toNat f) d.toNat
       rng (SparsePolyZp.toPoly this._p.toNat split.factor) split.rng := by
   induction trace with
   | empty rng r next hdraw hempty rest ih =>
-      obtain ⟨_, hsample⟩ := strictRandomRun_refines engine this providers f d rng next r hvalid hdraw
+      obtain ⟨_, hsample⟩ := strictRandomRun_refines engine this f d rng next r hvalid hdraw
       have hzero : SparsePolyZp.toPoly this._p.toNat r = 0 := by
         rw [Array.empty_of_isEmpty hempty, SparsePolyZp.toPoly_empty]
       exact EDFRetry.again hsample (.inl hzero) (ih (by simpa [Generated.StrictEDF.retryLoop] using hrun))
   | failed rng r next g hbudget hdraw _ hcandidate hfailed rest ih =>
-      obtain ⟨_, hsample⟩ := strictRandomRun_refines engine this providers f d rng next r hvalid hdraw
-      obtain ⟨hc, hm, hdvd, hsemantic⟩ := strictSuccessfulCandidate_factor engine this providers
+      obtain ⟨_, hsample⟩ := strictRandomRun_refines engine this f d rng next r hvalid hdraw
+      obtain ⟨hc, hm, hdvd, hsemantic⟩ := strictSuccessfulCandidate_factor engine this
         f d rng next r g hvalid hdraw hbudget hcandidate
       refine EDFRetry.again hsample (.inr ?_) (ih (by simpa [Generated.StrictEDF.retryLoop] using hrun))
       rw [← hsemantic, ← strictCandidateProper_iff this f g d hvalid hc hm hdvd]
@@ -956,8 +945,8 @@ theorem strictRetryLoop_refines
   | success rng r next g hbudget hdraw hnonempty hcandidate _ hproper =>
       simp only [Generated.StrictEDF.retryLoop, Except.ok.injEq] at hrun
       subst split
-      obtain ⟨hr, hsample⟩ := strictRandomRun_refines engine this providers f d rng next r hvalid hdraw
-      obtain ⟨hc, hm, hdvd, hsemantic⟩ := strictSuccessfulCandidate_factor engine this providers
+      obtain ⟨hr, hsample⟩ := strictRandomRun_refines engine this f d rng next r hvalid hdraw
+      obtain ⟨hc, hm, hdvd, hsemantic⟩ := strictSuccessfulCandidate_factor engine this
         f d rng next r g hvalid hdraw hbudget hcandidate
       have hrsize : 0 < r.size := by
         apply Nat.pos_of_ne_zero
@@ -977,10 +966,9 @@ actual candidate execution, and both recursive children from the supplied
 exact-div and make-monic executions. -/
 noncomputable def strictEDFSplitLaw
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
-    (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : StrictDDF.DDFRawProviders this) :
+    (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)] :
     Generated.StrictEDF.EDFSplitLaw
-      (strictEDFRawOps engine this providers) where
+      (strictEDFRawOps engine this) where
   splitStep := by
     intro f d rngBefore rngAfter r g hRaw gMonic hMonic
       hinvariant hrandom hcandidate hproper hdivRun hgMonicRun hhMonicRun
@@ -1010,7 +998,7 @@ noncomputable def strictEDFSplitLaw
     have hrCanonical : SparsePolyZp.Canonical this._p.toNat r := by
       simpa [hprime] using hrandomCanonical
     rcases hcandidate with ⟨hbudget, hcandidateRun⟩
-    rcases strictCandidateRun_factor engine this providers f d r hinvariant
+    rcases strictCandidateRun_factor engine this f d r hinvariant
         hrCanonical hbudget with
       ⟨candidate, hcandidateStrict, hgCanonical, hgMonic, hgDivides, _⟩
     rw [hcandidateRun] at hcandidateStrict
@@ -1151,17 +1139,16 @@ The appended factors also satisfy `EDFCorrect`. -/
 theorem strictEDFState_refines
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : StrictDDF.DDFRawProviders this)
     (termination : Generated.StrictEDF.EDFTermination
-      (strictEDFRawOps engine this providers))
+      (strictEDFRawOps engine this))
     (state : Generated.StrictEDF.EDFState
-      (strictEDFRawOps engine this providers))
+      (strictEDFRawOps engine this))
     (hresultCanonical : ∀ factor ∈ state.result.toList,
       SparsePolyZp.Canonical this._p.toNat factor) :
     ∃ output rng factors,
       Generated.StrictEDF.__edf_Zp_raw_ir_state
-          (strictEDFRawOps engine this providers)
-          (strictEDFSplitLaw engine this providers) termination state =
+          (strictEDFRawOps engine this)
+          (strictEDFSplitLaw engine this) termination state =
         .ok (output, rng) ∧
       edfResultToL2 this._p.toNat output =
         edfResultToL2 this._p.toNat state.result ++ factors ∧
@@ -1192,7 +1179,7 @@ theorem strictEDFState_refines
         have hmake := StrictDDF.strictMakeMonicIR_eq_of_monic this state.f
           hvalid.canonical hfNonempty hvalid.monic
         have hmakeOps :
-            (strictEDFRawOps engine this providers).makeMonic state.f =
+            (strictEDFRawOps engine this).makeMonic state.f =
               .ok state.f := by
           simpa [strictEDFRawOps] using hmake
         rw [certifyRawExec_ok_eq _ _ hmakeOps]
@@ -1223,12 +1210,12 @@ theorem strictEDFState_refines
           omega
         next hpositiveBranch =>
           rcases retryLoop_terminates
-              (strictEDFRawOps engine this providers) state.f state.d
+              (strictEDFRawOps engine this) state.f state.d
               state.rng
               (termination.retryTrace state.f state.d state.rng hvalid) with
             ⟨splitState, hretryRun⟩
           rw [hretryRun]
-          rcases strictSplitCalls_terminate engine this providers state.f
+          rcases strictSplitCalls_terminate engine this state.f
               state.d splitState hvalid with
             ⟨hRaw, gMonic, hMonic, hdivRun, hgMonicRun, hhMonicRun⟩
           simp only
@@ -1238,13 +1225,13 @@ theorem strictEDFState_refines
           simp only
           rw [certifyRawExec_ok_eq _ _ hhMonicRun]
           simp only
-          have hstep := (strictEDFSplitLaw engine this providers).splitStep
+          have hstep := (strictEDFSplitLaw engine this).splitStep
             state.f state.d splitState.rngBefore splitState.rng
             splitState.randomPoly splitState.factor hRaw gMonic hMonic
             hvalid splitState.randomRun splitState.candidateRun
             splitState.proper hdivRun hgMonicRun hhMonicRun
           let leftState : Generated.StrictEDF.EDFState
-              (strictEDFRawOps engine this providers) :=
+              (strictEDFRawOps engine this) :=
             ⟨state.result, gMonic, state.d, splitState.rng, hstep.1⟩
           have hleftMeasure :
               Generated.StrictEDF.edfMeasure leftState.f < measure := by
@@ -1256,7 +1243,7 @@ theorem strictEDFState_refines
               hleftDecode, hleftCorrect, hleftCanonical, hleftAbstract⟩
           rw [hleftRun]
           let rightState : Generated.StrictEDF.EDFState
-              (strictEDFRawOps engine this providers) :=
+              (strictEDFRawOps engine this) :=
             ⟨leftOutput, hMonic, state.d, leftRng, hstep.2.1⟩
           have hrightMeasure :
               Generated.StrictEDF.edfMeasure rightState.f < measure := by
@@ -1267,7 +1254,7 @@ theorem strictEDFState_refines
               simpa [rightState] using hleftCanonical) rfl with
             ⟨output, rng, rightFactors, hrightRun,
               hrightDecode, hrightCorrect, hrightCanonical, hrightAbstract⟩
-          obtain ⟨hleftEq, hrightEq, hproduct⟩ := strictSplitCalls_refine engine this providers
+          obtain ⟨hleftEq, hrightEq, hproduct⟩ := strictSplitCalls_refine engine this
             state.f state.d splitState.rngBefore splitState.rng
             splitState.randomPoly splitState.factor hRaw gMonic hMonic
             hvalid splitState.randomRun splitState.candidateRun.choose
@@ -1286,7 +1273,7 @@ theorem strictEDFState_refines
             hcorrect, hrightCanonical, ?_⟩
           · rw [hrightDecode, hleftDecode]
             simp [rightState, leftState, List.append_assoc]
-          · have hretry := strictRetryLoop_refines engine this providers state.f state.d state.rng
+          · have hretry := strictRetryLoop_refines engine this state.f state.d state.rng
               hvalid (termination.retryTrace state.f state.d state.rng hvalid) splitState hretryRun
             have hnotLeaf : (SparsePolyZp.toPoly this._p.toNat state.f).natDegree ≠ state.d.toNat := by
               intro heq
@@ -1309,17 +1296,16 @@ stateful L2 relation, preserving both the accumulator and the final RNG. -/
 theorem strictEDFEntryIR_refines_edf
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : StrictDDF.DDFRawProviders this)
     (termination : Generated.StrictEDF.EDFTermination
-      (strictEDFRawOps engine this providers))
+      (strictEDFRawOps engine this))
     (result : Array SparsePolyZp) (f : SparsePolyZp) (d : UInt64)
     (rng : State) (hinvariant : EDFEntryInvariant this f d)
     (hresultCanonical : ∀ factor ∈ result.toList,
       SparsePolyZp.Canonical this._p.toNat factor) :
     ∃ output rng' factors,
       Generated.StrictEDF.__edf_Zp_raw_ir
-          (strictEDFRawOps engine this providers)
-          (strictEDFSplitLaw engine this providers) termination
+          (strictEDFRawOps engine this)
+          (strictEDFSplitLaw engine this) termination
           result f d rng hinvariant = .ok (output, rng') ∧
       edfResultToL2 this._p.toNat output =
         edfResultToL2 this._p.toNat result ++ factors ∧
@@ -1328,9 +1314,9 @@ theorem strictEDFEntryIR_refines_edf
       EDFRun (sourceEDFDraw engine this._p) d.toNat
         (SparsePolyZp.toPoly this._p.toNat f) rng factors rng' := by
   simpa [Generated.StrictEDF.__edf_Zp_raw_ir] using
-    strictEDFState_refines engine this providers termination
+    strictEDFState_refines engine this termination
       (⟨result, f, d, rng, hinvariant⟩ : Generated.StrictEDF.EDFState
-        (strictEDFRawOps engine this providers)) hresultCanonical
+        (strictEDFRawOps engine this)) hresultCanonical
 
 end StrictEDF
 

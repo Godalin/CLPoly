@@ -1,4 +1,4 @@
-import CLPoly.Generated.Pass8VanHoeijPipeline
+import CLPoly.Refinement.VanHoeijPass8Support
 import CLPoly.Refinement.VanHoeijFactorZZ
 
 set_option autoImplicit false
@@ -9,10 +9,6 @@ open Generated
 open StrictVanHoeij StrictVanHoeijController StrictVanHoeijEntry
 open StrictVanHoeijRetry
 open Pass8VanHoeijPipeline (targetStep precisionStep roundBody columns recombine retry)
-
-theorem precisionStep_eq (precision full : Int32) :
-    precisionStep precision full = nextPrecision precision full := by
-  simp only [precisionStep, nextPrecision, beq_iff_eq]
 
 theorem roundBody_eq (execution : ControllerExecution)
     (f : SparsePolyZZ) (lifted cld : Array SparsePolyZZ)
@@ -27,20 +23,20 @@ theorem roundBody_eq (execution : ControllerExecution)
     symm
     split
     next fault' hs =>
-      rw [Pass8VanHoeijPipeline.sourceMatrix_eq, hs] at hl
+      rw [sourceMatrix_eq, hs] at hl
       cases hl
       rfl
     next matrix hs =>
-      rw [Pass8VanHoeijPipeline.sourceMatrix_eq, hs] at hl
+      rw [sourceMatrix_eq, hs] at hl
       contradiction
   next matrix hl =>
     symm
     split
     next fault hs =>
-      rw [Pass8VanHoeijPipeline.sourceMatrix_eq, hs] at hl
+      rw [sourceMatrix_eq, hs] at hl
       contradiction
     next matrix' hs =>
-      rw [Pass8VanHoeijPipeline.sourceMatrix_eq, hs] at hl
+      rw [sourceMatrix_eq, hs] at hl
       cases hl
       rfl
 
@@ -78,12 +74,13 @@ theorem recombine_eq (execution : EntryExecution) (f : SparsePolyZZ)
 
 theorem retry_eq (execution : RetryExecution) (f : SparsePolyZZ)
     (factors : Array SparsePolyZp) (p : UInt64) (hp : 2 ≤ p.toNat)
-    (full precision : Int32) :
-    retry execution f factors p hp full precision =
+    (full precision : Int32) (hf : ∃ leading, f[0]? = some leading) (hnn : 0 ≤ precision) :
+    retry execution f factors p hp full precision hf hnn =
       retryLoop execution f factors p hp full precision := by
   rw [retry, retryLoop]
   split
   next fault hl =>
+    rw [lift_eq execution f factors p precision hp hf hnn] at hl
     symm
     split
     next fault' h =>
@@ -94,6 +91,7 @@ theorem retry_eq (execution : RetryExecution) (f : SparsePolyZZ)
       rw [hl] at h
       contradiction
   next current hl =>
+    rw [lift_eq execution f factors p precision hp hf hnn] at hl
     symm
     split
     next fault h =>
@@ -123,62 +121,24 @@ theorem retry_eq (execution : RetryExecution) (f : SparsePolyZZ)
             have hu := Int32.toInt_lt next
             have hdecrease :
                 (2147483647 - next.toInt).toNat < (2147483647 - precision.toInt).toNat := by omega
-            exact retry_eq execution f factors p hp full next
+            exact retry_eq execution f factors p hp full next hf (evidence.advance _ _ _ hnn hn).1
 termination_by (2147483647 - precision.toInt).toNat
 decreasing_by assumption
-
-open Pass8VanHoeijPipeline (sourceClamp sourceFullLoop sourceFull sourceStarting)
-open StrictVanHoeijHeuristic
-
-theorem sourceFullLoop_eq (p : UInt64) (hp : 2 ≤ p.toNat) (target pa : ZZ)
-    (hpa : 0 < pa) (exponent : Int32) :
-    sourceFullLoop p hp target pa hpa exponent = fullPrecisionLoop p hp target pa hpa exponent := by
-  rw [sourceFullLoop, fullPrecisionLoop]
-  split
-  next h =>
-    split
-    · rfl
-    · exact sourceFullLoop_eq p hp target (pa * ↑p.toNat) (Int.mul_pos hpa (by omega))
-        (exponent + 1)
-  next => rfl
-termination_by (target + 1 - pa).toNat
-decreasing_by
-  have hpInt : (2 : Int) ≤ p.toNat := by exact_mod_cast hp
-  have hd := Int.mul_le_mul_of_nonneg_left (c := pa) hpInt (Int.le_of_lt hpa)
-  change pa * 2 ≤ pa * (p.toNat : Int) at hd
-  change (0 : Int) < pa at hpa
-  simp only [ZZ] at *
-  rw [Int.toNat_lt_toNat (by omega : (0 : Int) < target + 1 - pa)]
-  omega
-
-theorem sourceFull_eq (p : UInt64) (target : ZZ) :
-    sourceFull p target = fullPrecision p target := by
-  simp only [sourceFull, fullPrecision, sourceFullLoop_eq]
-
-theorem sourceClamp_eq (value : Float) : sourceClamp value = clampPrecision value := rfl
-
-theorem sourceStarting_eq (f : SparsePolyZZ) (r : Int32) (p : UInt64) :
-    sourceStarting f r p = startingPrecision f r p := by
-  simp only [sourceStarting, startingPrecision, sourceClamp_eq, sourceFull_eq]
-  split
-  next =>
-    cases StrictHensel.__mignotte_bound_upoly_raw_ir f with
-    | error => rfl
-    | ok bound =>
-      cases f[0]? with
-      | none => rfl
-      | some leading =>
-        have htwo : (2 : Int32).toInt = (2 : Int) := by decide
-        simp only [bind, Except.bind, htwo]
-        cases fullPrecision p (2 * (if leading.2 < 0 then -leading.2 else leading.2) * bound) <;> rfl
-  next => rfl
 
 theorem lllFactorize_eq (execution : RetryExecution) (f : SparsePolyZZ)
     (factors : Array SparsePolyZp) (p : UInt64) (hp : 2 ≤ p.toNat) :
     Pass8VanHoeijPipeline.lllFactorize execution f factors p hp =
       StrictVanHoeijRetry.lllFactorize execution f factors p hp := by
-  simp only [Pass8VanHoeijPipeline.lllFactorize, StrictVanHoeijRetry.lllFactorize, sourceStarting_eq, retry_eq]
-  rfl
+  unfold Pass8VanHoeijPipeline.lllFactorize StrictVanHoeijRetry.lllFactorize
+  simp only [← sourceStarting_eq, bind, Except.bind]
+  split
+  next fault h =>
+    change Pass8VanHoeijPipeline.sourceStarting f (Int32.ofNat factors.size) p = .error fault at h
+    rw [h]
+  next result h =>
+    rw [retry_eq]
+    change Pass8VanHoeijPipeline.sourceStarting f (Int32.ofNat factors.size) p = .ok result at h
+    rw [h]
 
 theorem factorSquarefree_eq
     (selectPrime : SparsePolyZZ → Bool → RawExec PrimeSelectionResult)

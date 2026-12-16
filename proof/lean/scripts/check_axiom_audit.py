@@ -8,6 +8,7 @@ AUDIT.lean 中每条 `#print axioms NAME` 都必须在 OUTPUT.txt（`lake env le
 出现 sorryAx、Lean.ofReduceBool（native_decide）等其他公理、缺少报告或有 error 时失败。
 """
 import re
+from pathlib import Path
 import sys
 
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
@@ -34,6 +35,15 @@ def main() -> int:
         output = f.read()
 
     problems = []
+    if Path(audit_path).name == "FinalAxiomAudit.lean":
+        public_file = Path(audit_path).with_name("Generated.lean")
+        public = re.findall(r"^theorem\s+(\S+)", public_file.read_text(), re.MULTILINE)
+        if not public:
+            problems.append(f"未找到公开精化定理 {public_file}")
+        for theorem in public:
+            name = "Refinement." + normalize(theorem)
+            if name not in audited:
+                problems.append(f"漏审公开精化定理 {name}")
     error_lines = [line for line in output.splitlines() if ERROR_RE.search(line)]
     if error_lines:
         problems.append("输出中有 error：\n" + "\n".join(error_lines)[:4000])

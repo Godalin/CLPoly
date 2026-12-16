@@ -40,9 +40,8 @@ termination_by Array.size __rangefor_cont_1_2 - __rangefor_idx_1_2
 def _loop___extract_pth_root_0_ir (__rangefor_idx_0_2 : Nat) (g_2 : SparsePolyZp) (__rangefor_cont_0_1 : SparsePolyZp) (p_1 : UInt64) : (Int64 × SparsePolyZp) :=
   if (__rangefor_idx_0_2 < (Array.size __rangefor_cont_0_1)) then
     let term_1 : (UMonomial × Zp) /- ref residual -/ := (__rangefor_cont_0_1[(__rangefor_idx_0_2)]!)
-    -- require (h_nonneg): (term_1.fst.deg >= (0 : Int64))
-    -- require (h_nonzero): (p_1 != (0 : UInt64))
     -- assert side effect represented by RequireStmt
+    -- require (h_nonneg): (term_1.fst.deg >= (0 : Int64))
     -- require (h_nonneg): (term_1.fst.deg >= (0 : Int64))
     -- require (h_fits_int64): (((((term_1.fst.deg).toUInt64) / p_1) >= (-9223372036854775808 : UInt64)) && ((((term_1.fst.deg).toUInt64) / p_1) <= (9223372036854775807 : UInt64)))
     -- require (h_nonzero): (p_1 != (0 : UInt64))

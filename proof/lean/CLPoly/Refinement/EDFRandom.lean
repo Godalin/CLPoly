@@ -132,15 +132,16 @@ private theorem randomLoopSpec {State : Type}
 termination_by (index.toInt + 1).toNat
 decreasing_by all_goals exact int64_sub_one_measure_lt _ hi
 
-/-- The exact generated random-polynomial entry is total.  Its output and
+/-- The generated entry succeeds for a positive modulus. Its output and
 advanced RNG state are the values computed by the well-founded source loop. -/
 theorem __upoly_random_raw_ir_terminates
     {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
-    (maxDegree : Int64) (p : UInt64) (rng : State) :
+    (maxDegree : Int64) (p : UInt64) (rng : State) (hp : 0 < p) :
     ∃ output rngNext,
       Generated.StrictEDF.__upoly_random_raw_ir engine maxDegree p rng =
         .ok (output, rngNext) := by
   unfold Generated.StrictEDF.__upoly_random_raw_ir
+  rw [if_pos hp]
   split
   · exact ⟨_, _, rfl⟩
   · exact ⟨#[], rng, rfl⟩
@@ -158,6 +159,7 @@ theorem __upoly_random_raw_ir_canonical
       (∀ term ∈ output.toList,
         term.1.deg < maxDegree.toNatClampNeg) := by
   unfold Generated.StrictEDF.__upoly_random_raw_ir
+  rw [if_pos hp]
   split
   · rename_i hpositive
     refine ⟨_, _, rfl, ?_⟩

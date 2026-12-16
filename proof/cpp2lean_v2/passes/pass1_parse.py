@@ -86,6 +86,13 @@ def parse_type(qt: str, desugared: str | None = None) -> TypeIR:
     if qt.startswith("volatile "):
         qt = qt[len("volatile "):].strip()
 
+    # Clang 18 prints T const & where Apple Clang prints const T &.
+    for suffix in ("&&", "&", "*"):
+        if qt.endswith(suffix) and qt[:-len(suffix)].rstrip().endswith(" const"):
+            is_const = True
+            qt = qt[:-len(suffix)].rstrip()[:-len(" const")] + suffix
+            break
+
     # 引用 / 指针
     if qt.endswith("&&"):
         inner = parse_type(qt[:-2].strip())
@@ -212,7 +219,7 @@ def parse_type(qt: str, desugared: str | None = None) -> TypeIR:
 
     if qt.startswith("polynomial_<"):
         # polynomial_<ZZ, lex_<less>> → MvPolyZZ
-        args = _extract_template_args(qt, "polynomial_<")
+        args = [arg.removeprefix("clpoly::") for arg in _extract_template_args(qt, "polynomial_<")]
         if args and args[0] == "ZZ":
             return NamedType("MvPolyZZ")
         if args and args[0] == "Zp":
@@ -465,6 +472,26 @@ def parse_return_type(qt: str) -> TypeIR:
 # 表达式解析
 # ============================================================
 
+def _hensel_fields() -> list[str]:
+    # C++17 aggregate initializers are positional. Validate the declaration
+    # itself, including the order of fields of identical type, before mapping.
+    import re
+    header = Path(__file__).resolve().parents[3] / "clpoly/polynomial_factorize_univar.hh"
+    src = re.sub(r"//[^\n]*", "", header.read_text())
+    match = re.search(r"struct\s+__hensel_node\s*\{([^{}]*)\};", src)
+    if not match:
+        raise ValueError("missing Hensel aggregate declaration")
+    fields = []
+    for decl in match[1].split(";"):
+        if not decl.strip():
+            continue
+        field = re.fullmatch(r"\s*(upolynomial_<ZZ>|int)\s+(\w+)\s*", decl)
+        if not field or (field[1] == "int") != (field[2] in {"left", "right", "leaf_start", "leaf_end"}):
+            raise ValueError(f"unexpected Hensel field: {decl}")
+        fields.append(field[2])
+    return fields
+
+
 def parse_expr(node: Any) -> ExprIR:
     """AST 节点 → ExprIR。不认识的返回 UnknownExpr。"""
     if not isinstance(node, dict):
@@ -541,12 +568,6 @@ def parse_expr(node: Any) -> ExprIR:
         callee_node = inner[0]
         callee_name = _extract_callee_name(callee_node)
         args = [parse_expr(a) for a in inner[1:]]
-        if (callee_name == "__lll_reduce" and len(args) == 4
-                and isinstance(args[3], UnaryOp) and args[3].op == "&"
-                and isinstance(args[3].operand, Var)):
-            # The non-null output form writes the named norms vector.
-            callee_name = "__lll_reduce_with_norms"
-            args[3] = args[3].operand
         # 阶段 G-A：局部变量 lambda 调用（`auto f = [...]; f(args)`）的 callee
         # 节点是 DeclRefExpr → VarDecl。emit Call(callee=Var(name)) 让下游
         # SSA 自动重命名版本（lifted lambda 在 LetStmt 中已是 versioned var）。
@@ -626,8 +647,13 @@ def parse_expr(node: Any) -> ExprIR:
         ctor_type = node.get("ctorType", {}).get("qualType", "")
         if isinstance(ty, ArrayType) and children and children[0].get("kind") == "CXXStdInitializerListExpr":
             return parse_expr(children[0])
-        if (ty == NamedType("LLLMatrix") and len(children) == 2
-                and "size_type, const value_type &" in ctor_type):
+        # libstdc++ includes the implicit allocator in a vector fill constructor.
+        if (isinstance(ty, ArrayType) or ty == NamedType("LLLMatrix")) and (
+                "size_type, const value_type &" in ctor_type):
+            if len(children) == 3 and children[-1].get("kind") == "CXXDefaultArgExpr":
+                children = children[:2]
+            if len(children) != 2:
+                raise ValueError("unsupported allocator in vector fill constructor")
             count, row = (parse_expr(child) for child in children)
             count_ty = children[0].get("type", {})
             count = Cast(expr=count, source_ty=parse_type(count_ty.get("qualType", ""),
@@ -641,16 +667,22 @@ def parse_expr(node: Any) -> ExprIR:
                 return parse_expr(children[0])
         # Clang may spell a vector initializer-list element as `const value_type`.
         # A basic_polynomial copy preserves both its terms and its comparator.
+        if len(children) == 1 and ctor_type.endswith(" &&)"):
+            target = t_node.get("desugaredQualType") or qt
+            operand = children[0].get("type", {})
+            # A move constructor has no extra conversion in the value model.
+            if target.startswith("clpoly::basic_polynomial<") and operand.get("desugaredQualType") == target:
+                return parse_expr(children[0])
         if len(children) == 1 and ctor_type.startswith("void (const "):
             target_type = (t_node.get("desugaredQualType") or qt).removeprefix("const ")
             if target_type.removeprefix("clpoly::").startswith("basic_polynomial<"):
                 operand = children[0].get("type", {})
                 operand_type = operand.get("desugaredQualType") or operand.get("qualType", "")
                 copy_parameter = ctor_type.removeprefix("void (const ").split(")", 1)[0]
-                qualified_copy = f"{target_type} &"
-                unqualified_copy = qualified_copy.removeprefix("clpoly::")
+                # Clang 18 may omit the namespace on nested template arguments.
+                expected = f"{target_type} &".replace("clpoly::", "")
                 if (operand_type.removeprefix("const ") == target_type
-                        and copy_parameter in (qualified_copy, unqualified_copy)):
+                        and copy_parameter.replace("clpoly::", "") == expected):
                     return parse_expr(children[0])
         # A const-reference vector copy preserves the contents in the value
         # model. Clang's constructor signature separates it from vector(n).
@@ -753,14 +785,13 @@ def parse_expr(node: Any) -> ExprIR:
         if isinstance(ty, NamedType) and ty.name == "Word3" and len(elems) == 3:
             return Call(callee="Word3.mk", args=elems, ty=ty)
         hensel_node = NamedType("HenselNode")
-        if len(elems) == 8 and (
-            ty == hensel_node or t_node.get("desugaredQualType") == "clpoly::__hensel_node"
-        ):
-            # C++ declares g/h/s/t before the links; Lean's constructor takes
-            # the two links first. Preserve Clang's explicit and zero initializers.
-            return Call(
-                callee="HenselNode.mk", args=elems[4:6] + elems[:4] + elems[6:], ty=hensel_node,
-            )
+        if ty == hensel_node or t_node.get("desugaredQualType") == "clpoly::__hensel_node":
+            fields = _hensel_fields()
+            order = ("left", "right", "g", "h", "s", "t", "leaf_start", "leaf_end")
+            if len(fields) != len(elems) or len(fields) != len(order) or set(fields) != set(order):
+                raise ValueError("Hensel aggregate does not match its model")
+            by_field = dict(zip(fields, elems))
+            return Call(callee="HenselNode.mk", args=[by_field[k] for k in order], ty=hensel_node)
         elem_ty = elems[0].ty if elems and hasattr(elems[0], "ty") else UnknownType("")
         return ArrayLit(elems=elems, elem_ty=elem_ty)
 
@@ -1124,8 +1155,8 @@ def parse_stmt(node: Any) -> StmtIR | list[StmtIR]:
                     qt = dd_t.get("qualType", "")
                     var_ty = parse_type(qt, dd_t.get("desugaredQualType"))
                     var = Var("__decomp")  # 占位，解构由 Pass 4 完成
-                    # 结构化绑定 `auto& [k, v] : c` — qt 含 `&` 且不含 `const`
-                    is_mutable_ref = ("&" in qt) and ("const " not in qt)
+                    # A const map key does not make the pair itself const.
+                    is_mutable_ref = isinstance(var_ty, RefType) and not var_ty.is_const
                 elif vd.get("kind") == "VarDecl":
                     nm = vd.get("name", "")
                     vd_t = vd.get("type", {})
@@ -1133,7 +1164,8 @@ def parse_stmt(node: Any) -> StmtIR | list[StmtIR]:
                     var = Var(nm)
                     var_ty = parse_type(qt, vd_t.get("desugaredQualType"))
                     # P0-1：`for (auto& x : c)` qt 是 `T &`；`const auto& x` qt 是 `const T &`
-                    is_mutable_ref = ("&" in qt) and ("const " not in qt)
+                    # A const map key does not make the pair itself const.
+                    is_mutable_ref = isinstance(var_ty, RefType) and not var_ty.is_const
 
         # inner[7]: body（可能是 CompoundStmt 或单语句）
         if len(inner) > 7 and isinstance(inner[7], dict):
@@ -1297,7 +1329,7 @@ def _find_assert_fail_call(node: Any) -> dict | None:
         inner = node.get("inner", [])
         if inner:
             callee_name = _extract_callee_name(inner[0])
-            if callee_name == "__assert_fail":
+            if callee_name in ("__assert_fail", "__assert_rtn", "__assert"):
                 return node
     if kind in ("CompoundStmt", "BlockStmt",
                 # 经常包装 __assert_fail 的节点
@@ -1343,13 +1375,29 @@ def _try_parse_assert_ternary(cond_op_node: dict) -> RequireStmt | None:
     inner = cond_op_node.get("inner", [])
     if len(inner) < 3:
         return None
+    # Darwin expands assert(c) as __builtin_expect(!c, 0) ? fail : void.
+    # Recover the positive condition before the UB/SSA passes see it.
+    if _find_assert_fail_call(inner[1]) is not None:
+        test = _unwrap_expr(inner[0])
+        args = test.get("inner", [])
+        if (test.get("kind") == "CallExpr" and len(args) == 3
+                and _extract_callee_name(args[0]) == "__builtin_expect"
+                and inner[2].get("castKind") == "ToVoid"):
+            neg = _unwrap_expr(args[1])
+            if neg.get("kind") == "UnaryOperator" and neg.get("opcode") == "!":
+                return RequireStmt(cond=parse_expr(neg["inner"][0]), name="h_assert", source="assert")
+        return None
     # else 分支递归查 __assert_fail
     else_branch = inner[2]
     assert_call = _find_assert_fail_call(else_branch)
     if assert_call is None:
         return None
     # then 分支应该是 (void)0 或类似 void 操作；不强制检查
-    cond_expr = parse_expr(inner[0])
+    test = inner[0]
+    if (test.get("kind") == "CXXStaticCastExpr" and test.get("castKind") == "NoOp"
+            and test.get("type", {}).get("qualType") == "bool"):
+        test = test["inner"][0]
+    cond_expr = parse_expr(test)
     return RequireStmt(
         cond=cond_expr,
         name="h_assert",
@@ -1361,7 +1409,7 @@ def _try_parse_assert_ternary(cond_op_node: dict) -> RequireStmt | None:
 # Pass 1 入口
 # ============================================================
 
-_DECOMP_COUNTER: int = 0  # B4 修复：__decomp 全局唯一 ID
+_DECOMP_COUNTER: int = 0  # Names only need to be unique within a function.
 
 
 def parse_pass(ast_json: dict) -> HIRFunc:
@@ -1371,6 +1419,8 @@ def parse_pass(ast_json: dict) -> HIRFunc:
     `CXXMethodDecl`; 这时显式补入 `this` 参数，使后续纯函数化 pass 能把
     receiver mutation 与普通 ref-out 参数统一处理。
     """
+    global _DECOMP_COUNTER
+    _DECOMP_COUNTER = 0
     if not isinstance(ast_json, dict):
         raise TranslationError("parse", "<unknown>", "AST not a dict")
     decl_kind = ast_json.get("kind")
@@ -1644,6 +1694,7 @@ def _infer_instance_suffix(qual_type: str) -> str:
     """根据 qualType 推断 factorize 3 实例的后缀。其他函数无后缀。"""
     if not qual_type:
         return ""
+    qual_type = qual_type.replace("clpoly::less", "less")
     if "upolynomial_<ZZ>" in qual_type:
         return "upoly"
     # polynomial_<ZZ, grlex_<less>> 先检查（比 lex_<less> 更具体）

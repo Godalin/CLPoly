@@ -116,6 +116,14 @@ def test_default_init_size_t_resolved():
     assert resolution.template == "(0 : UInt64)"
 
 
+def test_bounded_draw_by_shape():
+    renamed = replace(_hir_before_resolve("__upoly_random"), base_name="other_sampler")
+    lowered, _ = operator_resolve_pass(renamed)
+    assert lowered.body[0].name == "h_draw_positive"
+    assert lowered.body[0].cond.op == ">" and lowered.body[0].cond.rhs.value == 0
+    assert "edfDrawBelow" in repr(lowered.body)
+
+
 def test_edf_draw_rejects_changed_lower_bound():
     hir = _hir_before_resolve("__upoly_random")
     distribution, *rest = hir.body
@@ -157,6 +165,7 @@ if __name__ == "__main__":
         test_factor_zp_constructors_resolved,
         test_invariant_rejects_compound,
         test_default_init_size_t_resolved,
+        test_bounded_draw_by_shape,
         test_edf_draw_rejects_changed_lower_bound,
         test_smoke_all_65,
     ]

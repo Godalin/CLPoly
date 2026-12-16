@@ -77,44 +77,8 @@ theorem nextPrimeRaw_eq_corpus (large : Bool) (p : UInt64) :
         Generated.StrictPrimeEnumeration.prev_prime_64_raw, prev_prime_64, hs] using
           prevSearch_eq_corpus p (p.toNat - 1)
 
-private theorem pass8_monic_loop_eq (index : Nat) (source : SparsePolyZp) (inverse : Zp) :
-    (Generated.StrictDDF._loop___upoly_make_monic_0_ir index source inverse).2 =
-      CLPoly.Impl.StrictPolynomialGCDRefinement.sparseMonicLoop index source inverse := by
-  rw [Generated.StrictDDF._loop___upoly_make_monic_0_ir,
-    CLPoly.Impl.StrictPolynomialGCDRefinement.sparseMonicLoop]
-  by_cases hindex : index < source.size
-  · simp only [hindex, ↓reduceIte, ↓reduceDIte, getElem!_pos source index hindex,
-      Array.set!_eq_setIfInBounds, Array.setIfInBounds]
-    exact pass8_monic_loop_eq (index + 1) _ inverse
-  · simp [hindex]
-termination_by source.size - index
-decreasing_by simp only [Array.size_set]; omega
-
-private theorem pass8_makeMonic_eq (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (source : SparsePolyZp) (hcanonical : SparsePolyZp.Canonical this._p.toNat source)
-    (hsize : 0 < source.size) :
-    Generated.StrictSelectPrime.makeMonic source = StrictSquarefreeZp.upolyMakeMonicIR this source := by
-  let lc := source[0].2
-  have hmem : source[0] ∈ source.toList := Array.getElem_mem_toList hsize
-  have hred : Zp.Reduced this._p.toNat lc := hcanonical.1 _ hmem
-  have hnz : lc.val ≠ 0 := hcanonical.2.2 _ hmem
-  have hnonempty : source ≠ #[] := fun he => by simp [he] at hsize
-  by_cases hone : lc.val = 1
-  · simp [Generated.StrictSelectPrime.makeMonic, Generated.StrictDDF.__upoly_make_monic_ir,
-      StrictSquarefreeZp.upolyMakeMonicIR, SparsePolyZp.front!, getElem!_pos source 0 hsize,
-      hsize, hnonempty, ← show lc = source[0].2 from rfl, hone]
-  · obtain ⟨hmodelRed, hmodelInv⟩ := Pass8SparseDivision.inv_val_toZMod_mul this._p lc
-      (UInt64.toNat_inj.mp hred.1) hred.2 hnz
-    let inv := CLPoly.Impl.StrictPolynomialGCDRefinement.generatedZpInvIR this lc
-    have hpos : 0 < lc.val.toNat := Nat.pos_of_ne_zero (fun h => hnz (UInt64.toNat_inj.mp h))
-    obtain ⟨hinvBound, hinv⟩ := CLPoly.Impl.StrictWordArithmetic.dense_upoly_zp_nmod_inv_ir_correct
-      this lc.val (Fact.out : Nat.Prime this._p.toNat) hpos hred.2
-    have hinvRed : Zp.Reduced this._p.toNat inv := ⟨hred.1, hinvBound⟩
-    have hsame : lc.inv = inv := Zp.toZMod_inj_of_reduced _ _ _ hmodelRed hinvRed (by
-      exact (eq_inv_of_mul_eq_one_left hmodelInv).trans (eq_inv_of_mul_eq_one_left hinv).symm)
-    simp [Generated.StrictSelectPrime.makeMonic, Generated.StrictDDF.__upoly_make_monic_ir,
-      StrictSquarefreeZp.upolyMakeMonicIR, SparsePolyZp.front!, getElem!_pos source 0 hsize,
-      hsize, hnonempty, ← show lc = source[0].2 from rfl, hone, pass8_monic_loop_eq, hsame, inv]
+-- Both candidate selection and FactorZp execute the same generated normalization.
+alias pass8_makeMonic_eq := StrictFactorZp.pass8_makeMonic_eq
 
 /-- Raw storage of the C++ dense arithmetic object, indexed by its modulus.
 The reconstructed object's `_p` field is definitionally `p`; refinement
@@ -140,7 +104,7 @@ structure CandidatePhysical (p : UInt64) where
   arithmetic : CandidateArithmetic p
   configured : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured
     arithmetic.dense
-  providers : @StrictDDF.DDFRawProviders arithmetic.dense ⟨prime⟩
+  mul : StrictDDF.RawMulWorkspaceProvider arithmetic.dense
 
 abbrev CandidatePhysical.dense {p : UInt64}
     (physical : CandidatePhysical p) : DenseUPolyZp :=
@@ -165,7 +129,7 @@ structure CandidateRuntimeProvider {State : Type}
     let candidate := physical p hp
     letI : Fact (Nat.Prime candidate.dense._p.toNat) := ⟨candidate.prime⟩
     Generated.StrictEDF.EDFTermination
-      (StrictEDF.strictEDFRawOps engine candidate.dense candidate.providers)
+      (StrictEDF.strictEDFRawOps engine candidate.dense)
 
 instance candidateFact {p : UInt64} (physical : CandidatePhysical p) :
     Fact (Nat.Prime physical.dense._p.toNat) := by
@@ -176,7 +140,7 @@ noncomputable def strictCandidateRawOps {State : Type}
     (engine : Generated.StrictEDF.RandomEngine State)
     {p : UInt64} (physical : CandidatePhysical p)
     (edfTermination : Generated.StrictEDF.EDFTermination
-      (StrictEDF.strictEDFRawOps engine physical.dense physical.providers)) :
+      (StrictEDF.strictEDFRawOps engine physical.dense)) :
     Generated.StrictSelectPrime.CandidateRawOps State := {
   lcMod := fun coefficient modulus =>
     .ok (ZZ.fdiv_r 0 coefficient modulus.toNat)
@@ -184,9 +148,8 @@ noncomputable def strictCandidateRawOps {State : Type}
   derivative := fun source => .ok (derivative source)
   gcd := StrictDDF.strictDDFGCDIR
   makeMonic := Generated.StrictSelectPrime.makeMonic
-  ddf := StrictFactorZp.strictDDFCall physical.dense physical.providers
-  edf := StrictFactorZp.strictEDFCall engine physical.dense
-    physical.providers edfTermination }
+  ddf := Generated.StrictDDF.__ddf_Zp_raw_ir
+  edf := StrictFactorZp.strictEDFCall engine physical.dense edfTermination }
 
 /-- Actual runtime callback: reject a non-prime machine word and otherwise
 execute the complete strict candidate body at that very word. -/
@@ -271,11 +234,10 @@ of the actual strict EDF calls, including the concrete final RNG state. -/
 theorem factorComponentsLoop_refines {State : Type}
     (engine : Generated.StrictEDF.RandomEngine State)
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
-    (providers : StrictDDF.DDFRawProviders this)
     (termination : Generated.StrictEDF.EDFTermination
-      (StrictEDF.strictEDFRawOps engine this providers))
+      (StrictEDF.strictEDFRawOps engine this))
     (ops : Generated.StrictSelectPrime.CandidateRawOps State)
-    (hedf : ops.edf = StrictFactorZp.strictEDFCall engine this providers termination)
+    (hedf : ops.edf = StrictFactorZp.strictEDFCall engine this termination)
     (components : Array (SparsePolyZp × UInt64))
     (hready : ∀ item ∈ components.toList,
       StrictEDF.EDFEntryInvariant this item.1 item.2)
@@ -303,7 +265,7 @@ theorem factorComponentsLoop_refines {State : Type}
           List.getElem_mem (by simpa using hindex)
         have hinvariant := hready component hmem
         obtain ⟨edfOutput, rngNext, edfFactors, hedfRun, hedfDecode,
-            hedfPayload⟩ := StrictFactorZp.strictEDFCall_refines engine this providers
+            hedfPayload⟩ := StrictFactorZp.strictEDFCall_refines engine this
             termination component.1 component.2 rng hinvariant
         have hedfCorrect := hedfPayload.1
         have hedfOutputCanonical := hedfPayload.2
@@ -699,7 +661,7 @@ theorem tryCandidateRaw_factored_refines {State : Type}
     (engine : Generated.StrictEDF.RandomEngine State)
     {p : UInt64} (physical : CandidatePhysical p)
     (edfTermination : Generated.StrictEDF.EDFTermination
-      (StrictEDF.strictEDFRawOps engine physical.dense physical.providers))
+      (StrictEDF.strictEDFRawOps engine physical.dense))
     (f : SparsePolyZZ) (degF : Int64) (lcF : ZZ) (rng rng' : State)
     (hcanonicalZZ : StrictPolynomialMod.SparsePolyZZCanonical f)
     (hdegreeBound : (SparsePolyZZ.toPoly f).natDegree < 2 ^ 62)
@@ -853,13 +815,11 @@ theorem tryCandidateRaw_factored_refines {State : Type}
               canonical_degree_bound physical.dense._p.toNat monic hmonicCanonical
                 (hmonicDegree.trans_lt hrawDegreeDense),
               hmonic, hsquarefreeMonic⟩
-          rcases StrictFactorZp.strictDDFCall_refines physical.dense
-              physical.providers monic ready with
+          rcases StrictFactorZp.strictDDFCall_refines physical.dense monic ready with
             ⟨components, hddfRun, hddfDecode, hedfReady⟩
           rw [hddfRun] at hrun
           simp only at hrun
-          rcases factorComponentsLoop_refines engine physical.dense
-              physical.providers edfTermination
+          rcases factorComponentsLoop_refines engine physical.dense edfTermination
               (strictCandidateRawOps engine physical edfTermination) rfl
               components hedfReady 0 rng #[] (by simp) with
             ⟨output, rngOut, decoded, hloops, hdecode, hcomponentProduct,

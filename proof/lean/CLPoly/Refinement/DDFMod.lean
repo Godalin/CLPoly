@@ -1,4 +1,5 @@
-import CLPoly.Refinement.Hensel
+import CLPoly.Refinement.DDF
+import CLPoly.Refinement.Hensel.DivmodVHC
 
 set_option autoImplicit false
 

@@ -78,7 +78,7 @@ def leftProductWordBody
   if index < stop then
     let offset := index.toInt64.toUInt64.toNat
     match factors[offset]? with
-    | none => .error (.outOfBounds factors.size offset)
+    | none => .error (.outOfBounds 1 offset)
     | some factor => do
         let next ← ops.mul product factor
         again (index + (1 : Int32)) next
@@ -89,7 +89,7 @@ def leftProductLoop (ops : HenselTreeBuildRawOps)
     (product : SparsePolyZp) : RawExec SparsePolyZp :=
   if index < stop then
     match factors[index]? with
-    | none => .error (.outOfBounds factors.size index)
+    | none => .error (.outOfBounds 1 index)
     | some factor => do
         let next ← ops.mul product factor
         leftProductLoop ops factors stop (index + 1) next
@@ -104,7 +104,7 @@ def rightProductWordBody
   if index < stop then
     let offset := index.toInt64.toUInt64.toNat
     match factors[offset]? with
-    | none => .error (.outOfBounds factors.size offset)
+    | none => .error (.outOfBounds 1 offset)
     | some factor => do
         let next ← ops.mul product factor
         again (index + (1 : Int32)) next
@@ -115,7 +115,7 @@ def rightProductLoop (ops : HenselTreeBuildRawOps)
     (product : SparsePolyZp) : RawExec SparsePolyZp :=
   if index < stop then
     match factors[index]? with
-    | none => .error (.outOfBounds factors.size index)
+    | none => .error (.outOfBounds 1 index)
     | some factor => do
         let next ← ops.mul product factor
         rightProductLoop ops factors stop (index + 1) next
@@ -130,7 +130,7 @@ def productRange
     RawExec SparsePolyZp :=
   if start < stop then
     match factors[start]? with
-    | none => .error (.outOfBounds factors.size start)
+    | none => .error (.outOfBounds 1 start)
     | some first => loop ops factors stop (start + 1) first
   else .error .assertionFailure
 

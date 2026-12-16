@@ -410,9 +410,9 @@ def _collect_loop_free_vars(cfg: CFG, body_bbs: set[int],
         # 阶段 G-A 修复：read_tys 若是 NamedType("Lambda")/"LambdaRef" 占位，
         # 优先 cfg_def_tys（LetStmt 实际 ty，如 PolyZp / FuncType）
         ty = read_tys.get((name, version))
-        is_lambda_placeholder = (isinstance(ty, NamedType)
-                                   and ty.name in ("Lambda", "LambdaRef"))
-        if ty is None or isinstance(ty, UnknownType) or is_lambda_placeholder:
+        is_placeholder = (isinstance(ty, NamedType)
+                                   and ty.name in ("Lambda", "LambdaRef", "DependentType", "ValueType"))
+        if ty is None or isinstance(ty, UnknownType) or is_placeholder:
             cfg_ty = cfg_def_tys.get((name, version))
             if cfg_ty is not None:
                 ty = cfg_ty

@@ -1,7 +1,7 @@
 import B2B.EDFRuntime
 import CLPoly.Refinement.FactorZZ
 import CLPoly.Refinement.VanHoeijRetryExecution
-import CLPoly.Generated.StrictVanHoeijFactorZZ
+import CLPoly.Refinement.VanHoeijPass8Support
 
 /-!
 Executable physical runtime for strict factorization B2B.
@@ -126,13 +126,6 @@ unsafe def rawMulProvider (this : DenseUPolyZp) :
     Refinement.StrictDDF.RawMulWorkspaceProvider this :=
   { workspace := fun left right _ _ => rawMulWorkspace this left right }
 
-unsafe def ddfProviders (this : DenseUPolyZp)
-    [Fact (Nat.Prime this._p.toNat)] :
-    Refinement.StrictDDF.DDFRawProviders this :=
-  { hcfg := erasedValue
-    mul := rawMulProvider this
-    gcd := fun left right => rawGCDWorkspace this left right }
-
 unsafe def sqfOps : Generated.StrictSquarefreeZp.SQFRawOps :=
   { EntryInvariant := fun _ => True
     YunInvariant := fun _ _ _ _ _ => True
@@ -212,7 +205,7 @@ unsafe def factorZpRuntimeOps (this : DenseUPolyZp)
     Generated.StrictFactorZp.FactorZpRawOps MT19937State :=
   let sqf := sqfOps
   let edf := edfOps this
-  { makeMonic := Refinement.StrictSquarefreeZp.upolyMakeMonicIR this
+  { makeMonic := Generated.StrictSelectPrime.makeMonic
     squarefree := fun f =>
       Generated.StrictSquarefreeZp.__squarefree_Zp_raw_ir sqf f
         (fun _ => trivial)
@@ -231,8 +224,7 @@ unsafe def denseContext (p : UInt64) : DenseUPolyZp :=
     _ninv := Generated.StrictGCD.dense_upoly_zp___preinvert_limb_ir
       (p <<< norm) }
 
-/-- Execute the generated strict C++ entry with a concrete raw workspace and
-an actual finite EDF retry trace assembled from the executed retry body. -/
+/-- Execute the generated strict C++ entry with a finite EDF retry trace assembled from the executed retry body. -/
 unsafe def factorZpRuntime (f : SparsePolyZp) :
     RawExec (Zp × Array (SparsePolyZp × UInt64)) :=
   if hf : f.isEmpty then
@@ -357,7 +349,7 @@ unsafe def retryRuntimeAtPrime (p : UInt64) (_hp : Nat.Prime p.toNat) :
 
 unsafe def factorZZRuntime (useLargePrime : Bool) (f : SparsePolyZZ) :
     RawExec (Array SparsePolyZZ) :=
-  Generated.StrictVanHoeijFactorZZ.factorSquarefree selectPrimeRuntime
+  Generated.Pass8VanHoeijPipeline.factorSquarefree selectPrimeRuntime
     retryRuntimeAtPrime useLargePrime f (fun _ _ => erasedValue)
 
 end B2B.StrictRuntime

@@ -1,0 +1,211 @@
+"""Positive and mutation coverage for the checked Pass 8 lowering boundary."""
+import json
+import re
+import unittest
+from unittest.mock import patch
+
+from build_pass8_corpus import AST_CACHE, lower_to_mir
+import build_pass8_vanhoeij_pipeline as vh
+import build_strict_ddf as ddf
+import build_strict_edf as edf
+import build_strict_factor_zp as factor
+import build_strict_select_prime as prime
+import build_strict_squarefree as sqf
+from ir_types import BaseType, Call, Lit, Var, UnaryOp
+from lower_hensel_pipeline import HEADERS, check_cfg, verify_source_assertions
+from pass1_parse import parse_expr, parse_type
+import build_pass8_corpus as corpus
+from class_map import REFINEMENT_MAP
+from pass9_refine_gen import LoopTermination, strictify_loop, _emit_verified_contracts_file
+from scripts.survey_ast import _is_degraded
+from pass2b_callsite_ref_elim import _call_outputs
+from pass8_codegen import emit_mirfunc, emit_call, EmitCtx
+
+
+def cached(name):
+    return json.loads((AST_CACHE / f"{name}.json").read_text())
+
+
+class ReviewTests(unittest.TestCase):
+    def test_initializers_and_vanhoeij(self):
+        values = [{"kind": "IntegerLiteral", "type": {"qualType": "int"},
+                   "value": str(i)} for i in (1, 2)]
+        init = {"kind": "InitListExpr", "inner": values}
+        wrapped = {"kind": "CXXStdInitializerListExpr", "inner": [init]}
+        self.assertEqual(parse_expr(wrapped), parse_expr(init))
+        self.assertEqual([e.value for e in parse_expr(wrapped).elems], [1, 2])
+        for name, model in (("__vanhoeij_result", "VanHoeijResult"),
+                            ("__vanhoeij_parameters", "VanHoeijParameters")):
+            node = {"kind": "CXXConstructExpr", "type": {"qualType": name}}
+            self.assertEqual(parse_expr(node).callee, model + ".empty")
+            node.update(ctorType={"qualType": f"void ({name} &&)"},
+                        inner=[{"kind": "DeclRefExpr", "referencedDecl": {"name": "src"}}])
+            self.assertEqual(parse_expr(node).name, "src")
+
+    def test_hensel_field_order(self):
+        fields = ["g", "h", "s", "t", "left", "right", "leaf_start", "leaf_end"]
+        node = {"kind": "InitListExpr", "type": {"qualType": "__hensel_node"},
+                "inner": [{"kind": "DeclRefExpr", "referencedDecl": {"name": k}} for k in fields]}
+        self.assertEqual([a.name for a in parse_expr(node).args],
+                         ["left", "right", "g", "h", "s", "t", "leaf_start", "leaf_end"])
+        with patch("pass1_parse._hensel_fields", return_value=fields[:-1] + ["left"]):
+            with self.assertRaisesRegex(ValueError, "aggregate"):
+                parse_expr(node)
+
+    def test_survey_rejects_degraded_instance(self):
+        ast = cached("__squarefree_Zp")
+        self.assertFalse(_is_degraded(ast)[0])
+        self.assertTrue(_is_degraded({**ast, "mangledName": ""})[0])
+        bodyless = [c for c in ast["inner"] if c["kind"] != "CompoundStmt"]
+        self.assertTrue(_is_degraded({**ast, "inner": bodyless})[0])
+
+    def test_termination_guard_drift(self):
+        src = "partial def loop (n : Nat) := if n > 0 then loop (n-1) else 0"
+        spec = LoopTermination("n", "omega", "n > 0", "hn")
+        self.assertIn("if hn : n > 0 then loop (n-1) else 0", strictify_loop(src, spec))
+        for changed in (src.replace("n > 0", "n > 1"), src + " if n > 0 then"):
+            with self.assertRaisesRegex(ValueError, "one occurrence"):
+                strictify_loop(changed, spec)
+
+    def test_fill_allocator(self):
+        node = {"kind": "CXXConstructExpr", "type": {"qualType": "LLLMatrix"},
+                "ctorType": {"qualType": "void (size_type, const value_type &, const allocator_type &)"},
+                "inner": [{"kind": "IntegerLiteral", "value": str(i),
+                           "type": {"qualType": "int"}} for i in (7, 9)]}
+        plain = parse_expr(node)
+        self.assertEqual(plain.callee, "Array.replicate")
+        node["inner"].append({"kind": "CXXDefaultArgExpr"})
+        self.assertEqual(parse_expr(node), plain)
+        node["inner"][-1] = {"kind": "DeclRefExpr"}
+        with self.assertRaises(ValueError):
+            parse_expr(node)
+
+    def test_seed_and_comparator(self):
+        for width in (BaseType.UINT32, BaseType.UINT64):
+            seed = Call("__ctor__Rng.mk {a0}", [Lit(123, width)])
+            self.assertEqual(emit_call(seed, EmitCtx()), "(Rng.mk (123 : Int32))")
+        sort = Call("Array.sort", [Var("items"), Var("compare")])
+        self.assertIn("!(compare b a)", emit_call(sort, EmitCtx()))
+
+    def test_corpus_type_spellings(self):
+        pair = "std::pair<const long, long>"
+        self.assertEqual(parse_type(f"{pair} const &"), parse_type(f"const {pair} &"))
+        self.assertTrue(parse_type(f"{pair} const &").is_const)
+        self.assertFalse(parse_type(f"{pair} &").is_const)
+        self.assertEqual(parse_type("polynomial_<clpoly::ZZ>"), parse_type("polynomial_<ZZ>"))
+
+    def test_qualified_polynomial_copy(self):
+        target = "clpoly::basic_polynomial<clpoly::umonomial, clpoly::ZZ, clpoly::uless>"
+        arg = {"kind": "DeclRefExpr", "referencedDecl": {"name": "source"},
+               "type": {"qualType": "const Poly", "desugaredQualType": "const " + target}}
+        ctor = {"kind": "CXXConstructExpr", "inner": [arg],
+                "type": {"qualType": "Poly", "desugaredQualType": target}}
+        for spelling in (target, target.replace("clpoly::", "")):
+            ctor["ctorType"] = {"qualType": f"void (const {spelling} &)"}
+            self.assertEqual(parse_expr(ctor), parse_expr(arg))
+        ctor["ctorType"] = {"qualType": "void (const Other &)"}
+        self.assertNotEqual(parse_expr(ctor), parse_expr(arg))
+
+    def test_incomplete_corpus(self):
+        with patch.object(corpus, "TRANSLATION_SCOPE", {"factorize"}), \
+                patch.object(corpus, "_get_factorize_instances", return_value=[]):
+            source, skipped, _ = corpus.generate_corpus()
+            self.assertEqual(source, "")
+            self.assertEqual(skipped[0][0], "factorize")
+
+    def test_corpus_optional_write_drift(self):
+        root = lower_to_mir(cached("__lll_reduce"))
+        self.assertIn("if final_gs_norms then some", emit_mirfunc(root, aggregate=True))
+        block, = (bb for bb in root.cfg.blocks.values()
+                  if any(getattr(getattr(s, "value", None), "callee", None) == "__write__"
+                         for s in bb.stmts))
+        block.stmts.clear()
+        with self.assertRaisesRegex(ValueError, "pointer output"):
+            emit_mirfunc(root, aggregate=True)
+
+    def test_edf_draw_guard_drift(self):
+        root = edf.lower_edf_source("__upoly_random")
+        self.assertIn('panic! "empty EDF distribution"', emit_mirfunc(root, aggregate=True))
+        def altered(func):
+            return emit_mirfunc(func).replace("p > (0 : UInt64)", "p >= (0 : UInt64)")
+        with patch.object(edf, "emit_mirfunc", side_effect=altered), self.assertRaises(ValueError):
+            edf.generate_random()
+
+    def test_pointer_output(self):
+        args = [Var(k) for k in ("m", "u", "bound")]
+        norms = Var("norms")
+        call, outputs = _call_outputs(Call("__lll_reduce", args + [UnaryOp("&", norms)]))
+        self.assertEqual((call.callee, call.args[-1], outputs), ("__lll_reduce", norms, [0, 1, 3]))
+        self.assertEqual(_call_outputs(Call("__lll_reduce", args))[1], [0, 1])
+
+    def test_unexpected_assertion(self):
+        header = HEADERS / "polynomial_factorize_univar.hh"
+        loc = {"file": str(header), "offset": header.read_bytes().index(b"assert(!f.empty());")}
+        ast = {"referencedDecl": {"name": "__assert_fail"}, "range": {"begin": {"expansionLoc": loc}}}
+        with self.assertRaisesRegex(ValueError, "changed source assertions"):
+            verify_source_assertions("__lll_factorize", ast)
+        loc["file"] = "other.hh"
+        with self.assertRaisesRegex(ValueError, "origin"):
+            verify_source_assertions("__lll_factorize", ast, ("!f.empty()",))
+
+    def test_ddf_full_scan(self):
+        src = ddf.OUT.read_text()
+        ddf.check_dispatch(src)
+        for bad in ("SparsePolyZp.divmod", "Array.get!", "HasPolyDivmod", "default"):
+            with self.subTest(bad=bad), self.assertRaises(RuntimeError):
+                ddf.check_dispatch(src.replace("polynomial_GCD", bad, 1))
+
+    def test_sqf_drift(self):
+        src = emit_mirfunc(lower_to_mir(cached("__squarefree_Zp")))
+        sqf.add_entry_evidence(src)
+        with self.assertRaises(ValueError):
+            sqf.add_entry_evidence(src.replace("Array.isEmpty f_deriv_1", "Array.isEmpty f"))
+
+    def test_edf_state_drift(self):
+        root = edf.lower_edf_source("__edf_Zp")
+        retry = emit_mirfunc(next(a for a in root.aux_defs if a.base_name == "_loop___edf_Zp_1"))
+        edf.generate_retry_attempt(retry)
+        with self.assertRaises(ValueError):
+            edf.generate_retry_attempt(retry.replace("rng_2 d f n_1 p_1", "rng_1 d f n_1 p_1"))
+
+    def test_entry_seed_drift(self):
+        for module, name, lower in ((prime, "__select_prime", prime.entry_body),
+                                    (factor, "__factor_Zp", factor.lower_entry)):
+            src = module.pass8_parts(cached(name))[name]
+            lower(src)
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                lower(src.replace("Rng.mk (42", "Rng.mk (41"))
+
+    def test_public_dispatch(self):
+        api = _emit_verified_contracts_file(list(REFINEMENT_MAP.values()))
+        for obsolete in ("YunRawGCDWorkspaceProvider", "DDFRawProviders", "strictDDFCall",
+                         "StrictSquarefreeZp.upolyMakeMonicIR"):
+            self.assertNotIn(obsolete, api)
+        for binding in ("Generated.StrictDDF.__ddf_Zp_raw_ir",
+                        "makeMonic := Generated.StrictSelectPrime.makeMonic",
+                        "Generated.Pass8HenselPipeline.treeRoot",
+                        "Generated.Pass8HenselPipeline.liftBody"):
+            self.assertIn(binding, api)
+
+    def test_hensel_and_retry_drift(self):
+        tree = (vh.FIXTURE.parent / "hensel_pipeline.pass8").read_text()
+        with self.assertRaises(ValueError):
+            check_cfg(tree.replace("«end» - start", "«end» + start"), tree, "midpoint")
+        cfgs = {k: v.strip() for k, v in re.findall(
+            r"^=== (\w+) ===\n(.*?)(?=^=== |\Z)", vh.FIXTURE.read_text(), re.M | re.S)}
+        generated = vh.generate(cfgs)
+        self.assertEqual(generated, vh.OUT.read_text())
+        self.assertEqual(generated.count("match hl : Pass8HenselPipeline.liftBody "), 1)
+        self.assertEqual(generated.count("Pass8HenselPipeline.__mignotte_bound_upoly_ir f"), 1)
+        for forbidden in ("__hensel_lift_upoly_raw_ir", "__mignotte_bound_upoly_raw_ir",
+                          "theorem ", "import CLPoly.Refinement"):
+            self.assertNotIn(forbidden, generated)
+        for name, old, new in (("__lll_factorize", "modulus_2", "modulus_3"),
+                               ("__vanhoeij_try_recombine", "norms_2", "norms_1"),
+                               ("__factor_squarefree_primitive_ZZ", "#[f]", "#[]")):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                vh.generate({**cfgs, name: cfgs[name].replace(old, new)})
+
+
+if __name__ == "__main__":
+    unittest.main()

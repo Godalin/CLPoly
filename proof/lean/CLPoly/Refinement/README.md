@@ -7,7 +7,7 @@ result is:
 | C++ entry | Generated strict L1 | Public final theorem | L2 conclusion |
 |---|---|---|---|
 | `__factor_Zp` | [`Generated/StrictFactorZp.lean`](../Generated/StrictFactorZp.lean) | [`__factor_Zp_raw_ir_refines_FactorZpCorrect`](Generated.lean) | `FactorZpCorrect` |
-| `__factor_squarefree_primitive_ZZ` | [`Generated/StrictVanHoeijFactorZZ.lean`](../Generated/StrictVanHoeijFactorZZ.lean) | [`__factor_squarefree_primitive_ZZ_raw_ir_refines_FactorZZCorrect`](Generated.lean) | `FactorZZCorrect` |
+| `__factor_squarefree_primitive_ZZ` | [`Pass8VanHoeijPipeline.lean`](../Generated/Pass8VanHoeijPipeline.lean) | [`__factor_squarefree_primitive_ZZ_raw_ir_refines_FactorZZCorrect`](Generated.lean) | `FactorZZCorrect` |
 
 Both public theorems are generated into [`Generated.lean`](Generated.lean).
 [`Pipeline/L1.lean`](../Pipeline/L1.lean) re-exports the same strict programs;
@@ -38,6 +38,14 @@ The main implementation files are organized by responsibility:
   on their respective paths. DDF executes the complete Pass 8 entry. Its
   refinement proves that the generated fallback cannot be reached on valid
   states and identifies the result with the existing L2 `ddf`.
+- [`Pass8Dispatch.lean`](Pass8Dispatch.lean) proves equality of the actual sparse
+  arrays returned by `polynomial_GCD` and the checked dense and Yun calls.
+  Both inputs must be canonical and nonzero. The dense calls require valid
+  workspaces, and Yun requires dense lengths at most $2^{63}$. For a nonempty
+  monic divisor of the dividend, the generated four-argument quotient equals
+  `pairVecDivIR` under the preinverse configuration. These are conditional
+  execution equalities. The public SQF, EDF and FactorZp contracts do not
+  request an allocator for every possible input pair.
 - [`DDFMod.lean`](DDFMod.lean): Hensel's five-argument VHC model and the
   Pass 8 reduction used by DDF return the same canonical remainder on that domain.
 - The EDF entry refines the stateful [`EDFRun`](../Algorithm/EDF.lean), which
@@ -55,7 +63,9 @@ The main implementation files are organized by responsibility:
   contract. The search descends by remaining accepted trials and the prime
   enumeration rank. The Strict enumerator agrees with Pass 8 on successful
   calls and preserves the C++ exceptions that the legacy pure binding erases;
-- [`Hensel.lean`](Hensel.lean): tree construction and quadratic lifting.
+- [`Hensel.lean`](Hensel.lean) re-exports the full `Refinement.StrictHensel`
+  interface. For a narrower import, choose a module from the
+  [Hensel proof dependencies](#hensel-proof-dependencies).
   [`HenselPass8Pipeline.lean`](HenselPass8Pipeline.lean) links the scoped
   Pass 8 EEA loop, tree entry and lifting entry to the Strict equations.
   [`HenselPass8Helpers.lean`](HenselPass8Helpers.lean) proves correspondence
@@ -74,22 +84,85 @@ The main implementation files are organized by responsibility:
 - [`VanHoeijFactorZZ.lean`](VanHoeijFactorZZ.lean): integer composition proof.
   [`VanHoeijPass8Pipeline.lean`](VanHoeijPass8Pipeline.lean) connects the
   scoped Pass 8 outer, precision, retry, and recombination runs to the
-  existing Strict theorem. The scoped CFG treats the verified arithmetic
-  and LLL operations as explicit primitive call bindings.
+  existing Strict theorem. [`VanHoeijPass8Support.lean`](VanHoeijPass8Support.lean)
+  proves the erased `Evidence` instance for the generated program. It supplies
+  the matrix identity, count conversion, initial precision, lift count and
+  decreasing retry measure. [`VanHoeijPass8Total.lean`](VanHoeijPass8Total.lean)
+  proves that the generated `lllFactorize` succeeds and returns correct factors
+  under the same representability, selection and runtime readiness hypotheses
+  as the concrete Strict retry theorem.
+
+## Hensel proof dependencies
+
+Existing callers can keep `import CLPoly.Refinement.Hensel`. The two main
+branches meet when the proof relates the builder's certificates to the
+lifted factors. Each row lists only dependencies inside the Hensel directory.
+
+| Module | Depends on | Proofs |
+|---|---|---|
+| [Basic](Hensel/Basic.lean) | — | Modular decoding, shared node, array and tree invariants |
+| [ModularDivision](Hensel/ModularDivision.lean) | Basic | Integer arithmetic, reduction and modular long division |
+| [Step](Hensel/Step.lean) | ModularDivision | Factor and Bézout corrections for a quadratic step |
+| [Lift](Hensel/Lift.lean) | Step | Recursive lifting, precision loop and extraction |
+| [Normalize](Hensel/Normalize.lean) | Step | First-factor adjustment, target precision and final normalization |
+| [DivmodVHC](Hensel/DivmodVHC.lean) | — | Five-argument sparse division over the prime field, also used by [DDFMod](DDFMod.lean) |
+| [EEA](Hensel/EEA.lean) | DivmodVHC | Extended Euclidean algorithm and monic gcd |
+| [Tree](Hensel/Tree.lean) | Basic, EEA | Topology, node operations and build certificates |
+| [TreeBuild](Hensel/TreeBuild.lean) | Tree, Lift | Certificate preservation and recursive construction |
+| [Entry](Hensel/Entry.lean) | TreeBuild, Normalize | Contract of the complete lifting entry |
+
+Build an individual module from `proof/lean` with, for example,
+`lake build CLPoly.Refinement.Hensel.Lift`. To check the public import, run
+`lake build CLPoly.Refinement.Hensel`.
 
 ## Trust and acceptance gates
 
-The formal boundary is checked by:
+### Verification scope
+
+| Kernel-checked statements | Trusted or open source bindings | Explicit exclusions |
+|---|---|---|
+| SQF, DDF and EDF, including the dense GCD, Yun GCD output and exact four-argument monic quotient equalities | The sparse bindings in Model.lean are related to physical calls on the domains listed above. | No unconditional heap allocation or allocator proof |
+| Stateful EDF with a finite retry trace and a bounded sample contract | Trusted Boundary: bounded draws and state transitions | MT19937 implementation, distribution and termination for arbitrary streams |
+| Canonical arithmetic and the monic remainder bridge in DDFMod | Open / Trusted Boundary: sparse pair_vec_multiplies in basic_polynomial.hh and the five-argument pair_vec_div in basic.hh | Native heap traversal and the non-monic internal division path |
+| Hensel tree and lift correspondence, separate Pass8Divmod and arithmetic lemmas | The step theorem still uses StrictHensel. The independent division lemmas are audited separately. | No claim that the step theorem invokes every auxiliary bridge |
+| Pass 8 van Hoeij retry, Hensel lift, Mignotte bound and conditional success | CLD, LLL and partition validation use the StrictVanHoeij templates. | The translator and the C++ standard library as a whole |
+
+The extended GCD entry requires both input arrays to be nonempty. The
+right input hypothesis follows the same assertion as the left input in
+[polynomial_gcd.hh](../../../../clpoly/polynomial_gcd.hh#L719).
+
+[Corpus.lean](../Generated/Corpus.lean) is the diagnostic aggregate for all
+68 translation roots. Linux and Darwin regenerate the same file byte for
+byte. Lean compiles it separately. The [prelude](../../../cpp2lean_v2/tests/fixtures/corpus_prelude.lean.in)
+connects it to the Hensel and van Hoeij runtime interfaces. The aggregate
+contains partial recursion and represents exceptional exits with `panic!`.
+Its compilation does not establish termination or C++ equivalence. The
+checked Strict modules have separate regeneration checks and do not import it.
+The Strict EDF entry rejects a zero distribution bound with
+`RawFault.arithmeticDomain` before it can advance the engine.
+
+The formal boundary is checked by the following commands from the repository root.
 
 ```text
+python3 proof/cpp2lean_v2/scripts/survey_ast.py --strict --refresh
+python3 proof/cpp2lean_v2/tests/check_corpus_reproducible.py
+(cd proof/lean && lake build CLPoly.Generated.Corpus)
+python3 proof/cpp2lean_v2/tests/test_pass8_emit_basics.py
+python3 proof/cpp2lean_v2/tests/test_pass8_cfg.py
+python3 proof/cpp2lean_v2/tests/test_pass8_review.py
+python3 proof/cpp2lean_v2/tests/build_strict_squarefree.py --check
+python3 proof/cpp2lean_v2/tests/build_strict_ddf.py --check
+python3 proof/cpp2lean_v2/tests/build_strict_hensel.py --check
+python3 proof/cpp2lean_v2/tests/build_pass8_vanhoeij_pipeline.py --check
 python3 proof/cpp2lean_v2/tests/check_verified_refinements.py
 python3 proof/cpp2lean_v2/tests/check_strict_refinement_boundary.py
 python3 proof/cpp2lean_v2/tests/check_b2b_strict_runtime_isolation.py
 python3 proof/cpp2lean_v2/tests/build_strict_edf.py --check
 python3 proof/cpp2lean_v2/tests/build_strict_factor_zp.py --check
 python3 proof/cpp2lean_v2/tests/build_strict_select_prime.py --check
-cd proof/lean && lake build
-cd proof/lean && lake env lean CLPoly/Refinement/FinalAxiomAudit.lean
+(cd proof/lean && lake build CLPoly.Refinement.FinalAxiomAudit B2B.Driver)
+(cd proof/lean && lake env lean CLPoly/Refinement/FinalAxiomAudit.lean)
+make -C proof/b2b cpp_driver
 python3 proof/b2b/runner/runner.py proof/b2b/vectors
 ```
 

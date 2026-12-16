@@ -29,8 +29,7 @@ def emit(name):
     ast = dump_ast_json(name)
     if ast is None:
         raise ValueError(f"missing current C++ AST: {name}")
-    if name in ASSERTIONS:
-        verify_source_assertions(name, ast, ASSERTIONS[name])
+    verify_source_assertions(name, ast, ASSERTIONS.get(name, ()))
     if name in ("__vanhoeij_next_precision", "__vanhoeij_full_precision"):
         throws = [node for node in ast_nodes(ast) if node.get("kind") == "CXXThrowExpr"]
         if len(throws) != 1 or throws[0]["inner"][0]["type"]["qualType"] != "std::overflow_error":
@@ -52,7 +51,10 @@ def heuristic_lowering(cfgs):
     increment = re.search(r"let exponent_3 : Int32 := (.+)", full)[1]
     overflow = re.search(r"    if \(exponent_2 == (.+)\) then", full)[1]
     prelude = cfgs["__heuristic_starting_precision"]
-    float_lines = "\n".join(prelude.splitlines()[5:9]).replace(
+    float_lines = "\n".join(
+        re.search(rf"^  let {name} : [^\n]+$", prelude, re.M)[0]
+        for name in ("logp_1", "min_b_1", "a_h_d_1", "a_h_1")
+    ).replace(
         "UInt64.toNat (SparsePolyZZ.size_u64 f)", "f.size"
     ).replace("Int.toFloat (r)", "Int.toFloat r.toInt").replace(
         "Int.toFloat (min_b_1)", "Int.toFloat min_b_1.toInt"
@@ -85,7 +87,7 @@ mapping of the checked precision exception. -/
 def sourceStarting (f : SparsePolyZZ) (r : Int32) (p : UInt64) : RawExec (Int32 × Int32) :=
   if 2 ≤ p.toNat then do
 {indent(float_lines, "  ")}
-    let B_mig_1 ← __mignotte_bound_upoly_raw_ir f
+    let B_mig_1 := Pass8HenselPipeline.__mignotte_bound_upoly_ir f
     match f[0]? with
     | none => .error .assertionFailure
     | some leading =>
@@ -100,14 +102,21 @@ def sourceStarting (f : SparsePolyZZ) (r : Int32) (p : UInt64) : RawExec (Int32 
 
 def generate(cfgs):
     snapshot = dict(re.findall(r"^=== (\w+) ===\n(.*?)(?=^=== |\Z)", FIXTURE.read_text(), re.M | re.S))
+    if set(cfgs) != set(snapshot) or set(cfgs) != set(NAMES):
+        raise ValueError("incomplete van Hoeij CFG set")
     for name, cfg in cfgs.items():
         check_cfg(cfg, snapshot[name].strip(), name)
 
-    next_target = cfgs["__vanhoeij_next_target"].splitlines()[-1]
-    precision = cfgs["__vanhoeij_next_precision"].splitlines()
-    saturation, ceiling, increase = (line.strip() for line in precision[2:6] if line.strip() != "else")
-    overflow = re.fullmatch(r"  if (.+) then", precision[6])[1]
-    outer = cfgs["__factor_squarefree_primitive_ZZ"].splitlines()
+    next_target = re.search(r"^  \(if .*", cfgs["__vanhoeij_next_target"], re.M)[0]
+    precision = cfgs["__vanhoeij_next_precision"]
+    saturation, ceiling, increase, overflow = re.search(
+        r"^    (if \(precision > .+ then)\n      (.+)\n    else\n      (.+)\n  if (.+) then$",
+        precision, re.M,
+    ).groups()
+    outer_guard, singleton = re.search(
+        r"^(  if \(sel_1\.irreducible .+ then)\n    (.+)\n  else$",
+        cfgs["__factor_squarefree_primitive_ZZ"], re.M,
+    ).groups()
     retry = cfgs["__lll_factorize"].splitlines()
     recombine = cfgs["__vanhoeij_try_recombine"]
     scale = re.search(r"let scale_1 : ZZ := (.+)", recombine)[1]
@@ -120,6 +129,7 @@ def generate(cfgs):
         raise ValueError("unexpected source completion or norms flow")
     return f"""-- Generated from fresh Pass 8 van Hoeij CFGs.
 import CLPoly.Generated.StrictVanHoeijFactorZZ
+import CLPoly.Generated.Pass8HenselPipeline
 
 set_option autoImplicit false
 
@@ -146,69 +156,32 @@ def diagonalRun (scale : ZZ) (stop index : Nat) (matrix : StrictRecombine.LLLMat
       if hc : index < matrix[index].size then
         diagonalRun scale stop (index + 1)
           (matrix.set! index (matrix[index].set! index scale))
-      else .error (.outOfBounds index matrix[index].size)
-    else .error (.outOfBounds index matrix.size)
+      else .error (.outOfBounds 1 index)
+    else .error (.outOfBounds 0 index)
   else .ok matrix
 termination_by stop - index
-decreasing_by omega
-
-private theorem diagonalRun_eq (scale : ZZ) (stop index : Nat) (matrix : StrictRecombine.LLLMatrix) :
-    diagonalRun scale stop index matrix = setInitialDiagonalLoop scale stop index matrix := by
-  rw [diagonalRun, setInitialDiagonalLoop]
-  split
-  next h =>
-    split
-    next hr =>
-      split
-      next hc =>
-        simp only [Array.set!_eq_setIfInBounds, Array.setIfInBounds, hr, hc, ↓reduceDIte]
-        exact diagonalRun_eq scale stop (index + 1)
-          (matrix.set index (matrix[index].set index scale))
-      next => rfl
-    next => rfl
-  next => rfl
-termination_by stop - index
-decreasing_by omega
-
-private theorem zeroRow_replicate (size index : Nat) (h : index ≤ size) :
-    zeroMatrixRowLoop size index (Array.replicate index 0) = Array.replicate size 0 := by
-  rw [zeroMatrixRowLoop]
-  split
-  next hi =>
-    rw [← Array.replicate_succ]
-    exact zeroRow_replicate size (index + 1) (by omega)
-  next hi =>
-    have he : index = size := by omega
-    rw [he]
-termination_by size - index
-decreasing_by omega
-
-private theorem zeroRows_replicate (size columns index : Nat) (h : index ≤ size) :
-    zeroMatrixLoop size columns index (Array.replicate index (zeroMatrixRow columns)) =
-      Array.replicate size (zeroMatrixRow columns) := by
-  rw [zeroMatrixLoop]
-  split
-  next hi =>
-    rw [← Array.replicate_succ]
-    exact zeroRows_replicate size columns (index + 1) (by omega)
-  next hi =>
-    have he : index = size := by omega
-    rw [he]
-termination_by size - index
 decreasing_by omega
 
 def sourceMatrix (size : Nat) (scale : ZZ) : RawExec StrictRecombine.LLLMatrix :=
   diagonalRun scale size 0 (Array.replicate size (Array.replicate size 0))
 
-theorem sourceMatrix_eq (size : Nat) (scale : ZZ) :
-    sourceMatrix size scale = makeInitialMatrix size scale := by
-  unfold sourceMatrix makeInitialMatrix zeroMatrix
-  rw [diagonalRun_eq]
-  have hrow : zeroMatrixRow size = Array.replicate size 0 :=
-    zeroRow_replicate size 0 (Nat.zero_le _)
-  have hrows : zeroMatrixLoop size size 0 #[] = Array.replicate size (zeroMatrixRow size) :=
-    zeroRows_replicate size size 0 (Nat.zero_le _)
-  rw [hrows, hrow]
+{heuristic_lowering(cfgs)}
+
+/-- Erased obligations for the emitted calls. The closed instance is proved
+in Refinement.VanHoeijPass8Support, independently of the caller. -/
+class Evidence : Prop where
+  matrix : ∀ size scale, sourceMatrix size scale = makeInitialMatrix size scale
+  count : ∀ n : Nat, n < 2 ^ 31 → (Int32.ofNat n).toInt.toNat = n
+  start : ∀ f r p result, sourceStarting f r p = .ok result →
+    (∃ leading, f[0]? = some leading) ∧ 0 ≤ result.1
+  liftCount : ∀ (ex : RetryExecution) (f : SparsePolyZZ) factors p prec hp output,
+    (∃ leading, f[0]? = some leading) → 0 ≤ prec →
+    Pass8HenselPipeline.liftBody ex.step ex.tree f factors p prec hp = .ok output →
+    output.1.size < 2 ^ 31
+  advance : ∀ prec full next, 0 ≤ prec → precisionStep prec full = .ok next →
+    0 ≤ next ∧ (2147483647 - next.toInt).toNat < (2147483647 - prec.toInt).toNat
+
+variable [cert : Evidence]
 
 /-- Lower the round's ref outputs to result projections, retaining the
 source bound, norms, statistics, and validation dataflow. -/
@@ -228,7 +201,7 @@ def roundBody (execution : ControllerExecution)
       let added_1 := Int32.ofNat built.2
       let bound_1 : ZZ := {bound}
       let ready := execution.buildValid cld_2 target_2.toInt.toNat scale_1 modulus_1
-        matrix_2 built scaleNonzero modulusNonzero (countSize ▸ (sourceMatrix_eq _ _ ▸ hi)) hb
+        matrix_2 built scaleNonzero modulusNonzero (countSize ▸ (cert.matrix _ _ ▸ hi)) hb
       let reduced ← lllReduceWithNorms execution.lll matrix_4 ready bound_1
       let transform_2 := reduced.2.1
       let norms_2 := reduced.2.2.2
@@ -284,12 +257,8 @@ def recombine (execution : EntryExecution) (f : SparsePolyZZ)
           | .ok cld_2 =>
             let width_1 := cldWidth cld_2
             let target_1 := {target}
-            have countSize : r_1.toInt.toNat = cld_2.size := by
-              have hr : r_1.toInt.toNat = lifted.size := by
-                change (Int32.ofNat lifted.size).toInt.toNat = lifted.size
-                rw [Int32.toInt_ofNat_of_lt countFits]
-                exact Int.toNat_natCast _
-              exact hr.trans ((execution.cldSize f lifted m cld_1 hc).symm.trans
+            let countSize := (cert.count lifted.size countFits).trans
+              ((execution.cldSize f lifted m cld_1 hc).symm.trans
                 (execution.truncateSize cld_1 parameters_2.divisor cld_2 ht).symm)
             columns execution.controller f lifted cld_2 m parameters_2.modulus scale_1
               parameters_2.residual r_1 width_1 target_1 countSize (by decide)
@@ -299,38 +268,37 @@ def recombine (execution : EntryExecution) (f : SparsePolyZZ)
 
 def retry (execution : RetryExecution) (f : SparsePolyZZ)
     (factors : Array SparsePolyZp) (p : UInt64) (hp : 2 ≤ p.toNat)
-    (full_precision_1 precision_2 : Int32) : RawExec (Array SparsePolyZZ) :=
-  match hl : __hensel_lift_upoly_raw_ir execution.step execution.tree f factors p precision_2 hp with
+    (full_precision_1 precision_2 : Int32)
+    (hf : ∃ leading, f[0]? = some leading) (hprec : 0 ≤ precision_2) :
+    RawExec (Array SparsePolyZZ) :=
+  match hl : Pass8HenselPipeline.liftBody execution.step execution.tree f factors p precision_2 hp with
   | .error fault => .error fault
   | .ok current_1 =>
     let lifted_2 := current_1.fst
     let modulus_2 := current_1.snd
     match recombine execution.entry f lifted_2 modulus_2
-        (execution.liftedCountFits f factors p precision_2 hp current_1 hl) with
+        (cert.liftCount execution f factors p precision_2 hp current_1 hf hprec hl) with
     | .error fault => .error fault
     | .ok result_1 =>
       if result_1.complete then .ok result_1.factors
       else
         match hn : precisionStep precision_2 full_precision_1 with
         | .error fault => .error fault
-        | .ok precision_3 => retry execution f factors p hp full_precision_1 precision_3
+        | .ok precision_3 =>
+          retry execution f factors p hp full_precision_1 precision_3 hf
+            (cert.advance _ _ _ hprec hn).1
 termination_by (2147483647 - precision_2.toInt).toNat
-decreasing_by
-  have hn' : StrictVanHoeijRetry.nextPrecision precision_2 full_precision_1 = .ok precision_3 := by
-    simpa only [precisionStep, StrictVanHoeijRetry.nextPrecision, beq_iff_eq] using hn
-  have hg := nextPrecision_increases precision_2 full_precision_1 precision_3
-    (execution.precisionNonnegative f factors p precision_2 hp current_1 hl) hn'
-  have hu := Int32.toInt_lt precision_3
-  omega
-
-{heuristic_lowering(cfgs)}
+decreasing_by exact (cert.advance _ _ _ hprec hn).2
 
 def lllFactorize (execution : RetryExecution) (f : SparsePolyZZ)
     (factors : Array SparsePolyZp) (p : UInt64) (hp : 2 ≤ p.toNat) :
     RawExec (Array SparsePolyZZ) := do
   let r_1 : Int32 := {heuristic}
-  let __decomp_1_1 ← sourceStarting f r_1 p
-  retry execution f factors p hp __decomp_1_1.snd __decomp_1_1.fst
+  match hs : sourceStarting f r_1 p with
+  | .error fault => .error fault
+  | .ok pair =>
+    let ready := cert.start f r_1 p pair hs
+    retry execution f factors p hp pair.snd pair.fst ready.1 ready.2
 
 def factorSquarefree
     (selectPrime : SparsePolyZZ → Bool → RawExec PrimeSelectionResult)
@@ -344,8 +312,8 @@ def factorSquarefree
     match hs : selectPrime f useLargePrime with
     | .error fault => .error fault
     | .ok sel_1 =>
-    {outer[2].replace("(1 : UInt64)", "(1 : Nat)")}
-        .ok {outer[3].strip()}
+    {outer_guard.replace("(1 : UInt64)", "(1 : Nat)")}
+        .ok {singleton}
       else
         lllFactorize (retryProvider sel_1.prime (selectedPrime sel_1 hs))
           f sel_1.factors sel_1.prime (selectedPrime sel_1 hs).two_le

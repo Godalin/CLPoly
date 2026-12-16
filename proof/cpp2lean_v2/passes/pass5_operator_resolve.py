@@ -1300,6 +1300,9 @@ def _lower_edf_draw(func: HIRFunc) -> HIRFunc:
     constructors = [s for s in func.body if isinstance(s, LetStmt)
                     and isinstance(s.value, Call) and isinstance(s.value.callee, UnresolvedOp)
                     and s.value.callee.op_name == "construct_std::uniform_int_distribution<uint64_t>"]
+    if not constructors or not any(p.ty == NamedType("Rng") for p in func.params):
+        # Local RNGs in the multivariate sampler use a different interval.
+        return func
     if len(constructors) != 1 or len(constructors[0].value.args) != 2:
         fail()
     (distribution,) = constructors
@@ -1318,6 +1321,10 @@ def _lower_edf_draw(func: HIRFunc) -> HIRFunc:
     body = []
     for stmt in func.body:
         if stmt is distribution:
+            body.append(RequireStmt(
+                BinOp(">", upper, Lit(0, BaseType.UINT64), BaseType.BOOL),
+                "h_draw_positive", "uniform_int_distribution",
+            ))
             # Capture the bound at the source constructor, not at each draw.
             body.append(replace(stmt, ty=BaseType.UINT64, value=upper))
             continue
@@ -1344,8 +1351,7 @@ def _lower_edf_draw(func: HIRFunc) -> HIRFunc:
 
 def operator_resolve_pass(func: HIRFunc) -> tuple[HIRFunc, GapLog]:
     """Pass 5：HIR₃ → HIR₄。返回 (新 HIRFunc, gap_log)。"""
-    if func.base_name == "__upoly_random":
-        func = _lower_edf_draw(func)
+    func = _lower_edf_draw(func)
     typectx: dict[str, TypeIR] = {}
     for p in func.params:
         if not _is_unresolved(p.ty):

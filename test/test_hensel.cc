@@ -56,6 +56,23 @@ upolynomial_<ZZ> product_mod(const std::vector<upolynomial_<ZZ>>& factors, const
 }
 
 int main() {
+    CLPOLY_TEST("Hensel and van Hoeij signed index limits");
+    {
+        static_assert(__hensel_midpoint(INT_MAX - 2, INT_MAX) == INT_MAX - 1);
+        static_assert(__hensel_midpoint(INT_MAX - 5, INT_MAX) == INT_MAX - 3);
+        static_assert(__hensel_midpoint(0, INT_MAX) == INT_MAX / 2);
+        CLPOLY_ASSERT_EQ(__hensel_factor_count_fits(INT_MAX), true);
+        CLPOLY_ASSERT_EQ(__hensel_factor_count_fits(size_t(INT_MAX) + 1), false);
+        CLPOLY_ASSERT_EQ(__vanhoeij_clamp_precision(double(INT_MAX)), INT_MAX);
+        CLPOLY_ASSERT_EQ(__vanhoeij_clamp_precision(double(INT_MAX) + 1), INT_MAX);
+        CLPOLY_ASSERT_EQ(__vanhoeij_next_precision(INT_MAX / 2, 1), INT_MAX - 1);
+        CLPOLY_ASSERT_EQ(__vanhoeij_next_precision(INT_MAX / 2 + 1, 1), INT_MAX);
+        bool overflow = false;
+        try { (void)__vanhoeij_next_precision(INT_MAX, 1); }
+        catch (const std::overflow_error&) { overflow = true; }
+        CLPOLY_ASSERT_EQ(overflow, true);
+    }
+
 
     // ========================================
     // §4.2 对称模测试

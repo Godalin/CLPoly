@@ -21,7 +21,7 @@ noncomputable def concreteRetryAtPrime {State : Type}
     (p : UInt64) (hp : Nat.Prime p.toNat) : Generated.StrictVanHoeijRetry.RetryExecution :=
   let candidate := provider.physical p hp
   concreteVanHoeijRetryExecution candidate.dense StrictHensel.concreteDivmodTermination
-    candidate.providers.mul
+    candidate.mul
 
 theorem concreteSelectedPrime {State : Type}
     (engine : Generated.StrictEDF.RandomEngine State)
@@ -75,7 +75,7 @@ theorem concreteFactorSquarefree_refines_FactorZZCorrect {State : Type}
       (hp : Nat.Prime selection.prime.toNat) (target : Int32),
       let candidate := provider.physical selection.prime hp
       StrictHensel.HenselLiftRuntimeReadiness candidate.dense
-        StrictHensel.concreteDivmodTermination candidate.providers.mul f selection.factors target)
+        StrictHensel.concreteDivmodTermination candidate.mul f selection.factors target)
     (output : Array SparsePolyZZ)
     (hrun : concreteFactorSquarefree engine provider initialRng useLargePrime f
       hinitial hcanonical hnonempty hdegree hfits = .ok output) :
@@ -108,7 +108,7 @@ theorem concreteFactorSquarefree_refines_FactorZZCorrect {State : Type}
       next hmultiple =>
         let candidate := provider.physical selection.prime hp
         apply concreteVanHoeijRetry_refines_FactorZZCorrect candidate.dense
-          StrictHensel.concreteDivmodTermination candidate.providers.mul rfl
+          StrictHensel.concreteDivmodTermination candidate.mul rfl
           candidate.configured hselected.2 hselected.1 hcanonical hnonempty hfits hprimitive
           (fun target current _ => hruntime selection hp target) output
         simpa only [concreteRetryAtPrime, candidate] using hrun

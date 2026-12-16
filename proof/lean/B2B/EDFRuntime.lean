@@ -11,6 +11,15 @@ def ops {State : Type} (engine : Generated.StrictEDF.RandomEngine State) :
     makeMonic := Refinement.StrictDDF.strictMakeMonicIR
     EntryInvariant := fun _ _ => True }
 
+-- A fault cannot supply the successful trace required by EDFTermination.
+-- Abort the B2B driver so the runner reports the failing vector immediately.
+private unsafe def abortRetry {α : Type} (fault : RawFault) : α :=
+  match unsafeIO (do
+    try IO.eprintln s!"EDF retry fault: {repr fault}" catch _ => pure ()
+    IO.Process.exit 1 : IO α) with
+  | .ok result => result
+  | .error err => abortRetry (dbgTrace s!"failed to exit: {err}" fun _ => fault)
+
 /-- Run the literal EDF retry body until it produces a proper factor, and
 record that concrete run as the finite trace consumed by the generated
 well-founded EDF.  There is no retry counter and no candidate oracle. -/
@@ -20,7 +29,7 @@ unsafe def buildRetryTrace {State : Type}
     Generated.StrictEDF.RetryTrace ops f d rng :=
   let hbudget : 0 < d.toNat ∧ d.toNat < UInt64.size := unsafeCast Unit.unit
   match Generated.StrictEDF.retryAttempt ops f d rng hbudget with
-  | .error _ => buildRetryTrace ops f d rng
+  | .error fault => abortRetry fault
   | .ok (.empty r rngNext) =>
     .empty rng r rngNext (unsafeCast Unit.unit) (unsafeCast Unit.unit)
       (buildRetryTrace ops f d rngNext)

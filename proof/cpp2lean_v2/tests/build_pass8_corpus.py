@@ -1,4 +1,4 @@
-"""Pass 8 S4 续：跑全 corpus → 聚合到 Generated/Corpus.lean → 准备 lake build。
+"""Pass 8 S4 续：跑全 corpus → 聚合到 CLPoly/Generated/Corpus.lean。
 
 仅做生成，不跑 lake（避免 Python 命令行 PATH 问题）。
 """
@@ -56,7 +56,11 @@ def generate_corpus() -> tuple[str, list[tuple[str, str]], list]:
     skipped = []
     for fn in targets:
         if fn == "factorize":
-            for suf, ast in _get_factorize_instances():
+            instances = _get_factorize_instances()
+            if sorted(suffix for suffix, _ in instances) != ["grlex", "lex", "upoly"]:
+                skipped.append((fn, "expected exactly grlex, lex and upoly instances"))
+                continue
+            for suf, ast in instances:
                 tag = f"factorize_{suf}"
                 try:
                     mirs.append(lower_to_mir(ast))
@@ -73,7 +77,14 @@ def generate_corpus() -> tuple[str, list[tuple[str, str]], list]:
         except Exception as e:
             skipped.append((fn, type(e).__name__))
 
-    return codegen_corpus(mirs), skipped, mirs
+    if skipped:
+        return "", skipped, mirs
+    prelude = Path(__file__).with_name("fixtures") / "corpus_prelude.lean.in"
+    source = codegen_corpus(mirs, aggregate_header=prelude.read_text())
+    for marker in ("sorry", "admit", "unhandled stmt", "unknown_func"):
+        if marker in source:
+            raise ValueError(f"unsupported output in Pass 8 corpus: {marker}")
+    return source, skipped, mirs
 
 
 def main():
@@ -88,19 +99,17 @@ def main():
     args = parser.parse_args()
 
     src, skipped, mirs = generate_corpus()
+    if skipped:
+        raise SystemExit(f"refusing incomplete Pass 8 corpus: {skipped}")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(src)
 
-    n_lines = src.count("\n") + 1
+    n_lines = len(src.splitlines())
     n_sorry = src.count("sorry")
     print(f"OK: {len(mirs)} top funcs aggregated", file=sys.stderr)
     print(f"  output: {args.output}", file=sys.stderr)
     print(f"  lines:  {n_lines}", file=sys.stderr)
     print(f"  sorry:  {n_sorry}", file=sys.stderr)
-    if skipped:
-        print(f"  skipped: {len(skipped)}", file=sys.stderr)
-        for s in skipped: print(f"    {s}", file=sys.stderr)
-
     # Pass 9: 生成精化定理骨架
     if not args.skip_refinement:
         try:
