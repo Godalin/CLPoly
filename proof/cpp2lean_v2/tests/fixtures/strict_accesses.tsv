@@ -6,12 +6,24 @@ Pass8FactorZpPath.FactorCalls	0	e348caa6f298252cdcb7	factorEntry: raw make-monic
 Pass8HenselDivmod.entryBody	1	b0a24d7944d49f8e5faa	divisorHead under strict entry contract
 Pass8HenselDivmod.mergeBody	12	9ad705b6d550fa71f93d	mergeWords, divisorOnly, divisorAhead
 Pass8HenselDivmod.outerBody	1	f1b6cbe9475dff03a3d0	remainderHead
+Pass8HenselPath.HenselCalls	0	23dd62f9eb18e4b93f18	henselEntry: divisor and outer loop initialization
+Pass8HenselPath.MergeCalls	0	a0bd4bce082102491ef4	mergeCalls: fixed positive denominator on every back edge
+Pass8HenselPath.OuterCalls	0	db9c90c64c1330d3adc6	outerCalls: active head and preserved continuation arguments
 Pass8HenselPipeline._loop___upoly_norm_l2_sq_upoly_0_ir	1	1b7d84f808c695cef977	rangeAccess
 Pass8SQFPath.RootPath	4	b412698bf4af184ba2bc	rootPath: all terms and make-monic after extraction
 Pass8SQFPath.SQFCalls	0	cc89357ff77ec5e9c250	sqfStatePath: derivative and Yun remainder
 Pass8SQFPath.SQFPath	0	fb673853c92234ba204f	sqfEntry: pass8SQFStep child
 Pass8SQFPath.YunPath	0	4d8d7724d620ead730ac	yunPath: checked factor branch and actual successor
+Pass8SelectionPath.SelectionPath	1	dcfa029d4ea4e12e1316	selectionPath: branch before entering selectPrimeLoop
 Pass8VanHoeijPipeline.diagonalRun	2	e2b2c38ff84ae1840664	hr and hc guard row and column
+Pass8WordPath.DenseLeadPath	0	75a745fb92f30db7da3e	wordCalls: normalized slice and last coefficient
+Pass8WordPath.InverseEntryPath	0	a5c9ec696609d81feda8	inverseEntry: nonzero input and initial remainder
+Pass8WordPath.InversePath	0	a1ccc0e6e08efbd032a6	inverseLoop: Euclidean back edge and terminal pair
+Pass8WordPath.MultiplyPath	0	a91ec483ba311d50a9a1	multiplyEntry: product limbs before correction
+Pass8WordPath.ReductionPath	0	2189da88719cacae5680	reductionEntry: both carry inputs and intermediate word
+Pass8WordPath.WordCalls	0	940998c56226885f3a97	gcdEntry and selectionEntry: concrete configured word operations
+Pass8WordPath.carryWord	0	f23d7146da97116881bd	machine low quotient limb plus incoming word
+Pass8WordPath.packedHigh	0	c963fced0f37fc0c6148	normalization shift and adjacent bits
 StrictDDF.__ddf_Zp_ir	1	dbd1f16b10b683a82b46	ddfHead, outputDegree
 StrictDDF.__ddf_Zp_raw_ir	0	a1831850322d533e4ba1	ddfEntry: guard before ddfHead
 StrictDDF.__upoly_make_monic_ir	1	a8a8ec51c80586d62650	makeMonicHead; DDF exit nonempty branch
@@ -19,6 +31,7 @@ StrictDDF.__upoly_powmod_ir	1	44b011b3e66f4de758f3	powmodHead
 StrictDDF._loop___ddf_Zp_0_ir	0	230685300b2b2f290c86	twiceDegree
 StrictDDF._loop___upoly_make_monic_0_ir	2	bc844498fc86c4196cad	rangeAccess
 StrictDDF._loop___upoly_subtract_x_0_ir	1	3fd99cbd7226cf0d1750	rangeAccess
+StrictDivrem.dense_upoly_zp__poly_divrem_ir	0	d9933b6e94fead3a809f	DenseLeadPath: last divisor limb in the nonempty branch
 StrictEDF.EDFSplitLaw	1	6eab47345c8cefd09ed3	specification; edfHead under concrete invariant
 StrictEDF.RetryTrace	3	e514afdf2e1dc0ab84f2	specification; edfHead under concrete invariant
 StrictEDF.SplitState	1	d5910a4f890eed288916	specification; edfHead under concrete invariant
@@ -34,6 +47,7 @@ StrictFactorZp._loop___factor_Zp_2_raw_ir	2	2d04c9622c6d374969a7	rangeAccess
 StrictGCD._loop_inv_prime_0_ir	0	a16be69170404c890930	quotient, modulus, nextRemainder
 StrictGCD.dense_upoly_zp___preinvert_limb_ir	0	e7acb7c8f00727d3e854	preinverse
 StrictGCD.dense_upoly_zp__lll_mod_preinv_ir	0	ab7e08c2c45ef07d3d47	highCarry, lowCarry
+StrictGCD.dense_upoly_zp_nmod_inv_ir	0	660931c22785d63a143d	inverseEntry: actual inverse wrapper
 StrictGCD.dense_upoly_zp_nmod_mul_ir	0	e2db623e39febd82a50d	mulCarry
 StrictGCD.inv_prime_ir	0	a88674d54d8f220689f2	firstRemainder
 StrictHensel.DivmodTermination	1	adf84228545447ff4388	trace specification uses divisor head; require nonempty at instantiation

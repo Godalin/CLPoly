@@ -1,4 +1,6 @@
 import CLPoly.Refinement.Pass8FactorZpPath
+import CLPoly.Refinement.Pass8SelectionPath
+import CLPoly.Refinement.Pass8HenselPath
 
 /-! Reviewed types for the operation contracts. Changing hypotheses requires
 independent review. Use @ to expose implicit parameters of the proof terms. -/
@@ -245,5 +247,138 @@ example : ∀ {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
       FactorZpCorrect (SparsePolyZp.toPoly this._p.toNat f)
         (Zp.toZMod this._p.toNat lc) (factorResultToL2 this._p.toNat output) :=
   @factorEntry
+
+end Refinement.Pass8Requirements
+
+namespace Refinement.Pass8Requirements
+
+open CLPoly.Impl.StrictWordArithmetic
+open Generated.StrictGCD
+open CLPoly.Math
+
+example : ∀ (s2 s1 c b a p : UInt64)
+    (hp : p ≠ 0) (valid : Requirements.firstRemainder b ∨ Requirements.nextRemainder b),
+    InversePath s2 s1 c b a p (_loop_inv_prime_0_ir s2 s1 c b a p) :=
+  @inverseLoop
+
+example : ∀ (this : DenseUPolyZp) (a : UInt64)
+    (prime : Nat.Prime this._p.toNat) (positive : 0 < a.toNat) (lt : a.toNat < this._p.toNat),
+    InverseEntryPath this a ∧
+    let out := dense_upoly_zp_nmod_inv_ir this a
+    out.toNat < this._p.toNat ∧ (out.toNat : ZMod this._p.toNat) * (a.toNat : ZMod this._p.toNat) = 1 :=
+  @inverseEntry
+
+example : ∀ (this : DenseUPolyZp) (cfg : DensePreinvConfigured this),
+    Requirements.preinverse (this._p <<< this._norm) ∧
+    this._ninv = dense_upoly_zp___preinvert_limb_ir (this._p <<< this._norm) ∧
+    limbBase + this._ninv.toNat = (limbBase ^ 2 - 1) / (this._p <<< this._norm).toNat :=
+  @preinverseEntry
+
+example : ∀ (this : DenseUPolyZp) (a b : UInt64)
+    (cfg : DensePreinvConfigured this) (bound : a.toNat < this._p.toNat),
+    MultiplyPath this a b ∧
+    (dense_upoly_zp_nmod_mul_ir this a b).toNat = (a.toNat * b.toNat) % this._p.toNat :=
+  @multiplyEntry
+
+example : ∀ (this : DenseUPolyZp) (hi mid lo : UInt64)
+    (cfg : DensePreinvConfigured this) (bound : hi.toNat < this._p.toNat),
+    ReductionPath this hi mid lo ∧
+    (dense_upoly_zp__lll_mod_preinv_ir hi mid lo this._p this._ninv this._norm).toNat =
+      word3Value { hi := hi, mid := mid, lo := lo } % this._p.toNat :=
+  @reductionEntry
+
+example : ∀ (this : DenseUPolyZp)
+    (cfg : DensePreinvConfigured this),
+    WordCalls this :=
+  @wordCalls
+
+example : ∀ (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
+    (left right : SparsePolyZp)
+    (workspace : StrictDDF.RawGCDWorkspace this left right)
+    (cl : SparsePolyZp.Canonical this._p.toNat left)
+    (cr : SparsePolyZp.Canonical this._p.toNat right)
+    (nl : SparsePolyZp.toPoly this._p.toNat left ≠ 0)
+    (nr : SparsePolyZp.toPoly this._p.toNat right ≠ 0),
+    WordCalls this ∧ ∃ result,
+      StrictDDF.strictGCDIR this left right workspace = .ok result ∧
+      SparsePolyZp.Canonical this._p.toNat result ∧
+      SparsePolyZp.toPoly this._p.toNat result = normalize
+        (EuclideanDomain.gcd (SparsePolyZp.toPoly this._p.toNat left)
+          (SparsePolyZp.toPoly this._p.toNat right)) :=
+  @gcdEntry
+
+end Refinement.Pass8Requirements
+
+namespace Refinement.Pass8Requirements
+
+open CLPoly.Math
+open StrictSelectPrime
+open Generated.StrictSelectPrime
+
+example : ∀ {State : Type} (ops : SelectPrimeRawOps State)
+    (term : PrimeEnumerationTermination ops) (rng : State) (large : Bool)
+    (f : SparsePolyZZ),
+    SelectionPath ops term rng large f :=
+  @selectionPath
+
+example : ∀ {State : Type}
+    (engine : Generated.StrictEDF.RandomEngine State)
+    (provider : CandidateRuntimeProvider engine) (rng : State)
+    (large : Bool) (f : SparsePolyZZ)
+    (initialPrime : Nat.Prime
+      (if large then ((18446744073709551615 : UInt64) - 58).toNat else (2 : UInt64).toNat))
+    (canonical : StrictPolynomialMod.SparsePolyZZCanonical f)
+    (degree : 2 ≤ (SparsePolyZZ.toPoly f).natDegree)
+    (bound : (SparsePolyZZ.toPoly f).natDegree < 2 ^ 62)
+    (lead : ∀ p : UInt64, Nat.Prime p.toNat →
+      ((SparsePolyZZ.front! f).2 : ZMod p.toNat) =
+        ((SparsePolyZZ.toPoly f).leadingCoeff : ZMod p.toNat))
+    (result : PrimeSelectionResult)
+    (run : __select_prime_raw_ir
+      (selectPrimeRawOps (concreteTryCandidate engine provider))
+      (selectPrimeTermination (concreteTryCandidate engine provider)) rng large f = .ok result),
+    Generated.StrictSelectPrime.Requirements.selectionHead f ∧
+    SelectionPath (selectPrimeRawOps (concreteTryCandidate engine provider))
+      (selectPrimeTermination (concreteTryCandidate engine provider)) rng large f ∧
+    (∀ (p : UInt64) (hp : Nat.Prime p.toNat), WordCalls (provider.physical p hp).dense) ∧
+    SelectionCorrect (SparsePolyZZ.toPoly f) result ∧ SelectionPhysical result :=
+  @selectionEntry
+
+end Refinement.Pass8Requirements
+
+namespace Refinement.Pass8Requirements
+
+open Generated.Pass8HenselDivmod
+open Generated.StrictHensel
+open StrictHensel
+open StrictHensel.Pass8Divmod
+
+example : ∀ (m : ZZ) (positive : 0 < m),
+    MergeCalls m :=
+  @mergeCalls
+
+example : ∀ (g : SparsePolyZZ) (inverse m : ZZ) (positive : 0 < m),
+    OuterCalls g inverse m :=
+  @outerCalls
+
+example : ∀ (term : DivmodTermination) (initialQ initialR f g : SparsePolyZZ)
+    (m : ZZ) (result : SparsePolyZZ × SparsePolyZZ)
+    (run : __upoly_divmod_mod_raw_ir term f g m = .ok result),
+    HenselCalls initialQ initialR f g m :=
+  @henselCalls
+
+example : ∀ (term : DivmodTermination)
+    (initialQ initialR f g : SparsePolyZZ) (m : Nat)
+    (cf : StrictPolynomialMod.SparsePolyZZCanonical f)
+    (cg : StrictPolynomialMod.SparsePolyZZCanonical g)
+    (bf : DegreesBound f) (bg : DegreesBound g)
+    (lf : f.size < 2 ^ 63) (lg : g.size < 2 ^ 63) (ne : 0 < g.size)
+    (valid : term.inputValid g (modCoeffOutput f (m : Int)))
+    (invertible : (ZZ.invert 0 g[0]!.2 (m : Int)).1 = true),
+    HenselCalls initialQ initialR f g (m : Int) ∧ ∃ q r,
+      __upoly_divmod_mod_raw_ir term f g (m : Int) = .ok (q, r) ∧
+      EntryRun initialQ initialR f g (m : Int) (q, r) ∧
+      toPolyMod m r + toPolyMod m q * toPolyMod m g = toPolyMod m f :=
+  @henselEntry
 
 end Refinement.Pass8Requirements

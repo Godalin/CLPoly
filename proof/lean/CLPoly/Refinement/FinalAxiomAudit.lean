@@ -450,3 +450,18 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.Pass8Requirements.sqfEntry
 #print axioms Refinement.Pass8Requirements.edfStateCalls
 #print axioms Refinement.Pass8Requirements.factorEntry
+
+-- Strict word operations, candidate selection and Pass 8 Hensel divmod.
+#print axioms Refinement.Pass8Requirements.inverseLoop
+#print axioms Refinement.Pass8Requirements.inverseEntry
+#print axioms Refinement.Pass8Requirements.preinverseEntry
+#print axioms Refinement.Pass8Requirements.multiplyEntry
+#print axioms Refinement.Pass8Requirements.reductionEntry
+#print axioms Refinement.Pass8Requirements.wordCalls
+#print axioms Refinement.Pass8Requirements.gcdEntry
+#print axioms Refinement.Pass8Requirements.selectionPath
+#print axioms Refinement.Pass8Requirements.selectionEntry
+#print axioms Refinement.Pass8Requirements.mergeCalls
+#print axioms Refinement.Pass8Requirements.outerCalls
+#print axioms Refinement.Pass8Requirements.henselCalls
+#print axioms Refinement.Pass8Requirements.henselEntry

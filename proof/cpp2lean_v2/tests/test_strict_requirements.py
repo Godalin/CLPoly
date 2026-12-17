@@ -64,6 +64,10 @@ class BoundaryTests(unittest.TestCase):
         for module, before, after in [
             ("StrictFactorZp", "if f.isEmpty then", "if false then"),
             ("StrictEDF", "f[0]!", "f[1]!"),
+            ("StrictGCD", "let b_3 : UInt64 := c_3", "let b_3 : UInt64 := b_2"),
+            ("StrictDivrem", "heap.readU64 B d", "heap.readU64 B (d+1)"),
+            ("StrictSelectPrime", "f.isEmpty || get_deg f < 2", "get_deg f < 2"),
+            ("Pass8HenselDivmod", "(! (Array.isEmpty r_3))", "true"),
             ("StrictDDF", "if f.isEmpty then", "if false then"),
             ("StrictSquarefreeZp", "! (Array.isEmpty z_3)", "! (Array.isEmpty w_4)"),
             ("StrictRecombine", "if hkNorm : reduced.k <", "if hkNorm : reduced.k ≤"),
@@ -100,6 +104,9 @@ class BoundaryTests(unittest.TestCase):
         paths = path_sources()
         for module, entry, predicate in [
             ("Pass8FactorZpPath", "factorEntry", "Generated.StrictFactorZp.Requirements.constantHead f"),
+            ("Pass8WordPath", "gcdEntry", "Requirements.quotient b"),
+            ("Pass8SelectionPath", "selectionEntry", "Requirements.selectionHead f"),
+            ("Pass8HenselPath", "henselEntry", "Requirements.divisorAhead m"),
             ("Pass8DDFPath", "ddfEntry", "Generated.StrictDDF.Requirements.twiceDegree d"),
             ("Pass8SQFPath", "sqfEntry", "Requirements.rootHead f"),
         ]:
@@ -111,6 +118,22 @@ class BoundaryTests(unittest.TestCase):
                 weakened = raw.replace(predicate, "True", 1)
                 with self.assertRaisesRegex(ValueError, module):
                     check_inventory(self.sources, {**paths, module: weakened})
+
+    def test_wrong_back_edge_and_operands(self):
+        paths = path_sources()
+        for module, before, after in [
+            ("Pass8WordPath", "InversePath s3 s2 (b % c) c", "InversePath s3 s2 (b % c) b"),
+            ("Pass8WordPath", "packedHigh first lo n", "packedHigh hi lo n"),
+            ("Pass8WordPath", "heap.readU64 ptr (n-1)", "heap.readU64 ptr n"),
+            ("Pass8SelectionPath", "(SparsePolyZZ.front! f).2", "0"),
+            ("Pass8HenselPath", "nextM = m", "True"),
+            ("Pass8HenselPath", "MergeCalls modulus", "MergeCalls 1"),
+        ]:
+            with self.subTest(module=module, change=before):
+                self.assertIn(before, paths[module])
+                mutated = paths[module].replace(before, after, 1)
+                with self.assertRaisesRegex(ValueError, module):
+                    check_inventory(self.sources, {**paths, module: mutated})
 
     def test_proof_body_change(self):
         changed = self.proofs.replace(":= ne_of_gt positive", ":= by exact ne_of_gt positive")

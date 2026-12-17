@@ -14,12 +14,18 @@ DECL = re.compile(r"(?m)^(?:(?:private|noncomputable|partial|unsafe|protected) )
 # Review both sides of the correspondence. Pin the path predicates too:
 # replacing a predicate by True would not change the type of its theorem.
 PATH_PREDICATES = {
+    "Pass8WordPath.InversePath", "Pass8WordPath.InverseEntryPath",
+    "Pass8WordPath.carryWord", "Pass8WordPath.MultiplyPath", "Pass8WordPath.packedHigh",
+    "Pass8WordPath.ReductionPath", "Pass8WordPath.DenseLeadPath", "Pass8WordPath.WordCalls",
+    "Pass8SelectionPath.SelectionPath", "Pass8HenselPath.MergeCalls",
+    "Pass8HenselPath.OuterCalls", "Pass8HenselPath.HenselCalls",
     "Pass8FactorZpPath.EDFCalls", "Pass8FactorZpPath.FactorCalls",
     "Pass8DDFPath.DDFPath", "Pass8DDFPath.DDFEntryPath",
     "Pass8SQFPath.RootPath", "Pass8SQFPath.YunPath",
     "Pass8SQFPath.SQFCalls", "Pass8SQFPath.SQFPath",
 }
 GUARDS = {
+    "StrictGCD.dense_upoly_zp_nmod_inv_ir", "StrictDivrem.dense_upoly_zp__poly_divrem_ir",
     "StrictSelectPrime.makeMonic", "StrictEDF.__edf_Zp_raw_ir_state",
     "StrictRecombine.lllStep", "StrictVanHoeij.shortSpanFromNorms",
     "StrictDDF.__ddf_Zp_raw_ir", "StrictSquarefreeZp.pass8YunIteration",
@@ -75,6 +81,10 @@ def check_inventory(sources, paths=None):
 TYPES = LEAN / "Refinement/Pass8RequirementTypes.lean"
 ACCESS_LEMMAS = ("rangeAccess", "edfHead", "sortHead", "iotaStep", "mergeAccess", "mergeWords")
 PATH_LEMMAS = {
+    "Pass8WordPath": ("inverseLoop", "inverseEntry", "preinverseEntry", "multiplyEntry",
+                      "reductionEntry", "wordCalls", "gcdEntry"),
+    "Pass8SelectionPath": ("selectionPath", "selectionEntry"),
+    "Pass8HenselPath": ("mergeCalls", "outerCalls", "henselCalls", "henselEntry"),
     "Pass8FactorZpPath": ("edfStateCalls", "factorEntry"),
     "Pass8DDFPath": ("ddfLoopPath", "ddfEntry"),
     "Pass8SQFPath": ("rootPath", "yunPath", "sqfStatePath", "sqfEntry"),
