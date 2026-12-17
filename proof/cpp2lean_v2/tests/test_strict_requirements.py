@@ -4,7 +4,9 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from check_strict_requirements import LEAN, check_contracts, check_inventory, generated_sources
+from check_strict_requirements import (
+    LEAN, check_contracts, check_inventory, generated_sources, path_sources,
+)
 from strict_requirements import lower_requirements
 
 V2 = Path(__file__).resolve().parents[1]
@@ -62,6 +64,8 @@ class BoundaryTests(unittest.TestCase):
         for module, before, after in [
             ("StrictFactorZp", "if f.isEmpty then", "if false then"),
             ("StrictEDF", "f[0]!", "f[1]!"),
+            ("StrictDDF", "if f.isEmpty then", "if false then"),
+            ("StrictSquarefreeZp", "! (Array.isEmpty z_3)", "! (Array.isEmpty w_4)"),
             ("StrictRecombine", "if hkNorm : reduced.k <", "if hkNorm : reduced.k ≤"),
             ("StrictVanHoeij", "rows.set! index index", "rows.set! (index+1) index"),
         ]:
@@ -78,6 +82,40 @@ class BoundaryTests(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 check_contracts(sources, proofs, audit)
+
+    def test_strengthened_hypotheses(self):
+        for before, after in [
+            ("theorem rootPrime ", "theorem rootPrime (h : False) "),
+            ("theorem exponentDivisor :", "theorem exponentDivisor "
+             "(assumeGoal : Generated.StrictEDF.Requirements.exponentDivisor) :"),
+            ("theorem twiceDegree ", "theorem twiceDegree {impossible : False} "),
+            ("(positive : 0 < m)", "(positive : 1 < m)"),
+        ]:
+            with self.subTest(change=after):
+                self.assertIn(before, self.proofs)
+                with self.assertRaises(ValueError):
+                    check_contracts(self.sources, self.proofs.replace(before, after, 1), self.audit)
+
+    def test_path_contracts(self):
+        paths = path_sources()
+        for module, entry, predicate in [
+            ("Pass8FactorZpPath", "factorEntry", "Generated.StrictFactorZp.Requirements.constantHead f"),
+            ("Pass8DDFPath", "ddfEntry", "Generated.StrictDDF.Requirements.twiceDegree d"),
+            ("Pass8SQFPath", "sqfEntry", "Requirements.rootHead f"),
+        ]:
+            raw = paths[module]
+            with self.subTest(module=module):
+                extra = raw.replace(f"theorem {entry} ", f"theorem {entry} (h : False) ")
+                with self.assertRaisesRegex(ValueError, entry):
+                    check_contracts(self.sources, self.proofs, self.audit, {**paths, module: extra})
+                weakened = raw.replace(predicate, "True", 1)
+                with self.assertRaisesRegex(ValueError, module):
+                    check_inventory(self.sources, {**paths, module: weakened})
+
+    def test_proof_body_change(self):
+        changed = self.proofs.replace(":= ne_of_gt positive", ":= by exact ne_of_gt positive")
+        self.assertNotEqual(changed, self.proofs)
+        check_contracts(self.sources, changed, self.audit)
 
     def test_filtered_or_retargeted_requirement(self):
         raw = hensel.generate_divmod_cfg.__wrapped__()

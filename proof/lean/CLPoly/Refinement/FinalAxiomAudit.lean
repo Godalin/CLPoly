@@ -1,6 +1,7 @@
 -- Kernel-axiom report for the public strict C++ L1 → Lean L2 contracts.
 import CLPoly.Refinement.Generated
 import CLPoly.Refinement.Pass8Requirements
+import CLPoly.Refinement.Pass8RequirementTypes
 import CLPoly.Refinement.HenselPass8Divmod
 import CLPoly.Refinement.DDFMod
 import CLPoly.Refinement.FactorZZ
@@ -439,3 +440,13 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.Pass8Requirements.iotaStep
 #print axioms Refinement.Pass8Requirements.mergeAccess
 #print axioms Refinement.Pass8Requirements.mergeWords
+
+-- Path certificates from the raw DDF and squarefree entries.
+#print axioms Refinement.Pass8Requirements.ddfLoopPath
+#print axioms Refinement.Pass8Requirements.ddfEntry
+#print axioms Refinement.Pass8Requirements.rootPath
+#print axioms Refinement.Pass8Requirements.yunPath
+#print axioms Refinement.Pass8Requirements.sqfStatePath
+#print axioms Refinement.Pass8Requirements.sqfEntry
+#print axioms Refinement.Pass8Requirements.edfStateCalls
+#print axioms Refinement.Pass8Requirements.factorEntry

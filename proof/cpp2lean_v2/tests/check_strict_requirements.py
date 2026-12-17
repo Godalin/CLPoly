@@ -11,8 +11,22 @@ INVENTORY = Path(__file__).parent / "fixtures/strict_accesses.tsv"
 ACCESS = re.compile(r"\]!|(?:front|back|set|get|pop)!(?!\w)")
 DECL = re.compile(r"(?m)^(?:(?:private|noncomputable|partial|unsafe|protected) )*"
                   r"(?:def|abbrev|theorem|structure|inductive|instance) ([\w'.]+)")
-# Callers whose guards justify a callee's unchecked access.
-GUARDS = {"StrictRecombine.lllStep", "StrictVanHoeij.shortSpanFromNorms"}
+# Review both sides of the correspondence. Pin the path predicates too:
+# replacing a predicate by True would not change the type of its theorem.
+PATH_PREDICATES = {
+    "Pass8FactorZpPath.EDFCalls", "Pass8FactorZpPath.FactorCalls",
+    "Pass8DDFPath.DDFPath", "Pass8DDFPath.DDFEntryPath",
+    "Pass8SQFPath.RootPath", "Pass8SQFPath.YunPath",
+    "Pass8SQFPath.SQFCalls", "Pass8SQFPath.SQFPath",
+}
+GUARDS = {
+    "StrictSelectPrime.makeMonic", "StrictEDF.__edf_Zp_raw_ir_state",
+    "StrictRecombine.lllStep", "StrictVanHoeij.shortSpanFromNorms",
+    "StrictDDF.__ddf_Zp_raw_ir", "StrictSquarefreeZp.pass8YunIteration",
+    "StrictSquarefreeZp.pass8YunLoop", "StrictSquarefreeZp.pass8RootMonic",
+    "StrictSquarefreeZp.pass8SQFRun", "StrictSquarefreeZp.__squarefree_Zp_raw_ir_state",
+    "StrictSquarefreeZp.__squarefree_Zp_raw_ir",
+}
 
 
 def inventory(sources):
@@ -28,14 +42,21 @@ def inventory(sources):
             stop = matches[i + 1].start() if i + 1 < len(matches) else len(code)
             body = code[match.start():stop].strip()
             count = len(ACCESS.findall(body))
-            if count or key in GUARDS or any(s.owner == match[1] for s in SITES.get(module, ())):
+            if module in PATH_LEMMAS and key not in PATH_PREDICATES:
+                continue  # Proof bodies may change without modifying a predicate.
+            if (count or key in GUARDS or key in PATH_PREDICATES or
+                    any(s.owner == match[1] for s in SITES.get(module, ()))):
                 if key in records:
                     raise ValueError(f"duplicate declaration {key}")
                 records[key] = (count, sha256(body.encode()).hexdigest()[:20])
     return records
 
 
-def check_inventory(sources):
+def path_sources():
+    return {name: (LEAN / f"Refinement/{name}.lean").read_text() for name in PATH_LEMMAS}
+
+
+def check_inventory(sources, paths=None):
     reviewed = {}
     for line in INVENTORY.read_text().splitlines()[1:]:
         owner, count, digest, reason = line.split("\t")
@@ -43,29 +64,89 @@ def check_inventory(sources):
             raise ValueError(f"missing or duplicate review for {owner}")
         reviewed[owner] = (int(count), digest)
     actual = inventory(sources)
+    count = sum(n for n, _ in actual.values())
+    actual.update(inventory(path_sources() if paths is None else paths))
     changes = sorted(k for k in actual.keys() | reviewed.keys() if actual.get(k) != reviewed.get(k))
     if changes:
         raise ValueError("review access, operands and guards: " + ", ".join(changes))
-    return sum(count for count, _ in actual.values())
+    return count
 
 
-def check_contracts(sources, proofs, audit):
+TYPES = LEAN / "Refinement/Pass8RequirementTypes.lean"
+ACCESS_LEMMAS = ("rangeAccess", "edfHead", "sortHead", "iotaStep", "mergeAccess", "mergeWords")
+PATH_LEMMAS = {
+    "Pass8FactorZpPath": ("edfStateCalls", "factorEntry"),
+    "Pass8DDFPath": ("ddfLoopPath", "ddfEntry"),
+    "Pass8SQFPath": ("rootPath", "yunPath", "sqfStatePath", "sqfEntry"),
+}
+
+
+def expected_example(proofs, name):
+    """Render the full header as a Lean type ascription for independent review."""
+    starts = list(re.finditer(rf"(?m)^theorem {name}\b", proofs))
+    if len(starts) != 1:
+        raise ValueError(f"missing or duplicate theorem {name}")
+    # Only the outer := introduces the proof. Keep record fields and
+    # let-bound indices inside the reviewed result type intact.
+    statement = proofs[starts[0].end():]
+    depth = 0
+    separator = None
+    for i, char in enumerate(statement):
+        if char in "([{":
+            depth += 1
+        elif char in ")]}":
+            depth -= 1
+        elif char == ":" and depth == 0:
+            if not statement.startswith(":=", i):
+                if separator is None:
+                    separator = i
+                continue
+            line = statement[statement.rfind("\n", 0, i) + 1:i]
+            if line.lstrip().startswith("let "):
+                continue
+            if separator is None:
+                break
+            args, result = statement[:separator].strip(), statement[separator+1:i].strip()
+            prefix = f"∀ {args},\n    " if args else ""
+            return f"example : {prefix}{result} :=\n  @{name}"
+    raise ValueError(f"missing result type for {name}")
+
+
+def check_contracts(sources, proofs, audit, paths=None):
     proofs = strip_lean_comments(proofs)
     audit = strip_lean_comments(audit)
-    if "import CLPoly.Refinement.Pass8Requirements" not in audit.splitlines():
-        raise ValueError("missing Pass8Requirements audit import")
+    for module in ("Pass8Requirements", "Pass8RequirementTypes"):
+        if f"import CLPoly.Refinement.{module}" not in audit.splitlines():
+            raise ValueError(f"missing {module} audit import")
+    reviewed = {
+        " ".join(example.split())
+        for example in re.findall(r"(?ms)^example : .*? :=\n  @\w+$",
+                                  strip_lean_comments(TYPES.read_text()))
+    }
+
+    def check_type(source, name):
+        example = " ".join(expected_example(source, name).split())
+        if example not in reviewed:
+            raise ValueError(f"missing or changed theorem type for {name}")
+        if f"#print axioms Refinement.Pass8Requirements.{name}" not in audit.splitlines():
+            raise ValueError(f"missing audit for {name}")
+        return example
+
     for module, sites in SITES.items():
         source = sources[module]
         for site in sites:
             label = f"{module}.Requirements.{site.name}"
             if source.count(site.contract()) != 1:
                 raise ValueError(f"missing or changed contract {label}")
-            signature = re.search(rf"(?ms)^theorem {site.name}\b(.*?) :=", proofs)
-            if not signature or not re.search(
-                    rf":\s+Generated\.{module}\.Requirements\.{site.name}\b", signature[1]):
-                raise ValueError(f"missing proof of {label}")
-            if f"#print axioms Refinement.Pass8Requirements.{site.name}" not in audit.splitlines():
-                raise ValueError(f"missing audit for {label}")
+            if f"Generated.{label}" not in check_type(proofs, site.name):
+                raise ValueError(f"missing contract reference for {label}")
+    for name in ACCESS_LEMMAS:
+        check_type(proofs, name)
+    paths = path_sources() if paths is None else paths
+    for module, names in PATH_LEMMAS.items():
+        path_proofs = strip_lean_comments(paths[module])
+        for name in names:
+            check_type(path_proofs, name)
     for module, source in sources.items():
         if re.search(r"--\s*require\b", source):
             raise ValueError(f"unhandled requirement in {module}")
@@ -82,7 +163,9 @@ def main():
                     (LEAN / "Refinement/FinalAxiomAudit.lean").read_text())
     accesses = check_inventory(sources)
     sites = [site for group in SITES.values() for site in group]
+    types = len(sites) + len(ACCESS_LEMMAS) + sum(map(len, PATH_LEMMAS.values()))
     print(f"PASS: {sum(s.copies for s in sites)} occurrences, {len(sites)} contracts, "
+          f"{types} reviewed theorem types, "
           f"{accesses} array access expressions (including specifications)")
 
 

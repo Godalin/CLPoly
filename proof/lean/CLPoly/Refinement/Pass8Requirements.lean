@@ -30,19 +30,18 @@ theorem ddfHead (f : SparsePolyZp) (out : Array (SparsePolyZp × UInt64))
   have empty : f.size = 0 := Nat.eq_zero_of_not_pos h
   simp [Generated.StrictDDF.__ddf_Zp_raw_ir, Array.eq_empty_of_size_eq_zero empty] at run
 
-section DDFLoop
-
-variable {this : DenseUPolyZp}
+theorem powmodHead {this : DenseUPolyZp}
     {original : Polynomial (ZMod this._p.toNat)} {d : UInt64} {f h : SparsePolyZp}
     {result : Array (SparsePolyZp × UInt64)} {prime : UInt64}
     (inv : StrictDDF.DDFLoopInvariant this original d f h result prime)
-
-include inv
-
-theorem powmodHead [Fact (Nat.Prime this._p.toNat)] : Generated.StrictDDF.Requirements.powmodHead f :=
+    [Fact (Nat.Prime this._p.toNat)] : Generated.StrictDDF.Requirements.powmodHead f :=
   StrictSquarefreeZp.sparsePolyZp_size_pos_of_toPoly_ne_zero this._p.toNat f inv.p3.ne_zero
 
-theorem twiceDegree : Generated.StrictDDF.Requirements.twiceDegree d := by
+theorem twiceDegree {this : DenseUPolyZp}
+    {original : Polynomial (ZMod this._p.toNat)} {d : UInt64} {f h : SparsePolyZp}
+    {result : Array (SparsePolyZp × UInt64)} {prime : UInt64}
+    (inv : StrictDDF.DDFLoopInvariant this original d f h result prime)
+    : Generated.StrictDDF.Requirements.twiceDegree d := by
   unfold Generated.StrictDDF.Requirements.twiceDegree
   rw [UInt64.le_iff_toNat_le, UInt64.toNat_mul]
   apply Nat.le_trans (Nat.mod_le _ _)
@@ -50,7 +49,11 @@ theorem twiceDegree : Generated.StrictDDF.Requirements.twiceDegree d := by
   change 2 * d.toNat ≤ 9223372036854775807
   omega
 
-theorem outputDegree [Fact (Nat.Prime this._p.toNat)] (positive : 0 < get_deg f) :
+theorem outputDegree {this : DenseUPolyZp}
+    {original : Polynomial (ZMod this._p.toNat)} {d : UInt64} {f h : SparsePolyZp}
+    {result : Array (SparsePolyZp × UInt64)} {prime : UInt64}
+    (inv : StrictDDF.DDFLoopInvariant this original d f h result prime)
+    [Fact (Nat.Prime this._p.toNat)] (positive : 0 < get_deg f) :
     Generated.StrictDDF.Requirements.outputDegree
       (Generated.StrictDDF.__upoly_make_monic_ir f).2 := by
   have nonempty : 0 < f.size := powmodHead inv
@@ -58,8 +61,6 @@ theorem outputDegree [Fact (Nat.Prime this._p.toNat)] (positive : 0 < get_deg f)
   rw [StrictDDF.strictMakeMonicIR, if_pos nonempty] at eq
   rw [show (Generated.StrictDDF.__upoly_make_monic_ir f).2 = f from Except.ok.inj eq]
   exact Int64.le_of_lt positive
-
-end DDFLoop
 
 theorem sqfHead (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)] (f : SparsePolyZp)
     (inv : StrictSquarefreeEntry.EntryInvariant this f) :

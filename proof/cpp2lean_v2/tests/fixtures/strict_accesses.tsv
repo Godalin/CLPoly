@@ -1,10 +1,19 @@
 declaration	accesses	sha256-prefix	guard or required evidence
+Pass8DDFPath.DDFEntryPath	1	8565488245dc837fe06d	ddfEntry: prime and actual loop result
+Pass8DDFPath.DDFPath	0	d124333f661e35f9a70c	ddfLoopPath: both back edges and final normalization
+Pass8FactorZpPath.EDFCalls	1	ea4675cb7e3d69a58c1b	edfStateCalls: head, modulus and exponent divisor
+Pass8FactorZpPath.FactorCalls	0	e348caa6f298252cdcb7	factorEntry: raw make-monic, SQF, DDF and EDF inputs
 Pass8HenselDivmod.entryBody	1	b0a24d7944d49f8e5faa	divisorHead under strict entry contract
 Pass8HenselDivmod.mergeBody	12	9ad705b6d550fa71f93d	mergeWords, divisorOnly, divisorAhead
 Pass8HenselDivmod.outerBody	1	f1b6cbe9475dff03a3d0	remainderHead
 Pass8HenselPipeline._loop___upoly_norm_l2_sq_upoly_0_ir	1	1b7d84f808c695cef977	rangeAccess
+Pass8SQFPath.RootPath	4	b412698bf4af184ba2bc	rootPath: all terms and make-monic after extraction
+Pass8SQFPath.SQFCalls	0	cc89357ff77ec5e9c250	sqfStatePath: derivative and Yun remainder
+Pass8SQFPath.SQFPath	0	fb673853c92234ba204f	sqfEntry: pass8SQFStep child
+Pass8SQFPath.YunPath	0	4d8d7724d620ead730ac	yunPath: checked factor branch and actual successor
 Pass8VanHoeijPipeline.diagonalRun	2	e2b2c38ff84ae1840664	hr and hc guard row and column
 StrictDDF.__ddf_Zp_ir	1	dbd1f16b10b683a82b46	ddfHead, outputDegree
+StrictDDF.__ddf_Zp_raw_ir	0	a1831850322d533e4ba1	ddfEntry: guard before ddfHead
 StrictDDF.__upoly_make_monic_ir	1	a8a8ec51c80586d62650	makeMonicHead; DDF exit nonempty branch
 StrictDDF.__upoly_powmod_ir	1	44b011b3e66f4de758f3	powmodHead
 StrictDDF._loop___ddf_Zp_0_ir	0	230685300b2b2f290c86	twiceDegree
@@ -13,6 +22,7 @@ StrictDDF._loop___upoly_subtract_x_0_ir	1	3fd99cbd7226cf0d1750	rangeAccess
 StrictEDF.EDFSplitLaw	1	6eab47345c8cefd09ed3	specification; edfHead under concrete invariant
 StrictEDF.RetryTrace	3	e514afdf2e1dc0ab84f2	specification; edfHead under concrete invariant
 StrictEDF.SplitState	1	d5910a4f890eed288916	specification; edfHead under concrete invariant
+StrictEDF.__edf_Zp_raw_ir_state	0	37ae7ed3bc38a579aaed	edfStateCalls: concrete recursive invariant
 StrictEDF._loop___upoly_subtract_one_0_ir	1	c13fb81e631fde8ea5f9	rangeAccess
 StrictEDF.candidateRun	3	abe5bbe9467ae7834648	edfHead, exponentDivisor
 StrictEDF.edfMeasure	1	87e4de4dc1192a548579	nonempty else arm
@@ -45,11 +55,18 @@ StrictRecombine.sortFactorsByDegree	2	5d202d1a9782e442f37f	sortHead requires Phy
 StrictSelectPrime.__select_prime_raw_ir	1	7a17464c9f19e5bd833b	selectionHead
 StrictSelectPrime._loop___select_prime_upoly_0_ir	2	bf3ba6c5028cbcaf447f	rangeAccess
 StrictSelectPrime.factorComponentsLoop	2	26026dc4c952edc9ae53	rangeAccess
+StrictSelectPrime.makeMonic	0	f1d5a1a7090a1133440a	factorEntry: nonempty before generated call
 StrictSquarefreeZp.__extract_pth_root_ir	1	4eaa2eb98b1f8f43611c	rootHead
+StrictSquarefreeZp.__squarefree_Zp_raw_ir	0	e636a704e3a0dc348b45	sqfEntry
+StrictSquarefreeZp.__squarefree_Zp_raw_ir_state	0	fcbeff301b7d3f0d580f	sqfStatePath
 StrictSquarefreeZp._loop___extract_pth_root_0_ir	1	f238837a62112d87a9ae	rangeAccess
 StrictSquarefreeZp._loop___squarefree_Zp_0_ir	2	3b3e2253b0cc52d0f2e5	rangeAccess
 StrictSquarefreeZp._loop___squarefree_Zp_2_ir	2	2a0a35e938827da16780	rangeAccess
+StrictSquarefreeZp.pass8RootMonic	0	3fcad3a098b91119035f	rootPath: output length before direct make-monic
+StrictSquarefreeZp.pass8SQFRun	0	3ee868e8cd47e5d1abaa	sqfStatePath follows pass8SQFStep
 StrictSquarefreeZp.pass8SQFStep	1	bac236a0f2c734c9a612	sqfHead
+StrictSquarefreeZp.pass8YunIteration	0	e20584ea8d548f6205ca	yunPath: guard before direct make-monic
+StrictSquarefreeZp.pass8YunLoop	0	3c3783e495df93a08239	yunPath follows pass8YunIteration
 StrictSquarefreeZp.squarefreeMeasure	1	b469c0a5a711e399c391	nonempty else arm
 StrictVanHoeij.iotaLoop	1	1ecb96a0813af1bc4309	iotaStep
 StrictVanHoeij.shortSpanFromNorms	0	6b727e319fcb9911f8b0	replicate retained initializes iota length
