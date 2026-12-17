@@ -1,6 +1,6 @@
 import CLPoly.Refinement.Generated
 import CLPoly.Refinement.Pass8LiftPath
-import CLPoly.Refinement.Pass8SelectionPath
+import CLPoly.Refinement.Pass8CandidatePath
 
 /-! Compose successful integer factorization with the selected prime and
 all concrete precision attempts, including the incomplete ones. -/
@@ -67,6 +67,9 @@ def IntegerCalls {State : Type} (engine : Generated.StrictEDF.RandomEngine State
   SelectionPath (selectPrimeRawOps (concreteTryCandidate engine provider))
     (selectPrimeTermination (concreteTryCandidate engine provider)) rng large f ∧
   ∃ sel, StrictFactorZZ.concreteSelectPrime engine provider rng f large = .ok sel ∧
+    CandidateRounds engine provider f (get_deg f) (SparsePolyZZ.front! f).2 large
+      { tried := 0, p := if large then (18446744073709551615 : UInt64) - 58 else 2,
+        rng := rng, bestCount := 18446744073709551615, best := default } sel ∧
     SelectionPhysical sel ∧ ∃ correct : SelectionCorrect (SparsePolyZZ.toPoly f) sel,
       let hp := correct.goodPrime.prime
       WordCalls (provider.physical sel.prime hp).dense ∧
@@ -114,7 +117,8 @@ theorem factorZZEntry {State : Type} (engine : Generated.StrictEDF.RandomEngine 
         StrictRecombine.sparsePolyZZ_leadingCoeff_eq_head f canonical ne]
     obtain ⟨head, path, words, correct, physical⟩ :=
       selectionEntry engine provider rng large f initial canonical deg (by omega) lead sel hs
-    refine ⟨head, path, sel, hs, physical, correct, words _ correct.goodPrime.prime, ?_⟩
+    have rounds := selectionCandidates engine provider rng large f sel canonical (by omega) lead hs
+    refine ⟨head, path, sel, hs, rounds, physical, correct, words _ correct.goodPrime.prime, ?_⟩
     split at run
     next single => rw [if_pos single]; exact Except.ok.inj run
     next many =>

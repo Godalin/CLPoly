@@ -1,11 +1,16 @@
 declaration	accesses	sha256-prefix	guard or required evidence
+Pass8CandidatePath.CandidateCalls	0	e2ef1e0f06ac82d54205	candidateCalls derives DDF and EDF conditions for every factored attempt
+Pass8CandidatePath.CandidateParts	0	a3a4d6aa9f05167f4a4c	candidateParts extracts monic input and actual DDF and EDF outputs
+Pass8CandidatePath.CandidateRounds	0	ea58e79bb6f917c78a06	candidateRounds covers skips, early return, improvement and discarded attempts
+Pass8CandidatePath.ComponentCalls	0	ee65e847d6f322d62fde	componentCalls follows EDF input, RNG, output and accumulator at every index
+Pass8CandidatePath.ScreenedOut	0	a7f0982b604d2c90cc0e	candidateParts identifies one of the four pre-monic rejection guards
 Pass8DDFPath.DDFEntryPath	1	8565488245dc837fe06d	ddfEntry: prime and actual loop result
 Pass8DDFPath.DDFPath	0	d124333f661e35f9a70c	ddfLoopPath: both back edges and final normalization
 Pass8DivremPath.DivremCalls	0	a05ebd5b380ea4e974fc	divremCalls and the exact Euclid or HGCD operand rotation
 Pass8DivremPath.EuclidCalls	0	b46d69be03ed775c2fd7	divremCalls and the exact Euclid or HGCD operand rotation
 Pass8DivremPath.EuclidEntryCalls	0	46ccfd92e38ac7ae1b63	divremCalls and the exact Euclid or HGCD operand rotation
 Pass8DivremPath.IterCalls	0	a8549ed40a953534b032	divremCalls and the exact Euclid or HGCD operand rotation
-Pass8FactorZZPath.IntegerCalls	0	146fe2c98deea90ecc64	factorZZEntry and retryCalls on the selected candidate and each attempted precision
+Pass8FactorZZPath.IntegerCalls	1	64959d98ea10f44d7d31	factorZZEntry starts candidateRounds at the actual seed and reaches the selected result
 Pass8FactorZZPath.RetryCalls	0	3d24867e1c581f7daf9a	factorZZEntry and retryCalls on the selected candidate and each attempted precision
 Pass8FactorZpPath.EDFCalls	1	ea4675cb7e3d69a58c1b	edfStateCalls: head, modulus and exponent divisor
 Pass8FactorZpPath.FactorCalls	0	e348caa6f298252cdcb7	factorEntry: raw make-monic, SQF, DDF and EDF inputs
@@ -43,6 +48,9 @@ Pass8WordPath.ReductionPath	0	2189da88719cacae5680	reductionEntry: both carry in
 Pass8WordPath.WordCalls	0	940998c56226885f3a97	gcdEntry and selectionEntry: concrete configured word operations
 Pass8WordPath.carryWord	0	f23d7146da97116881bd	machine low quotient limb plus incoming word
 Pass8WordPath.packedHigh	0	c963fced0f37fc0c6148	normalization shift and adjacent bits
+SelectPrime.concreteTryCandidate	0	6b2ee4cd78a469eb51cc	per-prime callback and termination provider
+SelectPrime.selectPrimeRawOps	0	93e53a5916366909eedd	candidate callback and concrete next-prime binding
+SelectPrime.strictCandidateRawOps	0	a4ef3821f5c8bd652b13	concrete makeMonic, DDF and EDF bindings for the same prime
 StrictDDF.__ddf_Zp_ir	1	dbd1f16b10b683a82b46	ddfHead, outputDegree
 StrictDDF.__ddf_Zp_raw_ir	0	a1831850322d533e4ba1	ddfEntry: guard before ddfHead
 StrictDDF.__upoly_make_monic_ir	1	a8a8ec51c80586d62650	makeMonicHead; DDF exit nonempty branch
@@ -114,6 +122,8 @@ StrictSelectPrime.__select_prime_raw_ir	1	7a17464c9f19e5bd833b	selectionHead
 StrictSelectPrime._loop___select_prime_upoly_0_ir	2	bf3ba6c5028cbcaf447f	rangeAccess
 StrictSelectPrime.factorComponentsLoop	2	26026dc4c952edc9ae53	rangeAccess
 StrictSelectPrime.makeMonic	0	f1d5a1a7090a1133440a	factorEntry: nonempty before generated call
+StrictSelectPrime.selectPrimeLoop	0	c9313fc7c71420e0a650	candidateRounds follows the RNG, best slot, count and next prime
+StrictSelectPrime.tryCandidateRaw	0	9ed3fed664cd8d03659b	candidateParts follows the four guards and actual operands
 StrictSquarefreeZp.__extract_pth_root_ir	1	4eaa2eb98b1f8f43611c	rootHead
 StrictSquarefreeZp.__squarefree_Zp_raw_ir	0	e636a704e3a0dc348b45	sqfEntry
 StrictSquarefreeZp.__squarefree_Zp_raw_ir_state	0	fcbeff301b7d3f0d580f	sqfStatePath

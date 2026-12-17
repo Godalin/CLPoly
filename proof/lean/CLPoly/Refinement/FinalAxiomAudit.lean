@@ -487,3 +487,9 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.Pass8Requirements.driverCalls
 #print axioms Refinement.Pass8Requirements.orderedCalls
 #print axioms Refinement.Pass8Requirements.gcdPathEntry
+
+#print axioms Refinement.Pass8Requirements.componentCalls
+#print axioms Refinement.Pass8Requirements.candidateParts
+#print axioms Refinement.Pass8Requirements.candidateCalls
+#print axioms Refinement.Pass8Requirements.candidateRounds
+#print axioms Refinement.Pass8Requirements.selectionCandidates

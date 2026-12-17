@@ -92,3 +92,18 @@ HGCD 内层的连接按首个输入长度归纳。基本情形没有除法。对
 路径谓词由人工对照生成声明编写。变更核对表同时记录生成代码、稠密 GCD 包装和谓词的摘要。摘要变化要复核两侧的对应关系。摘要本身不证明翻译正确。当前独立类型核对共 69 条。对隐藏前提和额外公理，分别运行 Lean 类型核对及公理审计。仅运行 Python 的源文件清单检查不足以排除这两种改动。
 
 在 `proof/lean` 下执行 `lake build CLPoly.Refinement.FinalAxiomAudit` 后，可运行 `python3 scripts/test_pass8_audit.py` 复测两组变异。两个工作流对 `fix/pass8-require-obligations` 的推送启用检查，原有 PR 目标分支不变。
+
+## 第五轮 · 整数分解的候选素数
+
+1. 对生成的 tryCandidateRaw 逐个匹配。首项模素数为零、降次或空数组、空导数、非常数 GCD 四种跳过都发生在首一化前。执行到 factored 则提取真正的模约化、首一化、DDF 和分量循环的成功等式。
+2. 利用 tryCandidateRaw_factored_refines 的 GoodPrime.sqfree，按 polynomial_mod_toPoly 将无平方性转回约化数组。用 upolyMakeMonicIR_refines 的重构等式和 Squarefree.squarefree_of_dvd 得到首一化结果无平方。由 Polynomial.natDegree_map_le、首一化保持次数以及规范项的次数上界建立 DDFReady。对同一数组调用 ddfEntry 和 strictDDFCall_refines，以 Except.ok.inj 识别实际 DDF 输出。
+3. 按剩余分量个数归纳。用 set_read_back 消去原值写回。每次从 DDF 输出的 EDFEntryInvariant 应用 edfStateCalls，并把实际随机状态和累加的因子传给下一项。
+4. 选素数循环按剩余成功尝试数和素数迭代器的秩作字典序归纳。跳过分支不增加尝试数。分解成功的候选均给出上述证据，再区分提前返回、替换当前最优和保留旧结果。按真实初始素数、首项和随机状态将循环接入 IntegerCalls。不增加 factorZZEntry 的前提。核对生成声明、路径谓词、完整类型和公理依赖。稠密 GCD 的独立入口与本文的其余范围不变。
+
+### 第五轮结果与论文表述
+
+`IntegerCalls` 中的 `CandidateRounds` 从选素数的同一初始状态走到相同的返回记录。四种筛除情况由 `ScreenedOut` 说明停止位置。每个实际进入分解的候选在比较因子数量前均需满足 `CandidateCalls`。因此，后来被替换、从未成为最优或触发提前返回的候选都在范围内。对于每个这样的候选，首一化输入非空，DDF 路径作用于首一化后的数组，EDF 路径逐项使用 DDF 的实际输出和前一项返回的随机状态。
+
+可以表述为，在各自公开定理的输入及运行环境假设下，两个分解入口均满足本文核对的生成前提。其中有限域入口无需假设运行成功，整数入口以成功返回为前提。候选素数上的首一化、DDF 和 EDF 已包含在整数入口结论中。路径谓词由人工对照生成代码编写。稠密 GCD 内核仍在独立工作区前提下表述，本文不据此断言全部 C++ 访存安全。
+
+本轮使用临时分支触发运行最后一次 CI。清理提交仅恢复两个工作流的原推送分支列表，保留公理反例测试及原有目标分支的检查。

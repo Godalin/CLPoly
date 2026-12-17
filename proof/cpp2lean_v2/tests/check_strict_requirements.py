@@ -13,7 +13,16 @@ DECL = re.compile(r"(?m)^(?:(?:private|noncomputable|partial|unsafe|protected) )
                   r"(?:def|abbrev|theorem|structure|inductive|instance) ([\w'.]+)")
 # Review both sides of the correspondence. Pin the path predicates too:
 # replacing a predicate by True would not change the type of its theorem.
+SUPPORT_SOURCES = {
+    "StrictPolynomialGCDRefinement": LEAN / "Impl/StrictPolynomialGCDRefinement.lean",
+    "SelectPrime": LEAN / "Refinement/SelectPrime.lean",
+}
 PATH_PREDICATES = {
+    "Pass8CandidatePath.ComponentCalls", "Pass8CandidatePath.ScreenedOut",
+    "Pass8CandidatePath.CandidateParts", "Pass8CandidatePath.CandidateCalls",
+    "Pass8CandidatePath.CandidateRounds",
+    "SelectPrime.strictCandidateRawOps", "SelectPrime.concreteTryCandidate",
+    "SelectPrime.selectPrimeRawOps",
     "Pass8LiftPath.DivisionCalls",
     "Pass8LiftPath.StepCalls",
     "Pass8LiftPath.TreeCalls",
@@ -49,6 +58,7 @@ PATH_PREDICATES = {
     "Pass8SQFPath.SQFCalls", "Pass8SQFPath.SQFPath",
 }
 GUARDS = {
+    "StrictSelectPrime.tryCandidateRaw", "StrictSelectPrime.selectPrimeLoop",
     "StrictHensel.__hensel_step_factor_phase_raw_ir",
     "StrictHensel.__hensel_step_bezout_phase_raw_ir",
     "StrictHensel.__hensel_step_raw_ir",
@@ -95,7 +105,7 @@ def inventory(sources):
             stop = matches[i + 1].start() if i + 1 < len(matches) else len(code)
             body = code[match.start():stop].strip()
             count = len(ACCESS.findall(body))
-            if (module in PATH_LEMMAS or module == "StrictPolynomialGCDRefinement") and key not in PATH_PREDICATES:
+            if (module in PATH_LEMMAS or module in SUPPORT_SOURCES) and key not in PATH_PREDICATES:
                 continue  # Proof bodies may change without modifying a predicate.
             if (count or key in GUARDS or key in PATH_PREDICATES or
                     any(s.owner == match[1] for s in SITES.get(module, ()))):
@@ -107,10 +117,8 @@ def inventory(sources):
 
 def path_sources():
     paths = {name: (LEAN / f"Refinement/{name}.lean").read_text() for name in PATH_LEMMAS}
-    # The sparse GCD wrapper and dispatch live in Impl, outside Generated.
-    paths["StrictPolynomialGCDRefinement"] = (
-        LEAN / "Impl/StrictPolynomialGCDRefinement.lean"
-    ).read_text()
+    # Also pin concrete operation bindings and dispatch outside Generated.
+    paths.update({name: path.read_text() for name, path in SUPPORT_SOURCES.items()})
     return paths
 
 
@@ -133,6 +141,8 @@ def check_inventory(sources, paths=None):
 TYPES = LEAN / "Refinement/Pass8RequirementTypes.lean"
 ACCESS_LEMMAS = ("rangeAccess", "edfHead", "sortHead", "iotaStep", "mergeAccess", "mergeWords")
 PATH_LEMMAS = {
+    "Pass8CandidatePath": ("componentCalls", "candidateParts", "candidateCalls",
+                           "candidateRounds", "selectionCandidates"),
     "Pass8LiftPath": ("bindSuccess", "stepCalls", "treeCalls", "liftRounds", "liftCalls"),
     "Pass8FactorZZPath": ("retryCalls", "factorZZEntry"),
     "Pass8DivremPath": ("divremCalls", "euclidCalls", "euclidEntryCalls", "iterCalls", "middleCalls"),

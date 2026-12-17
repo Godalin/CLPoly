@@ -70,6 +70,9 @@ class BoundaryTests(unittest.TestCase):
             ("StrictHGCD", "middle.lenC0 middle.lenD0 ws.a2", "middle.lenC0 middle.lenD0 ws.q"),
             ("StrictGCD", "let b_3 : UInt64 := c_3", "let b_3 : UInt64 := b_2"),
             ("StrictDivrem", "heap.readU64 B d", "heap.readU64 B (d+1)"),
+            ("StrictSelectPrime", "ops.makeMonic fp_1", "ops.makeMonic fp_deriv_1"),
+            ("StrictSelectPrime", "ops.ddf fp_2", "ops.ddf fp_1"),
+            ("StrictSelectPrime", "factors.size < state.bestCount", "factors.size ≤ state.bestCount"),
             ("StrictSelectPrime", "f.isEmpty || get_deg f < 2", "get_deg f < 2"),
             ("Pass8HenselDivmod", "(! (Array.isEmpty r_3))", "true"),
             ("StrictDDF", "if f.isEmpty then", "if false then"),
@@ -109,6 +112,7 @@ class BoundaryTests(unittest.TestCase):
         for module, entry, predicate in [
             ("Pass8LiftPath", "treeCalls", "StepCalls ops node target m lifted"),
             ("Pass8FactorZZPath", "factorZZEntry", "SelectionPhysical sel"),
+            ("Pass8CandidatePath", "candidateRounds", "DDFEntryPath monic"),
             ("Pass8DivremPath", "euclidCalls", "InverseEntryPath this lead"),
             ("Pass8HGCDPath", "recursiveCalls", "IterCalls this (n/2) Q W3 scratch initial"),
             ("Pass8GCDPath", "gcdPathEntry", "InverseEntryPath this sparse[0].2.val"),
@@ -128,9 +132,32 @@ class BoundaryTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, module):
                     check_inventory(self.sources, {**paths, module: weakened})
 
-    def test_wrong_back_edge_and_operands(self):
+    def test_candidate_coverage(self):
         paths = path_sources()
-        for module, before, after in [
+        module = "Pass8FactorZZPath"
+        raw = paths[module]
+        # Returning only facts about the selected prime must fail even though
+        # the signature of factorZZEntry would still mention IntegerCalls.
+        start = raw.index("    CandidateRounds engine provider")
+        stop = raw.index("    SelectionPhysical sel", start)
+        with self.assertRaisesRegex(ValueError, "IntegerCalls"):
+            check_inventory(self.sources, {**paths, module: raw[:start] + raw[stop:]})
+        self.check_path_changes([
+            ("Pass8FactorZZPath", "bestCount := 18446744073709551615", "bestCount := 0"),
+            ("Pass8CandidatePath", "EDFCalls this item.1", "True"),
+            ("Pass8CandidatePath", "Requirements.makeMonicHead raw", "Requirements.makeMonicHead monic"),
+            ("Pass8CandidatePath", "groups (i+1) next.2", "groups (i+1) rng"),
+            ("Pass8CandidatePath", "rng = rng' ∧ ScreenedOut", "ScreenedOut"),
+            ("Pass8CandidatePath", "CandidateCalls engine provider f deg lc s.p s.rng attempt",
+             "(s.p = out.prime → CandidateCalls engine provider f deg lc s.p s.rng attempt)"),
+            ("Pass8CandidatePath", "s.tried + 1", "s.tried"),
+            ("Pass8CandidatePath", "s with p := p', rng := rng'", "s with p := s.p, rng := rng'"),
+            ("Pass8CandidatePath", "factors.size < s.bestCount", "factors.size ≤ s.bestCount"),
+            ("SelectPrime", "ddf := Generated.StrictDDF.__ddf_Zp_raw_ir", "ddf := fun _ => .ok #[]"),
+        ])
+
+    def test_wrong_back_edge_and_operands(self):
+        self.check_path_changes([
             ("Pass8LiftPath", "DivisionCalls ops sep mid.h m", "DivisionCalls ops sep node.h m"),
             ("Pass8LiftPath", "child afterLeft parent.right", "child stored parent.right"),
             ("Pass8LiftPath", "limit (m*m)", "limit (m+1)"),
@@ -145,7 +172,11 @@ class BoundaryTests(unittest.TestCase):
             ("Pass8SelectionPath", "(SparsePolyZZ.front! f).2", "0"),
             ("Pass8HenselPath", "nextM = m", "True"),
             ("Pass8HenselPath", "MergeCalls modulus", "MergeCalls 1"),
-        ]:
+        ])
+
+    def check_path_changes(self, changes):
+        paths = path_sources()
+        for module, before, after in changes:
             with self.subTest(module=module, change=before):
                 self.assertIn(before, paths[module])
                 mutated = paths[module].replace(before, after, 1)

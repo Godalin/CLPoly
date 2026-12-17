@@ -603,3 +603,65 @@ example : ∀ (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
   @gcdPathEntry
 
 end Refinement.Pass8Requirements
+
+namespace Refinement.Pass8Requirements
+
+open CLPoly.Math
+open StrictSelectPrime Generated.StrictSelectPrime
+open StrictFactorZp
+
+example : ∀ {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
+    (ops : CandidateRawOps State) (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
+    (groups : Array (SparsePolyZp × UInt64))
+    (ready : ∀ item ∈ groups.toList, StrictEDF.EDFEntryInvariant this item.1 item.2)
+    (i : Nat) (rng : State) (acc : Array SparsePolyZp) (out : Array SparsePolyZp × State)
+    (run : factorComponentsLoop ops groups i rng acc = .ok out),
+    ComponentCalls ops this groups i rng acc out :=
+  @componentCalls
+
+example : ∀ {State : Type} (ops : CandidateRawOps State) (f : SparsePolyZZ)
+    (deg : Int64) (lc : ZZ) (p : UInt64) (rng : State) (result : CandidateResult State)
+    (run : tryCandidateRaw ops f deg lc p rng = .ok result),
+    CandidateParts ops f deg lc p rng result :=
+  @candidateParts
+
+example : ∀ {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
+    (provider : CandidateRuntimeProvider engine) (f : SparsePolyZZ)
+    (deg : Int64) (lc : ZZ) (p : UInt64) (rng : State) (result : CandidateResult State)
+    (canonical : StrictPolynomialMod.SparsePolyZZCanonical f)
+    (bound : (SparsePolyZZ.toPoly f).natDegree < 2 ^ 62)
+    (lead : ∀ q : UInt64, Nat.Prime q.toNat →
+      (lc : ZMod q.toNat) = ((SparsePolyZZ.toPoly f).leadingCoeff : ZMod q.toNat))
+    (run : concreteTryCandidate engine provider f deg lc p rng = .ok result),
+    CandidateCalls engine provider f deg lc p rng result :=
+  @candidateCalls
+
+example : ∀ {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
+    (provider : CandidateRuntimeProvider engine) (f : SparsePolyZZ)
+    (deg : Int64) (lc : ZZ) (large : Bool) (s : LoopState State)
+    (out : PrimeSelectionResult)
+    (canonical : StrictPolynomialMod.SparsePolyZZCanonical f)
+    (bound : (SparsePolyZZ.toPoly f).natDegree < 2 ^ 62)
+    (lead : ∀ q : UInt64, Nat.Prime q.toNat →
+      (lc : ZMod q.toNat) = ((SparsePolyZZ.toPoly f).leadingCoeff : ZMod q.toNat))
+    (run : selectPrimeLoop (selectPrimeRawOps (concreteTryCandidate engine provider))
+      (selectPrimeTermination (concreteTryCandidate engine provider)) f deg lc large 3 s = .ok out),
+    CandidateRounds engine provider f deg lc large s out :=
+  @candidateRounds
+
+example : ∀ {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
+    (provider : CandidateRuntimeProvider engine) (rng : State) (large : Bool)
+    (f : SparsePolyZZ) (out : PrimeSelectionResult)
+    (canonical : StrictPolynomialMod.SparsePolyZZCanonical f)
+    (bound : (SparsePolyZZ.toPoly f).natDegree < 2 ^ 62)
+    (lead : ∀ q : UInt64, Nat.Prime q.toNat →
+      ((SparsePolyZZ.front! f).2 : ZMod q.toNat) =
+        ((SparsePolyZZ.toPoly f).leadingCoeff : ZMod q.toNat))
+    (run : __select_prime_raw_ir (selectPrimeRawOps (concreteTryCandidate engine provider))
+      (selectPrimeTermination (concreteTryCandidate engine provider)) rng large f = .ok out),
+    CandidateRounds engine provider f (get_deg f) (SparsePolyZZ.front! f).2 large
+      { tried := 0, p := if large then (18446744073709551615 : UInt64) - 58 else 2,
+        rng := rng, bestCount := 18446744073709551615, best := default } out :=
+  @selectionCandidates
+
+end Refinement.Pass8Requirements
