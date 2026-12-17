@@ -2,7 +2,7 @@ name: Lean L2/L3 proofs
 
 on:
   push:
-    branches: [master, feature/formal-proofs, fix/pass8-require-obligations]
+    branches: [master, feature/formal-proofs]
     paths:
       - 'proof/lean/**'
       - 'proof/b2b/**'
