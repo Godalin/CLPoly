@@ -1,3 +1,5 @@
+import CLPoly.Refinement.Pass8GCDPath
+import CLPoly.Refinement.Pass8FactorZZPath
 import CLPoly.Refinement.Pass8FactorZpPath
 import CLPoly.Refinement.Pass8SelectionPath
 import CLPoly.Refinement.Pass8HenselPath
@@ -380,5 +382,224 @@ example : ∀ (term : DivmodTermination)
       EntryRun initialQ initialR f g (m : Int) (q, r) ∧
       toPolyMod m r + toPolyMod m q * toPolyMod m g = toPolyMod m f :=
   @henselEntry
+
+end Refinement.Pass8Requirements
+
+namespace Refinement.Pass8Requirements
+
+open Generated.StrictHensel
+
+example : ∀ {α β : Type} {a : RawExec α} {k : α → RawExec β} {b : β}
+    (run : (a >>= k) = .ok b),
+    ∃ x, a = .ok x ∧ k x = .ok b :=
+  @bindSuccess
+
+example : ∀ (ops : HenselStepRawOps) (node : HenselNode) (f : SparsePolyZZ)
+    (m : ZZ) (output : HenselNode)
+    (run : __hensel_step_raw_ir ops node f m = .ok output),
+    StepCalls ops node f m output :=
+  @stepCalls
+
+example : ∀ (ops : HenselStepRawOps) (tree : HenselLiftTree)
+    (nodes : Array HenselNode) (index : Nat) (target : SparsePolyZZ) (m : ZZ)
+    (out : Array HenselNode)
+    (run : liftRecursiveAt ops tree nodes index target m = .ok out),
+    TreeCalls ops tree nodes index target m out :=
+  @treeCalls
+
+example : ∀ (ops : HenselStepRawOps) (tree : HenselLiftTree) (f : SparsePolyZZ)
+    (limit m : Nat) (hm : 2 ≤ m) (nodes : Array HenselNode)
+    (out : Array HenselNode × Nat)
+    (run : __hensel_lift_loop_raw_ir ops tree f limit m hm nodes = .ok out),
+    LiftRounds ops tree f limit m hm nodes out :=
+  @liftRounds
+
+example : ∀ (ops : HenselStepRawOps) (build : HenselTreeBuildRawOps)
+    (f : SparsePolyZZ) (factors : Array SparsePolyZp) (p : UInt64) (precision : Int32)
+    (hp : 2 ≤ p.toNat) (out : Array SparsePolyZZ × ZZ)
+    (run : __hensel_lift_upoly_raw_ir ops build f factors p precision hp = .ok out),
+    LiftCalls ops build f factors p precision hp out :=
+  @liftCalls
+
+end Refinement.Pass8Requirements
+
+namespace Refinement.Pass8Requirements
+
+open CLPoly.Math
+open Generated.StrictVanHoeijRetry Generated.StrictVanHoeijEntry
+open Generated.StrictHensel
+open StrictSelectPrime
+
+example : ∀ (ex : RetryExecution) (f : SparsePolyZZ) (factors : Array SparsePolyZp)
+    (p : UInt64) (hp : 2 ≤ p.toNat) (full precision : Int32)
+    (out : Array SparsePolyZZ)
+    (run : retryLoop ex f factors p hp full precision = .ok out),
+    RetryCalls ex f factors p hp full precision out :=
+  @retryCalls
+
+example : ∀ {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
+    (provider : CandidateRuntimeProvider engine) (rng : State) (large : Bool)
+    (f : SparsePolyZZ)
+    (initial : Nat.Prime
+      (if large then ((18446744073709551615 : UInt64) - 58).toNat else (2 : UInt64).toNat))
+    (ready : ∀ (sel : PrimeSelectionResult) (hp : Nat.Prime sel.prime.toNat) (target : Int32),
+      let candidate := provider.physical sel.prime hp
+      StrictHensel.HenselLiftRuntimeReadiness candidate.dense
+        StrictHensel.concreteDivmodTermination candidate.mul f sel.factors target)
+    (canonical : StrictPolynomialMod.SparsePolyZZCanonical f)
+    (primitive : (SparsePolyZZ.toPoly f).IsPrimitive) (ne : 0 < f.size)
+    (deg : 2 ≤ (SparsePolyZZ.toPoly f).natDegree)
+    (bound : (SparsePolyZZ.toPoly f).natDegree < 2 ^ 31)
+    (out : Array SparsePolyZZ)
+    (run : VanHoeijPass8Pipeline.concreteFactorSquarefree engine provider rng large f
+      initial canonical ne deg bound = .ok out),
+    IntegerCalls engine provider rng large f out ∧
+    FactorZZCorrect (SparsePolyZZ.toPoly f) (out.toList.map SparsePolyZZ.toPoly) :=
+  @factorZZEntry
+
+end Refinement.Pass8Requirements
+
+namespace Refinement.Pass8Requirements
+
+open CLPoly.Math
+open CLPoly.Impl.StrictWordArithmetic CLPoly.Impl.StrictPolynomialGCDRefinement
+open CLPoly.Impl.StrictEuclidRefinement CLPoly.Impl.StrictDivremRefinement
+open CLPoly.Impl.StrictGCDHGCDRefinement CLPoly.Impl.StrictHGCDRawRefinement
+open Generated.StrictGCD Generated.StrictDivrem Generated.StrictHGCD
+open Generated.StrictGCDHGCD Generated.StrictPolyAddSub
+
+example : ∀ (this : DenseUPolyZp) (cfg : DensePreinvConfigured this)
+    (Q R A : RawPtr UInt64) (na : Nat) (B : RawPtr UInt64) (nb : Nat)
+    (W3 : RawPtr Word3) (heap : RawHeap) (poly : Polynomial (ZMod this._p.toNat))
+    (rep : RawDensePolyRep this heap B nb poly)
+    (out : RawHeap × Nat × Nat)
+    (run : dense_upoly_zp__poly_divrem_ir this Q R A na B nb W3 heap = .ok out),
+    DivremCalls this Q R A na B nb W3 heap :=
+  @divremCalls
+
+example : ∀ (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
+    (Q : RawPtr UInt64) (W3 : RawPtr Word3) (capacity : Nat)
+    (heap : RawHeap) (A : RawPtr UInt64) (lenA : Nat) (B : RawPtr UInt64)
+    (lenB : Nat) (R : RawPtr UInt64) (dividend divisor : Polynomial (ZMod this._p.toNat))
+    (hworkspace : EuclidWorkspace heap Q W3 A B R capacity)
+    (hlenA : lenA ≤ capacity) (hlenB : lenB ≤ capacity) (hcapacity : capacity < limbBase)
+    (hARep : RawDensePolyRep this heap A lenA dividend)
+    (hBRep : RawDensePolyRep this heap B lenB divisor)
+    (hcfg : DensePreinvConfigured this),
+    EuclidCalls this Q W3 heap A lenA B lenB R :=
+  @euclidCalls
+
+example : ∀ (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
+    (G A B aBuf bBuf Q R : RawPtr UInt64) (W3 : RawPtr Word3)
+    (lenA lenB capacity : Nat) (heap : RawHeap)
+    (left right : Polynomial (ZMod this._p.toNat))
+    (ws : GcdEuclidRawWorkspace heap G A B aBuf bBuf Q R W3 capacity)
+    (la : lenA ≤ capacity) (lb : lenB ≤ capacity) (cap : capacity < limbBase)
+    (a : RawDensePolyRep this heap A lenA left) (b : RawDensePolyRep this heap B lenB right)
+    (cfg : DensePreinvConfigured this),
+    EuclidEntryCalls this A B aBuf bBuf Q R W3 lenA lenB heap :=
+  @euclidEntryCalls
+
+example : ∀ (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
+    (m : Nat) (Q : RawPtr UInt64) (W3 : RawPtr Word3) (scratch : RawPtr UInt64)
+    (cfg : DensePreinvConfigured this) (hp : 1 < this._p.toNat)
+    (physical : HgcdIterTotalWorkspaceProvider this m Q W3 scratch)
+    (left right a b : Polynomial (ZMod this._p.toNat))
+    (entries : Fin 4 → Polynomial (ZMod this._p.toNat))
+    (s : HgcdIterState) (hm : s.matrix.Valid)
+    (inv : HgcdIterRawInvariant this left right a b entries s hm),
+    IterCalls this m Q W3 scratch s :=
+  @iterCalls
+
+example : ∀ (this : DenseUPolyZp) (cfg : DensePreinvConfigured this)
+    (W : RawPtr UInt64) (n : Nat) (pair : HgcdRecursiveReconstructPairResult)
+    (b : Polynomial (ZMod this._p.toNat))
+    (rep : RawDensePolyRep this pair.heap (hgcdRecursiveWorkspace W n).b2 pair.lenB b)
+    (out : HgcdRecursiveMiddleResult)
+    (run : let ws := hgcdRecursiveWorkspace W n
+      hgcdRecursiveMiddle this ws.q ws.d ws.a2 ws.b2 pair.lenA pair.lenB (n/2)
+        ws.W3 pair.heap = .ok out),
+    let ws := hgcdRecursiveWorkspace W n
+    DivremCalls this ws.q ws.d ws.a2 pair.lenA ws.b2 pair.lenB ws.W3 pair.heap :=
+  @middleCalls
+
+end Refinement.Pass8Requirements
+
+namespace Refinement.Pass8Requirements
+
+open CLPoly.Math
+open CLPoly.Impl.StrictWordArithmetic CLPoly.Impl.StrictPolynomialGCDRefinement
+open CLPoly.Impl.StrictEuclidRefinement CLPoly.Impl.StrictDivremRefinement
+open CLPoly.Impl.StrictGCDHGCDRefinement CLPoly.Impl.StrictHGCDRawRefinement
+open Generated.StrictGCD Generated.StrictDivrem Generated.StrictHGCD
+open Generated.StrictGCDHGCD Generated.StrictPolyAddSub
+
+example : ∀ (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
+    (cfg : DensePreinvConfigured this) (hp : 1 < this._p.toNat)
+    (M : HgcdMat) (hM : M.Valid) (A B a b : RawPtr UInt64) (n k : Nat)
+    (Q : RawPtr UInt64) (W3 : RawPtr Word3) (T0 T1 scratch stage : RawPtr UInt64)
+    (heap : RawHeap) (left right : Polynomial (ZMod this._p.toNat))
+    (ws : HgcdRecursiveIterBranchTotalWorkspace this M hM A B a b n k Q W3
+      T0 T1 scratch stage heap left right),
+    IterEntryCalls this M A B a b n k Q W3 T0 T1 scratch heap :=
+  @iterEntryCalls
+
+example : ∀ (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
+    (cfg : DensePreinvConfigured this) (hp : 1 < this._p.toNat)
+    (M : HgcdMat) (hM : M.Valid) (compute : Bool)
+    (A B a b : RawPtr UInt64) (n k : Nat) (W scratch : RawPtr UInt64) (heap : RawHeap)
+    (left right : Polynomial (ZMod this._p.toNat)) (order : k < n)
+    (work : HgcdRecursiveInvocationTotalWorkspace this M hM compute A B a b n k W scratch
+      heap left right cfg hp order)
+    (below : HgcdRecursiveInvocationTotalWorkspaceProviderBelow this cfg hp n),
+    RecursiveCalls this a b n k W scratch heap :=
+  @recursiveCalls
+
+end Refinement.Pass8Requirements
+
+namespace Refinement.Pass8Requirements
+
+open CLPoly.Math
+open CLPoly.Impl.StrictWordArithmetic CLPoly.Impl.StrictPolynomialGCDRefinement
+open CLPoly.Impl.StrictEuclidRefinement CLPoly.Impl.StrictDivremRefinement
+open CLPoly.Impl.StrictGCDHGCDRefinement CLPoly.Impl.StrictHGCDRawRefinement
+open Generated.StrictGCD Generated.StrictDivrem Generated.StrictHGCD
+open Generated.StrictGCDHGCD Generated.StrictPolyAddSub
+open StrictDDF
+
+example : ∀ (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
+    (cfg : DensePreinvConfigured this) (hp : 1 < this._p.toNat)
+    (M : HgcdMat) (hM : M.Valid) (G J Q R : RawPtr UInt64) (W3 : RawPtr Word3)
+    (W scratch ea eb eq er : RawPtr UInt64) (ew : RawPtr Word3)
+    (divWs : GcdHgcdDynamicDivremWorkspaceProvider this G J Q R W3)
+    (euclidWs : GcdHgcdDynamicEuclidWorkspaceProvider this G J R ea eb eq er ew)
+    (hgcdWs : GcdHgcdDynamicHgcdWorkspaceProvider this cfg hp M hM G J R W scratch)
+    (heap : RawHeap) (ng nj : Nat) (a b : Polynomial (ZMod this._p.toNat))
+    (ga : RawDensePolyRep this heap G ng a) (jb : RawDensePolyRep this heap J nj b),
+    DriverCalls this M hM G J Q R W3 W scratch ea eb eq er ew heap ng nj :=
+  @driverCalls
+
+example : ∀ (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
+    (cfg : DensePreinvConfigured this) (hp : 1 < this._p.toNat)
+    (M : HgcdMat) (hM : M.Valid) (G A B ea eb J Q R : RawPtr UInt64) (W3 : RawPtr Word3)
+    (W scratch eq er : RawPtr UInt64) (ew : RawPtr Word3)
+    (na nb : Nat) (heap : RawHeap) (a b : Polynomial (ZMod this._p.toNat))
+    (ready : DenseGcdOrderedReady this cfg hp M hM G A B ea eb J Q R W3 W scratch eq er ew
+      na nb heap a b),
+    OrderedCalls this M hM G A B ea eb J Q R W3 W scratch eq er ew na nb heap :=
+  @orderedCalls
+
+example : ∀ (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
+    (a b : SparsePolyZp) (w : RawGCDWorkspace this a b)
+    (ca : SparsePolyZp.Canonical this._p.toNat a) (cb : SparsePolyZp.Canonical this._p.toNat b)
+    (nz : SparsePolyZp.toPoly this._p.toNat a ≠ 0)
+    (nz' : SparsePolyZp.toPoly this._p.toNat b ≠ 0),
+    WordCalls this ∧ ∃ result,
+      strictGCDIR this a b w = .ok result ∧ GCDCalls this a b w result ∧
+      SparsePolyZp.Canonical this._p.toNat result ∧
+      SparsePolyZp.toPoly this._p.toNat result = normalize
+        (EuclideanDomain.gcd (SparsePolyZp.toPoly this._p.toNat a)
+          (SparsePolyZp.toPoly this._p.toNat b)) :=
+  @gcdPathEntry
 
 end Refinement.Pass8Requirements

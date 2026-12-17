@@ -14,6 +14,30 @@ DECL = re.compile(r"(?m)^(?:(?:private|noncomputable|partial|unsafe|protected) )
 # Review both sides of the correspondence. Pin the path predicates too:
 # replacing a predicate by True would not change the type of its theorem.
 PATH_PREDICATES = {
+    "Pass8LiftPath.DivisionCalls",
+    "Pass8LiftPath.StepCalls",
+    "Pass8LiftPath.TreeCalls",
+    "Pass8LiftPath.LiftRounds",
+    "Pass8LiftPath.LiftCalls",
+    "Pass8FactorZZPath.RetryCalls",
+    "Pass8FactorZZPath.IntegerCalls",
+    "Pass8DivremPath.DivremCalls",
+    "Pass8DivremPath.EuclidCalls",
+    "Pass8DivremPath.EuclidEntryCalls",
+    "Pass8DivremPath.IterCalls",
+    "Pass8HGCDPath.IterEntryCalls",
+    "Pass8HGCDPath.RecursiveCalls",
+    "Pass8GCDPath.DriverCalls",
+    "Pass8GCDPath.OrderedCalls",
+    "Pass8GCDPath.GCDCalls",
+    "StrictPolynomialGCDRefinement.dense_upoly_zp_gcd_ordered_raw_ir",
+    "StrictPolynomialGCDRefinement.dense_upoly_zp_gcd_raw_ir",
+    "StrictPolynomialGCDRefinement.internalPolynomialGCDFinishRaw",
+    "StrictPolynomialGCDRefinement.internal_polynomial_GCD_postconstruct_raw_ir",
+    "StrictPolynomialGCDRefinement.polynomial_GCD_nonempty_raw_ir",
+    "StrictPolynomialGCDRefinement.generatedZpInvIR",
+    "StrictPolynomialGCDRefinement.publicPolynomialGCDMonicFinish",
+    "StrictPolynomialGCDRefinement.polynomialGCDPublicNonemptyRawIR",
     "Pass8WordPath.InversePath", "Pass8WordPath.InverseEntryPath",
     "Pass8WordPath.carryWord", "Pass8WordPath.MultiplyPath", "Pass8WordPath.packedHigh",
     "Pass8WordPath.ReductionPath", "Pass8WordPath.DenseLeadPath", "Pass8WordPath.WordCalls",
@@ -25,6 +49,29 @@ PATH_PREDICATES = {
     "Pass8SQFPath.SQFCalls", "Pass8SQFPath.SQFPath",
 }
 GUARDS = {
+    "StrictHensel.__hensel_step_factor_phase_raw_ir",
+    "StrictHensel.__hensel_step_bezout_phase_raw_ir",
+    "StrictHensel.__hensel_step_raw_ir",
+    "StrictHensel.__hensel_lift_recursive_raw_ir",
+    "StrictHensel.__hensel_lift_loop_raw_ir",
+    "StrictHensel.__hensel_lift_upoly_raw_ir",
+    "StrictVanHoeijRetry.retryLoop",
+    "StrictVanHoeijRetry.lllFactorize",
+    "StrictVanHoeijFactorZZ.factorSquarefree",
+    "Pass8VanHoeijPipeline.retry",
+    "Pass8VanHoeijPipeline.lllFactorize",
+    "Pass8VanHoeijPipeline.factorSquarefree",
+    "StrictEuclidGCD.euclidLoop",
+    "StrictEuclidGCD.dense_upoly_zp__gcd_euclid_raw_ir",
+    "StrictGCDHGCD.gcdHgcdLoop",
+    "StrictGCDHGCD.dense_upoly_zp__gcd_hgcd_raw_ir",
+    "StrictHGCD.hgcdIterLoop",
+    "StrictHGCD.hgcdRecursiveMiddle",
+    "StrictHGCD.hgcdRecursiveBodyBelow",
+    "StrictHGCD.hgcdRecursiveBody",
+    "StrictHGCD.hgcdRecursiveDispatch",
+    "StrictHGCD.hgcdRecursiveDispatchBelow",
+    "StrictHGCDChecked.hgcdRecursiveCallChecked",
     "StrictGCD.dense_upoly_zp_nmod_inv_ir", "StrictDivrem.dense_upoly_zp__poly_divrem_ir",
     "StrictSelectPrime.makeMonic", "StrictEDF.__edf_Zp_raw_ir_state",
     "StrictRecombine.lllStep", "StrictVanHoeij.shortSpanFromNorms",
@@ -48,7 +95,7 @@ def inventory(sources):
             stop = matches[i + 1].start() if i + 1 < len(matches) else len(code)
             body = code[match.start():stop].strip()
             count = len(ACCESS.findall(body))
-            if module in PATH_LEMMAS and key not in PATH_PREDICATES:
+            if (module in PATH_LEMMAS or module == "StrictPolynomialGCDRefinement") and key not in PATH_PREDICATES:
                 continue  # Proof bodies may change without modifying a predicate.
             if (count or key in GUARDS or key in PATH_PREDICATES or
                     any(s.owner == match[1] for s in SITES.get(module, ()))):
@@ -59,7 +106,12 @@ def inventory(sources):
 
 
 def path_sources():
-    return {name: (LEAN / f"Refinement/{name}.lean").read_text() for name in PATH_LEMMAS}
+    paths = {name: (LEAN / f"Refinement/{name}.lean").read_text() for name in PATH_LEMMAS}
+    # The sparse GCD wrapper and dispatch live in Impl, outside Generated.
+    paths["StrictPolynomialGCDRefinement"] = (
+        LEAN / "Impl/StrictPolynomialGCDRefinement.lean"
+    ).read_text()
+    return paths
 
 
 def check_inventory(sources, paths=None):
@@ -81,6 +133,11 @@ def check_inventory(sources, paths=None):
 TYPES = LEAN / "Refinement/Pass8RequirementTypes.lean"
 ACCESS_LEMMAS = ("rangeAccess", "edfHead", "sortHead", "iotaStep", "mergeAccess", "mergeWords")
 PATH_LEMMAS = {
+    "Pass8LiftPath": ("bindSuccess", "stepCalls", "treeCalls", "liftRounds", "liftCalls"),
+    "Pass8FactorZZPath": ("retryCalls", "factorZZEntry"),
+    "Pass8DivremPath": ("divremCalls", "euclidCalls", "euclidEntryCalls", "iterCalls", "middleCalls"),
+    "Pass8HGCDPath": ("iterEntryCalls", "recursiveCalls"),
+    "Pass8GCDPath": ("driverCalls", "orderedCalls", "gcdPathEntry"),
     "Pass8WordPath": ("inverseLoop", "inverseEntry", "preinverseEntry", "multiplyEntry",
                       "reductionEntry", "wordCalls", "gcdEntry"),
     "Pass8SelectionPath": ("selectionPath", "selectionEntry"),

@@ -64,6 +64,10 @@ class BoundaryTests(unittest.TestCase):
         for module, before, after in [
             ("StrictFactorZp", "if f.isEmpty then", "if false then"),
             ("StrictEDF", "f[0]!", "f[1]!"),
+            ("StrictHensel", "sep factorNode.h m", "sep factorNode.g m"),
+            ("StrictHensel", "parent.h m", "parent.g m"),
+            ("StrictVanHoeijRetry", "p hp full next", "p hp full precision"),
+            ("StrictHGCD", "middle.lenC0 middle.lenD0 ws.a2", "middle.lenC0 middle.lenD0 ws.q"),
             ("StrictGCD", "let b_3 : UInt64 := c_3", "let b_3 : UInt64 := b_2"),
             ("StrictDivrem", "heap.readU64 B d", "heap.readU64 B (d+1)"),
             ("StrictSelectPrime", "f.isEmpty || get_deg f < 2", "get_deg f < 2"),
@@ -103,6 +107,11 @@ class BoundaryTests(unittest.TestCase):
     def test_path_contracts(self):
         paths = path_sources()
         for module, entry, predicate in [
+            ("Pass8LiftPath", "treeCalls", "StepCalls ops node target m lifted"),
+            ("Pass8FactorZZPath", "factorZZEntry", "SelectionPhysical sel"),
+            ("Pass8DivremPath", "euclidCalls", "InverseEntryPath this lead"),
+            ("Pass8HGCDPath", "recursiveCalls", "IterCalls this (n/2) Q W3 scratch initial"),
+            ("Pass8GCDPath", "gcdPathEntry", "InverseEntryPath this sparse[0].2.val"),
             ("Pass8FactorZpPath", "factorEntry", "Generated.StrictFactorZp.Requirements.constantHead f"),
             ("Pass8WordPath", "gcdEntry", "Requirements.quotient b"),
             ("Pass8SelectionPath", "selectionEntry", "Requirements.selectionHead f"),
@@ -122,6 +131,14 @@ class BoundaryTests(unittest.TestCase):
     def test_wrong_back_edge_and_operands(self):
         paths = path_sources()
         for module, before, after in [
+            ("Pass8LiftPath", "DivisionCalls ops sep mid.h m", "DivisionCalls ops sep node.h m"),
+            ("Pass8LiftPath", "child afterLeft parent.right", "child stored parent.right"),
+            ("Pass8LiftPath", "limit (m*m)", "limit (m+1)"),
+            ("Pass8FactorZZPath", "full next out", "full precision out"),
+            ("Pass8DivremPath", "next B nb R nr A", "next B nb A nr R"),
+            ("Pass8HGCDPath", "ws.a2 ws.W3 ws.T0", "ws.q ws.W3 ws.T0"),
+            ("Pass8GCDPath", "RecursiveCalls this J R", "RecursiveCalls this G R"),
+            ("StrictPolynomialGCDRefinement", "gcdResult.lenG - 1", "gcdResult.lenG"),
             ("Pass8WordPath", "InversePath s3 s2 (b % c) c", "InversePath s3 s2 (b % c) b"),
             ("Pass8WordPath", "packedHigh first lo n", "packedHigh hi lo n"),
             ("Pass8WordPath", "heap.readU64 ptr (n-1)", "heap.readU64 ptr n"),

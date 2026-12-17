@@ -2,7 +2,7 @@ name: cpp2lean v2 tests
 
 on:
   push:
-    branches: [master, feature/formal-proofs]
+    branches: [master, feature/formal-proofs, fix/pass8-require-obligations]
   pull_request:
     branches: [master, feature/formal-proofs]
   workflow_dispatch:

@@ -2,7 +2,7 @@ name: Lean L2/L3 proofs
 
 on:
   push:
-    branches: [master, feature/formal-proofs]
+    branches: [master, feature/formal-proofs, fix/pass8-require-obligations]
     paths:
       - 'proof/lean/**'
       - 'proof/b2b/**'
@@ -100,6 +100,10 @@ jobs:
             fi
             python3 scripts/check_axiom_audit.py "$f" "$out"
           done
+
+      - name: Exercise Pass 8 theorem type and axiom rejection
+        working-directory: proof/lean
+        run: python3 scripts/test_pass8_audit.py
 
       - name: Lake build B2B targets
         run: |

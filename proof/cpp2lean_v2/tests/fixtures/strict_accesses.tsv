@@ -1,8 +1,19 @@
 declaration	accesses	sha256-prefix	guard or required evidence
 Pass8DDFPath.DDFEntryPath	1	8565488245dc837fe06d	ddfEntry: prime and actual loop result
 Pass8DDFPath.DDFPath	0	d124333f661e35f9a70c	ddfLoopPath: both back edges and final normalization
+Pass8DivremPath.DivremCalls	0	a05ebd5b380ea4e974fc	divremCalls and the exact Euclid or HGCD operand rotation
+Pass8DivremPath.EuclidCalls	0	b46d69be03ed775c2fd7	divremCalls and the exact Euclid or HGCD operand rotation
+Pass8DivremPath.EuclidEntryCalls	0	46ccfd92e38ac7ae1b63	divremCalls and the exact Euclid or HGCD operand rotation
+Pass8DivremPath.IterCalls	0	a8549ed40a953534b032	divremCalls and the exact Euclid or HGCD operand rotation
+Pass8FactorZZPath.IntegerCalls	0	146fe2c98deea90ecc64	factorZZEntry and retryCalls on the selected candidate and each attempted precision
+Pass8FactorZZPath.RetryCalls	0	3d24867e1c581f7daf9a	factorZZEntry and retryCalls on the selected candidate and each attempted precision
 Pass8FactorZpPath.EDFCalls	1	ea4675cb7e3d69a58c1b	edfStateCalls: head, modulus and exponent divisor
 Pass8FactorZpPath.FactorCalls	0	e348caa6f298252cdcb7	factorEntry: raw make-monic, SQF, DDF and EDF inputs
+Pass8GCDPath.DriverCalls	0	841bc96a552c19ef61d5	gcdPathEntry dispatch and normalizations on the same heap
+Pass8GCDPath.GCDCalls	0	273d92191ce76744bb1d	gcdPathEntry dispatch and normalizations on the same heap
+Pass8GCDPath.OrderedCalls	0	8106750a1e9f63f0fff1	gcdPathEntry dispatch and normalizations on the same heap
+Pass8HGCDPath.IterEntryCalls	0	c7eda4f2a32dbb2b4f80	recursiveCalls with distinct first and second quotient buffers
+Pass8HGCDPath.RecursiveCalls	0	a8335d8119a8bb39752e	recursiveCalls with distinct first and second quotient buffers
 Pass8HenselDivmod.entryBody	1	b0a24d7944d49f8e5faa	divisorHead under strict entry contract
 Pass8HenselDivmod.mergeBody	12	9ad705b6d550fa71f93d	mergeWords, divisorOnly, divisorAhead
 Pass8HenselDivmod.outerBody	1	f1b6cbe9475dff03a3d0	remainderHead
@@ -10,12 +21,20 @@ Pass8HenselPath.HenselCalls	0	23dd62f9eb18e4b93f18	henselEntry: divisor and oute
 Pass8HenselPath.MergeCalls	0	a0bd4bce082102491ef4	mergeCalls: fixed positive denominator on every back edge
 Pass8HenselPath.OuterCalls	0	db9c90c64c1330d3adc6	outerCalls: active head and preserved continuation arguments
 Pass8HenselPipeline._loop___upoly_norm_l2_sq_upoly_0_ir	1	1b7d84f808c695cef977	rangeAccess
+Pass8LiftPath.DivisionCalls	0	ec151a38c06fff18bb60	liftCalls on both node divisions and the actual child and modulus transitions
+Pass8LiftPath.LiftCalls	0	aa30f4dbc3387c237bbb	liftCalls on both node divisions and the actual child and modulus transitions
+Pass8LiftPath.LiftRounds	0	3666f1d427d0499cd6f1	liftCalls on both node divisions and the actual child and modulus transitions
+Pass8LiftPath.StepCalls	0	db8b2bc0b50e3acc1bed	liftCalls on both node divisions and the actual child and modulus transitions
+Pass8LiftPath.TreeCalls	1	2598515a67df1227babb	liftCalls on both node divisions and the actual child and modulus transitions
 Pass8SQFPath.RootPath	4	b412698bf4af184ba2bc	rootPath: all terms and make-monic after extraction
 Pass8SQFPath.SQFCalls	0	cc89357ff77ec5e9c250	sqfStatePath: derivative and Yun remainder
 Pass8SQFPath.SQFPath	0	fb673853c92234ba204f	sqfEntry: pass8SQFStep child
 Pass8SQFPath.YunPath	0	4d8d7724d620ead730ac	yunPath: checked factor branch and actual successor
 Pass8SelectionPath.SelectionPath	1	dcfa029d4ea4e12e1316	selectionPath: branch before entering selectPrimeLoop
 Pass8VanHoeijPipeline.diagonalRun	2	e2b2c38ff84ae1840664	hr and hc guard row and column
+Pass8VanHoeijPipeline.factorSquarefree	0	fcd98514ebb57f54d79b	concreteFactorSquarefree_eq and retry_eq before following the Strict execution
+Pass8VanHoeijPipeline.lllFactorize	0	6a299dddd3d5a4d34c87	concreteFactorSquarefree_eq and retry_eq before following the Strict execution
+Pass8VanHoeijPipeline.retry	0	feb8608014119142a907	concreteFactorSquarefree_eq and retry_eq before following the Strict execution
 Pass8WordPath.DenseLeadPath	0	75a745fb92f30db7da3e	wordCalls: normalized slice and last coefficient
 Pass8WordPath.InverseEntryPath	0	a5c9ec696609d81feda8	inverseEntry: nonzero input and initial remainder
 Pass8WordPath.InversePath	0	a1ccc0e6e08efbd032a6	inverseLoop: Euclidean back edge and terminal pair
@@ -40,6 +59,8 @@ StrictEDF._loop___upoly_subtract_one_0_ir	1	c13fb81e631fde8ea5f9	rangeAccess
 StrictEDF.candidateRun	3	abe5bbe9467ae7834648	edfHead, exponentDivisor
 StrictEDF.edfMeasure	1	87e4de4dc1192a548579	nonempty else arm
 StrictEDF.retryAttempt	1	ab7a3b5d29d30301edfb	edfHead
+StrictEuclidGCD.dense_upoly_zp__gcd_euclid_raw_ir	0	0ea7656ed58353c6ebb8	euclidEntryCalls and euclidCalls for both copies and each rotation
+StrictEuclidGCD.euclidLoop	0	be2b5517975f1d6455e0	euclidEntryCalls and euclidCalls for both copies and each rotation
 StrictFactorZp.__factor_Zp_raw_ir	2	3ca873d2beaf087b50bf	constantHead; initial isEmpty check protects both reads
 StrictFactorZp._loop___factor_Zp_0_ir	2	eb4cffb8612b56d663fd	rangeAccess
 StrictFactorZp._loop___factor_Zp_1_raw_ir	2	c0a43fc153fc89091ac6	rangeAccess
@@ -50,9 +71,24 @@ StrictGCD.dense_upoly_zp__lll_mod_preinv_ir	0	ab7e08c2c45ef07d3d47	highCarry, lo
 StrictGCD.dense_upoly_zp_nmod_inv_ir	0	660931c22785d63a143d	inverseEntry: actual inverse wrapper
 StrictGCD.dense_upoly_zp_nmod_mul_ir	0	e2db623e39febd82a50d	mulCarry
 StrictGCD.inv_prime_ir	0	a88674d54d8f220689f2	firstRemainder
+StrictGCDHGCD.dense_upoly_zp__gcd_hgcd_raw_ir	0	79b04038be3080b1ea65	orderedCalls and driverCalls on first division and all retries
+StrictGCDHGCD.gcdHgcdLoop	0	ba157128bc314197a6eb	orderedCalls and driverCalls on first division and all retries
+StrictHGCD.hgcdIterLoop	0	cd89fe8257a9739460eb	iterCalls, middleCalls and recursiveCalls on reconstructed inputs
+StrictHGCD.hgcdRecursiveBody	0	6155b57c1e6952748d60	iterCalls, middleCalls and recursiveCalls on reconstructed inputs
+StrictHGCD.hgcdRecursiveBodyBelow	0	6f36a71da29e10241ac4	iterCalls, middleCalls and recursiveCalls on reconstructed inputs
+StrictHGCD.hgcdRecursiveDispatch	0	e2d97a78145a3fe5099f	iterCalls, middleCalls and recursiveCalls on reconstructed inputs
+StrictHGCD.hgcdRecursiveDispatchBelow	0	47425f06832f3cc9de22	iterCalls, middleCalls and recursiveCalls on reconstructed inputs
+StrictHGCD.hgcdRecursiveMiddle	0	0bc71747c34f0bced54a	iterCalls, middleCalls and recursiveCalls on reconstructed inputs
+StrictHGCDChecked.hgcdRecursiveCallChecked	0	e0c25f8f97d1fd19fa9c	recursiveCalls via hgcdRecursiveCallBelowOfCall on decreasing children
 StrictHensel.DivmodTermination	1	adf84228545447ff4388	trace specification uses divisor head; require nonempty at instantiation
 StrictHensel.__hensel_adjust_first_factor_raw_ir	1	6cd312b7f56882baf473	successful factors[0]? before set!
+StrictHensel.__hensel_lift_loop_raw_ir	0	d106f7e67fa878bc1f66	stepCalls, treeCalls and liftRounds for both phase inputs and recursive outputs
+StrictHensel.__hensel_lift_recursive_raw_ir	0	bb9ca0c28d2848b324a7	stepCalls, treeCalls and liftRounds for both phase inputs and recursive outputs
+StrictHensel.__hensel_lift_upoly_raw_ir	0	3034e196f0b585562e68	stepCalls, treeCalls and liftRounds for both phase inputs and recursive outputs
 StrictHensel.__hensel_normalize_result_raw_ir	1	040ebfeb527dfb1d55c1	successful result[0]? before set!
+StrictHensel.__hensel_step_bezout_phase_raw_ir	0	61edf2adbe29c0feaa37	stepCalls, treeCalls and liftRounds for both phase inputs and recursive outputs
+StrictHensel.__hensel_step_factor_phase_raw_ir	0	7afd36f106073479d053	stepCalls, treeCalls and liftRounds for both phase inputs and recursive outputs
+StrictHensel.__hensel_step_raw_ir	0	f2ab243928535a35a226	stepCalls, treeCalls and liftRounds for both phase inputs and recursive outputs
 StrictHensel.__upoly_divmod_mod_raw_ir	1	d49c1d4537f6a30cebfe	divisorHead
 StrictHensel._loop___hensel_lift_upoly_1_ir	2	4ff96ca00df03c1096e2	rangeAccess
 StrictHensel._loop___hensel_lift_upoly_3_ir	2	4ecc079a9425b6fd50ee	rangeAccess
@@ -62,6 +98,14 @@ StrictHensel.henselTreeSetNodeRawIR	1	d6ba8a9db3b846477ab1	successful nodes[inde
 StrictHensel.liftRecursiveAt	1	1ce57625f97d7b19d9ae	successful nodes[index]? before set!
 StrictHensel.pairVecAddLoop	11	84c5b4ec0e501c3136a9	mergeAccess
 StrictHensel.pairVecSubLoop	13	944d7f55f7f1646e89e9	mergeAccess
+StrictPolynomialGCDRefinement.dense_upoly_zp_gcd_ordered_raw_ir	0	c8e572dcd96a6d13e490	gcdPathEntry covers the swap, dense normalization and public sparse lead
+StrictPolynomialGCDRefinement.dense_upoly_zp_gcd_raw_ir	0	30627df4989a5c0ad6a3	gcdPathEntry covers the swap, dense normalization and public sparse lead
+StrictPolynomialGCDRefinement.generatedZpInvIR	0	509596aa5c71cf07b081	gcdPathEntry covers the swap, dense normalization and public sparse lead
+StrictPolynomialGCDRefinement.internalPolynomialGCDFinishRaw	0	800c2f7500e60a219538	gcdPathEntry covers the swap, dense normalization and public sparse lead
+StrictPolynomialGCDRefinement.internal_polynomial_GCD_postconstruct_raw_ir	0	adc552571500543c0c54	gcdPathEntry covers the swap, dense normalization and public sparse lead
+StrictPolynomialGCDRefinement.polynomialGCDPublicNonemptyRawIR	0	5b505107b71f485e8f43	gcdPathEntry covers the swap, dense normalization and public sparse lead
+StrictPolynomialGCDRefinement.polynomial_GCD_nonempty_raw_ir	0	8a218e261e5a041f207c	gcdPathEntry covers the swap, dense normalization and public sparse lead
+StrictPolynomialGCDRefinement.publicPolynomialGCDMonicFinish	0	a0ef25769942fc1c35f9	gcdPathEntry covers the swap, dense normalization and public sparse lead
 StrictRecombine.cldSpiralWidthLoop	1	3d3ebacdc0e9ae9c12ca	index bound then nonempty else arm
 StrictRecombine.lllStep	0	0d5dccc0a6dd4f60b240	hkNorm and hpredNorm before normsAfterLovaszSwap
 StrictRecombine.normsAfterLovaszSwap	6	845dc1bc3ae251213eb5	caller lllStep guards both indices; first write preserves size
@@ -85,3 +129,6 @@ StrictSquarefreeZp.squarefreeMeasure	1	b469c0a5a711e399c391	nonempty else arm
 StrictVanHoeij.iotaLoop	1	1ecb96a0813af1bc4309	iotaStep
 StrictVanHoeij.shortSpanFromNorms	0	6b727e319fcb9911f8b0	replicate retained initializes iota length
 StrictVanHoeij.validatePartitionLoop	1	65308b45893ff3f0af2c	size != 1 short circuits before remaining[0]!
+StrictVanHoeijFactorZZ.factorSquarefree	0	42c218436c1b52c7c78a	factorZZEntry splits the singleton and retry branches
+StrictVanHoeijRetry.lllFactorize	0	6985b203e10a437a2642	retryCalls uses each actual lift and recombination result
+StrictVanHoeijRetry.retryLoop	0	2e89003898b613dbdc6f	retryCalls uses each actual lift and recombination result
