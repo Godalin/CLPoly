@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from strict_requirements import with_requirements
 
 V2_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(V2_ROOT))
@@ -37,6 +38,7 @@ def __ddf_Zp_raw_ir (f : SparsePolyZp) : RawExec (Array (SparsePolyZp × UInt64)
   else .ok (__ddf_Zp_ir f)
 '''
 
+@with_requirements("StrictDDF")
 def generate_strict_ddf() -> str:
     _, skipped, roots = generate_corpus()
     if skipped:

@@ -1,0 +1,56 @@
+declaration	accesses	sha256-prefix	guard or required evidence
+Pass8HenselDivmod.entryBody	1	b0a24d7944d49f8e5faa	divisorHead under strict entry contract
+Pass8HenselDivmod.mergeBody	12	9ad705b6d550fa71f93d	mergeWords, divisorOnly, divisorAhead
+Pass8HenselDivmod.outerBody	1	f1b6cbe9475dff03a3d0	remainderHead
+Pass8HenselPipeline._loop___upoly_norm_l2_sq_upoly_0_ir	1	1b7d84f808c695cef977	rangeAccess
+Pass8VanHoeijPipeline.diagonalRun	2	e2b2c38ff84ae1840664	hr and hc guard row and column
+StrictDDF.__ddf_Zp_ir	1	dbd1f16b10b683a82b46	ddfHead, outputDegree
+StrictDDF.__upoly_make_monic_ir	1	a8a8ec51c80586d62650	makeMonicHead; DDF exit nonempty branch
+StrictDDF.__upoly_powmod_ir	1	44b011b3e66f4de758f3	powmodHead
+StrictDDF._loop___ddf_Zp_0_ir	0	230685300b2b2f290c86	twiceDegree
+StrictDDF._loop___upoly_make_monic_0_ir	2	bc844498fc86c4196cad	rangeAccess
+StrictDDF._loop___upoly_subtract_x_0_ir	1	3fd99cbd7226cf0d1750	rangeAccess
+StrictEDF.EDFSplitLaw	1	6eab47345c8cefd09ed3	specification; edfHead under concrete invariant
+StrictEDF.RetryTrace	3	e514afdf2e1dc0ab84f2	specification; edfHead under concrete invariant
+StrictEDF.SplitState	1	d5910a4f890eed288916	specification; edfHead under concrete invariant
+StrictEDF._loop___upoly_subtract_one_0_ir	1	c13fb81e631fde8ea5f9	rangeAccess
+StrictEDF.candidateRun	3	abe5bbe9467ae7834648	edfHead, exponentDivisor
+StrictEDF.edfMeasure	1	87e4de4dc1192a548579	nonempty else arm
+StrictEDF.retryAttempt	1	ab7a3b5d29d30301edfb	edfHead
+StrictFactorZp.__factor_Zp_raw_ir	2	3ca873d2beaf087b50bf	constantHead; initial isEmpty check protects both reads
+StrictFactorZp._loop___factor_Zp_0_ir	2	eb4cffb8612b56d663fd	rangeAccess
+StrictFactorZp._loop___factor_Zp_1_raw_ir	2	c0a43fc153fc89091ac6	rangeAccess
+StrictFactorZp._loop___factor_Zp_2_raw_ir	2	2d04c9622c6d374969a7	rangeAccess
+StrictGCD._loop_inv_prime_0_ir	0	a16be69170404c890930	quotient, modulus, nextRemainder
+StrictGCD.dense_upoly_zp___preinvert_limb_ir	0	e7acb7c8f00727d3e854	preinverse
+StrictGCD.dense_upoly_zp__lll_mod_preinv_ir	0	ab7e08c2c45ef07d3d47	highCarry, lowCarry
+StrictGCD.dense_upoly_zp_nmod_mul_ir	0	e2db623e39febd82a50d	mulCarry
+StrictGCD.inv_prime_ir	0	a88674d54d8f220689f2	firstRemainder
+StrictHensel.DivmodTermination	1	adf84228545447ff4388	trace specification uses divisor head; require nonempty at instantiation
+StrictHensel.__hensel_adjust_first_factor_raw_ir	1	6cd312b7f56882baf473	successful factors[0]? before set!
+StrictHensel.__hensel_normalize_result_raw_ir	1	040ebfeb527dfb1d55c1	successful result[0]? before set!
+StrictHensel.__upoly_divmod_mod_raw_ir	1	d49c1d4537f6a30cebfe	divisorHead
+StrictHensel._loop___hensel_lift_upoly_1_ir	2	4ff96ca00df03c1096e2	rangeAccess
+StrictHensel._loop___hensel_lift_upoly_3_ir	2	4ecc079a9425b6fd50ee	rangeAccess
+StrictHensel.divmodCoefficient	2	10158f8781af30b87efd	caller must supply nonempty remainder; outerBody branch / remainderHead
+StrictHensel.divmodMergeLoop	12	ead5ecfafb5edc1b5966	mergeAccess
+StrictHensel.henselTreeSetNodeRawIR	1	d6ba8a9db3b846477ab1	successful nodes[index]? before set!
+StrictHensel.liftRecursiveAt	1	1ce57625f97d7b19d9ae	successful nodes[index]? before set!
+StrictHensel.pairVecAddLoop	11	84c5b4ec0e501c3136a9	mergeAccess
+StrictHensel.pairVecSubLoop	13	944d7f55f7f1646e89e9	mergeAccess
+StrictRecombine.cldSpiralWidthLoop	1	3d3ebacdc0e9ae9c12ca	index bound then nonempty else arm
+StrictRecombine.lllStep	0	0d5dccc0a6dd4f60b240	hkNorm and hpredNorm before normsAfterLovaszSwap
+StrictRecombine.normsAfterLovaszSwap	6	845dc1bc3ae251213eb5	caller lllStep guards both indices; first write preserves size
+StrictRecombine.sortFactorsByDegree	2	5d202d1a9782e442f37f	sortHead requires PhysicalFactorQuality of input factors
+StrictSelectPrime.__select_prime_raw_ir	1	7a17464c9f19e5bd833b	selectionHead
+StrictSelectPrime._loop___select_prime_upoly_0_ir	2	bf3ba6c5028cbcaf447f	rangeAccess
+StrictSelectPrime.factorComponentsLoop	2	26026dc4c952edc9ae53	rangeAccess
+StrictSquarefreeZp.__extract_pth_root_ir	1	4eaa2eb98b1f8f43611c	rootHead
+StrictSquarefreeZp._loop___extract_pth_root_0_ir	1	f238837a62112d87a9ae	rangeAccess
+StrictSquarefreeZp._loop___squarefree_Zp_0_ir	2	3b3e2253b0cc52d0f2e5	rangeAccess
+StrictSquarefreeZp._loop___squarefree_Zp_2_ir	2	2a0a35e938827da16780	rangeAccess
+StrictSquarefreeZp.pass8SQFStep	1	bac236a0f2c734c9a612	sqfHead
+StrictSquarefreeZp.squarefreeMeasure	1	b469c0a5a711e399c391	nonempty else arm
+StrictVanHoeij.iotaLoop	1	1ecb96a0813af1bc4309	iotaStep
+StrictVanHoeij.shortSpanFromNorms	0	6b727e319fcb9911f8b0	replicate retained initializes iota length
+StrictVanHoeij.validatePartitionLoop	1	65308b45893ff3f0af2c	size != 1 short circuits before remaining[0]!

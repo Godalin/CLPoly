@@ -46,8 +46,6 @@ def mergeBody {α : Type}
     else
       if (__iter_idx_r_it_3 >= (Array.size r_3)) then
         let deg_term_1 : Int64 := ((g[(__iter_idx_g_it_3).toNatClampNeg]!).fst.deg + d_1)
-        -- require (h_nonzero): (m != (0 : Int64))
-        -- require (h_nonzero): (m != (0 : Int64))
         let c_3 : ZZ := (m - (((coeff_2 * (g[(__iter_idx_g_it_3).toNatClampNeg]!).snd) % m) % m))
         let c_4 : ZZ := (ZZ.fdiv_r c_3 c_3 m)
         if (ZZ.toBool c_4) then
@@ -68,8 +66,6 @@ def mergeBody {α : Type}
             bb_28 __iter_idx_r_it_3 coeff_2 d_1 g m r_3 __iter_idx_g_it_3 new_r_2
         else
           if (deg_r_1 < deg_term_2) then
-            -- require (h_nonzero): (m != (0 : Int64))
-            -- require (h_nonzero): (m != (0 : Int64))
             let c_7 : ZZ := (m - (((coeff_2 * (g[(__iter_idx_g_it_3).toNatClampNeg]!).snd) % m) % m))
             let c_8 : ZZ := (ZZ.fdiv_r c_7 c_7 m)
             if (ZZ.toBool c_8) then
@@ -97,7 +93,6 @@ def outerBody {α : Type}
     (lc_inv_2 m : ZZ) : α :=
   if ((! (Array.isEmpty r_3)) && ((get_deg r_3) >= deg_g_1)) then
     let d_1 : Int64 := ((get_deg r_3) - deg_g_1)
-    -- require (h_nonempty): (! (Array.isEmpty r_3))
     let coeff_1 : ZZ := ((SparsePolyZZ.front! r_3).snd * lc_inv_2)
     let coeff_2 : ZZ := (ZZ.fdiv_r coeff_1 coeff_1 m)
     if (! (ZZ.toBool coeff_2)) then
@@ -136,7 +131,6 @@ def entryBody {α : Type}
   let r_1 : SparsePolyZZ := f
   let r_2 : SparsePolyZZ := (__upoly_mod_coeff_upoly_ir r_1 m)
   let lc_inv_1 : ZZ := ((0 : Int))
-  -- require (h_nonempty): (! (Array.isEmpty g))
   let __refret_0_1 : (Bool × ZZ) := (ZZ.invert lc_inv_1 ((SparsePolyZZ.front! g).snd) m)
   let lc_inv_2 : ZZ := __refret_0_1.snd
   let ok_1 : Bool := __refret_0_1.fst
@@ -146,5 +140,21 @@ def entryBody {α : Type}
     let q_2 : SparsePolyZZ := __loop_ret___upoly_divmod_mod_upoly_1_1.2.1
     let r_3 : SparsePolyZZ := __loop_ret___upoly_divmod_mod_upoly_1_1.2.2
     done (q_2, r_3))
+
+namespace Requirements
+
+/-- Source requirement at mergeBody. -/
+def divisorOnly (m : ZZ) : Prop := m ≠ 0
+
+/-- Source requirement at mergeBody. -/
+def divisorAhead (m : ZZ) : Prop := m ≠ 0
+
+/-- Source requirement at outerBody. -/
+def remainderHead (r_3 : SparsePolyZZ) : Prop := 0 < r_3.size
+
+/-- Source requirement at entryBody. -/
+def divisorHead (g : SparsePolyZZ) : Prop := 0 < g.size
+
+end Requirements
 
 end Generated.Pass8HenselDivmod

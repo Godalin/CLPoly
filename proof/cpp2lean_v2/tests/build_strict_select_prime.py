@@ -7,6 +7,7 @@ import json
 import re
 from textwrap import dedent, indent
 from pathlib import Path
+from strict_requirements import with_requirements
 
 from build_pass8_corpus import AST_CACHE, OUT as CORPUS, lower_to_mir
 from build_strict_factor_zp import edit, lift_call
@@ -181,6 +182,7 @@ def entry_body(source: str) -> str:
 """
 
 
+@with_requirements("StrictSelectPrime")
 def generate(parts: dict[str, str]) -> str:
     small, better, best_update = search_parts(parts["_loop___select_prime_upoly_2"],
         parts["__select_prime"], parts["_lambda___select_prime_upoly_1"])

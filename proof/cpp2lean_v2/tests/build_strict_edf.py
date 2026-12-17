@@ -12,6 +12,7 @@ import argparse
 import json
 import re
 from pathlib import Path
+from strict_requirements import with_requirements
 from build_pass8_corpus import AST_CACHE, OUT as CORPUS, emit_total_auxiliary_loop, lower_to_mir
 from pass8_codegen import emit_mirfunc
 from pass9_refine_gen import LoopTermination
@@ -269,6 +270,7 @@ decreasing_by
   · exact hstep.2.2.2"""
 
 
+@with_requirements("StrictEDF")
 def generate_strict_edf() -> str:
     root = lower_edf_source("__edf_Zp")
     entry_source = emit_mirfunc(root)

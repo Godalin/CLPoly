@@ -27,7 +27,6 @@ def __make_zp_ir (val : Int64) (p : UInt64) : Zp :=
 
 def __upoly_make_monic_ir (f : SparsePolyZp) : (Zp × SparsePolyZp) :=
   -- assert side effect represented by RequireStmt
-  -- require (h_nonempty): (! (Array.isEmpty f))
   let lc_1 : Zp := (SparsePolyZp.front! f).snd
   if (lc_1.val == (1 : UInt64)) then
     (lc_1, f)
@@ -71,7 +70,6 @@ decreasing_by
 
 def __upoly_powmod_ir (base : SparsePolyZp) (exp : ZZ) (modpoly : SparsePolyZp) : SparsePolyZp :=
   -- assert side effect represented by RequireStmt
-  -- require (h_nonempty): (! (Array.isEmpty modpoly))
   let p_1 : UInt64 := (SparsePolyZp.front! modpoly).snd.prime
   let one_1 : Zp := (__make_zp_ir (1 : Int64) p_1)
   let result_1 : SparsePolyZp := ((#[(Prod.mk (UMonomial.mk (0 : Int64)) one_1)] : SparsePolyZp))
@@ -142,7 +140,6 @@ def _loop___ddf_Zp_0_ir (d_2 : UInt64) (f_star_2 : SparsePolyZp) (h_2 : SparsePo
     let d_3 : UInt64 := (d_2 + (1 : UInt64))
     recur d_3 f_star_5 h_5 result_4 p_1
   if true then
-    -- require (h_fits_int64): ((((2 : UInt64) * d_2) >= (-9223372036854775808 : UInt64)) && (((2 : UInt64) * d_2) <= (9223372036854775807 : UInt64)))
     if ((get_deg f_star_2) < ((((2 : UInt64) * d_2)).toInt64)) then
       ((1 : Int64), f_star_2, result_2)
     else
@@ -173,13 +170,11 @@ def __ddf_Zp_ir (f : SparsePolyZp) : Array (SparsePolyZp × UInt64) :=
     if ((! (Array.isEmpty f_star_2)) && ((get_deg f_star_2) > (0 : Int64))) then
       let __refret_1_1 : (Zp × SparsePolyZp) := (__upoly_make_monic_ir f_star_2)
       let f_star_6 : SparsePolyZp := __refret_1_1.snd
-      -- require (h_nonneg): ((get_deg f_star_6) >= (0 : Int64))
       let result_5 : Array (SparsePolyZp × UInt64) := (Array.push result_2 (((id f_star_6), (((get_deg f_star_6)).toUInt64))))
       bb_14 result_5
     else
       bb_14 result_2
   -- assert side effect represented by RequireStmt
-  -- require (h_nonempty): (! (Array.isEmpty f))
   let p_1 : UInt64 := (SparsePolyZp.front! f).snd.prime
   let result_1 : Array (SparsePolyZp × UInt64) := (#[])
   let h_1 : SparsePolyZp := ((#[(Prod.mk (UMonomial.mk (1 : Int64)) (__make_zp_ir (1 : Int64) p_1))] : SparsePolyZp))
@@ -198,5 +193,24 @@ def __ddf_Zp_ir (f : SparsePolyZp) : Array (SparsePolyZp × UInt64) :=
 def __ddf_Zp_raw_ir (f : SparsePolyZp) : RawExec (Array (SparsePolyZp × UInt64)) :=
   if f.isEmpty then .error .assertionFailure
   else .ok (__ddf_Zp_ir f)
+
+namespace Requirements
+
+/-- Source requirement at __upoly_make_monic_ir. -/
+def makeMonicHead (f : SparsePolyZp) : Prop := 0 < f.size
+
+/-- Source requirement at __upoly_powmod_ir. -/
+def powmodHead (modpoly : SparsePolyZp) : Prop := 0 < modpoly.size
+
+/-- Source requirement at _loop___ddf_Zp_0_ir. -/
+def twiceDegree (d_2 : UInt64) : Prop := ((2 : UInt64) * d_2) ≤ (9223372036854775807 : UInt64)
+
+/-- Source requirement at __ddf_Zp_ir. -/
+def outputDegree (f_star_6 : SparsePolyZp) : Prop := 0 ≤ get_deg f_star_6
+
+/-- Source requirement at __ddf_Zp_ir. -/
+def ddfHead (f : SparsePolyZp) : Prop := 0 < f.size
+
+end Requirements
 
 end Generated.StrictDDF

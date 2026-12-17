@@ -9,21 +9,17 @@ namespace Generated.StrictGCD
 def dense_upoly_zp___preinvert_limb_ir (pn : UInt64) : UInt64 :=
   -- assert side effect represented by RequireStmt
   let num_1 : UInt128 := (((uint128_of_uint64 (~~~ pn)) <<< (64 : UInt128)) ||| (uint128_of_uint64 (~~~ (0 : UInt64))))
-  -- require (h_nonzero): ((uint128_of_uint64 pn) != (0 : UInt128))
   (uint128_lo (num_1 / (uint128_of_uint64 pn)))
 
 def _loop_inv_prime_0_ir (s2_2 : UInt64) (s1_2 : UInt64) (c_3 : UInt64) (b_2 : UInt64) (a_2 : UInt64) (_p : UInt64) : (Int64 × UInt64) :=
   if h_c_nonzero : (c_3 != 0) then
-    -- require (h_nonzero): (b_2 != (0 : UInt64))
     let q_1 : UInt64 := (a_2 / b_2)
-    -- require (h_nonzero): ((uint128_of_uint64 _p) != (0 : UInt128))
     let sq_mod_1 : UInt64 := (uint128_lo (((uint128_of_uint64 s2_2) * (uint128_of_uint64 q_1)) % (uint128_of_uint64 _p)))
     let s3_2 : UInt64 := (if (s1_2 >= sq_mod_1) then (s1_2 - sq_mod_1) else ((_p - sq_mod_1) + s1_2))
     let a_3 : UInt64 := b_2
     let b_3 : UInt64 := c_3
     let s1_3 : UInt64 := s2_2
     let s2_3 : UInt64 := s3_2
-    -- require (h_nonzero): (b_3 != (0 : UInt64))
     let c_4 : UInt64 := (a_3 % b_3)
     _loop_inv_prime_0_ir s2_3 s1_3 c_4 b_3 a_3 _p
   else
@@ -47,7 +43,6 @@ def inv_prime_ir (_i : UInt64) (_p : UInt64) : UInt64 :=
   let s1_1 : UInt64 := (0 : UInt64)
   let s2_1 : UInt64 := (1 : UInt64)
   let _s3_1 : UInt64 := ((0 : UInt64))
-  -- require (h_nonzero): (b_1 != (0 : UInt64))
   let c_2 : UInt64 := (a_1 % b_1)
   let __loop_ret_inv_prime_0_1 : (Int64 × UInt64) := (_loop_inv_prime_0_ir s2_1 s1_1 c_2 b_1 a_1 _p)
   let s2_2 : UInt64 := __loop_ret_inv_prime_0_1.snd
@@ -72,7 +67,6 @@ def dense_upoly_zp_nmod_mul_ir (this : DenseUPolyZp) (a : UInt64) (b : UInt64) :
   let q1_1 : UInt64 := (uint128_lo (qm_1 >>> (64 : UInt128)))
   let q0_1 : UInt64 := (uint128_lo qm_1)
   let q0_2 : UInt64 := (q0_1 + lo_1)
-  -- require (h_nonneg): ((if (q0_2 < lo_1) then (1 : Int32) else (0 : Int32)) >= (0 : Int32))
   let q1_2 : UInt64 := (q1_1 + (hi_1 + (((if (q0_2 < lo_1) then (1 : Int32) else (0 : Int32))).toInt64.toUInt64)))
   let r_1 : UInt64 := (lo_1 - ((q1_2 + (1 : UInt64)) * pn_1))
   if (r_1 > q0_2) then
@@ -109,7 +103,6 @@ def dense_upoly_zp__lll_mod_preinv_ir (hi : UInt64) (mid : UInt64) (lo : UInt64)
     let q1_3 : UInt64 := (uint128_lo (qm_2 >>> (64 : UInt128)))
     let q0_3 : UInt64 := (uint128_lo qm_2)
     let q0_4 : UInt64 := (q0_3 + l_1)
-    -- require (h_nonneg): ((if (q0_4 < l_1) then (1 : Int32) else (0 : Int32)) >= (0 : Int32))
     let q1_4 : UInt64 := (q1_3 + (h_3 + (((if (q0_4 < l_1) then (1 : Int32) else (0 : Int32))).toInt64.toUInt64)))
     let r_6 : UInt64 := (l_1 - ((q1_4 + (1 : UInt64)) * pn_2))
     if (r_6 > q0_4) then
@@ -138,7 +131,6 @@ def dense_upoly_zp__lll_mod_preinv_ir (hi : UInt64) (mid : UInt64) (lo : UInt64)
     let q1_1 : UInt64 := (uint128_lo (qm_1 >>> (64 : UInt128)))
     let q0_1 : UInt64 := (uint128_lo qm_1)
     let q0_2 : UInt64 := (q0_1 + m_shifted_1)
-    -- require (h_nonneg): ((if (q0_2 < m_shifted_1) then (1 : Int32) else (0 : Int32)) >= (0 : Int32))
     let q1_2 : UInt64 := (q1_1 + (h_shifted_3 + (((if (q0_2 < m_shifted_1) then (1 : Int32) else (0 : Int32))).toInt64.toUInt64)))
     let r_1 : UInt64 := (m_shifted_1 - ((q1_2 + (1 : UInt64)) * pn_1))
     if (r_1 > q0_2) then
@@ -154,5 +146,33 @@ def dense_upoly_zp__lll_mod_preinv_ir (hi : UInt64) (mid : UInt64) (lo : UInt64)
     bb_3 mid norm pinv pn_1 p lo h_shifted_2
   else
     bb_3 mid norm pinv pn_1 p lo h_shifted_1
+
+namespace Requirements
+
+/-- Source requirement at dense_upoly_zp___preinvert_limb_ir. -/
+def preinverse (pn : UInt64) : Prop := (uint128_of_uint64 pn) ≠ 0
+
+/-- Source requirement at _loop_inv_prime_0_ir. -/
+def quotient (b_2 : UInt64) : Prop := b_2 ≠ 0
+
+/-- Source requirement at _loop_inv_prime_0_ir. -/
+def modulus (_p : UInt64) : Prop := (uint128_of_uint64 _p) ≠ 0
+
+/-- Source requirement at _loop_inv_prime_0_ir. -/
+def nextRemainder (b_3 : UInt64) : Prop := b_3 ≠ 0
+
+/-- Source requirement at inv_prime_ir. -/
+def firstRemainder (b_1 : UInt64) : Prop := b_1 ≠ 0
+
+/-- Source requirement at dense_upoly_zp_nmod_mul_ir. -/
+def mulCarry (q0_2 lo_1 : UInt64) : Prop := 0 ≤ (if (q0_2 < lo_1) then (1 : Int32) else (0 : Int32))
+
+/-- Source requirement at dense_upoly_zp__lll_mod_preinv_ir. -/
+def highCarry (q0_4 l_1 : UInt64) : Prop := 0 ≤ (if (q0_4 < l_1) then (1 : Int32) else (0 : Int32))
+
+/-- Source requirement at dense_upoly_zp__lll_mod_preinv_ir. -/
+def lowCarry (q0_2 m_shifted_1 : UInt64) : Prop := 0 ≤ (if (q0_2 < m_shifted_1) then (1 : Int32) else (0 : Int32))
+
+end Requirements
 
 end Generated.StrictGCD

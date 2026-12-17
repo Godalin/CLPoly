@@ -11,6 +11,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from strict_requirements import with_requirements
 
 from build_pass8_corpus import AST_CACHE, emit_total_auxiliary_loop, lower_to_mir
 from pass8_codegen import emit_mirfunc
@@ -69,6 +70,7 @@ def add_entry_evidence(source: str) -> str:
     return "\n".join(lines)
 
 
+@with_requirements("StrictSquarefreeZp")
 def generate_strict_squarefree() -> str:
     prefix = r'''-- Auto-generated strict raw C++ control flow for `__squarefree_Zp`.
 import CLPoly.Generated.StrictDDF

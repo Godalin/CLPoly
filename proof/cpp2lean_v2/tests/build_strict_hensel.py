@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import re
 from pathlib import Path
+from strict_requirements import with_requirements
 from textwrap import indent
 
 from build_pass8_corpus import lower_to_mir
@@ -309,8 +310,7 @@ def __hensel_step_raw_ir (ops : HenselStepRawOps) (node : HenselNode)
 
 def generate_divmod_merge() -> str:
     source = emit_hensel_parts("__upoly_divmod_mod")["_loop___upoly_divmod_mod_upoly_0"]
-    lines = iter(line.strip() for line in source.splitlines()
-                 if not line.lstrip().startswith("-- require"))
+    lines = iter(line.strip() for line in source.splitlines())
 
     def take(expected: str) -> None:
         actual = next(lines, None)
@@ -357,6 +357,9 @@ def generate_divmod_merge() -> str:
     overlap = f"({r}.snd - (coeff_2 * {g}.snd))"
 
     def arm(i: int, coefficient: str, key: str, continuation: str) -> str:
+        if coefficient == omitted:
+            for _ in range(2):
+                take("-- require (h_nonzero): (m != (0 : Int64))")
         take(f"let c_{i} : ZZ := {coefficient}")
         reduced = f"c_{i+1}"
         take(f"let {reduced} : ZZ := (ZZ.fdiv_r c_{i} c_{i} m)")
@@ -443,7 +446,7 @@ def generate_divmod_driver() -> str:
     outer = parts["_loop___upoly_divmod_mod_upoly_1"]
     # The merge is normalized separately. Retain both source continuations
     # of the outer loop and their payloads.
-    lines = [line for line in outer.splitlines() if not line.lstrip().startswith("--")]
+    lines = outer.splitlines()
     function, *cfg = lines
     if function != (
         "partial def _loop___upoly_divmod_mod_upoly_1_ir "
@@ -454,6 +457,7 @@ def generate_divmod_driver() -> str:
     branch = re.fullmatch(
         r"  if \(\(! \(Array.isEmpty r_3\)\) && \(\(get_deg r_3\) >= deg_g_1\)\) then\n"
         r"    let d_1 : Int64 := \(\(get_deg r_3\) - deg_g_1\)\n"
+        r"    -- require \(h_nonempty\): \(! \(Array\.isEmpty r_3\)\)\n"
         r"    let coeff_1 : ZZ := \((.+)\)\n"
         r"    let coeff_2 : ZZ := \(ZZ.fdiv_r coeff_1 coeff_1 m\)\n"
         r"    if \(! \(ZZ.toBool coeff_2\)\) then\n"
@@ -481,7 +485,6 @@ def generate_divmod_driver() -> str:
 
     entry = [
         line.strip() for line in parts["__upoly_divmod_mod"].splitlines()[1:]
-        if not line.lstrip().startswith("-- require (h_nonempty)")
     ]
     if entry != [
         "-- assert side effect represented by RequireStmt",
@@ -489,6 +492,7 @@ def generate_divmod_driver() -> str:
         "let r_1 : SparsePolyZZ := f",
         "let r_2 : SparsePolyZZ := (__upoly_mod_coeff_upoly_ir r_1 m)",
         "let lc_inv_1 : ZZ := ((0 : Int))",
+        "-- require (h_nonempty): (! (Array.isEmpty g))",
         "let __refret_0_1 : (Bool × ZZ) := (ZZ.invert lc_inv_1 ((SparsePolyZZ.front! g).snd) m)",
         "let lc_inv_2 : ZZ := __refret_0_1.snd",
         "let ok_1 : Bool := __refret_0_1.fst",
@@ -897,6 +901,7 @@ def {name}_raw_ir (ops : HenselStepRawOps) (tree : HenselLiftTree)
 {LIFT_END}"""
 
 
+@with_requirements("Pass8HenselDivmod")
 def generate_divmod_cfg() -> str:
     """Open the Pass 8 back edges without rewriting the executed statements."""
     parts = emit_hensel_parts("__upoly_divmod_mod")

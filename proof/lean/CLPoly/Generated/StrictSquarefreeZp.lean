@@ -41,10 +41,6 @@ def _loop___extract_pth_root_0_ir (__rangefor_idx_0_2 : Nat) (g_2 : SparsePolyZp
   if (__rangefor_idx_0_2 < (Array.size __rangefor_cont_0_1)) then
     let term_1 : (UMonomial × Zp) /- ref residual -/ := (__rangefor_cont_0_1[(__rangefor_idx_0_2)]!)
     -- assert side effect represented by RequireStmt
-    -- require (h_nonneg): (term_1.fst.deg >= (0 : Int64))
-    -- require (h_nonneg): (term_1.fst.deg >= (0 : Int64))
-    -- require (h_fits_int64): (((((term_1.fst.deg).toUInt64) / p_1) >= (-9223372036854775808 : UInt64)) && ((((term_1.fst.deg).toUInt64) / p_1) <= (9223372036854775807 : UInt64)))
-    -- require (h_nonzero): (p_1 != (0 : UInt64))
     let g_3 : SparsePolyZp := (Array.push g_2 (Prod.mk (UMonomial.mk (((((term_1.fst.deg).toUInt64) / p_1)).toInt64)) term_1.snd))
     let __rangefor_idx_0_3 : Nat := (__rangefor_idx_0_2 + (1 : Nat))
     _loop___extract_pth_root_0_ir __rangefor_idx_0_3 g_3 __rangefor_cont_0_1 p_1
@@ -53,7 +49,6 @@ def _loop___extract_pth_root_0_ir (__rangefor_idx_0_2 : Nat) (g_2 : SparsePolyZp
 termination_by Array.size __rangefor_cont_0_1 - __rangefor_idx_0_2
 
 def __extract_pth_root_ir (f : SparsePolyZp) : SparsePolyZp :=
-  -- require (h_nonempty): (! (Array.isEmpty f))
   let p_1 : UInt64 := (SparsePolyZp.front! f).snd.prime
   let g_1 : SparsePolyZp := (SparsePolyZp.empty)
   let __rangefor_cont_0_1 : SparsePolyZp := f
@@ -208,7 +203,6 @@ def pass8SQFStep (ops : SQFRawOps) (state : SQFRawState ops) :
     result_9
   -- assert side effect represented by RequireStmt
   let result_1 : Array (SparsePolyZp × UInt64) := (#[])
-  -- require (h_nonempty): (! (Array.isEmpty f))
   let p_1 : UInt64 := (SparsePolyZp.front! f).snd.prime
   let f_deriv_1 : SparsePolyZp := (derivative f)
   if hderivative : (Array.isEmpty f_deriv_1) then
@@ -274,5 +268,24 @@ def __squarefree_Zp_raw_ir (ops : SQFRawOps) (f : SparsePolyZp)
     .error .assertionFailure
   else
     __squarefree_Zp_raw_ir_state ops ⟨f, hinitial hf⟩
+
+namespace Requirements
+
+/-- Source requirement at _loop___extract_pth_root_0_ir. -/
+def rootDegree (term_1 : UMonomial × Zp) : Prop := 0 ≤ term_1.fst.deg
+
+/-- Source requirement at _loop___extract_pth_root_0_ir. -/
+def rootQuotient (term_1 : UMonomial × Zp) (p_1 : UInt64) : Prop := (((term_1.fst.deg).toUInt64) / p_1) ≤ (9223372036854775807 : UInt64)
+
+/-- Source requirement at _loop___extract_pth_root_0_ir. -/
+def rootPrime (p_1 : UInt64) : Prop := p_1 ≠ 0
+
+/-- Source requirement at __extract_pth_root_ir. -/
+def rootHead (f : SparsePolyZp) : Prop := 0 < f.size
+
+/-- Source requirement at pass8SQFStep. -/
+def sqfHead (f : SparsePolyZp) : Prop := 0 < f.size
+
+end Requirements
 
 end Generated.StrictSquarefreeZp

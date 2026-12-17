@@ -188,7 +188,6 @@ def __select_prime_raw_ir {State : Type} (ops : SelectPrimeRawOps State)
     (use_large_prime : Bool) (f : SparsePolyZZ) : RawExec PrimeSelectionResult :=
   if f.isEmpty || get_deg f < 2 then .error .assertionFailure
   else
-    -- require (h_nonempty): (! (Array.isEmpty f))
     let lc_f_1 : ZZ := (SparsePolyZZ.front! f).snd
     let best_1 : PrimeSelectionResult := ((default : PrimeSelectionResult))
     let best_2 : PrimeSelectionResult := { best_1 with prime := (0 : UInt64) }
@@ -197,10 +196,16 @@ def __select_prime_raw_ir {State : Type} (ops : SelectPrimeRawOps State)
     let deg_f_1 : Int64 := (get_deg f)
     let max_tries_1 : Nat := (3 : Nat)
     let rng_1 : State := initialRng
-    -- require (h_nonneg): ((- (1 : Int32)) >= (0 : Int32))
     let p_1 : UInt64 := (if use_large_prime then ((18446744073709551615 : UInt64) - 58) else (2 : UInt64))
     let tried_1 : Nat := (0 : Nat)
     selectPrimeLoop ops termination f deg_f_1 lc_f_1 use_large_prime max_tries_1
       { tried := tried_1, p := p_1, rng := rng_1, bestCount := best_count_1, best := best_3 }
+
+namespace Requirements
+
+/-- Source requirement at __select_prime_raw_ir. -/
+def selectionHead (f : SparsePolyZZ) : Prop := 0 < f.size
+
+end Requirements
 
 end Generated.StrictSelectPrime

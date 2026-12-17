@@ -1,5 +1,6 @@
 -- Kernel-axiom report for the public strict C++ L1 → Lean L2 contracts.
 import CLPoly.Refinement.Generated
+import CLPoly.Refinement.Pass8Requirements
 import CLPoly.Refinement.HenselPass8Divmod
 import CLPoly.Refinement.DDFMod
 import CLPoly.Refinement.FactorZZ
@@ -405,3 +406,36 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.VanHoeijPass8Pipeline.evidence
 #print axioms Refinement.VanHoeijPass8Pipeline.lllFactorize_eq
 #print axioms Refinement.VanHoeijPass8Pipeline.concrete_lllFactorize_succeeds
+
+-- Pass 8 local operation contracts and array guard lemmas.
+#print axioms Refinement.Pass8Requirements.makeMonicHead
+#print axioms Refinement.Pass8Requirements.ddfHead
+#print axioms Refinement.Pass8Requirements.powmodHead
+#print axioms Refinement.Pass8Requirements.twiceDegree
+#print axioms Refinement.Pass8Requirements.outputDegree
+#print axioms Refinement.Pass8Requirements.sqfHead
+#print axioms Refinement.Pass8Requirements.rootHead
+#print axioms Refinement.Pass8Requirements.rootPrime
+#print axioms Refinement.Pass8Requirements.rootDegree
+#print axioms Refinement.Pass8Requirements.rootQuotient
+#print axioms Refinement.Pass8Requirements.exponentDivisor
+#print axioms Refinement.Pass8Requirements.constantHead
+#print axioms Refinement.Pass8Requirements.selectionHead
+#print axioms Refinement.Pass8Requirements.preinverse
+#print axioms Refinement.Pass8Requirements.firstRemainder
+#print axioms Refinement.Pass8Requirements.quotient
+#print axioms Refinement.Pass8Requirements.nextRemainder
+#print axioms Refinement.Pass8Requirements.modulus
+#print axioms Refinement.Pass8Requirements.mulCarry
+#print axioms Refinement.Pass8Requirements.highCarry
+#print axioms Refinement.Pass8Requirements.lowCarry
+#print axioms Refinement.Pass8Requirements.divisorHead
+#print axioms Refinement.Pass8Requirements.remainderHead
+#print axioms Refinement.Pass8Requirements.divisorOnly
+#print axioms Refinement.Pass8Requirements.divisorAhead
+#print axioms Refinement.Pass8Requirements.rangeAccess
+#print axioms Refinement.Pass8Requirements.edfHead
+#print axioms Refinement.Pass8Requirements.sortHead
+#print axioms Refinement.Pass8Requirements.iotaStep
+#print axioms Refinement.Pass8Requirements.mergeAccess
+#print axioms Refinement.Pass8Requirements.mergeWords

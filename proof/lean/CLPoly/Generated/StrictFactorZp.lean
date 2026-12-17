@@ -94,7 +94,6 @@ def __factor_Zp_raw_ir {State : Type} (ops : FactorZpRawOps State)
   else
     let _p_1 : UInt64 := (SparsePolyZp.front! f).snd.prime
     if ((get_deg f) <= (0 : Int64)) then
-      -- require (h_nonempty): (! (Array.isEmpty f))
       .ok ((SparsePolyZp.front! f).snd, #[])
     else
       match ops.makeMonic f with
@@ -114,5 +113,12 @@ def __factor_Zp_raw_ir {State : Type} (ops : FactorZpRawOps State)
           | .ok result_2 =>
             let result_6 : Array (SparsePolyZp × UInt64) := (result_2.toList.mergeSort (fun a b => !(_lambda___factor_Zp_1_ir b a))).toArray
             .ok (lc_1, id result_6)
+
+namespace Requirements
+
+/-- Source requirement at __factor_Zp_raw_ir. -/
+def constantHead (f : SparsePolyZp) : Prop := 0 < f.size
+
+end Requirements
 
 end Generated.StrictFactorZp

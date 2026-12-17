@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from strict_requirements import with_requirements
 
 V2_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(V2_ROOT))
@@ -177,6 +178,7 @@ def _specialize_divrem_nonalias(body):
     return [stmt for index, stmt in enumerate(body) if index != matches[0]]
 
 
+@with_requirements("StrictGCD")
 def generate_strict_gcd() -> str:
     source = codegen_corpus(
         [lower_method(name) for name in METHOD_ROOTS],

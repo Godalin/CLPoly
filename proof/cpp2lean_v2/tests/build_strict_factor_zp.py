@@ -11,6 +11,7 @@ import argparse
 import json
 import re
 from pathlib import Path
+from strict_requirements import with_requirements
 
 from build_pass8_corpus import AST_CACHE, OUT as CORPUS, lower_to_mir
 from pass8_codegen import emit_mirfunc
@@ -118,6 +119,7 @@ def pass8_parts(ast):
     return parts
 
 
+@with_requirements("StrictFactorZp")
 def generate_strict_factor_zp(parts: dict[str, str]) -> str:
     prefix = r'''-- Auto-generated strict raw C++ control flow for `__factor_Zp`.
 import CLPoly.Generated.StrictSquarefreeZp

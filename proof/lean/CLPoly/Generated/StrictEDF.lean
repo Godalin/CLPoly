@@ -157,7 +157,6 @@ def candidateRun {State : Type} (ops : EDFRawOps State) (f : SparsePolyZp) (d : 
     let g_3 : SparsePolyZp := __loop_ret___edf_Zp_0_1.snd
     ops.gcd g_3 f
   else
-    -- require (h_nonzero): (((2 : Int32)).toInt != (0 : Int64))
     let exp_1 : ZZ := (((HPow.hPow ((f[0]!.2.prime).toNat : Int) d.toNat) - (1 : Int)) / (2 : Int))
     match certifyRawExec (ops.powmod r exp_1 f) with
     | .error fault => .error fault
@@ -318,5 +317,12 @@ def __edf_Zp_raw_ir {State : Type} (ops : EDFRawOps State)
     (hinitial : ops.EntryInvariant f d) : RawExec (Array SparsePolyZp × State) :=
   __edf_Zp_raw_ir_state ops splitLaw termination
     ⟨result, f, d, rng, hinitial⟩
+
+namespace Requirements
+
+/-- Source requirement at candidateRun. -/
+def exponentDivisor : Prop := (2 : Int) ≠ 0
+
+end Requirements
 
 end Generated.StrictEDF

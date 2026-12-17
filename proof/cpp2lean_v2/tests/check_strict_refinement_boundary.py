@@ -2,14 +2,14 @@
 """Reject legacy L2 dispatch from the strict L1→L2 refinement boundary."""
 
 from pathlib import Path
+import re
 
 
 ROOT = Path(__file__).resolve().parents[3]
 FILES = [ROOT / "proof/lean/CLPoly/Pipeline/L1.lean"]
 FILES.extend(sorted((ROOT / "proof/lean/CLPoly/Refinement").rglob("*.lean")))
 FILES.extend(sorted((ROOT / "proof/lean/CLPoly/Generated").glob("Strict*.lean")))
-FILES.extend(sorted((ROOT / "proof/lean/CLPoly/Generated").glob("Pass8Hensel*.lean")))
-FILES.extend(sorted((ROOT / "proof/lean/CLPoly/Generated").glob("Pass8VanHoeij*.lean")))
+FILES.extend(sorted((ROOT / "proof/lean/CLPoly/Generated").glob("Pass8*.lean")))
 FILES.extend(sorted((ROOT / "proof/lean/CLPoly/Impl").glob("Strict*.lean")))
 
 FORBIDDEN = (
@@ -58,6 +58,8 @@ def main() -> None:
         # Policy tokens in explanatory comments are harmless; audit the Lean
         # declarations themselves so phrases such as "without a counter" do
         # not make the check fail merely for documenting the guarantee.
+        if path.parent.name == "Generated" and re.search(r"--\s*require\b", source):
+            failures.append(f"{path.relative_to(ROOT)}: unhandled require comment")
         code = strip_lean_comments(source)
         for token in FORBIDDEN:
             if token in code:

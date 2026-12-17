@@ -173,7 +173,7 @@ def _loop___ddf_Zp_0_ir (d_2 : UInt64) (f_star_2 : SparsePolyZp) (h_2 : SparsePo
     let d_3 : UInt64 := (d_2 + (1 : UInt64))
     recur d_3 f_star_5 h_5 result_4 p_1
   if true then
-    -- require (h_fits_int64): ((((2 : UInt64) * d_2) >= (-9223372036854775808 : UInt64)) && (((2 : UInt64) * d_2) <= (9223372036854775807 : UInt64)))
+    -- require (h_fits_int64): (((2 : UInt64) * d_2) <= (9223372036854775807 : UInt64))
     if ((get_deg f_star_2) < ((((2 : UInt64) * d_2)).toInt64)) then
       ((1 : Int64), f_star_2, result_2)
     else
@@ -584,7 +584,7 @@ partial def _loop___build_cld_matrix_upoly_3_ir (M_1 : LLLMatrix) (k_2 : Int32) 
     ((0 : Int64), J_new_2, M_1)
 
 partial def __build_cld_matrix_upoly_ir (M : LLLMatrix) (cld : Array SparsePolyZZ) (J_cur : Int32) (J_target : Int32) (m : ZZ) : (Int32 × LLLMatrix) :=
-  -- require (h_fits_int32): (((Array.size cld) >= (-2147483648 : Int64)) && ((Array.size cld) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((Array.size cld) <= (2147483647 : Nat))
   let r_1 : Int32 := (((Array.size cld)).toUInt32.toInt32)
   let _upoly_coeff_1 : SparsePolyZZ → Int32 → ZZ := _lambda___build_cld_matrix_upoly_1_ir
   let N_1 : Int32 := (0 : Int32)
@@ -895,7 +895,7 @@ partial def _loop___extract_pth_root_0_ir (__rangefor_idx_0_2 : Nat) (g_2 : Spar
     -- assert side effect represented by RequireStmt
     -- require (h_nonneg): (term_1.fst.deg >= (0 : Int64))
     -- require (h_nonneg): (term_1.fst.deg >= (0 : Int64))
-    -- require (h_fits_int64): (((((term_1.fst.deg).toUInt64) / p_1) >= (-9223372036854775808 : UInt64)) && ((((term_1.fst.deg).toUInt64) / p_1) <= (9223372036854775807 : UInt64)))
+    -- require (h_fits_int64): ((((term_1.fst.deg).toUInt64) / p_1) <= (9223372036854775807 : UInt64))
     -- require (h_nonzero): (p_1 != (0 : UInt64))
     let g_3 : SparsePolyZp := (Array.push g_2 (Prod.mk (UMonomial.mk (((((term_1.fst.deg).toUInt64) / p_1)).toInt64)) term_1.snd))
     let __rangefor_idx_0_3 : Nat := (__rangefor_idx_0_2 + (1 : Nat))
@@ -1220,7 +1220,7 @@ partial def __factor_multivar_lex_ir (f_input : MvPolyZZ) : Factorization MvPoly
 
 partial def __factor_recombine_upoly_ir (f : SparsePolyZZ) (lifted : Array SparsePolyZZ) (m : ZZ) : Array SparsePolyZZ :=
   if ((((Array.size lifted)).toUInt32.toInt32) <= ZASSENHAUS_THRESHOLD) then
-    -- require (h_fits_int32): (((Array.size lifted) >= (-2147483648 : Int64)) && ((Array.size lifted) <= (2147483647 : Int64)))
+    -- require (h_fits_int32): ((Array.size lifted) <= (2147483647 : Nat))
     (__zassenhaus_recombine_upoly_ir f lifted m)
   else
     (__vanhoeij_recombine_upoly_ir f lifted m)
@@ -1625,7 +1625,7 @@ partial def __hensel_tree_build_ir (factors : Array SparsePolyZp) (p : UInt64) :
   let bb_3 := fun factors p =>
     let nodes_1 : Array HenselNode := (#[])
     let nodes_2 : Array HenselNode := (Array.push nodes_1 (HenselNode.mk (0) (0) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (0) (0)))
-    -- require (h_fits_int32): (((Array.size factors) >= (-2147483648 : Int64)) && ((Array.size factors) <= (2147483647 : Int64)))
+    -- require (h_fits_int32): ((Array.size factors) <= (2147483647 : Nat))
     let nodes_3 : Array HenselNode := (__hensel_tree_build_recursive_ir nodes_2 factors p (0 : Int32) (((Array.size factors)).toUInt32.toInt32) (0 : Int32))
     nodes_3
   -- assert side effect represented by RequireStmt
@@ -1659,7 +1659,7 @@ partial def __hensel_tree_build_recursive_ir (nodes : Array HenselNode) (factors
     nodes_16
   let bb_11 := fun «end» mid_1 parent_idx factors p nodes_11 =>
     if ((«end» - mid_1) >= (2 : Int32)) then
-      -- require (h_fits_int32): (((Array.size nodes_11) >= (-2147483648 : Int64)) && ((Array.size nodes_11) <= (2147483647 : Int64)))
+      -- require (h_fits_int32): ((Array.size nodes_11) <= (2147483647 : Nat))
       let right_idx_1 : Int32 := (((Array.size nodes_11)).toUInt32.toInt32)
       let nodes_12 : Array HenselNode := (Array.push nodes_11 (HenselNode.mk (0) (0) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (0) (0)))
       -- require (h_nonneg): (parent_idx >= (0 : Int32))
@@ -1718,7 +1718,7 @@ partial def __hensel_tree_build_recursive_ir (nodes : Array HenselNode) (factors
   -- require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes_5))
   let nodes_6 : Array HenselNode := (Array.set! nodes_5 (((parent_idx).toInt64.toUInt64)).toNat ({ (nodes_5[((parent_idx).toInt64.toUInt64).toNat]!) with leaf_end := «end» }))
   if ((mid_1 - start) >= (2 : Int32)) then
-    -- require (h_fits_int32): (((Array.size nodes_6) >= (-2147483648 : Int64)) && ((Array.size nodes_6) <= (2147483647 : Int64)))
+    -- require (h_fits_int32): ((Array.size nodes_6) <= (2147483647 : Nat))
     let left_idx_1 : Int32 := (((Array.size nodes_6)).toUInt32.toInt32)
     let nodes_7 : Array HenselNode := (Array.push nodes_6 (HenselNode.mk (0) (0) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (0) (0)))
     -- require (h_nonneg): (parent_idx >= (0 : Int32))
@@ -1738,7 +1738,7 @@ partial def __heuristic_starting_precision_upoly_ir (f : SparsePolyZZ) (r : Int3
     let a_mig_1 : Int32 := (__vanhoeij_full_precision p target_1)
     (((min a_mig_1 a_h_1), a_mig_1))
   let logp_1 : Float := (Float.log (Nat.toFloat (UInt64.toNat p)))
-  -- require (h_fits_int32): (((ZZ.sizeinbase ((p).toNat : Int) (2 : Int32)) >= (-2147483648 : Int64)) && ((ZZ.sizeinbase ((p).toNat : Int) (2 : Int32)) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((ZZ.sizeinbase ((p).toNat : Int) (2 : Int32)) <= (2147483647 : Nat))
   let min_b_1 : Int32 := (((ZZ.sizeinbase ((p).toNat : Int) (2 : Int32))).toUInt32.toInt32)
   let a_h_d_1 : Float := (Float.ceil ((((((2.5 : Float) * (Int.toFloat (r))) + (Int.toFloat (min_b_1))) * (Float.log (2.0 : Float))) / logp_1) + ((Float.log (Nat.toFloat (UInt64.toNat (SparsePolyZZ.size_u64 f)))) / ((2.0 : Float) * logp_1))))
   let a_h_1 : Int32 := (__vanhoeij_clamp_precision a_h_d_1)
@@ -1800,7 +1800,7 @@ partial def _loop___lll_factorize_upoly_0_ir (precision_2 : Int32) (f : SparsePo
     _loop___lll_factorize_upoly_0_ir precision_3 f factors full_precision_1 p
 
 partial def __lll_factorize_upoly_ir (f : SparsePolyZZ) (factors : Array SparsePolyZp) (p : UInt64) : Array SparsePolyZZ :=
-  -- require (h_fits_int32): (((Array.size factors) >= (-2147483648 : Int64)) && ((Array.size factors) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((Array.size factors) <= (2147483647 : Nat))
   let r_1 : Int32 := (((Array.size factors)).toUInt32.toInt32)
   let __decomp_1_1 : (Int32 × Int32) := (__heuristic_starting_precision_upoly_ir f r_1 p)
   let precision_1 : Int32 := __decomp_1_1.fst
@@ -2379,7 +2379,7 @@ partial def _loop___mtshl_lift_upoly_13_ir (forms_6 : Array (Array Monomial)) (r
   if (i_17 < r_1) then
     -- require (h_in_bounds): (((i_17).toInt64.toUInt64) < (Array.size sigma_k_4))
     if ((i_17 >= (((Array.size sigma_k_4)).toUInt32.toInt32)) || (MvPolyZp.isEmpty (sigma_k_4[((i_17).toInt64.toUInt64).toNat]!))) then
-      -- require (h_fits_int32): (((Array.size sigma_k_4) >= (-2147483648 : Int64)) && ((Array.size sigma_k_4) <= (2147483647 : Int64)))
+      -- require (h_fits_int32): ((Array.size sigma_k_4) <= (2147483647 : Nat))
       -- require (h_nonneg): (i_17 >= (0 : Int32))
       -- require (h_nonneg): (i_17 >= (0 : Int32))
       -- require (h_in_bounds): (((i_17).toInt64.toUInt64) < (Array.size forms_6))
@@ -2462,14 +2462,14 @@ partial def __mtshl_lift_upoly_ir (f_scaled : MvPolyZZ) (scaled_factors : Array 
   let bb_55 := fun result_4 =>
     result_4
   let comp_ptr_1 : MonomialOrder := (MvPolyZZ.comp f_scaled)
-  -- require (h_fits_int32): (((Array.size scaled_factors) >= (-2147483648 : Int64)) && ((Array.size scaled_factors) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((Array.size scaled_factors) <= (2147483647 : Nat))
   let r_1 : Int32 := (((Array.size scaled_factors)).toUInt32.toInt32)
   let aux_var_list_1 : Array Variable := (#[])
   let __rangefor_cont_0_1 : StdMap Variable ZZ := eval_point
   let __rangefor_idx_0_1 : Nat := (0 : Nat)
   let __loop_ret___mtshl_lift_upoly_0_1 : (Int64 × Array Variable) := (_loop___mtshl_lift_upoly_0_ir __rangefor_idx_0_1 aux_var_list_1 __rangefor_cont_0_1)
   let aux_var_list_2 : Array Variable := __loop_ret___mtshl_lift_upoly_0_1.snd
-  -- require (h_fits_int32): (((Array.size aux_var_list_2) >= (-2147483648 : Int64)) && ((Array.size aux_var_list_2) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((Array.size aux_var_list_2) <= (2147483647 : Nat))
   let n_1 : Int32 := ((((Array.size aux_var_list_2)).toUInt32.toInt32) + (1 : Int32))
   let ideal_alphas_zp_1 : Array Zp := (#[])
   let __rangefor_cont_1_1 : Array Variable := aux_var_list_2
@@ -2726,7 +2726,7 @@ partial def __mtshl_multi_bdp_lex_ir (F : Array MvPolyZp) (c : MvPolyZp) (x1 : V
       else
         bb_49 result_7
   let comp_ptr_1 : MonomialOrder := (MvPolyZp.comp c)
-  -- require (h_fits_int32): (((Array.size F) >= (-2147483648 : Int64)) && ((Array.size F) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((Array.size F) <= (2147483647 : Nat))
   let r_1 : Int32 := (((Array.size F)).toUInt32.toInt32)
   let p_1 : UInt64 := alpha2.prime
   -- require (h_nonneg): (r_1 >= (0 : Int32))
@@ -2844,7 +2844,7 @@ partial def _lambda___mtshl_sparse_int_lex_2_ir (aux_vars : Array Variable) (p :
 partial def _loop___mtshl_sparse_int_lex_0_ir (i_2 : Int32) (s_2 : Int32) (forms : Array (Array Monomial)) (r_1 : Int32) : (Int64 × Int32) :=
   if (i_2 < r_1) then
     -- require (h_nonneg): (i_2 >= (0 : Int32))
-    -- require (h_fits_int32): (((Array.size (forms[((i_2).toInt64.toUInt64).toNat]!)) >= (-2147483648 : Int64)) && ((Array.size (forms[((i_2).toInt64.toUInt64).toNat]!)) <= (2147483647 : Int64)))
+    -- require (h_fits_int32): ((Array.size (forms[((i_2).toInt64.toUInt64).toNat]!)) <= (2147483647 : Nat))
     -- require (h_in_bounds): (((i_2).toInt64.toUInt64) < (Array.size forms))
     let s_3 : Int32 := (max s_2 (((Array.size (forms[((i_2).toInt64.toUInt64).toNat]!))).toUInt32.toInt32))
     let i_3 : Int32 := (i_2 + (1 : Int32))
@@ -2939,7 +2939,7 @@ partial def _loop___mtshl_sparse_int_lex_7_ir (idx_2 : Int32) (groups_2 : StdMap
   let bb_48 := fun groups_2 idx_2 i_14 forms x1 d_3 =>
     let groups_3 : StdMap Int64 (Array Int32) := (StdMap.insert groups_2 d_3 (Array.push (StdMap.get! groups_2 d_3) idx_2))
     -- require (h_nonneg): (i_14 >= (0 : Int32))
-    -- require (h_fits_int32): (((Array.size (forms[((i_14).toInt64.toUInt64).toNat]!)) >= (-2147483648 : Int64)) && ((Array.size (forms[((i_14).toInt64.toUInt64).toNat]!)) <= (2147483647 : Int64)))
+    -- require (h_fits_int32): ((Array.size (forms[((i_14).toInt64.toUInt64).toNat]!)) <= (2147483647 : Nat))
     let idx_3 : Int32 := (idx_2 + (1 : Int32))
     _loop___mtshl_sparse_int_lex_7_ir idx_3 groups_3 forms i_14 x1
   if (idx_2 < (((Array.size (forms[((i_14).toInt64.toUInt64).toNat]!))).toUInt32.toInt32)) then
@@ -3017,7 +3017,7 @@ partial def _loop___mtshl_sparse_int_lex_11_ir (__rangefor_idx_1_2 : Nat) (__ran
     let __decomp_1 : (Int64 × Array Int32) /- ref residual -/ := (__rangefor_cont_1_2[(__rangefor_idx_1_2)]!)
     let d_4 : Int64 := __decomp_1.fst
     let indices_1 : Array Int32 := __decomp_1.snd
-    -- require (h_fits_int32): (((Array.size indices_1) >= (-2147483648 : Int64)) && ((Array.size indices_1) <= (2147483647 : Int64)))
+    -- require (h_fits_int32): ((Array.size indices_1) <= (2147483647 : Nat))
     let t_1 : Int32 := (((Array.size indices_1)).toUInt32.toInt32)
     -- require (h_nonneg): (t_1 >= (0 : Int32))
     let thetas_1 : Array Zp := (Array.replicate (((t_1).toInt64.toUInt64)).toNat (Zp.ofInt ((0 : Int32)).toInt p))
@@ -3123,7 +3123,7 @@ partial def _loop___mtshl_sparse_int_lex_14_ir (check_2 : PolyZp) (i_17 : Int32)
 
 partial def __mtshl_sparse_int_lex_ir (F : Array MvPolyZp) (c : MvPolyZp) (forms : Array (Array Monomial)) (x1 : Variable) (aux_vars : Array Variable) (p : UInt64) (result : Array MvPolyZp) : (Bool × Array MvPolyZp) :=
   let comp_ptr_1 : MonomialOrder := (MvPolyZp.comp c)
-  -- require (h_fits_int32): (((Array.size F) >= (-2147483648 : Int64)) && ((Array.size F) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((Array.size F) <= (2147483647 : Nat))
   let r_1 : Int32 := (((Array.size F)).toUInt32.toInt32)
   let s_1 : Int32 := (0 : Int32)
   let i_1 : Int32 := (0 : Int32)
@@ -3467,7 +3467,7 @@ partial def __mtshl_step_j_lex_ir (aj : MvPolyZp) (F : Array MvPolyZp) (lc_tau :
     else
       bb_26 comp_ptr_1 p aj xj error_2 forms_2 F_1 F_base_2 F_base_up_5 alpha_j aux_vars ideal_alphas_zp is_j2_1 product_F_1 r_1 x1 xj_minus_alpha_2
   let comp_ptr_1 : MonomialOrder := (MvPolyZp.comp aj)
-  -- require (h_fits_int32): (((Array.size F) >= (-2147483648 : Int64)) && ((Array.size F) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((Array.size F) <= (2147483647 : Nat))
   let r_1 : Int32 := (((Array.size F)).toUInt32.toInt32)
   let is_j2_1 : Bool := (Array.isEmpty aux_vars)
   let _lc_correct_1 : PolyZp → PolyZp → PolyZp := (_lambda___mtshl_step_j_lex_1_ir comp_ptr_1 p x1)
@@ -3717,7 +3717,7 @@ partial def __mtshl_wmds_lex_ir (F : Array MvPolyZp) (c : MvPolyZp) (x1 : Variab
       else
         bb_65 result_10
   let comp_ptr_1 : MonomialOrder := (MvPolyZp.comp c)
-  -- require (h_fits_int32): (((Array.size F) >= (-2147483648 : Int64)) && ((Array.size F) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((Array.size F) <= (2147483647 : Nat))
   let r_1 : Int32 := (((Array.size F)).toUInt32.toInt32)
   -- require (h_in_bounds): ((0 : Nat) < (Array.size F))
   -- require (h_in_bounds): ((0 : Nat) < (Array.size F))
@@ -3867,7 +3867,7 @@ partial def _loop___mtshl_zp_univar_mdp_2_ir (i_5 : Int32) (sigma_3 : Array Spar
     ((0 : Int64), sigma_3)
 
 partial def __mtshl_zp_univar_mdp_ir (F : Array SparsePolyZp) (c : SparsePolyZp) (sigma : Array SparsePolyZp) : (Bool × Array SparsePolyZp) :=
-  -- require (h_fits_int32): (((Array.size F) >= (-2147483648 : Int64)) && ((Array.size F) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((Array.size F) <= (2147483647 : Nat))
   let r_1 : Int32 := (((Array.size F)).toUInt32.toInt32)
   -- assert side effect represented by RequireStmt
   -- require (h_in_bounds): ((0 : Nat) < (Array.size F))
@@ -4259,7 +4259,6 @@ partial def __select_prime_upoly_ir (f : SparsePolyZZ) (use_large_prime : Bool) 
   let deg_f_1 : Int64 := (get_deg f)
   let max_tries_1 : Nat := (3 : Nat)
   let rng_1 : Rng := (Rng.mk (42 : Int32))
-  -- require (h_nonneg): ((- (1 : Int32)) >= (0 : Int32))
   let p_1 : UInt64 := (if use_large_prime then ((((- (1 : Int32))).toInt64.toUInt64) - (58 : UInt64)) else (2 : UInt64))
   let next_p_1 : UInt64 → UInt64 := (_lambda___select_prime_upoly_1_ir use_large_prime)
   let tried_1 : Nat := (0 : Nat)
@@ -4443,9 +4442,9 @@ partial def _loop___si_theta_array_eval_lex_6_ir (l_2 : Int32) (images_2 : Array
 
 partial def __si_theta_array_eval_lex_ir (f : MvPolyZp) (x1 : Variable) (aux_vars : Array Variable) (sparse_betas : Array Zp) (s : Int32) (images : Array SparsePolyZp) : Array SparsePolyZp :=
   -- assert side effect represented by RequireStmt
-  -- require (h_fits_int32): (((MvPolyZp.size_u64 f) >= (-2147483648 : Int64)) && ((MvPolyZp.size_u64 f) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((MvPolyZp.size_u64 f) <= (2147483647 : UInt64))
   let nterms_1 : Int32 := (((MvPolyZp.size_u64 f)).toUInt32.toInt32)
-  -- require (h_fits_int32): (((Array.size aux_vars) >= (-2147483648 : Int64)) && ((Array.size aux_vars) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((Array.size aux_vars) <= (2147483647 : Nat))
   let nauxvars_1 : Int32 := (((Array.size aux_vars)).toUInt32.toInt32)
   -- require (h_in_bounds): (0 < (Array.size f))
   -- require (h_in_bounds): ((0 : Nat) < (Array.size sparse_betas))
@@ -4663,10 +4662,10 @@ partial def _loop___si_vandermonde_solve_9_ir (coeffs_2 : Array Zp) (t_8 : Int32
     ((0 : Int64), coeffs_2, t_8)
 
 partial def __si_vandermonde_solve_ir (values : Array Zp) (thetas : Array Zp) (coeffs : Array Zp) : (Bool × Array Zp) :=
-  -- require (h_fits_int32): (((Array.size values) >= (-2147483648 : Int64)) && ((Array.size values) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((Array.size values) <= (2147483647 : Nat))
   let s_1 : Int32 := (((Array.size values)).toUInt32.toInt32)
   -- assert side effect represented by RequireStmt
-  -- require (h_fits_int32): (((Array.size thetas) >= (-2147483648 : Int64)) && ((Array.size thetas) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((Array.size thetas) <= (2147483647 : Nat))
   -- require (h_in_bounds): ((0 : Nat) < (Array.size thetas))
   let p_1 : UInt64 := (thetas[(0 : UInt64).toNat]!).prime
   -- require (h_nonneg): (s_1 >= (0 : Int32))
@@ -5210,7 +5209,7 @@ partial def _loop__lambda___wang_core_lex_3_1_ir (j_2 : Int32) (idx_2 : Array In
     ((0 : Int64), idx_2)
 
 partial def _lambda___wang_core_lex_3_ir (idx : Array Int32) (n : Int32) : (Bool × Array Int32) :=
-  -- require (h_fits_int32): (((Array.size idx) >= (-2147483648 : Int64)) && ((Array.size idx) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((Array.size idx) <= (2147483647 : Nat))
   let sz_1 : Int32 := (((Array.size idx)).toUInt32.toInt32)
   let i_1 : Int32 := (sz_1 - (1 : Int32))
   let __loop_ret__lambda___wang_core_lex_3_0_1 : (Int64 × Int32) := (_loop__lambda___wang_core_lex_3_0_ir i_1 idx n sz_1)
@@ -5353,9 +5352,9 @@ partial def _loop___wang_core_lex_7_ir (s_2 : Int32) (mv_T_3 : Array Int32) (g_r
       let s_4 : Int32 := (s_2 + (1 : Int32))
       _loop___wang_core_lex_7_ir s_4 mv_T_4 g_remaining_3 verified_3 active_idx_2 comp_ptr_1 g normed_2
   if (((2 : Int32) * s_2) <= (((Array.size mv_T_3)).toUInt32.toInt32)) then
-    -- require (h_fits_int32): (((Array.size mv_T_3) >= (-2147483648 : Int64)) && ((Array.size mv_T_3) <= (2147483647 : Int64)))
+    -- require (h_fits_int32): ((Array.size mv_T_3) <= (2147483647 : Nat))
     let found_2 : Bool := false
-    -- require (h_fits_int32): (((Array.size mv_T_3) >= (-2147483648 : Int64)) && ((Array.size mv_T_3) <= (2147483647 : Int64)))
+    -- require (h_fits_int32): ((Array.size mv_T_3) <= (2147483647 : Nat))
     let n_cur_1 : Int32 := (((Array.size mv_T_3)).toUInt32.toInt32)
     -- require (h_nonzero): ((2 : Int32) != (0 : Int32))
     if (s_2 > (n_cur_1 / (2 : Int32))) then
@@ -5682,7 +5681,7 @@ partial def _loop___wang_leading_coeff_upoly_7_ir (d_2 : Array ZZ) (j_5 : Nat) (
   if (j_5 < m_1) then
     -- require (h_in_bounds): (j_5 < (Array.size lc_evals_2))
     let q_1 : ZZ := (lc_evals_2[(j_5)]!)
-    -- require (h_fits_int32): ((j_5 >= (-2147483648 : Nat)) && (j_5 <= (2147483647 : Nat)))
+    -- require (h_fits_int32): (j_5 <= (2147483647 : Nat))
     let k_1 : Int32 := ((j_5).toUInt32.toInt32)
     let __loop_ret___wang_leading_coeff_upoly_6_1 : (Int64 × ZZ × ZZ) := (_loop___wang_leading_coeff_upoly_6_ir k_1 q_1 r_2 d_2)
     let q_2 : ZZ := __loop_ret___wang_leading_coeff_upoly_6_1.2.1
@@ -5754,7 +5753,7 @@ partial def _loop___wang_leading_coeff_upoly_11_ir (k_matrix_2 : Array (Array In
   if (i_8 < r_2) then
     -- require (h_in_bounds): (i_8 < (Array.size w_2))
     let R_1 : ZZ := (Int.natAbs (w_2[(i_8)]!))
-    -- require (h_fits_int32): ((m_1 >= (-2147483648 : Nat)) && (m_1 <= (2147483647 : Nat)))
+    -- require (h_fits_int32): (m_1 <= (2147483647 : Nat))
     let j_7 : Int32 := (((m_1).toUInt32.toInt32) - (1 : Int32))
     let __loop_ret___wang_leading_coeff_upoly_10_1 : (Int64 × Array (Array Int32) × Array Poly) := (_loop___wang_leading_coeff_upoly_10_ir R_1 k_matrix_2 j_7 sigma_2 i_8 lc_evals_2 lc_factors_3)
     let k_matrix_3 : Array (Array Int32) := __loop_ret___wang_leading_coeff_upoly_10_1.2.1
@@ -5932,7 +5931,7 @@ partial def __wang_leading_coeff_upoly_ir (f : MvPolyZZ) (univar_factors : Array
                 let sigma_8 : Array Poly := (Array.set! sigma_7 (0 : Nat) (MvPolyZZ.normalization (sigma_7[(0 : UInt64).toNat]!)))
                 bb_14 delta_4 result_2 f univar_factors eval_point make_const_1 sigma_8 r_2
               else
-                -- require (h_fits_int32): (((lc_factors_3[(j_11)]!).snd >= (-2147483648 : UInt64)) && ((lc_factors_3[(j_11)]!).snd <= (2147483647 : UInt64)))
+                -- require (h_fits_int32): ((lc_factors_3[(j_11)]!).snd <= (2147483647 : UInt64))
                 ((result_2 : WangLcResult))
             else
               ((result_2 : WangLcResult))
@@ -5982,7 +5981,7 @@ partial def _loop__lambda___zassenhaus_recombine_upoly_1_1_ir (j_2 : Int32) (idx
     ((0 : Int64), idx_2)
 
 partial def _lambda___zassenhaus_recombine_upoly_1_ir (idx : Array Int32) (n : Int32) : (Bool × Array Int32) :=
-  -- require (h_fits_int32): (((Array.size idx) >= (-2147483648 : Int64)) && ((Array.size idx) <= (2147483647 : Int64)))
+  -- require (h_fits_int32): ((Array.size idx) <= (2147483647 : Nat))
   let s_1 : Int32 := (((Array.size idx)).toUInt32.toInt32)
   let i_1 : Int32 := (s_1 - (1 : Int32))
   let __loop_ret__lambda___zassenhaus_recombine_upoly_1_0_1 : (Int64 × Int32) := (_loop__lambda___zassenhaus_recombine_upoly_1_0_ir i_1 idx n s_1)
@@ -6124,9 +6123,9 @@ partial def _loop___zassenhaus_recombine_upoly_5_ir (s_2 : Int32) (result_2 : Ar
       let s_4 : Int32 := (s_2 + (1 : Int32))
       _loop___zassenhaus_recombine_upoly_5_ir s_4 result_3 f_star_3 T_4 lifted m
   if (((2 : Int32) * s_2) <= (((Array.size T_3)).toUInt32.toInt32)) then
-    -- require (h_fits_int32): (((Array.size T_3) >= (-2147483648 : Int64)) && ((Array.size T_3) <= (2147483647 : Int64)))
+    -- require (h_fits_int32): ((Array.size T_3) <= (2147483647 : Nat))
     let found_2 : Bool := false
-    -- require (h_fits_int32): (((Array.size T_3) >= (-2147483648 : Int64)) && ((Array.size T_3) <= (2147483647 : Int64)))
+    -- require (h_fits_int32): ((Array.size T_3) <= (2147483647 : Nat))
     let n_active_1 : Int32 := (((Array.size T_3)).toUInt32.toInt32)
     -- require (h_nonzero): ((2 : Int32) != (0 : Int32))
     if (s_2 > (n_active_1 / (2 : Int32))) then

@@ -1,0 +1,95 @@
+"""Mutation checks for the strict lowering and operation inventory."""
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+from check_strict_requirements import LEAN, check_contracts, check_inventory, generated_sources
+from strict_requirements import lower_requirements
+
+V2 = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(V2), str(V2 / "passes")]
+from ir_types import BaseType as T, Call, Lit, UnaryOp, Var
+import pass5_operator_resolve as resolve
+import build_strict_hensel as hensel
+
+
+class CastTests(unittest.TestCase):
+    def conditions(self, value, source, target):
+        kind = resolve.lookup_cast(source, target).ub_kind
+        with patch.object(resolve, "_CAST_PENDING_REQUIRES", []) as pending:
+            resolve._emit_cast_ub_require(value, kind, source, target)
+            return [stmt.cond for stmt in pending]
+
+    def test_unsigned_upper_bound(self):
+        for target, bits in [(T.INT64, 63), (T.INT32, 31)]:
+            for value in [0, 2**bits - 1, 2**bits, 2**64 - 1]:
+                cond, = self.conditions(Lit(value, T.UINT64), T.UINT64, target)
+                self.assertEqual(cond.op, "<=")
+                self.assertEqual(cond.rhs, Lit(2**bits - 1, T.UINT64))
+                self.assertEqual(cond.lhs.value <= cond.rhs.value, value < 2**bits)
+
+    def test_size_before_narrowing(self):
+        size = Call(callee="Array.size", args=[Var("xs")])
+        cond, = self.conditions(size, T.UINT64, T.INT32)
+        self.assertEqual(cond.rhs, Lit(2**31 - 1, T.NAT))
+
+    def test_signed_narrowing(self):
+        cond, = self.conditions(Var("i", ty=T.INT64), T.INT64, T.INT32)
+        self.assertEqual((cond.op, cond.lhs.rhs.value, cond.rhs.rhs.value),
+                         ("&&", -(2**31), 2**31 - 1))
+
+    def test_modular_sentinel_and_clamp(self):
+        for neg in [Lit(-1), UnaryOp("-", Lit(1), T.INT32)]:
+            self.assertEqual(self.conditions(neg, T.INT32, T.UINT64), [])
+            cond, = self.conditions(neg, T.INT32, T.NAT)
+            self.assertEqual(cond.op, ">=")
+        self.assertTrue(self.conditions(Var("i", ty=T.INT32), T.INT32, T.UINT64))
+
+
+class BoundaryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.sources = generated_sources()
+        cls.proofs = (LEAN / "Refinement/Pass8Requirements.lean").read_text()
+        cls.audit = (LEAN / "Refinement/FinalAxiomAudit.lean").read_text()
+
+    def mutate(self, module, old, new):
+        self.assertIn(old, self.sources[module])
+        return {**self.sources, module: self.sources[module].replace(old, new, 1)}
+
+    def test_guard_and_index(self):
+        for module, before, after in [
+            ("StrictFactorZp", "if f.isEmpty then", "if false then"),
+            ("StrictEDF", "f[0]!", "f[1]!"),
+            ("StrictRecombine", "if hkNorm : reduced.k <", "if hkNorm : reduced.k ≤"),
+            ("StrictVanHoeij", "rows.set! index index", "rows.set! (index+1) index"),
+        ]:
+            with self.subTest(module=module), self.assertRaisesRegex(ValueError, module):
+                check_inventory(self.mutate(module, before, after))
+
+    def test_downgrade_and_evidence(self):
+        for sources, proofs, audit in [
+            (self.mutate("StrictFactorZp", "def constantHead", "-- require constantHead"),
+             self.proofs, self.audit),
+            (self.sources, self.proofs.replace("theorem rootPrime", "-- theorem rootPrime"), self.audit),
+            (self.sources, self.proofs, self.audit.replace("#print axioms", "-- #print axioms")),
+            (self.mutate("StrictDDF", "0 < f.size", "0 ≤ f.size"), self.proofs, self.audit),
+        ]:
+            with self.assertRaises(ValueError):
+                check_contracts(sources, proofs, audit)
+
+    def test_filtered_or_retargeted_requirement(self):
+        raw = hensel.generate_divmod_cfg.__wrapped__()
+        marker = "-- require (h_nonzero): (m != (0 : Int64))"
+        self.assertIn(marker, raw)
+        self.assertEqual(lower_requirements("Pass8HenselDivmod", raw),
+                         self.sources["Pass8HenselDivmod"])
+        for changed in [raw.replace(marker, "", 1), raw.replace(marker, marker + "\n" + marker, 1),
+                        raw.replace(" % m)", " % n)", 1), raw.replace("-- require", "-- lost", 1)]:
+            with self.assertRaises(ValueError):
+                lower_requirements("Pass8HenselDivmod", changed)
+
+
+if __name__ == "__main__":
+    unittest.main()
