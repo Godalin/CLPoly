@@ -434,6 +434,8 @@ class HIRFunc:
     body: list[StmtIR]
     requires: list[RequireStmt] = field(default_factory=list)
     aux_lambdas: list['HIRFunc'] = field(default_factory=list)
+    inline_checks: bool = False
+    arithmetic_sites: tuple[ArithmeticSite, ...] = ()
     checked_sites: Optional[tuple[ArithmeticSite, ...]] = None
 
     @property
@@ -657,6 +659,8 @@ class MIRFunc:
     requires: list[RequireStmt] = field(default_factory=list)
     cfg: Optional[CFG] = None              # 主 CFG（Pass 6 后非 None）
     aux_defs: list['MIRFunc'] = field(default_factory=list)
+    inline_checks: bool = False
+    arithmetic_sites: tuple[ArithmeticSite, ...] = ()
     checked_sites: Optional[tuple[ArithmeticSite, ...]] = None
 
     @property

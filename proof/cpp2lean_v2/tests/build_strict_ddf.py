@@ -15,7 +15,8 @@ sys.path.insert(0, str(V2_ROOT))
 sys.path.insert(0, str(V2_ROOT / "passes"))
 sys.path.insert(0, str(V2_ROOT / "tests"))
 
-from build_pass8_corpus import generate_corpus
+import json
+from build_pass8_corpus import AST_CACHE, generate_corpus, lower_to_mir
 from pass8_codegen import codegen_corpus
 
 
@@ -42,12 +43,13 @@ def generate_strict_ddf() -> str:
     if skipped:
         details = ", ".join(f"{name}:{reason}" for name, reason in skipped)
         raise RuntimeError(f"full MIR generation skipped functions: {details}")
-    selected = [f for f in roots if f.base_name in STRICT_DDF_ROOTS]
+    selected = [lower_to_mir(json.loads((AST_CACHE / f"{f.base_name}.json").read_text()))
+                for f in roots if f.base_name in STRICT_DDF_ROOTS]
     found = {f.base_name for f in selected}
     missing = STRICT_DDF_ROOTS - found
     if missing:
         raise RuntimeError(f"missing strict DDF roots: {sorted(missing)}")
-    source = codegen_corpus(selected, namespace="Generated.StrictDDF")
+    source = codegen_corpus(selected, namespace="Generated.StrictDDF", template=True)
     marker = "end Generated.StrictDDF"
     if not source.endswith(marker):
         raise RuntimeError("strict DDF namespace footer changed")

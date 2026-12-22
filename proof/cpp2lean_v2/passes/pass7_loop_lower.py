@@ -900,7 +900,7 @@ def loop_lower_pass(func: MIRFunc) -> MIRFunc:
                              host_base=host_base, extra_aux_for_ty=new_aux,
                              func_param_tys=func_param_tys)
         loop_id_counter += 1
-        new_aux.append(loop_func)
+        new_aux.append(replace(loop_func, inline_checks=func.inline_checks))
 
         # 主 cfg 中替换 loop：header 改为 call block + dispatch BBs
         cfg = _splice_loop_call(cfg, header, body_bbs, loop_func,

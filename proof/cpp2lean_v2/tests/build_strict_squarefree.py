@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 from build_pass8_corpus import AST_CACHE, emit_total_auxiliary_loop, lower_to_mir
-from pass8_codegen import emit_mirfunc
+from pass8_codegen import emit_template
 
 
 OUT = (
@@ -93,13 +93,13 @@ structure YunIteration where
         for index in (0, 2)
     )
     root = lower_to_mir(json.loads((AST_CACHE / "__extract_pth_root.json").read_text()))
-    root_entry = emit_mirfunc(root)
+    root_entry = emit_template(root)
     if not root_entry.startswith("partial def __extract_pth_root_ir "):
         raise ValueError("expected the Pass 8 pth-root entry")
     root_loop = emit_total_auxiliary_loop("__extract_pth_root", "_loop___extract_pth_root_0")
     sqf = lower_to_mir(json.loads((AST_CACHE / "__squarefree_Zp.json").read_text()))
     (yun,) = (aux for aux in sqf.aux_defs if aux.base_name == "_loop___squarefree_Zp_1")
-    iteration = emit_mirfunc(yun)
+    iteration = emit_template(yun)
     header, body = iteration.split(" :=\n", 1)
     params, result = header.rsplit(" : ", 1)
     if not params.startswith("partial def _loop___squarefree_Zp_1_ir ") or result != (
@@ -233,7 +233,7 @@ inductive SQFStep (ops : SQFRawOps) (state : SQFRawState ops) where
   | descend (child : SQFRawState ops) (decreases : sqfStateMeasure child < sqfStateMeasure state)
       (finish : Array (SparsePolyZp × UInt64) → Array (SparsePolyZp × UInt64))
 
-''' + add_entry_evidence(emit_mirfunc(sqf)) + r'''
+''' + add_entry_evidence(emit_template(sqf)) + r'''
 
 def pass8SQFRun (ops : SQFRawOps) (state : SQFRawState ops) : Array (SparsePolyZp × UInt64) :=
   match pass8SQFStep ops state with

@@ -10,7 +10,7 @@ import sys
 from textwrap import indent
 
 from build_pass8_corpus import V2_ROOT, lower_to_mir
-from pass8_codegen import emit_mirfunc
+from pass8_codegen import emit_template
 
 sys.path.insert(0, str(V2_ROOT / "scripts"))
 from survey_ast import dump_ast_json
@@ -106,7 +106,7 @@ def emit_source(name: str) -> str:
                 throws[0][0]["type"]["qualType"] != "std::overflow_error"):
             raise ValueError(f"{name}: unexpected source exception")
     root = lower_to_mir(ast)
-    return "\n\n".join(emit_mirfunc(fn, func_instances=INSTANCES).strip()
+    return "\n\n".join(emit_template(fn, func_instances=INSTANCES).strip()
                        for fn in (*root.aux_defs, root))
 
 

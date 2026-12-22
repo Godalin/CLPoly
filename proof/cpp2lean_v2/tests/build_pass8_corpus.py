@@ -21,10 +21,10 @@ from pass2b_callsite_ref_elim import callsite_ref_elim_pass
 from pass3_lambda_lift import lambda_lift_pass
 from pass3b_lambda_ref_elim import lambda_ref_elim_pass
 from pass4_iter_recognize import iter_recognize_pass
-from pass5_operator_resolve import EDFRNG_DRAW, operator_resolve_pass, verify_arithmetic_sites, verify_counter_source
+from pass5_operator_resolve import EDFRNG_DRAW, operator_resolve_pass, verify_arithmetic_sites, verify_counter_source, verify_execution_sites
 from pass6_ssa_build import ssa_build_pass
 from pass7_loop_lower import loop_lower_pass
-from pass8_codegen import codegen_corpus, emit_mirfunc
+from pass8_codegen import codegen_corpus, emit_template
 from pass9_refine_gen import LoopTermination, refine_gen_pass, strictify_loop
 from smoke_pass2_full import _get_factorize_instances
 
@@ -32,26 +32,29 @@ AST_CACHE = V2_ROOT / "tests" / "ast_cache"
 OUT = V2_ROOT.parent / "lean" / "CLPoly" / "Generated" / "Corpus.lean"
 
 
-def lower_to_hir(ast: dict, *, checked: bool = False):
+def lower_to_hir(ast: dict, *, checked: bool = False, inline_checks: bool = False):
     h = lambda_ref_elim_pass(lambda_lift_pass(callsite_ref_elim_pass(
         ref_elim_pass(parse_pass(ast)))))
     h3 = iter_recognize_pass(h)
-    h4, _ = operator_resolve_pass(h3, checked=checked)
+    h4, _ = operator_resolve_pass(h3, checked=checked, inline_checks=inline_checks)
     if h4.base_name in CHECKED_COUNTERS:
         verify_counter_source(ast, h4)
-    if h4.checked_sites is not None:
-        verify_arithmetic_sites(ast, h4)
+    verify_arithmetic_sites(ast, h4)
     return h4
 
 
-def lower_to_mir(ast: dict, *, checked: bool = False):
-    return hir_to_mir(lower_to_hir(ast, checked=checked))
+def lower_to_mir(ast: dict, *, checked: bool = False, inline_checks: bool = False):
+    return hir_to_mir(lower_to_hir(ast, checked=checked, inline_checks=inline_checks))
 
 
 def hir_to_mir(h4):
     # Pass 5 may introduce new ref-output RNG calls.
     h4 = callsite_ref_elim_pass(h4, callee_filter={"Rng.next_advance", EDFRNG_DRAW})
-    return loop_lower_pass(ssa_build_pass(h4))
+    ssa = ssa_build_pass(h4)
+    verify_execution_sites(ssa)
+    mir = loop_lower_pass(ssa)
+    verify_execution_sites(mir)
+    return mir
 
 
 def emit_total_auxiliary_loop(
@@ -59,7 +62,7 @@ def emit_total_auxiliary_loop(
 ) -> str:
     root = lower_to_mir(json.loads((AST_CACHE / f"{source_name}.json").read_text()))
     (loop,) = (aux for aux in root.aux_defs if aux.base_name == loop_name)
-    return strictify_loop(emit_mirfunc(loop), termination)
+    return strictify_loop(emit_template(loop), termination)
 
 
 def generate_corpus() -> tuple[str, list[tuple[str, str]], list]:
@@ -75,7 +78,7 @@ def generate_corpus() -> tuple[str, list[tuple[str, str]], list]:
             for suf, ast in instances:
                 tag = f"factorize_{suf}"
                 try:
-                    mirs.append(lower_to_mir(ast))
+                    mirs.append(lower_to_mir(ast, inline_checks=fn != "__upoly_powmod"))
                 except Exception as e:
                     skipped.append((tag, type(e).__name__))
             continue
@@ -85,7 +88,7 @@ def generate_corpus() -> tuple[str, list[tuple[str, str]], list]:
             continue
         try:
             with open(cache) as f: ast = json.load(f)
-            mirs.append(lower_to_mir(ast))
+            mirs.append(lower_to_mir(ast, inline_checks=fn != "__upoly_powmod"))
         except Exception as e:
             skipped.append((fn, type(e).__name__))
 
@@ -97,6 +100,15 @@ def generate_corpus() -> tuple[str, list[tuple[str, str]], list]:
         if marker in source:
             raise ValueError(f"unsupported output in Pass 8 corpus: {marker}")
     return source, skipped, mirs
+
+
+def verify_aggregate_sources(names):
+    """Strict and RawExec consume different forms of the same current ASTs."""
+    source, skipped, roots = generate_corpus()
+    if skipped or not set(names) <= {root.base_name for root in roots}:
+        raise ValueError(f"incomplete Pass 8 coverage for {names}")
+    if source.encode() != OUT.read_bytes():
+        raise ValueError("committed RawExec aggregate differs from current lowering")
 
 
 def main():

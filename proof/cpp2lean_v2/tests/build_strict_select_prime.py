@@ -8,9 +8,9 @@ import re
 from textwrap import dedent, indent
 from pathlib import Path
 
-from build_pass8_corpus import AST_CACHE, OUT as CORPUS, lower_to_mir
+from build_pass8_corpus import AST_CACHE, verify_aggregate_sources, lower_to_mir
 from build_strict_factor_zp import edit, lift_call
-from pass8_codegen import emit_mirfunc
+from pass8_codegen import emit_template
 
 
 OUT = Path(__file__).resolve().parents[2] / "lean/CLPoly/Generated/StrictSelectPrime.lean"
@@ -18,7 +18,7 @@ OUT = Path(__file__).resolve().parents[2] / "lean/CLPoly/Generated/StrictSelectP
 
 def pass8_parts(ast):
     root = lower_to_mir(ast)
-    parts = {f.base_name: emit_mirfunc(f) for f in (*root.aux_defs, root)}
+    parts = {f.base_name: emit_template(f) for f in (*root.aux_defs, root)}
     if set(parts) != {"__select_prime", "_lambda___select_prime_upoly_1",
                       "_loop___select_prime_upoly_0", "_loop___select_prime_upoly_1",
                       "_loop___select_prime_upoly_2"}:
@@ -305,11 +305,8 @@ def main() -> None:
     if args.check:
         if not OUT.exists() or OUT.read_text() != source:
             raise SystemExit(f"generated output is stale: {OUT}")
-        corpus = CORPUS.read_text()
-        for name, fragment in parts.items():
-            if fragment not in corpus:
-                raise SystemExit(f"committed Pass 8 select-prime fragment changed: {name}")
-        print("PASS: Strict select-prime is reproducible from the committed Pass 8 fragments")
+        verify_aggregate_sources(['__select_prime'])
+        print("PASS: Strict and RawExec select_prime outputs are reproducible from the same ASTs")
     else:
         OUT.write_text(source)
 

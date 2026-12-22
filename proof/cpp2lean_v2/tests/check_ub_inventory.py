@@ -14,9 +14,10 @@ import sys
 import build_pass8_corpus as corpus
 import build_pass8_vanhoeij_pipeline as vh
 import build_strict_gcd as gcd
+from build_strict_ddf import STRICT_DDF_ROOTS
 import lower_hensel_pipeline as hensel
-from ir_types import BaseType, RequireStmt
-from pass5_operator_resolve import clang_arithmetic
+from ir_types import BaseType, BinOp, UnaryOp, RequireStmt
+from pass5_operator_resolve import clang_arithmetic, verify_execution_sites
 from pass8_checked import CheckedEmitter
 from pass8_counters import FULL, HENSEL, emit_full, emit_hensel
 from pass8_codegen import EmitCtx, emit_expr, emit_mirfunc
@@ -37,20 +38,20 @@ def operands(node):
     return f"{tag}({','.join(args)})" if args else str(tag)
 
 
-def arithmetic(ast, checked, *, proved_step=False):
+def arithmetic(ast, checked, *, proved_step=False, raw=False):
     for node, op, domain in clang_arithmetic(ast):
         if domain in (BaseType.NAT, BaseType.UINT32, BaseType.UINT64,
                       BaseType.UINT128, BaseType.FLOAT):
             continue
         if domain not in (BaseType.INT32, BaseType.INT64):
             raise ValueError(f"{ast['name']}: unclassified {op} on {domain}")
-        status = "proved-step" if proved_step else "checked" if checked else "pending"
+        status = "proved-step" if proved_step else "checked" if checked else "raw" if raw else "pending"
         yield f"clang {status} {domain.value} {op} {operands(node)}"
 
 
 def obligations(obj, path):
     if isinstance(obj, RequireStmt):
-        condition = emit_expr(obj.cond, EmitCtx())
+        condition = emit_expr(obj.cond, EmitCtx(template=True))
         yield f"{path} {obj.source} {obj.name} {condition}"
     elif isinstance(obj, (list, tuple)):
         for i, item in enumerate(obj):
@@ -61,6 +62,23 @@ def obligations(obj, path):
     elif is_dataclass(obj):
         for field in fields(obj):
             yield from obligations(getattr(obj, field.name), f"{path}.{field.name}")
+
+
+def site_paths(obj, path):
+    if isinstance(obj, RequireStmt) and obj.source != "assert":
+        return
+    if isinstance(obj, (BinOp, UnaryOp)) and obj.site:
+        site = obj.site
+        yield f"{path} #{site.index} {site.ty.value} {site.op} {emit_expr(obj, EmitCtx(template=True))}"
+    if isinstance(obj, (list, tuple)):
+        for i, value in enumerate(obj):
+            yield from site_paths(value, f"{path}[{i}]")
+    elif isinstance(obj, dict):
+        for k in sorted(obj):
+            yield from site_paths(obj[k], f"{path}[{k}]")
+    elif is_dataclass(obj):
+        for field in fields(obj):
+            yield from site_paths(getattr(obj, field.name), f"{path}.{field.name}")
 
 
 def mir_sites(mir):
@@ -99,9 +117,21 @@ def inventory(label, ast, hir, mir):
             raise ValueError(f"{label}: unknown counter {name}")
         if body.count("CheckedInt.increment32 ") != 1:
             raise ValueError(f"{label}: missing or duplicated proved successor")
-    yield from arithmetic(ast, checked, proved_step=counter is not None)
-    yield from obligations(hir, "pass5")
-    yield from mir_sites(mir)
+    raw = label.startswith("corpus/")
+    verify_execution_sites(hir)
+    verify_execution_sites(mir)
+    yield from arithmetic(ast, checked, proved_step=counter is not None, raw=raw)
+    yield from site_paths(hir, "hir")
+    yield from site_paths(mir, "ssa")
+    if raw:
+        # Preserve the independent inventory of the old derived conditions.
+        # RawExec emits checks at operations, not detached statements.
+        hir = corpus.lower_to_hir(ast)
+        mir = corpus.hir_to_mir(hir)
+    prefix = "reference " if raw else ""
+    yield from obligations(hir, prefix + "pass5")
+    for line in mir_sites(mir):
+        yield prefix + line
 
 
 def roots():
@@ -115,10 +145,21 @@ def roots():
         else:
             yield f"corpus/{name}", json.loads((corpus.AST_CACHE / f"{name}.json").read_text())
 
+    # Strict generators reuse some Corpus ASTs with different emitters.
+    # A checked diagnostic definition cannot discharge a Strict operation.
+    strict_cached = STRICT_DDF_ROOTS | {
+        "__factor_Zp", "__select_prime", "__upoly_random", "__edf_Zp",
+        "__upoly_subtract_one", "__extract_pth_root", "__squarefree_Zp",
+    }
+    for name in sorted(strict_cached):
+        yield f"strict/{name}", json.loads((corpus.AST_CACHE / f"{name}.json").read_text())
+
     # Account for the additional current-source routes even where a function
     # also occurs under another pipeline or template instantiation.
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for name, ast in zip(hensel.SOURCE_NAMES, pool.map(hensel.current_ast, hensel.SOURCE_NAMES)):
+        names = (*hensel.SOURCE_NAMES, "__hensel_step", "__upoly_mod_coeff",
+                 "__upoly_divmod_mod", "__hensel_extract_factors", "__hensel_lift_recursive")
+        for name, ast in zip(names, pool.map(hensel.current_ast, names)):
             yield f"hensel/{name}", ast
         for name, ast in zip(vh.NAMES, pool.map(vh.source_ast, vh.NAMES)):
             yield f"vanhoeij/{name}", ast
@@ -135,8 +176,10 @@ def generated_comments(directory):
 
 
 def collect():
+    corpus.verify_aggregate_sources(corpus.TRANSLATION_SCOPE)
     for label, ast in roots():
-        hir = corpus.lower_to_hir(ast)
+        inline = label.startswith("corpus/") and ast["name"] != "__upoly_powmod"
+        hir = corpus.lower_to_hir(ast, inline_checks=inline)
         yield from inventory(label, ast, hir, corpus.hir_to_mir(hir))
     for name in gcd.METHOD_ROOTS:
         yield from inventory(f"gcd/{name}", *gcd.method_stages(name))

@@ -12,8 +12,8 @@ import json
 import re
 from pathlib import Path
 
-from build_pass8_corpus import AST_CACHE, OUT as CORPUS, lower_to_mir
-from pass8_codegen import emit_mirfunc
+from build_pass8_corpus import AST_CACHE, verify_aggregate_sources, lower_to_mir
+from pass8_codegen import emit_template
 
 
 OUT = (
@@ -111,7 +111,7 @@ def lower_entry(source: str) -> str:
 
 def pass8_parts(ast):
     root = lower_to_mir(ast)
-    parts = {f.base_name: emit_mirfunc(f) for f in (*root.aux_defs, root)}
+    parts = {f.base_name: emit_template(f) for f in (*root.aux_defs, root)}
     if set(parts) != {"_lambda___factor_Zp_1", "_loop___factor_Zp_0",
                       "_loop___factor_Zp_1", "_loop___factor_Zp_2", "__factor_Zp"}:
         raise ValueError("unexpected Pass 8 FactorZp call closure")
@@ -169,11 +169,8 @@ def main() -> None:
     if args.check:
         if not OUT.exists() or OUT.read_text() != generated:
             raise SystemExit(f"generated output is stale: {OUT}")
-        corpus = CORPUS.read_text()
-        for name, fragment in parts.items():
-            if fragment not in corpus:
-                raise SystemExit(f"committed Pass 8 FactorZp fragment changed: {name}")
-        print("PASS: Strict FactorZp is reproducible from the committed Pass 8 fragments")
+        verify_aggregate_sources(['__factor_Zp'])
+        print("PASS: Strict and RawExec factor_zp outputs are reproducible from the same ASTs")
         return
     OUT.write_text(generated)
 

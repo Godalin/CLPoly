@@ -112,11 +112,14 @@ def method_stages(name: str):
     hir = lambda_lift_pass(hir)
     hir = lambda_ref_elim_pass(hir)
     hir = iter_recognize_pass(hir)
+    from pass5_operator_resolve import verify_arithmetic_sites, verify_execution_sites
     hir, gaps = operator_resolve_pass(hir)
+    verify_arithmetic_sites(ast, hir)
     if any((gaps.unresolved_op, gaps.cast_miss, gaps.method_miss,
             gaps.op_miss, gaps.constructor_miss)):
         raise RuntimeError(f"unresolved {name} translation gaps: {gaps}")
     mir = loop_lower_pass(ssa_build_pass(hir))
+    verify_execution_sites(mir)
     mir.base_name = (
         "dense_upoly_zp_divrem_nonalias" if name == "divrem" else
         name if name == "inv_prime" or name in CONSTRUCTOR_ARITIES else
@@ -184,7 +187,7 @@ def _specialize_divrem_nonalias(body):
 def generate_strict_gcd() -> str:
     source = codegen_corpus(
         [lower_method(name) for name in METHOD_ROOTS],
-        namespace="Generated.StrictGCD")
+        namespace="Generated.StrictGCD", template=True)
     forbidden = (
         "sorry", "partial def", "unresolved call", "Array.get!", "Array.set!",
         "get!", "set!", " default", "fuel", "Safe", "oracle", "fallback",

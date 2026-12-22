@@ -1,0 +1,130 @@
+"""Clang source mutations and execution probes for the structured RawExec route."""
+from copy import deepcopy
+import sys
+import unittest
+
+from build_pass8_corpus import lower_to_mir
+from ir_types import BaseType, Lit, RequireStmt
+from pass5_operator_resolve import verify_execution_sites
+from pass8_codegen import emit_mirfunc
+from pass8_raw import arity_table, verify_fragment
+from test_checked_arithmetic import ast
+
+
+def lower(body, ty="int"):
+    return lower_to_mir(ast(body, ty), inline_checks=True)
+
+
+def emit(f):
+    funcs = [*f.aux_defs, f]
+    arities = arity_table(funcs)
+    verify_execution_sites(f)
+    parts = []
+    for func in funcs:
+        text = emit_mirfunc(func, raw=True, partial=True, arities=arities)
+        verify_fragment(func, text)
+        parts.append(text)
+    return "\n\n".join(parts)
+
+
+class RawTests(unittest.TestCase):
+    def test_default_tagging(self):
+        f = lower_to_mir(ast("a *= b; a /= b; ++a; return -a;"))
+        self.assertEqual([x.op for x in f.arithmetic_sites], ["*", "/", "+", "neg"])
+        with self.assertRaisesRegex(ValueError, "pure emitter"):
+            emit_mirfunc(f)
+        self.assertIn("CheckedInt.neg32", emit(f))
+
+    def test_no_pure_projection(self):
+        root = lower("while (a < b) { ++a; } return a;")
+        for f in [root, *root.aux_defs]:
+            with self.assertRaisesRegex(ValueError, "pure emitter"):
+                emit_mirfunc(f, template=True)
+
+    def test_unsupported_side_effect(self):
+        with self.assertRaises(ValueError):
+            lower("return a++ + b;")
+
+    def test_untagged_or_duplicate(self):
+        for what in ("drop", "duplicate", "width", "operator", "inventory", "detached"):
+            with self.subTest(what=what), self.assertRaises(ValueError):
+                f = lower("return (a+b)*b;")
+                block = f.cfg.blocks[f.cfg.entry]
+                term = block.terminator.value
+                if what == "drop":
+                    term.lhs.site = None
+                elif what == "duplicate":
+                    term.rhs = deepcopy(term.lhs)
+                elif what == "width":
+                    term.ty = BaseType.INT64
+                elif what == "operator":
+                    term.op = "+"
+                elif what == "inventory":
+                    f.arithmetic_sites = ()
+                else:
+                    block.stmts.append(RequireStmt(Lit(True, BaseType.BOOL), "h", "unknown"))
+                emit(f)
+
+    def test_emitted_drift(self):
+        f = lower("return a+b;")
+        text = emit(f)
+        for bad in (text.replace("add32", "sub32"), text + text, text + "\n-- require x",
+                    text.replace("CheckedInt.add32 a b", "pure (a+b)")):
+            with self.assertRaises(ValueError):
+                verify_fragment(f, bad)
+
+    def test_lambda_body_once(self):
+        source = ast("auto inc=[](int x){return x+1;}; return inc(a)+inc(b);")
+        f = lower_to_mir(source, inline_checks=True)
+        self.assertEqual(len(f.arithmetic_sites), 2)
+        self.assertEqual(emit(f).count("CheckedInt.add32"), 2)
+
+    def test_promotions(self):
+        f = lower("return (long long)a * b;", "int")
+        self.assertIn("CheckedInt.mul64", emit(f))
+        self.assertIn("CheckedInt.narrow32", emit(f))
+        self.assertNotIn("CheckedInt.", emit(lower("return a + b;", "unsigned")))
+
+
+def lean_checks():
+    print("import CLPoly.CheckedOps")
+    print("set_option linter.unusedVariables false")
+    lo, hi = -2147483648, 2147483647
+    overflow, domain = ".error .arithmeticOverflow", ".error .arithmeticDomain"
+    cases = [
+        ("return a == 0 ? b : b / a;", [(0, 7, ".ok 7"), (-1, lo, overflow)]),
+        ("return a && b/a > 0 ? b : a;", [(0, 7, ".ok 0"), (-1, lo, overflow)]),
+        ("return a == 0 || b/a > 0 ? b : a;", [(0, 7, ".ok 7"), (-1, lo, overflow)]),
+        ("if (a<b) a += 1; else a = b-1; return a*2;",
+         [(3, 5, ".ok 8"), (1, lo, overflow), (hi-1, hi, overflow)]),
+        ("while (a+1 < b) { a+=2; } return a;",
+         [(hi, 0, overflow), (hi-2, hi, overflow), (0, 6, ".ok 6")]),
+        ("while (a<b) { a*=2; } return a;", [(hi-1, hi, overflow), (2, 7, ".ok 8")]),
+        ("auto inc=[](int x){return x+1;}; return a ? inc(b) : 1;",
+         [(0, hi, ".ok 1"), (1, hi, overflow), (1, 4, ".ok 5")]),
+        ("a /= b; return a;", [(lo, -1, overflow), (3, 0, domain), (-9, 2, ".ok (-4)")]),
+        ("return (long long)a * b;", [(hi, 2, overflow), (hi, 1, f".ok {hi}")]),
+    ]
+    for i, (body, checks) in enumerate(cases):
+        print(f"namespace Raw{i}")
+        print(emit(lower(body)))
+        for a, b, expected in checks:
+            print(f"#guard match probe_ir ({a}) ({b}) with")
+            print(f"  | {expected} => true")
+            print("  | _ => false")
+        print(f"end Raw{i}")
+    for term, expected in [
+        ("CheckedOps.get #[3] 1", ".error (.outOfBounds 0 1)"),
+        ("CheckedOps.last (#[] : Array Nat)", ".error (.outOfBounds 0 0)"),
+        ("CheckedOps.asNat (-1 : Int32)", domain),
+        ("CheckedOps.set #[3] 1 5", ".error (.outOfBounds 0 1)"),
+        ("CheckedOps.sort #[3, 1] (fun _ _ => .error .arithmeticDomain)", domain),
+    ]:
+        print(f"#guard match {term} with\n  | {expected} => true\n  | _ => false")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--lean"]:
+        lean_checks()
+    else:
+        unittest.main()
