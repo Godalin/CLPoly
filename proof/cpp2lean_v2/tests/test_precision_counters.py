@@ -7,6 +7,9 @@ from build_pass8_corpus import AST_CACHE, lower_to_mir
 import build_pass8_vanhoeij_pipeline as vh
 from build_strict_edf import generate_random
 from pass8_binomial import verify_bound
+from checked_division import verify_division
+from pass8_counters import verify_tree
+from lower_hensel_pipeline import current_ast
 from ir_types import Lit, TailCallTerm
 from mutate_header import mutated_ast
 from pass8_codegen import emit_expr, EmitCtx, emit_mirfunc
@@ -27,6 +30,46 @@ def back_edge(loop):
 
 
 class CounterTests(unittest.TestCase):
+    def test_division_operands(self):
+        name = "__upoly_divmod_mod"
+        verify_division(lower_to_mir(current_ast(name)))
+        for old, new in [
+            ("assert(!g.empty())", "assert(!f.empty())"),
+            ("assert(ok)", "assert(!ok)"),
+            ("get_deg(r) - deg_g", "get_deg(g) - deg_g"),
+            ("get_deg(r) - deg_g", "get_deg(r) - 1"),
+            ("g_it->first.deg() + d;\n                    ZZ",
+             "g_it->first.deg() + deg_g;\n                    ZZ"),
+            ("g_it->first.deg() + d;\n                    if",
+             "g_it->first.deg() + deg_g;\n                    if"),
+        ]:
+            with self.subTest(old=old):
+                ast = mutated_ast("polynomial_factorize_univar.hh", name + "(", name, old, new)
+                with self.assertRaisesRegex(ValueError, "unexpected signed division"):
+                    verify_division(lower_to_mir(ast))
+
+    def test_tree_operands(self):
+        name = "__hensel_tree_build_recursive"
+        root = lower_to_mir(current_ast(name))
+        verify_tree(root)
+        edge = back_edge(root.aux_defs[1])
+        edge.terminator.args[1] = Lit(0)
+        with self.assertRaisesRegex(ValueError, "tree successor"):
+            verify_tree(root)
+        for old, new in [
+            ("end - start >= 2", "end - end >= 2"),
+            ("start + 1", "start + 2"),
+            ("mid + 1", "mid + 2"),
+            ("i < mid", "i <= mid"),
+            ("mid - start", "end - start"),
+            ("end - mid", "end - start"),
+            ("left = -1", "left = -2"),
+        ]:
+            with self.subTest(old=old):
+                ast = mutated_ast("polynomial_factorize_univar.hh", name + "(", name, old, new)
+                with self.assertRaisesRegex(ValueError, "unsupported signed counter"):
+                    verify_tree(lower_to_mir(ast))
+
     def test_binomial_source(self):
         for name, old, new in [
             ("__binomial", "k > n)", "k >= n)"),

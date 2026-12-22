@@ -64,19 +64,26 @@ subtractions and proves their exact values. The Mignotte routine rejects
 an empty polynomial. Its [binomial arithmetic](../CheckedBinomial.lean)
 checks the symmetry difference, both successor uses, the multiplier and
 division by two. The integer divisor requires a proof of positivity.
-These generators have 20
-signed sites awaiting review. The 29 remaining comments in Strict and Pass8
-are still open. The `reference` lines record previously detached conditions
+The [tree builder](Hensel/TreeBuild.lean) carries interval bounds and a
+node budget through each child. The midpoint uses three checked Int32
+operations. [Modular division](HenselPass8Divmod.lean) requires nonzero
+moduli, live cursors and signed degree bounds on the actual open CFG steps.
+[Prime selection](SelectPrime.lean) checks the negation before conversion to
+UInt64 and uses dependent array reads and writes.
+All 205 signed operation records now have a lowering. There are 21 open
+condition comments in Strict and Pass8. The `reference` lines record previously detached conditions
 for comparison. Their multiplicity can differ from the checks at operations.
 [CI](../../../cpp2lean_v2/tests/check_ub_inventory.py) verifies the listing,
 including the HIR and post-SSA operands. Clang extraction, type mapping and
 translation remain trusted.
 
 The Strict generators still consume intermediate templates independently.
-An example is the unguarded midpoint in the Hensel pipeline, which Corpus
-also imports. The checks in the aggregate do not establish fault freedom of
-the public entries. In particular, the remaining adapter arithmetic, array
-accesses and assertion conditions require separate proofs.
+The checks in the aggregate do not establish fault freedom of the public
+entries. The remaining adapter casts, divisors, array accesses and assertions
+need separate proofs, including conditions consumed before the final text is
+emitted. The modular division theorem relates successful Strict calls under
+representation and word bounds to finite executions. It does not discharge
+those bounds throughout the integer entry.
 
 The EDF termination provider still requests retry traces for leaf inputs.
 The raw multiplication provider still quantifies over lengths outside the

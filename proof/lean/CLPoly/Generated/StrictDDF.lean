@@ -146,7 +146,7 @@ def _loop___ddf_Zp_0_ir (d_2 : UInt64) (f_star_2 : SparsePolyZp) (h_2 : SparsePo
     let d_3 : UInt64 := (d_2 + (1 : UInt64))
     recur d_3 f_star_5 h_5 result_4 p_1
   if true then
-    -- require (h_fits_int64): ((((2 : UInt64) * d_2) >= (-9223372036854775808 : UInt64)) && (((2 : UInt64) * d_2) <= (9223372036854775807 : UInt64)))
+    -- require (h_fits_int64): (((2 : UInt64) * d_2) <= (9223372036854775807 : UInt64))
     if ((get_deg f_star_2) < ((((2 : UInt64) * d_2)).toInt64)) then
       ((1 : Int64), f_star_2, result_2)
     else

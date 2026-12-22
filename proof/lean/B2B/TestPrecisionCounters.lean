@@ -1,4 +1,5 @@
 import CLPoly.Generated.Pass8VanHoeijPipeline
+import CLPoly.Generated.Pass8HenselDivmod
 
 /-! Enter near the signed boundary directly, without computing a huge power. -/
 
@@ -57,7 +58,43 @@ private def checkBinomial : IO Unit := do
     | .error .assertionFailure => pure ()
     | _ => throw (IO.userError "accepted empty Mignotte input")
 
+private def checkTree : IO Unit := do
+  for (lo, hi, mid) in ([
+      (0, 2, 1), (0, 2147483647, 1073741823),
+      (2147483645, 2147483647, 2147483646)] : List (Int32 × Int32 × Int32)) do
+    match Pass8HenselPipeline.treeMidpoint lo hi with
+    | .ok value => unless value == mid do throw (IO.userError "incorrect tree midpoint")
+    | _ => throw (IO.userError "rejected representable tree interval")
+  match Pass8HenselPipeline.treeMidpoint Int32.minValue Int32.maxValue with
+  | .error .arithmeticOverflow => pure ()
+  | _ => throw (IO.userError "missed signed interval overflow")
+  match StrictHensel.treeChildIndex 2147483647, StrictHensel.treeChildIndex 2147483648 with
+  | .ok 2147483647, .error .arithmeticOverflow => pure ()
+  | _, _ => throw (IO.userError "invalid child conversion")
+
+section
+open Pass8HenselDivmod
+
+-- No merge certificate can justify reduction by zero or a negative cursor.
+example (r g : SparsePolyZZ) (d i j : Int64) : ¬ MergeSafe r g 0 d i j :=
+  fun h => h.modulus rfl
+
+example (r g : SparsePolyZZ) (m : ZZ) (d j : Int64) : ¬ MergeSafe r g m d (-1) j :=
+  fun h => (by decide : ¬ 0 ≤ (-1 : Int64).toInt) h.rIndex
+
+example : (safeShift (2^63 - 2) 1 (by decide) (by decide)).val = Int64.maxValue := by decide
+
+example (g : SparsePolyZZ) (m : ZZ) (d ri gi : Int64)
+    (h : MergeSafe #[] g m d ri gi) : ¬ ri < Int64.ofNat (#[] : SparsePolyZZ).size := by
+  intro hr
+  have := h.rIndex
+  rw [Int64.lt_iff_toInt_lt] at hr
+  change ri.toInt < 0 at hr
+  omega
+end
+
 def main : IO Unit := do
+  checkTree
   checkBinomial
   checkColumns
   checkPower 0 2147483647 (some 2147483647)

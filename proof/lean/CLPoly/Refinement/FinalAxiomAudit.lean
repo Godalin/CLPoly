@@ -37,6 +37,9 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.__hensel_tree_build_raw_ir_refines
 #print axioms Refinement.__hensel_lift_upoly_raw_ir_refines
 #print axioms Refinement.HenselPass8Pipeline.eeaInverse_eq_source
+#print axioms Generated.StrictHensel.treeMidpointRun_exact
+#print axioms Generated.StrictHensel.treeIntervalSafe
+#print axioms Generated.StrictHensel.treeChildIndex_exact
 #print axioms Refinement.HenselPass8Pipeline.treeMidpoint_toInt
 #print axioms Refinement.HenselPass8Pipeline.treeMul_eq_source
 #print axioms Refinement.HenselPass8Pipeline.strictTree_unfolds_source

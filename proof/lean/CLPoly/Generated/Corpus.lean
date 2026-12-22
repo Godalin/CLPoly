@@ -1590,7 +1590,7 @@ partial def __hensel_tree_build_recursive_ir (nodes : Array HenselNode) (factors
       let nodes_15 : Array HenselNode := (← CheckedOps.set nodes_11 (← CheckedOps.asNat (((parent_idx).toInt64.toUInt64)).toNat) ({ (← CheckedOps.get nodes_11 (← CheckedOps.asNat ((parent_idx).toInt64.toUInt64))) with right := (← CheckedInt.neg32 (1 : Int32)) })).val
       bb_14 nodes_15
   if !((← if (← if ((0 : Int32) <= start) then (do pure (((start <= «end») : Bool))) else (do pure (false))) then (do pure ((((← CheckedInt.sub32 «end» start) >= (2 : Int32)) : Bool))) else (do pure (false)))) then throw RawFault.assertionFailure
-  let mid_1 : Int32 := (__hensel_midpoint start «end»)
+  let mid_1 : Int32 := (← (__hensel_midpoint start «end»))
   let g_zp_1 : SparsePolyZp := (← CheckedOps.get factors (← CheckedOps.asNat ((start).toInt64.toUInt64)))
   let i_1 : Int32 := (← CheckedInt.add32 start (1 : Int32))
   let __loop_ret___hensel_tree_build_recursive_0_1 : (Int64 × SparsePolyZp) := (← (_loop___hensel_tree_build_recursive_0_ir i_1 g_zp_1 factors mid_1))

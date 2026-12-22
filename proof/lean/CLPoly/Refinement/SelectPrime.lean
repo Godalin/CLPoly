@@ -184,7 +184,7 @@ theorem appendFactorsLoop_refines (p : Nat) (source : Array SparsePolyZp)
       split
       next hindex =>
         dsimp only
-        rw [StrictSquarefreeEntry.set_read_back source index hindex, getElem!_pos source index hindex]
+        rw [Array.set_getElem_self hindex]
         change factorArrayToL2 p (Generated.StrictSelectPrime.appendFactorsLoop source
           (index + 1) (result.push source[index])) = _
         rw [ih (source.size - (index + 1)) (by omega)
@@ -216,7 +216,7 @@ theorem appendFactorsLoop_preserves_canonical (p : Nat)
       split
       next hindex =>
         dsimp only
-        rw [StrictSquarefreeEntry.set_read_back source index hindex, getElem!_pos source index hindex]
+        rw [Array.set_getElem_self hindex]
         apply ih (source.size - (index + 1)) (by omega)
           (index + 1) (result.push source[index])
         · intro factor hfactor
@@ -270,8 +270,7 @@ theorem factorComponentsLoop_refines {State : Type}
         have hedfCorrect := hedfPayload.1
         have hedfOutputCanonical := hedfPayload.2
         dsimp only
-        rw [StrictSquarefreeEntry.set_read_back components index hindex,
-          getElem!_pos components index hindex, hedf, hedfRun]
+        rw [Array.set_getElem_self hindex, hedf, hedfRun]
         rcases ih (components.size - (index + 1)) (by omega)
             (index + 1) rngNext
             (Generated.StrictSelectPrime.appendFactorsLoop edfOutput 0 result)
@@ -981,6 +980,8 @@ theorem __select_prime_raw_ir_refines {State : Type}
       { tried := 0, p := initialPrime, rng := initialRng,
         bestCount := 18446744073709551615, best := default }
       hinitialPrime (by left; exact ⟨rfl, rfl⟩) result
-    simpa [initialPrime] using hrun
+    have hstart : (CheckedInt.constant (CheckedInt.neg32 1) (by decide)).toInt64.toUInt64 =
+        (18446744073709551615 : UInt64) := by decide
+    simpa only [initialPrime, SparsePolyZZ.front!, getElem!_pos f 0 hnonempty, hstart] using hrun
 
 end Refinement.StrictSelectPrime

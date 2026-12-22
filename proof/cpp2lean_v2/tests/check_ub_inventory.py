@@ -21,7 +21,9 @@ from ir_types import BaseType, BinOp, UnaryOp, RequireStmt
 from pass5_operator_resolve import clang_arithmetic, verify_execution_sites
 from pass8_checked import CheckedEmitter
 from pass8_binomial import verify_bound
-from pass8_counters import DIAGONAL, FULL, HENSEL, emit_diagonal, emit_full, emit_hensel
+from checked_division import verify_division
+from build_strict_select_prime import verify_selection
+from pass8_counters import verify_tree, DIAGONAL, FULL, HENSEL, emit_diagonal, emit_full, emit_hensel
 from pass8_codegen import EmitCtx, emit_expr, emit_mirfunc
 
 
@@ -132,6 +134,16 @@ def inventory(label, ast, hir, mir):
     proved = label in {"hensel/__binomial", "hensel/__mignotte_bound"}
     if proved:
         verify_bound(mir)
+    if label in {"hensel/__hensel_tree_build_recursive", "hensel/__hensel_extract_factors",
+                  "hensel/__hensel_lift_recursive"}:
+        verify_tree(mir)
+        proved = True
+    if label == "strict/__select_prime":
+        verify_selection(mir)
+        proved = True
+    if label == "hensel/__upoly_divmod_mod":
+        verify_division(mir)
+        proved = True
     yield from arithmetic(ast, checked, proved_step=counter is not None or random_step,
                           raw=raw, proved=proved)
     yield from site_paths(hir, "hir")

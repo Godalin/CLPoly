@@ -93,8 +93,11 @@ def polynomial_GCD_ir (F : SparsePolyZp) (G : SparsePolyZp) (_s : SparsePolyZp) 
   (r0_5, s_1, t_1)
 
 === __hensel_midpoint ===
-partial def __hensel_midpoint_ir (start : Int32) («end» : Int32) : Int32 :=
-  (start + ((«end» - start) / (2 : Int32)))
+do
+  let __checked_0 ← CheckedInt.sub32 «end» start
+  let __checked_1 ← CheckedInt.div32 __checked_0 (2 : Int32)
+  let __checked_2 ← CheckedInt.add32 start __checked_1
+  .ok __checked_2
 
 === __hensel_tree_build_recursive ===
 partial def _loop___hensel_tree_build_recursive_0_ir (i_2 : Int32) (g_zp_2 : SparsePolyZp) (factors : Array SparsePolyZp) (mid_1 : Int32) : (Int64 × SparsePolyZp) :=

@@ -65,8 +65,7 @@ def eeaBody {α : Type} (ops : HenselEEARawOps)
   else
     done r0_2 s0_2 t0_2
 
-def treeMidpoint (start «end» : Int32) : Int32 :=
-  (start + ((«end» - start) / (2 : Int32)))
+abbrev treeMidpoint := StrictHensel.treeMidpointRun
 
 def factorCountFits (factor_count : Nat) : Bool :=
   (factor_count <= (((2147483647 : Int32)).toNatClampNeg))
@@ -75,13 +74,13 @@ def leftProductWordBody
     (ops : HenselTreeBuildRawOps) (factors : Array SparsePolyZp)
     (again : Int32 → SparsePolyZp → RawExec SparsePolyZp)
     (stop index : Int32) (product : SparsePolyZp) : RawExec SparsePolyZp :=
-  if index < stop then
+  if hlt : index < stop then
     let offset := index.toInt64.toUInt64.toNat
     match factors[offset]? with
     | none => .error (.outOfBounds 1 offset)
     | some factor => do
         let next ← ops.mul product factor
-        again (index + (1 : Int32)) next
+        again (CheckedInt.increment32 index (CheckedInt.notMax_of_lt index stop hlt)).val next
   else .ok product
 
 def leftProductLoop (ops : HenselTreeBuildRawOps)
@@ -101,13 +100,13 @@ def rightProductWordBody
     (ops : HenselTreeBuildRawOps) (factors : Array SparsePolyZp)
     (again : Int32 → SparsePolyZp → RawExec SparsePolyZp)
     (stop index : Int32) (product : SparsePolyZp) : RawExec SparsePolyZp :=
-  if index < stop then
+  if hlt : index < stop then
     let offset := index.toInt64.toUInt64.toNat
     match factors[offset]? with
     | none => .error (.outOfBounds 1 offset)
     | some factor => do
         let next ← ops.mul product factor
-        again (index + (1 : Int32)) next
+        again (CheckedInt.increment32 index (CheckedInt.notMax_of_lt index stop hlt)).val next
   else .ok product
 
 def rightProductLoop (ops : HenselTreeBuildRawOps)
@@ -138,71 +137,78 @@ def productRange
 def treeBody (ops : HenselTreeBuildRawOps) (factors : Array SparsePolyZp)
     (again : Array HenselNode → Nat → Nat → Nat → RawExec (Array HenselNode))
     (nodes : Array HenselNode) (start stop parent : Nat) : RawExec (Array HenselNode) :=
-      if hlength : 2 ≤ stop - start then do
-        let mid := (start + stop) / 2
-        let g ← productRange leftProductLoop ops factors start mid
-        let h ← productRange rightProductLoop ops factors mid stop
-        let eea ← ops.eea g h
-        let nodes ← henselTreeStoreNodeRawIR nodes parent g h eea.2.1
-          eea.2.2 start stop
-        let nodes ←
-          if hleft : 2 ≤ mid - start then do
+      if hlength : 2 ≤ stop - start then
+        if hfit : stop < 2 ^ 31 then do
+          let mid := (treeMiddle start stop hlength hfit).val
+          let g ← productRange leftProductLoop ops factors start mid
+          let h ← productRange rightProductLoop ops factors mid stop
+          let eea ← ops.eea g h
+          let nodes ← henselTreeStoreNodeRawIR nodes parent g h eea.2.1
+            eea.2.2 start stop
+          let nodes ←
+            if hleft : 2 ≤ mid - start then do
+              let child := nodes.size
+              let childIndex ← treeChildIndex child
+              let nodes := nodes.push henselTreeZeroNode
+              let nodes ← henselTreeSetNodeRawIR nodes parent fun node =>
+                { node with left := childIndex }
+              again nodes start mid
+                child
+            else
+              henselTreeSetNodeRawIR nodes parent fun node =>
+                { node with left := CheckedInt.constant (CheckedInt.neg32 1) (by decide) }
+          if hright : 2 ≤ stop - mid then do
             let child := nodes.size
+            let childIndex ← treeChildIndex child
             let nodes := nodes.push henselTreeZeroNode
             let nodes ← henselTreeSetNodeRawIR nodes parent fun node =>
-              { node with left := child.toUInt32.toInt32 }
-            again nodes start mid
-              child
+              { node with right := childIndex }
+            again nodes mid stop child
           else
             henselTreeSetNodeRawIR nodes parent fun node =>
-              { node with left := -1 }
-        if hright : 2 ≤ stop - mid then do
-          let child := nodes.size
-          let nodes := nodes.push henselTreeZeroNode
-          let nodes ← henselTreeSetNodeRawIR nodes parent fun node =>
-            { node with right := child.toUInt32.toInt32 }
-          again nodes mid stop child
-        else
-          henselTreeSetNodeRawIR nodes parent fun node =>
-            { node with right := -1 }
+              { node with right := CheckedInt.constant (CheckedInt.neg32 1) (by decide) }
+        else .error .arithmeticOverflow
       else .error .assertionFailure
 
 /-- Terminate the source tree block by the width of the active interval. -/
 def treeRun (ops : HenselTreeBuildRawOps) (factors : Array SparsePolyZp)
     (nodes : Array HenselNode) (start stop parent : Nat) : RawExec (Array HenselNode) :=
-      if hlength : 2 ≤ stop - start then do
-        let mid := (start + stop) / 2
-        let g ← productRange leftProductLoop ops factors start mid
-        let h ← productRange rightProductLoop ops factors mid stop
-        let eea ← ops.eea g h
-        let nodes ← henselTreeStoreNodeRawIR nodes parent g h eea.2.1
-          eea.2.2 start stop
-        let nodes ←
-          if hleft : 2 ≤ mid - start then do
+      if hlength : 2 ≤ stop - start then
+        if hfit : stop < 2 ^ 31 then do
+          let mid := (treeMiddle start stop hlength hfit).val
+          let g ← productRange leftProductLoop ops factors start mid
+          let h ← productRange rightProductLoop ops factors mid stop
+          let eea ← ops.eea g h
+          let nodes ← henselTreeStoreNodeRawIR nodes parent g h eea.2.1
+            eea.2.2 start stop
+          let nodes ←
+            if hleft : 2 ≤ mid - start then do
+              let child := nodes.size
+              let childIndex ← treeChildIndex child
+              let nodes := nodes.push henselTreeZeroNode
+              let nodes ← henselTreeSetNodeRawIR nodes parent fun node =>
+                { node with left := childIndex }
+              treeRun ops factors nodes start mid
+                child
+            else
+              henselTreeSetNodeRawIR nodes parent fun node =>
+                { node with left := CheckedInt.constant (CheckedInt.neg32 1) (by decide) }
+          if hright : 2 ≤ stop - mid then do
             let child := nodes.size
+            let childIndex ← treeChildIndex child
             let nodes := nodes.push henselTreeZeroNode
             let nodes ← henselTreeSetNodeRawIR nodes parent fun node =>
-              { node with left := child.toUInt32.toInt32 }
-            treeRun ops factors nodes start mid
-              child
+              { node with right := childIndex }
+            treeRun ops factors nodes mid stop child
           else
             henselTreeSetNodeRawIR nodes parent fun node =>
-              { node with left := -1 }
-        if hright : 2 ≤ stop - mid then do
-          let child := nodes.size
-          let nodes := nodes.push henselTreeZeroNode
-          let nodes ← henselTreeSetNodeRawIR nodes parent fun node =>
-            { node with right := child.toUInt32.toInt32 }
-          treeRun ops factors nodes mid stop child
-        else
-          henselTreeSetNodeRawIR nodes parent fun node =>
-            { node with right := -1 }
+              { node with right := CheckedInt.constant (CheckedInt.neg32 1) (by decide) }
+        else .error .arithmeticOverflow
       else .error .assertionFailure
 termination_by stop - start
 decreasing_by
-  · have := henselTreeMidpoint_lt_stop start stop hlength
-    omega
-  · have := henselTreeMidpoint_gt_start start stop hlength
+  all_goals
+    have := (treeMiddle start stop hlength hfit).property.inside
     omega
 
 /-- The source root allocation and explicit overflow exit. -/

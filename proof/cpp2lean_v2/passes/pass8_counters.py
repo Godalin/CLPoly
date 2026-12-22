@@ -3,7 +3,7 @@ from class_map import CHECKED_COUNTERS
 from ir_types import (
     ArithmeticSite, ArrayAccess, BaseType, BinOp, Call, Cast, CondJumpTerm, FieldAccess, JumpTerm,
     LetStmt, Lit, NamedType, PairType, PhiStmt, RequireStmt, ReturnTerm, TailCallTerm, TupleExpr,
-    UnknownExpr, UnknownType, Var,
+    UnaryOp, UnknownExpr, UnknownType, Var,
 )
 from pass8_codegen import EmitCtx, emit_expr, emit_params, emit_terminator, emit_type, emit_var_name
 
@@ -183,7 +183,7 @@ def emit_diagonal(loop):
     head = blocks.take(loop.cfg.entry, CondJumpTerm).terminator
     require(head.cond == BinOp("<", i, stop, BaseType.BOOL), "diagonal guard")
     body = blocks.take(head.then_bb, JumpTerm, RequireStmt, RequireStmt, LetStmt)
-    proof = RequireStmt(BinOp(">=", i, Lit(0, BaseType.INT64), BaseType.BOOL),
+    proof = RequireStmt(BinOp(">=", i, Lit(0, I32), BaseType.BOOL),
                         "h_nonneg", "UB cast: nonneg")
     require(body.stmts[:2] == [proof, proof], "diagonal index projection")
     update = body.stmts[2]
@@ -298,3 +298,49 @@ def verify_random(root):
                                                     dist.var, p]), "random back edge")
     blocks.finish()
     return loop, f"bb_{join.bb_id}"
+
+
+def verify_tree(root):
+    """Validate the types and SSA operands consumed by the interval proofs."""
+    from pass5_operator_resolve import execution_nodes, verify_execution_sites
+    verify_execution_sites(root)
+    one = Lit(1, I32)
+    start, mid, stop = Var("start", 0, I32), Var("mid", 1, I32), Var("end", 0, I32)
+    expected = []
+
+    def register(op, *args):
+        site = ArithmeticSite(root.lean_name, len(expected), op, I32)
+        if op == "neg":
+            expected.append(UnaryOp("-", one, I32, site))
+        else:
+            expected.append(BinOp(op, *args, I32, site))
+
+    if root.base_name == "__hensel_tree_build_recursive":
+        require(len(root.aux_defs) == 2, "tree product loops")
+        register("-", stop, start)
+        for loop, lo, hi, version in zip(root.aux_defs, [start, mid], [mid, stop], [2, 5]):
+            index = Var("i", version, I32)
+            register("+", lo, one)
+            register("+", index, one)
+            guard = loop.cfg.blocks[loop.cfg.entry].terminator
+            require(isinstance(guard, CondJumpTerm)
+                    and guard.cond == BinOp("<", index, hi, BaseType.BOOL), "tree loop guard")
+            edges = [b for b in loop.cfg.blocks.values() if isinstance(b.terminator, TailCallTerm)]
+            require(len(edges) == 1 and len(edges[0].stmts) == 1, "tree back edge")
+            latch = edges[0]
+            step, = latch.stmts
+            require(isinstance(step, LetStmt) and step.value == expected[-1]
+                    and step.var == Var("i", version + 1, I32)
+                    and latch.terminator.target_func == loop.base_name
+                    and latch.terminator.args.count(step.var) == 1
+                    and latch.terminator.args.count(hi) == 1, "tree successor")
+        for hi, lo in ((mid, start), (stop, mid)):
+            register("-", hi, lo)
+            register("neg")
+    else:
+        require(root.base_name in {"__hensel_extract_factors", "__hensel_lift_recursive"},
+                "unknown tree consumer")
+        register("neg")
+        register("neg")
+    actual = sorted(execution_nodes(root), key=lambda node: node.site.index)
+    require(actual == expected, "signed tree operand or sentinel")

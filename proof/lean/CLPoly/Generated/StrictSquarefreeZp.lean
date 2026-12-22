@@ -43,7 +43,7 @@ def _loop___extract_pth_root_0_ir (__rangefor_idx_0_2 : Nat) (g_2 : SparsePolyZp
     -- assert side effect represented by RequireStmt
     -- require (h_nonneg): (term_1.fst.deg >= (0 : Int64))
     -- require (h_nonneg): (term_1.fst.deg >= (0 : Int64))
-    -- require (h_fits_int64): (((((term_1.fst.deg).toUInt64) / p_1) >= (-9223372036854775808 : UInt64)) && ((((term_1.fst.deg).toUInt64) / p_1) <= (9223372036854775807 : UInt64)))
+    -- require (h_fits_int64): ((((term_1.fst.deg).toUInt64) / p_1) <= (9223372036854775807 : UInt64))
     -- require (h_nonzero): (p_1 != (0 : UInt64))
     let g_3 : SparsePolyZp := (Array.push g_2 (Prod.mk (UMonomial.mk (((((term_1.fst.deg).toUInt64) / p_1)).toInt64)) term_1.snd))
     let __rangefor_idx_0_3 : Nat := (__rangefor_idx_0_2 + (1 : Nat))

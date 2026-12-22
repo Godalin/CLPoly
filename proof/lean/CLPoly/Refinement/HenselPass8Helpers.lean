@@ -29,8 +29,12 @@ theorem productWordBody_eq (ops : HenselTreeBuildRawOps)
   have hoffset : (Int32.ofNat index).toInt64.toUInt64.toNat = index := by
     rw [Int64.toNat_toUInt64_of_le hnonneg, Int32.toNatClampNeg_toInt64,
       Int32.toNatClampNeg_ofNat_of_lt hindex]
-  simp only [leftProductWordBody, Int32.ofNat_lt_iff_lt hindex hstop, hoffset, Int32.ofNat_add]
-  rfl
+  by_cases h : index < stop
+  · have hword := (Int32.ofNat_lt_iff_lt hindex hstop).mpr h
+    simp only [leftProductWordBody, dif_pos hword, if_pos h, hoffset, Int32.ofNat_add]
+    rfl
+  · have hword := mt (Int32.ofNat_lt_iff_lt hindex hstop).mp h
+    simp only [leftProductWordBody, dif_neg hword, if_neg h]
 
 theorem rightProductWordBody_eq (ops : HenselTreeBuildRawOps)
     (factors : Array SparsePolyZp)
