@@ -720,10 +720,9 @@ def rename_variables(cfg: CFG, idom: dict[int, int],
                         source_ty=e.source_ty, target_ty=e.target_ty,
                         cast_kind=e.cast_kind)
         if isinstance(e, BinOp):
-            return BinOp(op=e.op, lhs=rename_reads(e.lhs),
-                         rhs=rename_reads(e.rhs), ty=e.ty)
+            return replace(e, lhs=rename_reads(e.lhs), rhs=rename_reads(e.rhs))
         if isinstance(e, UnaryOp):
-            return UnaryOp(op=e.op, operand=rename_reads(e.operand), ty=e.ty)
+            return replace(e, operand=rename_reads(e.operand))
         if isinstance(e, CondExpr):
             return CondExpr(cond=rename_reads(e.cond),
                             then_e=rename_reads(e.then_e),
@@ -968,14 +967,10 @@ def _rewrite_iter_deref_in_expr(e: ExprIR,
             obj=_rewrite_iter_deref_in_expr(e.obj, origins),
             field_name=e.field_name, ty=e.ty)
     if isinstance(e, BinOp):
-        return BinOp(op=e.op,
-                     lhs=_rewrite_iter_deref_in_expr(e.lhs, origins),
-                     rhs=_rewrite_iter_deref_in_expr(e.rhs, origins),
-                     ty=e.ty)
+        return replace(e, lhs=_rewrite_iter_deref_in_expr(e.lhs, origins),
+                       rhs=_rewrite_iter_deref_in_expr(e.rhs, origins))
     if isinstance(e, UnaryOp):
-        return UnaryOp(op=e.op,
-                       operand=_rewrite_iter_deref_in_expr(e.operand, origins),
-                       ty=e.ty)
+        return replace(e, operand=_rewrite_iter_deref_in_expr(e.operand, origins))
     if isinstance(e, CondExpr):
         return CondExpr(cond=_rewrite_iter_deref_in_expr(e.cond, origins),
                         then_e=_rewrite_iter_deref_in_expr(e.then_e, origins),
@@ -1181,14 +1176,10 @@ def _rewrite_seq_iter_in_expr(e: ExprIR,
                         return BinOp(op=">=",
                                      lhs=Var(name=idx_name, ty=BaseType.INT64),
                                      rhs=size_call, ty=BaseType.BOOL)
-        return BinOp(op=e.op,
-                     lhs=_rewrite_seq_iter_in_expr(e.lhs, seq_origins),
-                     rhs=_rewrite_seq_iter_in_expr(e.rhs, seq_origins),
-                     ty=e.ty)
+        return replace(e, lhs=_rewrite_seq_iter_in_expr(e.lhs, seq_origins),
+                       rhs=_rewrite_seq_iter_in_expr(e.rhs, seq_origins))
     if isinstance(e, UnaryOp):
-        return UnaryOp(op=e.op,
-                       operand=_rewrite_seq_iter_in_expr(e.operand, seq_origins),
-                       ty=e.ty)
+        return replace(e, operand=_rewrite_seq_iter_in_expr(e.operand, seq_origins))
     if isinstance(e, CondExpr):
         return CondExpr(cond=_rewrite_seq_iter_in_expr(e.cond, seq_origins),
                         then_e=_rewrite_seq_iter_in_expr(e.then_e, seq_origins),
@@ -1347,6 +1338,7 @@ def ssa_build_pass(func: HIRFunc) -> MIRFunc:
         params=list(func.params),
         ret_ty=func.ret_ty,
         requires=list(func.requires),
+        checked_sites=func.checked_sites,
         cfg=cfg,
         aux_defs=aux_defs,
     )

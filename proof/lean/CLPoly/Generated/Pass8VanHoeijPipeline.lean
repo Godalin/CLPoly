@@ -12,11 +12,15 @@ def targetStep (target width : Int32) : Int32 :=
   (if (target > (width / (2 : Int32))) then width else ((2 : Int32) * target))
 
 def precisionStep (precision full_precision : Int32) : RawExec Int32 :=
-  if (precision == (2147483647 : Int32)) then .error .arithmeticOverflow
-  else if (precision > ((2147483647 : Int32) / (2 : Int32))) then
-    .ok (2147483647 : Int32)
+  if ((precision == (2147483647 : Int32)) || (decide (precision < (CheckedInt.constant (CheckedInt.div32 (CheckedInt.constant (CheckedInt.sub32 (CheckedInt.constant (CheckedInt.neg32 (2147483647 : Int32)) (by decide)) (1 : Int32)) (by decide)) (2 : Int32)) (by decide))))) then
+    .error .arithmeticOverflow
   else
-    .ok (max full_precision (max (1 : Int32) ((2 : Int32) * precision)))
+    if (decide (precision > (CheckedInt.constant (CheckedInt.div32 (2147483647 : Int32) (2 : Int32)) (by decide)))) then
+      .ok (2147483647 : Int32)
+    else
+      do
+        let __checked_0 ← CheckedInt.mul32 (2 : Int32) precision
+        .ok (max full_precision (max (1 : Int32) __checked_0))
 
 /-- The first emitted loop writes only the diagonal of the zero matrix.
 Indices are lowered to Nat and invalid accesses become raw bounds faults. -/

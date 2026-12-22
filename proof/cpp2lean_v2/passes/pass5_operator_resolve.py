@@ -12,7 +12,7 @@ Pass 5: operator_resolve — HIR₃ → HIR₄
      - `operator[]` / `operator()`：转 ArrayAccess / lambda apply（含 UB require）
      - `construct_X` / `default_init_X`：查 CONSTRUCTOR_MAP
   3. 展开 `CompoundAssignStmt(t, op, v)` → `AssignStmt(t, BinOp(op, t, v))`
-  4. 生成 UB require（除零/空容器/越界/signed 溢出，按 type-system.md §2）
+  4. 生成除零/空容器/越界等 require，受检标量路径另在原运算节点记录 signed 检查
   5. 维护本地 typectx（params + LetStmt + RangeFor binding）以推断 receiver
      类型和表达式类型
   6. 失败策略 B：未识别的节点保留原样并记入 gap 清单（Pass 8 codegen 输出 sorry）
@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ir_types import (
     BaseType, NamedType, UnknownType, TypeIR, PairType, TupleType, RefType,
-    PtrType,
+    PtrType, ArithmeticSite,
     ArrayType, StdMapType,
     Var, Lit, BinOp, UnaryOp, CondExpr, UnresolvedOp, Call,
     ArrayAccess, FieldAccess, Cast, Capture, LambdaExpr,
@@ -43,7 +43,7 @@ from ir_types import (
     RequireStmt, ExprStmt, BlockStmt, UnknownStmt, StmtIR,
     HIRFunc, HIRParam, TranslationError,
 )
-from class_map import CLASS_MAP, FUNC_MAP
+from class_map import CHECKED_SCALARS, CLASS_MAP, FUNC_MAP
 from cast_table import (
     CAST_KIND_DISPOSITION, lookup_cast, canonicalize_type,
     is_safe_to_strip_lit_cast,
@@ -62,6 +62,9 @@ class GapLog:
     method_miss:   list[tuple[str, str]] = field(default_factory=list)  # (T, method)
     op_miss:       list[tuple[str, str]] = field(default_factory=list)
     constructor_miss: list[tuple[str, int]] = field(default_factory=list)
+    checked_owner: str | None = None
+    sites: list[ArithmeticSite] = field(default_factory=list)
+    pending_casts: list[RequireStmt] = field(default_factory=list)
 
 
 # ============================================================
@@ -250,14 +253,11 @@ def _stl_extract_toList_container(arg: ExprIR) -> ExprIR | None:
 # Cast 解析
 # ============================================================
 
-_CAST_PENDING_REQUIRES: list = []  # P0-5: 临时收集 Cast 触发的 UB require
-
-
 def _resolve_cast(cast: Cast, typectx: dict, gap: GapLog) -> ExprIR:
     """解析 Cast 节点。返回新的 ExprIR（可能仍是 Cast 或 Call 或剥后的内层）。
 
     P0-5（轮 2 修复）：CAST_TABLE 命中后若有 ub_kind，生成对应 RequireStmt
-    挂到 `_CAST_PENDING_REQUIRES` 全局列表，由 `_collect_ub_requires` 统一发射。
+    挂到当前函数的 `gap.pending_casts`，由 `_collect_ub_requires` 统一发射。
     """
     inner = _walk_expr(cast.expr, typectx, gap)
     new_cast = replace(cast, expr=inner)
@@ -287,7 +287,9 @@ def _resolve_cast(cast: Cast, typectx: dict, gap: GapLog) -> ExprIR:
             return new_cast
         # P0-5：发射 ub_kind 对应的 RequireStmt
         if resolution.ub_kind:
-            _emit_cast_ub_require(inner, resolution.ub_kind)
+            if gap.checked_owner:
+                raise ValueError(f"{gap.checked_owner}: unsupported checked cast {resolution.ub_kind}")
+            _emit_cast_ub_require(inner, resolution.ub_kind, gap)
         return Call(
             callee=f"__cast__{resolution.template}",
             args=[inner],
@@ -302,7 +304,7 @@ def _resolve_cast(cast: Cast, typectx: dict, gap: GapLog) -> ExprIR:
     return new_cast
 
 
-def _emit_cast_ub_require(inner: ExprIR, ub_kind: str) -> None:
+def _emit_cast_ub_require(inner: ExprIR, ub_kind: str, gap: GapLog) -> None:
     """根据 cast 的 ub_kind 生成 RequireStmt 挂到 pending list。"""
     cond: ExprIR | None = None
     name = "h_cast"
@@ -331,7 +333,7 @@ def _emit_cast_ub_require(inner: ExprIR, ub_kind: str) -> None:
         )
         name = "h_fits_int64"
     if cond is not None:
-        _CAST_PENDING_REQUIRES.append(
+        gap.pending_casts.append(
             RequireStmt(cond=cond, name=name, source=f"UB cast: {ub_kind}")
         )
 
@@ -870,6 +872,60 @@ def _resolve_unresolved_op_call(call: Call, typectx: dict, gap: GapLog,
 # Walk expr
 # ============================================================
 
+def verify_arithmetic_sites(ast: dict, func: HIRFunc) -> None:
+    """Cross-check the Pass 5 inventory against Clang, before SSA or emission."""
+    from pass1_parse import parse_type
+
+    expected = []
+
+    def visit(node):
+        for child in node.get("inner", []):
+            visit(child)
+        kind = node.get("kind")
+        op = node.get("opcode")
+        ty = node.get("type", {})
+        if kind == "CompoundAssignOperator":
+            op = op.removesuffix("=")
+            ty = node.get("computeResultType", {})
+        elif kind == "UnaryOperator":
+            op = {"-": "neg", "++": "+", "--": "-"}.get(op)
+        elif kind != "BinaryOperator":
+            return
+        if op not in ("+", "-", "*", "/", "%", "neg"):
+            return
+        domain = parse_type(ty.get("qualType", ""), ty.get("desugaredQualType"))
+        if domain in (BaseType.UINT32, BaseType.UINT64):
+            return
+        if domain not in (BaseType.INT32, BaseType.INT64):
+            raise ValueError(f"{func.lean_name}: unknown Clang calculation type {ty}")
+        expected.append(ArithmeticSite(func.lean_name, len(expected), op, domain))
+
+    visit(ast)
+    if tuple(expected) != func.checked_sites:
+        raise ValueError(f"{func.lean_name}: Clang / Pass 5 arithmetic site mismatch")
+
+
+def _arithmetic(e: BinOp | UnaryOp, gap: GapLog):
+    """Keep the check on the operation itself, including in lazy expressions."""
+    if gap.checked_owner is None:
+        return e
+    unary = isinstance(e, UnaryOp)
+    ops = ("-",) if unary else ("+", "-", "*", "/", "%")
+    if e.op not in ops:
+        return e
+    if e.ty in (BaseType.UINT32, BaseType.UINT64):
+        return e  # unsigned +, -, * and negation wrap by definition
+    if e.ty not in (BaseType.INT32, BaseType.INT64):
+        raise ValueError(f"{gap.checked_owner}: unsupported arithmetic type {e.ty} for {e.op}")
+    args = [e.operand] if unary else [e.lhs, e.rhs]
+    if any(getattr(a, "ty", None) != e.ty for a in args):
+        raise ValueError(f"{gap.checked_owner}: ambiguous promoted operands for {e.op}")
+    op = "neg" if unary else e.op
+    site = ArithmeticSite(gap.checked_owner, len(gap.sites), op, e.ty)
+    gap.sites.append(site)
+    return replace(e, site=site)
+
+
 def _walk_expr(e: ExprIR, typectx: dict, gap: GapLog) -> ExprIR:
     """递归处理表达式（不处理 stmt 级 mutator，由 caller 处理）。"""
     if isinstance(e, Cast):
@@ -898,9 +954,9 @@ def _walk_expr(e: ExprIR, typectx: dict, gap: GapLog) -> ExprIR:
                             ty=BaseType.BOOL)
                 return same if e.op == "==" else UnaryOp(
                     op="!", operand=same, ty=BaseType.BOOL)
-        return BinOp(op=e.op, lhs=lhs, rhs=rhs, ty=e.ty)
+        return _arithmetic(replace(e, lhs=lhs, rhs=rhs), gap)
     if isinstance(e, UnaryOp):
-        return UnaryOp(op=e.op, operand=_walk_expr(e.operand, typectx, gap), ty=e.ty)
+        return _arithmetic(replace(e, operand=_walk_expr(e.operand, typectx, gap)), gap)
     if isinstance(e, CondExpr):
         return CondExpr(cond=_walk_expr(e.cond, typectx, gap),
                         then_e=_walk_expr(e.then_e, typectx, gap),
@@ -965,20 +1021,15 @@ def _emit_nonempty_require(container: ExprIR) -> RequireStmt:
     )
 
 
-def _collect_ub_requires(expr: ExprIR, typectx: dict) -> list[RequireStmt]:
-    """从表达式收集 UB require（先深扫子表达式，再当前节点）。
-    P0-5：吸收 _CAST_PENDING_REQUIRES（_resolve_cast 留下的 cast UB）"""
-    reqs: list[RequireStmt] = []
-    # 先吸收 cast pending requires
-    if _CAST_PENDING_REQUIRES:
-        reqs.extend(_CAST_PENDING_REQUIRES)
-        _CAST_PENDING_REQUIRES.clear()
+def _collect_ub_requires(expr: ExprIR, typectx: dict, gap: GapLog) -> list[RequireStmt]:
+    """Consume legacy cast requirements only inside their own translation."""
+    reqs, gap.pending_casts = gap.pending_casts, []
 
     def walk(e):
         # 先处理子表达式
         if isinstance(e, BinOp):
             walk(e.lhs); walk(e.rhs)
-            if e.op in ("/", "%"):
+            if e.op in ("/", "%") and e.site is None:
                 # P1-4：整数类型（含 ZZ/Zp/QQ 任意精度）加 require
                 rhs_ty = _strip_ref(_expr_ty(e.rhs, typectx))
                 is_int_like = (
@@ -1035,7 +1086,7 @@ def _walk_stmt(s: StmtIR, typectx: dict, gap: GapLog) -> list[StmtIR]:
             if et is not None and not _is_unresolved(et):
                 typectx[s.var.name] = et
         # UB require 前置
-        reqs = _collect_ub_requires(new_val, typectx) if new_val else []
+        reqs = _collect_ub_requires(new_val, typectx, gap) if new_val else []
         return reqs + [LetStmt(var=s.var, ty=s.ty, value=new_val)]
 
     if isinstance(s, AssignStmt):
@@ -1047,11 +1098,11 @@ def _walk_stmt(s: StmtIR, typectx: dict, gap: GapLog) -> list[StmtIR]:
                 and new_tgt.callee == "StdMap.get!" and len(new_tgt.args) == 2):
             m, k = new_tgt.args
             insert_call = Call(callee="StdMap.insert", args=[m, k, new_val], ty=None)
-            reqs = (_collect_ub_requires(new_val, typectx)
-                    + _collect_ub_requires(insert_call, typectx))
+            reqs = (_collect_ub_requires(new_val, typectx, gap)
+                    + _collect_ub_requires(insert_call, typectx, gap))
             if isinstance(m, (Var, FieldAccess, ArrayAccess)):
                 return reqs + [AssignStmt(target=m, value=insert_call)]
-        reqs = _collect_ub_requires(new_val, typectx) + _collect_ub_requires(new_tgt, typectx)
+        reqs = _collect_ub_requires(new_val, typectx, gap) + _collect_ub_requires(new_tgt, typectx, gap)
         return reqs + [AssignStmt(target=new_tgt, value=new_val)]
 
     if isinstance(s, CompoundAssignStmt):
@@ -1060,16 +1111,17 @@ def _walk_stmt(s: StmtIR, typectx: dict, gap: GapLog) -> list[StmtIR]:
         new_tgt = _walk_expr(s.target, typectx, gap)
         new_assign = AssignStmt(
             target=new_tgt,
-            value=BinOp(op=s.op, lhs=new_tgt, rhs=new_val, ty=None),
+            value=_arithmetic(BinOp(op=s.op, lhs=new_tgt, rhs=new_val,
+                                   ty=s.compute_ty if gap.checked_owner else None), gap),
         )
-        reqs = _collect_ub_requires(new_val, typectx)
+        reqs = _collect_ub_requires(new_val, typectx, gap)
         return reqs + [new_assign]
 
     if isinstance(s, IfStmt):
         new_cond = _walk_expr(s.cond, typectx, gap)
         new_then = _walk_stmts(list(s.then_body), typectx, gap)
         new_else = _walk_stmts(list(s.else_body), typectx, gap)
-        reqs = _collect_ub_requires(new_cond, typectx)
+        reqs = _collect_ub_requires(new_cond, typectx, gap)
         return reqs + [IfStmt(cond=new_cond, then_body=new_then, else_body=new_else)]
 
     if isinstance(s, WhileStmt):
@@ -1101,7 +1153,7 @@ def _walk_stmt(s: StmtIR, typectx: dict, gap: GapLog) -> list[StmtIR]:
 
     if isinstance(s, ReturnStmt):
         new_val = _walk_expr(s.value, typectx, gap) if s.value else None
-        reqs = _collect_ub_requires(new_val, typectx) if new_val else []
+        reqs = _collect_ub_requires(new_val, typectx, gap) if new_val else []
         return reqs + [ReturnStmt(value=new_val)]
 
     if isinstance(s, RequireStmt):
@@ -1151,11 +1203,11 @@ def _walk_stmt(s: StmtIR, typectx: dict, gap: GapLog) -> list[StmtIR]:
                 op_sym = "+" if e.op == "++" else "-"
                 new_assign = AssignStmt(
                     target=target,
-                    value=BinOp(op=op_sym, lhs=target,
-                                rhs=Lit(value=1, ty=BaseType.INT64),
-                                ty=target_ty),
+                    value=_arithmetic(BinOp(op=op_sym, lhs=target,
+                        rhs=Lit(value=1, ty=target_ty if gap.checked_owner else BaseType.INT64),
+                        ty=target_ty), gap),
                 )
-                return _collect_ub_requires(new_assign.value, typectx) + [new_assign]
+                return _collect_ub_requires(new_assign.value, typectx, gap) + [new_assign]
         if isinstance(e, Call) and isinstance(e.callee, UnresolvedOp):
             op = e.callee.op_name
             # operator++ / operator-- (incdec)
@@ -1175,12 +1227,12 @@ def _walk_stmt(s: StmtIR, typectx: dict, gap: GapLog) -> list[StmtIR]:
                             disp, fn = target_def
                             if disp in ("mutate", "method"):
                                 new_call = Call(callee=fn, args=[target], ty=target_ty)
-                                return _collect_ub_requires(new_call, typectx) + [
+                                return _collect_ub_requires(new_call, typectx, gap) + [
                                     AssignStmt(target=target, value=new_call)
                                 ]
                         elif isinstance(target_def, str):
                             new_call = Call(callee=target_def, args=[target], ty=target_ty)
-                            return _collect_ub_requires(new_call, typectx) + [
+                            return _collect_ub_requires(new_call, typectx, gap) + [
                                 AssignStmt(target=target, value=new_call)
                             ]
                     # 默认（数值类型）：x = x ± 1
@@ -1191,7 +1243,7 @@ def _walk_stmt(s: StmtIR, typectx: dict, gap: GapLog) -> list[StmtIR]:
                                     rhs=Lit(value=1, ty=BaseType.INT64),
                                     ty=target_ty),
                     )
-                    return _collect_ub_requires(new_assign.value, typectx) + [new_assign]
+                    return _collect_ub_requires(new_assign.value, typectx, gap) + [new_assign]
             # operator+=/-=/*=/...（compound assign）
             _COMPOUND = {"operator+=": "+", "operator-=": "-", "operator*=": "*",
                          "operator/=": "/", "operator%=": "%",
@@ -1207,7 +1259,7 @@ def _walk_stmt(s: StmtIR, typectx: dict, gap: GapLog) -> list[StmtIR]:
                         value=BinOp(op=op_sym, lhs=target, rhs=rhs,
                                     ty=_strip_ref(_expr_ty(target, typectx))),
                     )
-                    return _collect_ub_requires(new_assign.value, typectx) + [new_assign]
+                    return _collect_ub_requires(new_assign.value, typectx, gap) + [new_assign]
 
             # 一般 mutator method 路径
             result = _resolve_unresolved_op_call(e, typectx, gap, host_stmt_ctx=True)
@@ -1216,7 +1268,7 @@ def _walk_stmt(s: StmtIR, typectx: dict, gap: GapLog) -> list[StmtIR]:
                 out: list[StmtIR] = []
                 for st in stmts:
                     if isinstance(st, AssignStmt):
-                        out.extend(_collect_ub_requires(st.value, typectx))
+                        out.extend(_collect_ub_requires(st.value, typectx, gap))
                     out.append(st)
                 return out
             new_expr = result
@@ -1224,7 +1276,7 @@ def _walk_stmt(s: StmtIR, typectx: dict, gap: GapLog) -> list[StmtIR]:
             new_expr = _walk_expr(e, typectx, gap)
         # operator= → AssignStmt
         if isinstance(new_expr, BinOp) and new_expr.op == "=":
-            return _collect_ub_requires(new_expr.rhs, typectx) + [
+            return _collect_ub_requires(new_expr.rhs, typectx, gap) + [
                 AssignStmt(target=new_expr.lhs, value=new_expr.rhs)
             ]
         # P1-1 兜底：BinOp 形态的 compound（来自 _resolve_operator_call 返回）
@@ -1237,12 +1289,12 @@ def _walk_stmt(s: StmtIR, typectx: dict, gap: GapLog) -> list[StmtIR]:
                     target=new_expr.lhs,
                     value=BinOp(op=base_op, lhs=new_expr.lhs, rhs=new_expr.rhs, ty=ty),
                 )
-                return _collect_ub_requires(new_expr.rhs, typectx) + [new_assign]
+                return _collect_ub_requires(new_expr.rhs, typectx, gap) + [new_assign]
         # 形式清理：ExprStmt 主体是裸 Var/Lit（C++ `(void)x;` 或 reserve()
         # 等 noop disposition 退化）— 真合法 dead code，丢弃避免 sideeff 噪声
         if isinstance(new_expr, (Var, Lit)):
             return []
-        return _collect_ub_requires(new_expr, typectx) + [ExprStmt(expr=new_expr)]
+        return _collect_ub_requires(new_expr, typectx, gap) + [ExprStmt(expr=new_expr)]
 
     if isinstance(s, BlockStmt):
         return [BlockStmt(stmts=_walk_stmts(list(s.stmts), typectx, gap))]
@@ -1349,14 +1401,15 @@ def _lower_edf_draw(func: HIRFunc) -> HIRFunc:
     return replace(func, body=body)
 
 
-def operator_resolve_pass(func: HIRFunc) -> tuple[HIRFunc, GapLog]:
+def operator_resolve_pass(func: HIRFunc, *, checked: bool = False) -> tuple[HIRFunc, GapLog]:
     """Pass 5：HIR₃ → HIR₄。返回 (新 HIRFunc, gap_log)。"""
     func = _lower_edf_draw(func)
     typectx: dict[str, TypeIR] = {}
     for p in func.params:
         if not _is_unresolved(p.ty):
             typectx[p.name] = p.ty
-    gap = GapLog()
+    checked = checked or func.base_name in CHECKED_SCALARS
+    gap = GapLog(checked_owner=func.lean_name if checked else None)
     new_body = _walk_stmts(list(func.body), typectx, gap)
     new_aux = []
     for aux in func.aux_lambdas:
@@ -1365,7 +1418,8 @@ def operator_resolve_pass(func: HIRFunc) -> tuple[HIRFunc, GapLog]:
             if not _is_unresolved(p.ty):
                 aux_typectx[p.name] = p.ty
         new_aux.append(replace(aux, body=_walk_stmts(list(aux.body), aux_typectx, gap)))
-    return replace(func, body=new_body, aux_lambdas=new_aux), gap
+    return replace(func, body=new_body, aux_lambdas=new_aux,
+                   checked_sites=tuple(gap.sites) if checked else None), gap
 
 
 # ============================================================

@@ -21,7 +21,7 @@ from pass2b_callsite_ref_elim import callsite_ref_elim_pass
 from pass3_lambda_lift import lambda_lift_pass
 from pass3b_lambda_ref_elim import lambda_ref_elim_pass
 from pass4_iter_recognize import iter_recognize_pass
-from pass5_operator_resolve import EDFRNG_DRAW, operator_resolve_pass
+from pass5_operator_resolve import EDFRNG_DRAW, operator_resolve_pass, verify_arithmetic_sites
 from pass6_ssa_build import ssa_build_pass
 from pass7_loop_lower import loop_lower_pass
 from pass8_codegen import codegen_corpus, emit_mirfunc
@@ -32,11 +32,13 @@ AST_CACHE = V2_ROOT / "tests" / "ast_cache"
 OUT = V2_ROOT.parent / "lean" / "CLPoly" / "Generated" / "Corpus.lean"
 
 
-def lower_to_mir(ast: dict):
+def lower_to_mir(ast: dict, *, checked: bool = False):
     h = lambda_ref_elim_pass(lambda_lift_pass(callsite_ref_elim_pass(
         ref_elim_pass(parse_pass(ast)))))
     h3 = iter_recognize_pass(h)
-    h4, _ = operator_resolve_pass(h3)
+    h4, _ = operator_resolve_pass(h3, checked=checked)
+    if h4.checked_sites is not None:
+        verify_arithmetic_sites(ast, h4)
     # Pass 5 may introduce new ref-output RNG calls.
     h4 = callsite_ref_elim_pass(h4, callee_filter={"Rng.next_advance", EDFRNG_DRAW})
     return loop_lower_pass(ssa_build_pass(h4))

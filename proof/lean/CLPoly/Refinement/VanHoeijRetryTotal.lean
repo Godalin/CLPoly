@@ -93,7 +93,12 @@ theorem concrete_retryLoop_succeeds
           have hnotMax : precision ≠ 2147483647 := by
             intro he
             exact hnotComplete (hmaxComplete he)
-          obtain ⟨next, hn⟩ := nextPrecision_succeeds precision full hnotMax
+          obtain ⟨next, hn, _⟩ := nextPrecision_succeeds precision full
+            (Int32.le_iff_toInt_le.mpr (by
+              have hpos := Int32.lt_iff_toInt_lt.mp hprecision
+              change (-1073741824 : Int) ≤ precision.toInt
+              change (0 : Int) < precision.toInt at hpos
+              omega)) hnotMax
           have hg := nextPrecision_increases precision full next
             (Int32.le_iff_toInt_le.mpr (le_of_lt (Int32.lt_iff_toInt_lt.mp hprecision))) hn
           have hnextPositive : 0 < next := by

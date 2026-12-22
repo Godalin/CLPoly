@@ -1,5 +1,6 @@
 #include <clpoly/clpoly.hh>
 #include "clpoly_test.hh"
+#include <random>
 
 using namespace clpoly;
 
@@ -67,10 +68,28 @@ int main() {
         CLPOLY_ASSERT_EQ(__vanhoeij_clamp_precision(double(INT_MAX) + 1), INT_MAX);
         CLPOLY_ASSERT_EQ(__vanhoeij_next_precision(INT_MAX / 2, 1), INT_MAX - 1);
         CLPOLY_ASSERT_EQ(__vanhoeij_next_precision(INT_MAX / 2 + 1, 1), INT_MAX);
-        bool overflow = false;
-        try { (void)__vanhoeij_next_precision(INT_MAX, 1); }
-        catch (const std::overflow_error&) { overflow = true; }
-        CLPOLY_ASSERT_EQ(overflow, true);
+        auto agrees = [](int p, int full) {
+            const int64_t twice = int64_t(p) * 2;
+            const bool fails = p == INT_MAX || twice < INT_MIN;
+            try {
+                const int got = __vanhoeij_next_precision(p, full);
+                return !fails && got == std::min<int64_t>(INT_MAX,
+                    std::max<int64_t>(full, std::max<int64_t>(1, twice)));
+            } catch (const std::overflow_error&) {
+                return fails;
+            }
+        };
+        for (int p : {INT_MIN, INT_MIN / 2 - 1, INT_MIN / 2, INT_MIN / 2 + 1,
+                      -1, 0, 1, INT_MAX / 2, INT_MAX / 2 + 1, INT_MAX - 1, INT_MAX})
+            CLPOLY_ASSERT(agrees(p, 7));
+        std::mt19937 rng(20261222);
+        std::uniform_int_distribution<int> sample(INT_MIN, INT_MAX);
+        bool ok = true;
+        for (int i = 0; i < 2048; ++i) {
+            const int p = sample(rng);
+            ok = ok && agrees(p, sample(rng));
+        }
+        CLPOLY_ASSERT(ok);
     }
 
 

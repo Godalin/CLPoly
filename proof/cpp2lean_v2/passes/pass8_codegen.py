@@ -276,6 +276,8 @@ def emit_lit(l: Lit) -> str:
 
 def emit_expr(e: ExprIR, ctx: EmitCtx) -> str:
     """ExprIR → Lean 表达式字符串。"""
+    if isinstance(e, (BinOp, UnaryOp)) and e.site is not None:
+        raise ValueError(f"checked operation in pure emitter: {e.site}")
     if isinstance(e, Var):
         return emit_var_name(e, ctx)
 
@@ -1277,6 +1279,8 @@ def emit_mirfunc(f: MIRFunc,
                   lifted_caps: Optional[dict[str, list[str]]] = None,
                   *, aggregate: bool = False, partial: bool = False) -> str:
     """单个 MIRFunc → 顶层 `partial def` 或 `def ... termination_by`。"""
+    if f.checked_sites is not None:
+        raise ValueError(f"{f.lean_name}: use the checked emitter")
     used_in_body = _collect_used_names_in_cfg(f.cfg) if f.cfg is not None else set()
     optional_output = None
     if aggregate:

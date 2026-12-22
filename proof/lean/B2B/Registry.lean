@@ -111,10 +111,11 @@ unsafe def dispatch (fn : String) (args : Array Json) : Except String Json := do
     | .error fault => throw s!"heuristic failed: {repr fault}"
     | .ok result => return Json.arr #[toJson result.1.toInt, toJson result.2.toInt]
   | "__vanhoeij_next_precision" =>
-    let precision ← args[0]!.getNat?
-    let full ← args[1]!.getNat?
-    if precision ≥ 2^31 || full ≥ 2^31 then throw "precision exceeds int range"
-    match Generated.Pass8VanHoeijPipeline.precisionStep (Int32.ofNat precision) (Int32.ofNat full) with
+    let precision ← args[0]!.getInt?
+    let full ← args[1]!.getInt?
+    if precision < -(2^31) || precision ≥ 2^31 || full < -(2^31) || full ≥ 2^31 then
+      throw "precision exceeds int range"
+    match Generated.Pass8VanHoeijPipeline.precisionStep (Int32.ofInt precision) (Int32.ofInt full) with
     | .ok next => return Json.mkObj [("value", toJson next.toInt)]
     | .error .arithmeticOverflow => return Json.mkObj [("overflow", toJson true)]
     | .error fault => throw s!"unexpected precision fault: {repr fault}"

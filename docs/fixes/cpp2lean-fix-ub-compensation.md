@@ -1,8 +1,8 @@
 # cpp2lean 有符号算术与安全条件传播修正方案
 
-2026-12-22 · 待评审 · 基线 `896bb3cd` · [PR #28 第二轮复审](https://github.com/lihaokun/CLPoly/pull/28#pullrequestreview-6452641217) 第一项 P0、W2
+2026-12-22 · 方案已批准，首例已实现 · 基线 `896bb3cd` · [PR #28 第二轮复审](https://github.com/lihaokun/CLPoly/pull/28#pullrequestreview-6452641217) 第一项 P0、W2
 
-**建议先打通一个可独立验收的函数。** 让 Pass 5 识别 C++ 内建运算的计算类型，让 Pass 8 在真正执行该运算的位置生成 Lean 检查。先对 `__vanhoeij_next_precision` 证明完整的分支规格，再扩大到翻译器的其他入口。本文记录基线和拟议修改，未改动程序。
+**建议先打通一个可独立验收的函数。** 让 Pass 5 识别 C++ 内建运算的计算类型，让 Pass 8 在真正执行该运算的位置生成 Lean 检查。先对 `__vanhoeij_next_precision` 证明完整的分支规格，再扩大到翻译器的其他入口。本文保留修复前的复现材料和设计依据。复现旧结果请使用基线提交。首例实现与验证见[开发日志](../devlog/2026-12-22-cpp2lean-checked-precision.md)。
 
 ## 一、复现与定位
 
@@ -167,4 +167,4 @@ clang++ -std=c++17 -Wno-parentheses -fsanitize=undefined -fno-sanitize-recover=u
 | 证明迁移 | 从 `20843469` 逐项复核转换规则、25 个局部命题、路径引理和反例测试。保留 114 项清单作回归提示，淘汰从注释抽取谓词的机制。新站点另计。 |
 | 对外表述 | 在 `Refinement/README.md` 分开记录已核对的运算、仍受信任的转换及条件性证明。首个函数通过不能推成全库安全。 |
 
-本轮只提交调研与方案。完成评审后先按 [工作流 §5.1](../workflow.md#51-根因分析与修正方案文档修复前必做) 更新 [翻译设计](../design/l1-translation-validation/blueprint.md) 和 [UB 目录](../design/l1-translation-validation/ub-catalog.md)，再实施首个案例。
+后续迁移按 [工作流 §5.1](../workflow.md#51-根因分析与修正方案文档修复前必做) 更新 [翻译设计](../design/l1-translation-validation/blueprint.md) 和 [UB 目录](../design/l1-translation-validation/ub-catalog.md)，再逐项迁移。

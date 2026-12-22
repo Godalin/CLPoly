@@ -1,6 +1,7 @@
 import CLPoly.Generated.Pass8VanHoeijPipeline
 import CLPoly.Refinement.HenselPass8Pipeline
 import CLPoly.Refinement.VanHoeijHeuristicLoop
+import CLPoly.Refinement.VanHoeijRetryArithmetic
 
 set_option autoImplicit false
 
@@ -68,7 +69,30 @@ theorem sourceMatrix_eq (size : Nat) (scale : ZZ) :
 
 theorem precisionStep_eq (precision full : Int32) :
     precisionStep precision full = nextPrecision precision full := by
-  simp only [precisionStep, nextPrecision, beq_iff_eq]
+  simp only [precisionStep, nextPrecision, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq]
+  rfl
+
+/-- The entire Int32 domain, independently of retry termination and workspaces. -/
+theorem precisionStep_spec (precision full : Int32) :
+    if precision.toInt = 2147483647 ∨ precision.toInt < -1073741824 then
+      precisionStep precision full = .error .arithmeticOverflow
+    else
+      ∃ next, precisionStep precision full = .ok next ∧
+        next.toInt = (if 1073741823 < precision.toInt then 2147483647
+          else max full.toInt (max 1 (2 * precision.toInt))) := by
+  simp only [precisionStep_eq]
+  split
+  next bad =>
+    apply (StrictRecombine.nextPrecision_fault_iff precision full).mpr
+    rcases bad with h | h
+    · exact .inl (Int32.toInt_inj.mp h)
+    · exact .inr (Int32.lt_iff_toInt_lt.mpr h)
+  next good =>
+    apply StrictRecombine.nextPrecision_succeeds
+    · rw [Int32.le_iff_toInt_le]
+      exact le_of_not_gt (not_or.mp good).2
+    · intro h
+      exact good (.inl (congrArg Int32.toInt h))
 
 open Pass8VanHoeijPipeline (sourceClamp sourceFullLoop sourceFull sourceStarting)
 open StrictVanHoeijHeuristic

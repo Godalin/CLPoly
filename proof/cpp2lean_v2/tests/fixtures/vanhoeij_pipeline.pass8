@@ -30,17 +30,15 @@ partial def __lll_factorize_upoly_ir (f : SparsePolyZZ) (factors : Array SparseP
   (id result_1.factors)
 
 === __vanhoeij_next_precision ===
-partial def __vanhoeij_next_precision_ir (precision : Int32) (full_precision : Int32) : Int32 :=
-  let bb_3 := fun precision full_precision =>
-    if (precision > ((2147483647 : Int32) / (2 : Int32))) then
-      (2147483647 : Int32)
-    else
-      (max full_precision (max (1 : Int32) ((2 : Int32) * precision)))
-  if (precision == (2147483647 : Int32)) then
-    let __sideeff_1_0_1 := sorry /- unknown expr: CXXThrowExpr -/
-    bb_3 precision full_precision
+if ((precision == (2147483647 : Int32)) || (decide (precision < (CheckedInt.constant (CheckedInt.div32 (CheckedInt.constant (CheckedInt.sub32 (CheckedInt.constant (CheckedInt.neg32 (2147483647 : Int32)) (by decide)) (1 : Int32)) (by decide)) (2 : Int32)) (by decide))))) then
+  .error .arithmeticOverflow
+else
+  if (decide (precision > (CheckedInt.constant (CheckedInt.div32 (2147483647 : Int32) (2 : Int32)) (by decide)))) then
+    .ok (2147483647 : Int32)
   else
-    bb_3 precision full_precision
+    do
+      let __checked_0 ← CheckedInt.mul32 (2 : Int32) precision
+      .ok (max full_precision (max (1 : Int32) __checked_0))
 
 === __vanhoeij_try_recombine ===
 partial def _loop___vanhoeij_try_recombine_upoly_0_ir (i_2 : Int32) (matrix_2 : LLLMatrix) (r_1 : Int32) (scale_1 : ZZ) : (Int64 × LLLMatrix) :=

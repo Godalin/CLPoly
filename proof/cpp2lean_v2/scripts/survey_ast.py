@@ -131,6 +131,8 @@ def dump_ast_json(
     # 检查 clang 报错（即使 stdout 有内容，stderr 中的 error 会导致 AST
     # type annotation 错乱，例如 `upolynomial_<Zp> &` 退化为 `int &`）
     err_lines = [ln for ln in result.stderr.splitlines() if " error: " in ln]
+    if result.returncode != 0:
+        raise ValueError(f"{func_name}: Clang exited {result.returncode}: {result.stderr[:800]}")
     if err_lines:
         print(f"\n  CLANG ERRORS ({len(err_lines)}):", file=sys.stderr)
         for ln in err_lines[:5]:
@@ -153,8 +155,8 @@ def dump_ast_json(
             pos += end
             while pos < len(raw) and raw[pos] in " \t\n\r":
                 pos += 1
-        except json.JSONDecodeError:
-            break
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{func_name}: incomplete Clang JSON at {pos + exc.pos}") from exc
 
     # has_body: 检查 FunctionDecl 是否有 CompoundStmt body（非仅声明）
     def has_body(node: dict) -> bool:

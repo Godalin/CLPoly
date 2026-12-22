@@ -101,6 +101,13 @@ jobs:
             python3 scripts/check_axiom_audit.py "$f" "$out"
           done
 
+      - name: Execute checked C++ arithmetic probes in Lean
+        working-directory: proof/lean
+        run: |
+          python3 ../cpp2lean_v2/tests/test_checked_arithmetic.py --lean > "$RUNNER_TEMP/CheckedProbe.lean"
+          lake env lean "$RUNNER_TEMP/CheckedProbe.lean"
+          python3 ../b2b/generate_vanhoeij_precision_vectors.py --check
+
       - name: Lake build B2B targets
         run: |
           cd proof/lean

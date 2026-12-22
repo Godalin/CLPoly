@@ -13,13 +13,37 @@ Both public theorems are generated into [`Generated.lean`](Generated.lean).
 [`Pipeline/L1.lean`](../Pipeline/L1.lean) re-exports the same strict programs;
 it does not reconstruct the result from an L2 existence theorem.
 
+## Arithmetic coverage and open entry assumptions
+
+[CheckedInt](../CheckedInt.lean) checks mathematical results before conversion
+to signed machine words. The production root registered for this lowering is
+`__vanhoeij_next_precision`. Its [Pass 8 specification](VanHoeijPass8Support.lean)
+(`precisionStep_spec`) covers every pair of Int32 arguments, independently of
+RNG termination and workspace assumptions. For precision below -1073741824 or
+equal to 2147483647 it reports overflow. Otherwise it returns the exact maximum
+or the saturated upper bound. [Retry success](VanHoeijRetryTotal.lean) uses
+positive precision and the completeness test to exclude both errors.
+
+The checked emitter currently accepts a restricted, acyclic scalar CFG. Clang
+extraction, type mapping and translation remain trusted. Unmigrated paths can
+still contain unchecked signed operations, assertion or bounds comments,
+and partial array operations. The aggregate corpus is diagnostic. A matching
+snapshot, a successful run or an axiom audit cannot establish coverage of
+those operations.
+
+The EDF termination provider still requests retry traces for leaf inputs.
+The raw multiplication provider still quantifies over lengths outside the
+machine range. Until these hypotheses are corrected and witnessed, the
+affected public entry statements cannot support a claim of non-vacuous
+end-to-end safety. See the [review and reproducer](../../../../docs/fixes/cpp2lean-fix-ub-compensation.md).
+
 ## Executed stages
 
 The `Zp` entry executes make-monic, squarefree factorization, DDF, EDF,
 multiplicity attachment, RNG threading, and the final degree sort.
 
-The `ZZ` entry executes prime enumeration and candidate validation, the full
-`Zp` factorization path, multifactor Hensel lifting, and certificate-only
+The `ZZ` entry executes prime enumeration and candidate validation,
+make-monic, DDF and EDF on accepted candidates (skipping SQF), multifactor Hensel lifting, and certificate-only
 van Hoeij retry with a checked heuristic precision prefix. Recursive source loops are represented with structural or
 well-founded recursion.  No fuel counter, `partial def`, semantic factor
 oracle, or L2 fallback is part of the strict proof boundary.

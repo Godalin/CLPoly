@@ -54,11 +54,10 @@
 | 项目 | 内容 |
 |------|------|
 | C++ 标准 | [expr]/4: "If during the evaluation of an expression, the result is not mathematically defined or not in the range of representable values for its type, the behavior is undefined" |
-| 触发 | `a + b`, `a - b`, `a * b` 当操作数为 signed int 且结果超出 `[INT_MIN, INT_MAX]` |
-| 检测规则 | `BinOp("+"/"-"/"*", lhs, rhs)` 且操作数含 `INT64` 类型 Cast → 生成目标 |
-| Lean 证明目标 | `Int.noOverflow (lhs op rhs)` |
-| 示例 | `int i = a + b;`（signed）→ `require h : Int.noOverflow (a + b)` |
-| 注意 | CLPoly 因式分解代码极少用 signed 算术，预期此类目标数量为 0 或极少 |
+| 触发 | 内建有符号加、减、乘、一元负号，含展开后产生的运算。除法与取余还须排除最小值和 -1 的组合。 |
+| 检测规则 | 采用提升与通常算术转换后的计算类型，核对操作数。无符号按模运算，大整数和重载运算另行处理。 |
+| Lean 证明目标 | 在实际执行分支，数学整数结果属于目标位宽的有符号范围。检查失败返回 arithmeticOverflow，除数为零返回 arithmeticDomain。 |
+| 状态 | [精度函数先行](../../fixes/cpp2lean-fix-ub-compensation.md)，历史站点统计不能代表已证明范围。 |
 
 ### UB-7: unsigned → signed 类型转换溢出
 

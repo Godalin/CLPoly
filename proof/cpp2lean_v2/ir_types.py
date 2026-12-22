@@ -148,12 +148,22 @@ class Lit:
     ty: TypeIR = BaseType.INT32
 
 
+@dataclass(frozen=True)
+class ArithmeticSite:
+    """A source operation whose result must be checked at evaluation time."""
+    owner: str
+    index: int
+    op: str
+    ty: BaseType
+
+
 @dataclass
 class BinOp:
     op: str                    # "+" "-" "*" "/" "%" "<" ">" "==" ...
     lhs: 'ExprIR'
     rhs: 'ExprIR'
     ty: Optional[TypeIR] = None
+    site: Optional[ArithmeticSite] = None
 
 
 @dataclass
@@ -161,6 +171,7 @@ class UnaryOp:
     op: str                    # "!" "-" "++" "--" "~"
     operand: 'ExprIR'
     ty: Optional[TypeIR] = None
+    site: Optional[ArithmeticSite] = None
 
 
 @dataclass
@@ -299,6 +310,7 @@ class CompoundAssignStmt:
     target: ExprIR
     op: str                     # "+" "-" "*" "/" "%"
     value: ExprIR
+    compute_ty: Optional[TypeIR] = None
 
 
 @dataclass
@@ -422,6 +434,7 @@ class HIRFunc:
     body: list[StmtIR]
     requires: list[RequireStmt] = field(default_factory=list)
     aux_lambdas: list['HIRFunc'] = field(default_factory=list)
+    checked_sites: Optional[tuple[ArithmeticSite, ...]] = None
 
     @property
     def lean_name(self) -> str:
@@ -644,6 +657,7 @@ class MIRFunc:
     requires: list[RequireStmt] = field(default_factory=list)
     cfg: Optional[CFG] = None              # 主 CFG（Pass 6 后非 None）
     aux_defs: list['MIRFunc'] = field(default_factory=list)
+    checked_sites: Optional[tuple[ArithmeticSite, ...]] = None
 
     @property
     def lean_name(self) -> str:

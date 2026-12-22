@@ -331,7 +331,7 @@ namespace clpoly{
         int leaf_end;           // 叶子范围结束
     };
 
-    static_assert(INT_MAX == 2147483647, "Lean Int32 requires 32-bit signed indices");
+    static_assert(INT_MAX == 2147483647 && INT_MIN == -2147483647 - 1, "Lean Int32 requires 32-bit signed indices");
 
     inline constexpr int __hensel_midpoint(int start, int end)
     {
@@ -1635,7 +1635,7 @@ namespace clpoly{
 
     inline int __vanhoeij_next_precision(int precision, int full_precision)
     {
-        if (precision == INT_MAX)
+        if (precision == INT_MAX || precision < INT_MIN / 2)
             throw std::overflow_error("van Hoeij precision exceeds int range");
         if (precision > INT_MAX / 2)
             return INT_MAX;

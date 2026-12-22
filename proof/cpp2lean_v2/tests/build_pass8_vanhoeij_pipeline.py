@@ -12,6 +12,9 @@ from lower_hensel_pipeline import (
     verify_source_assertions,
 )
 
+from pass8_checked import CheckedEmitter
+from ir_types import BaseType
+
 NAMES = ("__factor_squarefree_primitive_ZZ", "__lll_factorize", "__vanhoeij_next_precision",
          "__vanhoeij_try_recombine", "__vanhoeij_next_target", "__heuristic_starting_precision",
          "__vanhoeij_full_precision", "__vanhoeij_clamp_precision")
@@ -26,7 +29,9 @@ ASSERTIONS = {
 
 
 def emit(name):
-    ast = dump_ast_json(name)
+    # The precision helper is not overloaded. Require exactly one definition.
+    ast = (dump_ast_json(name, overload=lambda _: True)
+           if name == "__vanhoeij_next_precision" else dump_ast_json(name))
     if ast is None:
         raise ValueError(f"missing current C++ AST: {name}")
     verify_source_assertions(name, ast, ASSERTIONS.get(name, ()))
@@ -34,6 +39,15 @@ def emit(name):
         throws = [node for node in ast_nodes(ast) if node.get("kind") == "CXXThrowExpr"]
         if len(throws) != 1 or throws[0]["inner"][0]["type"]["qualType"] != "std::overflow_error":
             raise ValueError("unexpected precision exception")
+    if name == "__vanhoeij_next_precision":
+        root = lower_to_mir(ast)
+        if (root.ret_ty != BaseType.INT32 or
+                [(p.name, p.ty) for p in root.params] !=
+                [("precision", BaseType.INT32), ("full_precision", BaseType.INT32)]):
+            raise ValueError("changed precision signature")
+        if [n["kind"] for n in ast_nodes(throws[0]) if not n.get("inner")] != ["StringLiteral"]:
+            raise ValueError("unexpected precision exception payload")
+        return CheckedEmitter(root, overflow_throw=True).emit()
     root = lower_to_mir(ast)
     suffixes = {n: {"upoly"} for n in (*NAMES, "__hensel_lift", "__select_prime",
                                       "__heuristic_starting_precision")}
@@ -105,14 +119,14 @@ def generate(cfgs):
     if set(cfgs) != set(snapshot) or set(cfgs) != set(NAMES):
         raise ValueError("incomplete van Hoeij CFG set")
     for name, cfg in cfgs.items():
-        check_cfg(cfg, snapshot[name].strip(), name)
+        if name == "__vanhoeij_next_precision":
+            if cfg != snapshot[name].strip() or "--" in cfg or "/-" in cfg:
+                raise ValueError("changed or commented checked precision body")
+        else:
+            check_cfg(cfg, snapshot[name].strip(), name)
 
     next_target = re.search(r"^  \(if .*", cfgs["__vanhoeij_next_target"], re.M)[0]
     precision = cfgs["__vanhoeij_next_precision"]
-    saturation, ceiling, increase, overflow = re.search(
-        r"^    (if \(precision > .+ then)\n      (.+)\n    else\n      (.+)\n  if (.+) then$",
-        precision, re.M,
-    ).groups()
     outer_guard, singleton = re.search(
         r"^(  if \(sel_1\.irreducible .+ then)\n    (.+)\n  else$",
         cfgs["__factor_squarefree_primitive_ZZ"], re.M,
@@ -141,11 +155,7 @@ def targetStep (target width : Int32) : Int32 :=
 {next_target}
 
 def precisionStep (precision full_precision : Int32) : RawExec Int32 :=
-  if {overflow} then .error .arithmeticOverflow
-  else {saturation}
-    .ok {ceiling}
-  else
-    .ok {increase}
+{indent(precision, "  ")}
 
 /-- The first emitted loop writes only the diagonal of the zero matrix.
 Indices are lowered to Nat and invalid accesses become raw bounds faults. -/

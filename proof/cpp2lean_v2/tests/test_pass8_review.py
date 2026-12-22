@@ -201,6 +201,9 @@ class ReviewTests(unittest.TestCase):
                           "theorem ", "import CLPoly.Refinement"):
             self.assertNotIn(forbidden, generated)
         for name, old, new in (("__lll_factorize", "modulus_2", "modulus_3"),
+                               ("__vanhoeij_next_precision", "CheckedInt.mul32", "CheckedInt.add32"),
+                               ("__vanhoeij_next_precision", "← CheckedInt.mul32", "← pure"),
+                               ("__vanhoeij_next_precision", "if ((precision", "-- require x\nif ((precision"),
                                ("__vanhoeij_try_recombine", "norms_2", "norms_1"),
                                ("__factor_squarefree_primitive_ZZ", "#[f]", "#[]")):
             with self.subTest(name=name), self.assertRaises(ValueError):
