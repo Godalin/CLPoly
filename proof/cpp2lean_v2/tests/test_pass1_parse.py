@@ -358,6 +358,8 @@ def test_hensel_aggregate_preserves_field_order():
     result = parse_expr({
         "kind": "InitListExpr",
         "type": {"qualType": "value_type", "desugaredQualType": "clpoly::__hensel_node"},
+        "_record_fields": [[k, "upolynomial_<ZZ>"] for k in ("g", "h", "s", "t")]
+        + [[k, "int"] for k in ("left", "right", "leaf_start", "leaf_end")],
         "inner": [ref(name, "upolynomial_<ZZ>") for name in ("g", "h", "s", "t")]
         + [ref(name, "int") for name in ("left", "right", "start", "end")],
     })

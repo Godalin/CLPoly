@@ -141,6 +141,23 @@ class InventoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "incomplete Clang JSON"):
                 gate.corpus._get_factorize_instances()
 
+    def test_clang_ambiguous_overloads(self):
+        import json
+        def decl(label):
+            return json.dumps(dict(kind="FunctionDecl", name="f", mangledName=label,
+                                   inner=[dict(kind="CompoundStmt")]))
+
+        with patch.object(survey_ast, "_system_includes", return_value=[]), patch("subprocess.run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0, decl("a") + decl("b"), "")
+            with self.assertRaisesRegex(ValueError, "ambiguous"):
+                survey_ast.dump_ast_json("f")
+            self.assertEqual(survey_ast.dump_ast_json("f", overload=lambda n: n["mangledName"] == "a")
+                             ["mangledName"], "a")
+            for status, data in [(1, decl("a")), (0, decl("a") + "{")]:
+                run.return_value = subprocess.CompletedProcess([], status, data, "")
+                with self.assertRaises(ValueError):
+                    survey_ast.dump_ast_json("f")
+
     def test_strict_missing_target(self):
         with tempfile.TemporaryDirectory() as folder, \
                 patch.object(sys, "argv", ["survey_ast.py", "--strict", "--refresh"]), \

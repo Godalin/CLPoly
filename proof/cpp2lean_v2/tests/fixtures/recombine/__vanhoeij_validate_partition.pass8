@@ -69,7 +69,7 @@ partial def __vanhoeij_validate_partition_upoly_ir (f : SparsePolyZZ) (lifted : 
       if ((((SparsePolyZZ.size_u64 remaining_2) != (1 : UInt64)) || ((get_deg remaining_2) != (0 : Int64))) || ((SparsePolyZZ.front! remaining_2).snd != ((1 : Int32)).toInt)) then
         (false, answer)
       else
-        let factors_4 : Array SparsePolyZZ := (factors_2.toList.mergeSort (fun a b => !(_lambda___vanhoeij_validate_partition_upoly_1_ir b a))).toArray
+        let factors_4 : Array SparsePolyZZ := (factors_2.toList.mergeSort (let cmp := (_lambda___vanhoeij_validate_partition_upoly_1_ir); fun a b => !(cmp b a))).toArray
         let answer_1 : VanHoeijResult := { answer with factors := (id factors_4) }
         let answer_2 : VanHoeijResult := { answer_1 with complete := true }
         (true, answer_2)

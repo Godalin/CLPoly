@@ -110,7 +110,7 @@ def __factor_Zp_raw_ir {State : Type} (ops : FactorZpRawOps State)
           match _loop___factor_Zp_2_raw_ir ops __rangefor_cont_0_1 __rangefor_idx_0_1 rng_1 result_1 with
           | .error fault => .error fault
           | .ok result_2 =>
-            let result_6 : Array (SparsePolyZp × UInt64) := (result_2.toList.mergeSort (fun a b => !(_lambda___factor_Zp_1_ir b a))).toArray
+            let result_6 : Array (SparsePolyZp × UInt64) := (result_2.toList.mergeSort (let cmp := (_lambda___factor_Zp_1_ir); fun a b => !(cmp b a))).toArray
             .ok (lc_1, id result_6)
   else .error .assertionFailure
 

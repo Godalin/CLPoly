@@ -318,14 +318,8 @@ decreasing_by
   exact (Int.toNat_lt (by omega : (0 : Int) ≤ x1_1)).mpr hlt
 
 def __isqrt_ceil_ir (n : ZZ) : ZZ :=
-  let bb_14 := fun x_6 =>
-    x_6
-  let bb_7 := fun x_3 n =>
-    if ((x_3 * x_3) < n) then
-      let x_5 : ZZ := (x_3 + ((1 : Int32)).toInt)
-      bb_14 x_5
-    else
-      bb_14 x_3
+  let bb_14 := fun x_5 =>
+    x_5
   if hzero : n ≤ 0 then
     ((0 : Int32)).toInt
   else
@@ -336,7 +330,11 @@ def __isqrt_ceil_ir (n : ZZ) : ZZ :=
       simp only [x_2, x_1, Int.shiftLeft_eq', Int32.toInt_one, one_mul, Int.toNat_natCast]
       exact Nat.pow_pos (by decide)
     let x_3 := sourceNewton n (Int.lt_of_not_ge hzero) x_2.toNat hx
-    bb_7 x_3 n
+    if ((x_3 * x_3) < n) then
+      let x_4 : ZZ := (x_3 + ((1 : Int32)).toInt)
+      bb_14 x_4
+    else
+      bb_14 x_3
 
 def __mignotte_bound_upoly_ir (f : SparsePolyZZ) : RawExec ZZ :=
   match f[0]? with

@@ -22,10 +22,9 @@ mutating call 改写为 destructure，使输出参数的修改通过 SSA 链传�
     `let __refret_N := f(args)
      out_k := __refret_N.elem<k>` (k = 0,1,...)
   非 void + N out:
-    *暂不支持*（ExprStmt 形式 = 调用结果丢弃；LetStmt/AssignStmt 捕获返回
-    较罕见，留 follow-up）
+    首分量为返回值，后续分量为引用写回。可选输出通过额外的 Option 表示。
 
-工程：仅处理 ExprStmt(Call(callee=str, args=...)) 形式。callee 必须是
+工程：处理语句调用和可提升的表达式调用。callee 必须是
 str（自由函数）；method/operator/UnresolvedOp 不在此 Pass 范围。
 """
 
@@ -38,13 +37,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ir_types import (
     BaseType, NamedType, UnknownType, TypeIR, PairType, TupleType, RefType,
-    PairType, TupleType,
+    PtrType, OptionType,
     Var, Lit, Call, FieldAccess, ArrayAccess, Cast, UnresolvedOp, UnaryOp,
     LetStmt, AssignStmt, IfStmt, WhileStmt, ForStmt, RangeForStmt, DoWhileStmt,
     BreakStmt, ContinueStmt, ReturnStmt, RequireStmt, ExprStmt, BlockStmt,
     HIRFunc, StmtIR, ExprIR, TranslationError,
 )
-from class_map import OPTIONAL_OUTPUT_POINTERS, get_output_params, is_callee_nonvoid
+from class_map import OPTIONAL_OUTPUT_TYPES, get_output_params, is_callee_nonvoid
 
 
 _FIELD_NAMES = ["fst", "snd"]
@@ -98,18 +97,51 @@ def _is_lvalue(e: ExprIR) -> bool:
 
 
 def _call_outputs(call: Call) -> tuple[Call, list[int]]:
-    # Preserve the C++ symbol. An optional pointer contributes an output
-    # only at a call site passing the address of a writable local variable.
     args = list(call.args)
     indices = list(get_output_params(call.callee, len(args)))
-    for index in OPTIONAL_OUTPUT_POINTERS.get((call.callee, len(args)), ()):
-        pointer = args[index]
-        if isinstance(pointer, UnaryOp) and pointer.op == "&":
-            if not isinstance(pointer.operand, Var):
-                raise ValueError(f"unsupported output pointer: {call.callee}[{index}]")
-            args[index] = pointer.operand
-            indices.append(index)
-    return Call(call.callee, args, call.ty), indices
+    if not any(name == call.callee for name, _ in OPTIONAL_OUTPUT_TYPES):
+        return call, indices
+    output = OPTIONAL_OUTPUT_TYPES.get((call.callee, len(args)))
+    if output is None:
+        output = OPTIONAL_OUTPUT_TYPES.get((call.callee, len(args) + 1))
+        if output is None:
+            raise ValueError(f"unsupported optional output arity: {call.callee}")
+        args.append(Lit(None, PtrType(output)))
+    pointer = args[-1]
+    if isinstance(pointer, UnaryOp) and pointer.op == "&" and isinstance(pointer.operand, Var):
+        if _strip_ref_ty_b2(pointer.operand.ty) not in (None, output):
+            raise ValueError(f"wrong output pointer type: {call.callee}")
+        args[-1] = pointer.operand
+        indices.append(len(args) - 1)
+    elif not (isinstance(pointer, Lit) and pointer.value is None and pointer.ty == PtrType(output)):
+        raise ValueError(f"unsupported output pointer: {call.callee}")
+    return replace(call, args=args), indices
+
+
+def _optional_call(call: Call, indices: list[int], counter: list[int]):
+    """Use the same ABI for discarded and captured non-void returns."""
+    output = OPTIONAL_OUTPUT_TYPES[(call.callee, len(call.args))]
+    enabled = len(call.args) - 1 in indices
+    refs = [call.args[i] for i in indices if i != len(call.args) - 1]
+    targets = refs + ([call.args[-1]] if enabled else [])
+    if (not all(isinstance(x, Var) for x in targets)
+            or len({x.name for x in targets}) != len(targets)):
+        raise ValueError(f"unsupported or aliased output destination: {call.callee}")
+    ordinary = _build_refret_tuple_ty(call.ty, [_strip_ref_ty_b2(x.ty) for x in refs])
+    result = PairType(ordinary, OptionType(output))
+    tmp = Var(f"__refret_{counter[0]}", ty=result)
+    counter[0] += 1
+    invoke = replace(call, args=[*call.args[:-1], Lit(enabled, BaseType.BOOL)], ty=result)
+    stmts = [LetStmt(var=tmp, ty=result, value=invoke)]
+    base = FieldAccess(tmp, "fst", ordinary)
+    for pos, target in enumerate(refs, 1):
+        path = ".".join(["2"] * pos + (["1"] if pos < len(refs) else []))
+        stmts.append(AssignStmt(target, FieldAccess(base, path, _strip_ref_ty_b2(target.ty))))
+    if enabled:
+        target = call.args[-1]
+        value = Call("Option.getD", [FieldAccess(tmp, "snd", result.snd), target], output)
+        stmts.append(AssignStmt(target, value))
+    return FieldAccess(base, "1", call.ty), stmts
 
 
 def _ref_elim_call_at_stmt(call: Call, counter: list[int],
@@ -125,6 +157,8 @@ def _ref_elim_call_at_stmt(call: Call, counter: list[int],
     if callee_filter is not None and callee not in callee_filter:
         return None
     call, out_indices = _call_outputs(call)
+    if (callee, len(call.args)) in OPTIONAL_OUTPUT_TYPES:
+        return _optional_call(call, out_indices, counter)[1]
     if not out_indices:
         return None
 
@@ -267,6 +301,8 @@ def _hoist_one_call(call: Call, counter: list[int],
     if callee_filter is not None and callee not in callee_filter:
         return None
     call, out_indices = _call_outputs(call)
+    if (callee, len(call.args)) in OPTIONAL_OUTPUT_TYPES:
+        return _optional_call(call, out_indices, counter)
     if not out_indices:
         return None
 

@@ -36,6 +36,40 @@ from ir_types import (
 # 类型解析（type-system.md §1-3）
 # ============================================================
 
+def _std_name(qt: str) -> str:
+    return qt.replace("std::__1::", "std::").replace("std::__cxx11::", "std::")
+
+
+def _same_type_ctor(node: dict, *, move: bool) -> bool:
+    """Require a matching source, destination and reference parameter."""
+    if len(node.get("inner", [])) != 1:
+        return False
+    sig = node.get("ctorType", {}).get("qualType", "")
+    if not sig.startswith("void (") or ")" not in sig:
+        return False
+    param = sig[6:].split(")", 1)[0].strip()
+    if not param.endswith("&") or param.endswith("&&") != move:
+        return False
+    param = param[:(-2 if move else -1)].strip()
+
+    def canonical(qt):
+        return _std_name(qt).replace("clpoly::", "").removeprefix("const ").removesuffix(" const").strip()
+
+    def spelling(expr):
+        ty = expr.get("type", {})
+        return canonical(ty.get("desugaredQualType") or ty.get("qualType", ""))
+
+    dst = spelling(node)
+    if not dst or dst != spelling(node["inner"][0]):
+        return False
+    if (param.startswith("const ") or param.endswith(" const")) == move:
+        return False
+    parameter = canonical(param)
+    if parameter.startswith("vector<"):
+        parameter = "std::" + parameter
+    return parameter == dst
+
+
 def parse_type(qt: str, desugared: str | None = None) -> TypeIR:
     """C++ qualType 字符串 → TypeIR。
 
@@ -49,7 +83,7 @@ def parse_type(qt: str, desugared: str | None = None) -> TypeIR:
     """
     if not qt and not desugared:
         return UnknownType("")
-    qt = (qt or "").strip()
+    qt = _std_name((qt or "").strip())
 
     # ====================================================================
     # STL typedef 别名优先 desugar（value_type / size_type / key_type 等）
@@ -472,24 +506,15 @@ def parse_return_type(qt: str) -> TypeIR:
 # 表达式解析
 # ============================================================
 
-def _hensel_fields() -> list[str]:
-    # C++17 aggregate initializers are positional. Validate the declaration
-    # itself, including the order of fields of identical type, before mapping.
-    import re
-    header = Path(__file__).resolve().parents[3] / "clpoly/polynomial_factorize_univar.hh"
-    src = re.sub(r"//[^\n]*", "", header.read_text())
-    match = re.search(r"struct\s+__hensel_node\s*\{([^{}]*)\};", src)
-    if not match:
-        raise ValueError("missing Hensel aggregate declaration")
-    fields = []
-    for decl in match[1].split(";"):
-        if not decl.strip():
-            continue
-        field = re.fullmatch(r"\s*(upolynomial_<ZZ>|int)\s+(\w+)\s*", decl)
-        if not field or (field[1] == "int") != (field[2] in {"left", "right", "leaf_start", "leaf_end"}):
-            raise ValueError(f"unexpected Hensel field: {decl}")
-        fields.append(field[2])
-    return fields
+def _hensel_fields(node: dict) -> list[str]:
+    fields = node.get("_record_fields")
+    if not fields:
+        raise ValueError("missing Hensel aggregate metadata, refresh the Clang cache")
+    for name, qt in fields:
+        expected = BaseType.INT32 if name in {"left", "right", "leaf_start", "leaf_end"} else NamedType("SparsePolyZZ")
+        if parse_type(qt) != expected:
+            raise ValueError(f"unexpected Hensel aggregate type for {name}: {qt}")
+    return [name for name, _ in fields]
 
 
 def parse_expr(node: Any) -> ExprIR:
@@ -568,6 +593,13 @@ def parse_expr(node: Any) -> ExprIR:
         callee_node = inner[0]
         callee_name = _extract_callee_name(callee_node)
         args = [parse_expr(a) for a in inner[1:]]
+        from class_map import OPTIONAL_OUTPUT_TYPES
+        output = OPTIONAL_OUTPUT_TYPES.get((callee_name, len(args)))
+        if output is not None:
+            last = inner[-1]
+            if last.get("kind") == "CXXDefaultArgExpr" and not last.get("inner"):
+                # The registered default is checked on the function declaration.
+                args[-1] = Lit(None, PtrType(output))
         # 阶段 G-A：局部变量 lambda 调用（`auto f = [...]; f(args)`）的 callee
         # 节点是 DeclRefExpr → VarDecl。emit Call(callee=Var(name)) 让下游
         # SSA 自动重命名版本（lifted lambda 在 LetStmt 中已是 versioned var）。
@@ -638,6 +670,9 @@ def parse_expr(node: Any) -> ExprIR:
         source_qt = inner_t.get("qualType", "")
         source_ty = parse_type(source_qt, inner_t.get("desugaredQualType")) if source_qt else UnknownType("")
         cast_kind = node.get("castKind", "?")
+        if (cast_kind == "NullToPointer" and isinstance(ty, PtrType)
+                and inner[0].get("kind") == "CXXNullPtrLiteralExpr"):
+            return Lit(None, ty)
         target_ty = ty if ty else UnknownType("")
         return Cast(expr=sub, source_ty=source_ty, target_ty=target_ty, cast_kind=cast_kind)
 
@@ -646,6 +681,8 @@ def parse_expr(node: Any) -> ExprIR:
         children = node.get("inner", [])
         ctor_type = node.get("ctorType", {}).get("qualType", "")
         if isinstance(ty, ArrayType) and children and children[0].get("kind") == "CXXStdInitializerListExpr":
+            if len(children) != 1 and not (len(children) == 2 and children[1].get("kind") == "CXXDefaultArgExpr"):
+                raise ValueError("unsupported initializer-list allocator")
             return parse_expr(children[0])
         # libstdc++ includes the implicit allocator in a vector fill constructor.
         if (isinstance(ty, ArrayType) or ty == NamedType("LLLMatrix")) and (
@@ -663,8 +700,9 @@ def parse_expr(node: Any) -> ExprIR:
         if ty in (NamedType("VanHoeijResult"), NamedType("VanHoeijParameters")):
             if not children:
                 return Call(callee=f"{ty.name}.empty", args=[], ty=ty)
-            if len(children) == 1 and (" &&" in ctor_type or " &" in ctor_type):
+            if _same_type_ctor(node, move=False) or _same_type_ctor(node, move=True):
                 return parse_expr(children[0])
+            raise ValueError(f"unsupported {ty.name} constructor: {ctor_type}")
         # Clang may spell a vector initializer-list element as `const value_type`.
         # A basic_polynomial copy preserves both its terms and its comparator.
         if len(children) == 1 and ctor_type.endswith(" &&)"):
@@ -686,16 +724,9 @@ def parse_expr(node: Any) -> ExprIR:
                     return parse_expr(children[0])
         # A const-reference vector copy preserves the contents in the value
         # model. Clang's constructor signature separates it from vector(n).
-        if isinstance(ty, ArrayType) and len(children) == 1:
-            ctor_type = node.get("ctorType", {}).get("qualType", "")
-            operand = children[0].get("type", {})
-            operand_type = operand.get("desugaredQualType") or operand.get("qualType", "")
-            vector_type = t_node.get("desugaredQualType") or qt
-            if (vector_type.startswith("std::vector<")
-                    and operand_type.removeprefix("const ") == vector_type
-                    and ctor_type.startswith(("void (const vector<", "void (const std::vector<"))
-                    and ctor_type.split(")", 1)[0].rstrip().endswith(" &")):
-                return parse_expr(children[0])
+        if (isinstance(ty, ArrayType) and _std_name(t_node.get("desugaredQualType") or qt).startswith("std::vector<")
+                and _same_type_ctor(node, move=False)):
+            return parse_expr(children[0])
         args = [parse_expr(c) for c in children]
         return Call(
             callee=UnresolvedOp(op_name=f"construct_{qt}", receiver_ty=ty),
@@ -786,7 +817,7 @@ def parse_expr(node: Any) -> ExprIR:
             return Call(callee="Word3.mk", args=elems, ty=ty)
         hensel_node = NamedType("HenselNode")
         if ty == hensel_node or t_node.get("desugaredQualType") == "clpoly::__hensel_node":
-            fields = _hensel_fields()
+            fields = _hensel_fields(node)
             order = ("left", "right", "g", "h", "s", "t", "leaf_start", "leaf_end")
             if len(fields) != len(elems) or len(fields) != len(order) or set(fields) != set(order):
                 raise ValueError("Hensel aggregate does not match its model")
@@ -797,9 +828,9 @@ def parse_expr(node: Any) -> ExprIR:
 
     if kind == "CXXStdInitializerListExpr":
         inner = node.get("inner", [])
-        if inner:
-            return parse_expr(inner[0])
-        return UnknownExpr(kind)
+        if len(inner) != 1:
+            raise ValueError("expected one initializer-list source")
+        return parse_expr(inner[0])
 
     if kind == "UnresolvedLookupExpr":
         name = node.get("name", "<unresolved>")
@@ -1204,13 +1235,8 @@ def parse_stmt(node: Any) -> StmtIR | list[StmtIR]:
         args = returned.get("inner", [])
         if returned.get("kind") == "CXXConstructExpr" and len(args) == 1:
             target = returned.get("type", {})
-            operand = args[0].get("type", {})
-            target_type = target.get("desugaredQualType") or target.get("qualType", "")
-            operand_type = operand.get("desugaredQualType") or operand.get("qualType", "")
-            ctor_type = returned.get("ctorType", {}).get("qualType", "")
-            if (target_type.startswith("std::vector<") and target_type == operand_type
-                    and ctor_type.startswith(("void (vector<", "void (std::vector<"))
-                    and ctor_type.split(")", 1)[0].rstrip().endswith("&&")
+            target_type = _std_name(target.get("desugaredQualType") or target.get("qualType", ""))
+            if (target_type.startswith("std::vector<") and _same_type_ctor(returned, move=True)
                     and args[0].get("valueCategory") == "xvalue"):
                 returned = args[0]
         return ReturnStmt(value=parse_expr(returned))
@@ -1460,6 +1486,15 @@ def parse_pass(ast_json: dict) -> HIRFunc:
             ctor_initializers.append(c)
         elif k == "CompoundStmt":
             body_node = c
+
+    from class_map import OPTIONAL_OUTPUT_TYPES
+    output = OPTIONAL_OUTPUT_TYPES.get((base_name, len(params)))
+    if output is not None:
+        param = [c for c in ast_json["inner"] if c.get("kind") == "ParmVarDecl"][-1]
+        default = param.get("inner", [])
+        if (params[-1].ty != PtrType(output) or len(default) != 1
+                or parse_expr(default[0]) != Lit(None, PtrType(output))):
+            raise ValueError(f"{base_name}: expected a default-null output pointer")
 
     # 返回类型
     ret_ty = (NamedType("DenseUPolyZp") if decl_kind == "CXXConstructorDecl"

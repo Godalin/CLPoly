@@ -1,10 +1,10 @@
 /-
   Genuine refinement of the generated C++ `__factor_Zp` entry.
 
-  This file reasons about the strict, source-shaped L1 loops in
-  `Generated.StrictFactorZp`.  Component executions are instantiated with the
-  already verified strict SQF, DDF and EDF entries; no L2 algorithm is used as
-  an executable fallback.
+  The full Zp entry in `Generated.StrictFactorZp` uses SQF, DDF and EDF.
+  Prime selection for the integer entry uses the squarefree-input path,
+  skipping SQF. Their GCD calls use sparse bindings. The physical dense
+  dispatch equalities in Pass8GCD require separate workspace evidence.
 -/
 import CLPoly.Generated.StrictFactorZp
 import CLPoly.Generated.StrictSelectPrime

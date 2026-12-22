@@ -204,8 +204,14 @@ The main implementation files are organized by responsibility:
   states and identifies the result with the existing L2 `ddf`.
 - [`Pass8Dispatch.lean`](Pass8Dispatch.lean) proves equality of the actual sparse
   arrays returned by `polynomial_GCD` and the checked dense and Yun calls.
-  Both inputs must be canonical and nonzero. The dense calls require valid
-  workspaces, and Yun requires dense lengths at most $2^{63}$. For a nonempty
+  [Pass8GCD.lean](Pass8GCD.lean) extends both equalities to canonical
+  inputs including zero on either side. The public wrapper handles empty
+  inputs before obtaining a workspace. A nonempty survivor executes the
+  generated inverse and the sparse monic loop. Two nonempty operands
+  require valid workspaces, and Yun requires lengths at most $2^{63}$.
+  The zero-left theorem applies directly to the DDF and EDF binding.
+  The factorization proofs still use the sparse binding at individual
+  call sites and do not construct the dense workspaces there. For a nonempty
   monic divisor of the dividend, the generated four-argument quotient equals
   `pairVecDivIR` under the preinverse configuration. These are conditional
   execution equalities. The public SQF, EDF and FactorZp contracts do not
@@ -286,6 +292,9 @@ Build an individual module from `proof/lean` with, for example,
 | Kernel-checked statements | Trusted or open source bindings | Explicit exclusions |
 |---|---|---|
 | SQF, DDF and EDF, including the dense GCD, Yun GCD output and exact four-argument monic quotient equalities | The sparse bindings in Model.lean are related to physical calls on the domains listed above. | No unconditional heap allocation or allocator proof |
+| Word arithmetic and modular multiplication | `DensePreinvConfigured` identifies the reciprocal, and `RawMulWorkspaceProvider` supplies multiplication storage. | C++ memory management |
+| Candidate prime selection over squarefree inputs | `CandidateRuntimeProvider` supplies the per-prime executions of make-monic, DDF and EDF. | No additional SQF call at this entry |
+| Modular exponentiation | Pass 8 emits the actual MIR loop with a proof of decrease. Its arithmetic calls use the sparse model. | No independent verification of the translator |
 | Stateful EDF with a finite retry trace and a bounded sample contract | Trusted Boundary: bounded draws and state transitions | MT19937 implementation, distribution and termination for arbitrary streams |
 | Canonical arithmetic and the monic remainder bridge in DDFMod | Open / Trusted Boundary: sparse pair_vec_multiplies in basic_polynomial.hh and the five-argument pair_vec_div in basic.hh | Native heap traversal and the non-monic internal division path |
 | Hensel tree, lift and open Pass8Divmod | Under HenselLiftRuntimeReadiness, entryCalls proves agreement for both divisions at every reachable node. | The step theorem uses StrictHensel and the same runtime assumptions. |
@@ -324,8 +333,16 @@ python3 proof/cpp2lean_v2/tests/check_b2b_strict_runtime_isolation.py
 python3 proof/cpp2lean_v2/tests/build_strict_edf.py --check
 python3 proof/cpp2lean_v2/tests/build_strict_factor_zp.py --check
 python3 proof/cpp2lean_v2/tests/build_strict_select_prime.py --check
-(cd proof/lean && lake build CLPoly.Refinement.FinalAxiomAudit B2B.Driver)
-(cd proof/lean && lake env lean CLPoly/Refinement/FinalAxiomAudit.lean)
+(
+  set -e
+  cd proof/lean
+  lake build
+  lake build CLPoly.Refinement.FinalAxiomAudit B2B.Driver
+  python3 scripts/test_axiom_audit.py
+  report=$(mktemp)
+  lake env lean CLPoly/Refinement/FinalAxiomAudit.lean > "$report"
+  python3 scripts/check_axiom_audit.py CLPoly/Refinement/FinalAxiomAudit.lean "$report"
+)
 make -C proof/b2b cpp_driver
 python3 proof/b2b/runner/runner.py proof/b2b/vectors
 ```

@@ -15,8 +15,7 @@ sys.path.insert(0, str(V2_ROOT))
 sys.path.insert(0, str(V2_ROOT / "passes"))
 sys.path.insert(0, str(V2_ROOT / "tests"))
 
-import json
-from build_pass8_corpus import AST_CACHE, generate_corpus, lower_to_mir
+from build_pass8_corpus import cached_ast, generate_corpus, lower_to_mir
 from pass8_codegen import codegen_corpus
 from checked_ddf import checked_ddf, verify_heads
 
@@ -44,7 +43,7 @@ def generate_strict_ddf() -> str:
     if skipped:
         details = ", ".join(f"{name}:{reason}" for name, reason in skipped)
         raise RuntimeError(f"full MIR generation skipped functions: {details}")
-    selected = [lower_to_mir(json.loads((AST_CACHE / f"{f.base_name}.json").read_text()))
+    selected = [lower_to_mir(cached_ast(f.base_name))
                 for f in roots if f.base_name in STRICT_DDF_ROOTS]
     found = {f.base_name for f in selected}
     missing = STRICT_DDF_ROOTS - found
@@ -63,22 +62,40 @@ def generate_strict_ddf() -> str:
 
 
 def check_dispatch(source: str) -> None:
-    """Check every line, including every loop and entry emitted by Pass 8."""
+    """Bind each permitted call to its enclosing generated declaration."""
     from collections import Counter
     import re
+    from check_strict_refinement_boundary import strip_lean_comments
 
-    # Only the exact call sites below are permitted. Additional occurrences,
-    # including an extra occurrence on the same line, change the multiset.
     allowed = Counter([
-        'let __refret_0_1 : (SparsePolyZp × SparsePolyZp) := (pair_vec_div5 q_1 r_1 f g (SparsePolyZp.comp f))',
-        'let gd_1 : SparsePolyZp := (polynomial_GCD h_minus_x_1 f_star_2)',
-        'let f_new_2 : SparsePolyZp := (pair_vec_div f_new_1 f_star_2 gd_2 (SparsePolyZp.comp f_star_2))',
+        ("__upoly_mod_ir", "let __refret_0_1 : (SparsePolyZp × SparsePolyZp) := "
+         "(pair_vec_div5 q_1 r_1 f g (SparsePolyZp.comp f))"),
+        ("_loop___ddf_Zp_0_ir", "let gd_1 : SparsePolyZp := (polynomial_GCD h_minus_x_1 f_star_2)"),
+        ("_loop___ddf_Zp_0_ir", "let f_new_2 : SparsePolyZp := "
+         "(pair_vec_div f_new_1 f_star_2 gd_2 (SparsePolyZp.comp f_star_2))"),
     ])
-    forbidden_dispatch = re.compile(
-        r"\b(?:default|polynomial_GCD|pair_vec_div5?|HasPolyDivmod|SparsePolyZp\.divmod)\b"
-        r"|Array\.(?:get|set)!|front!|back!"
+    restricted = re.compile(
+        r"\b(?:default|polynomial_GCD|pair_vec_div5?|HasPolyDivmod|HasPolyGCD|polyGCD|"
+        r"SparsePolyZp\.divmod|sorry|admit|unsafe|axiom|opaque|partial)\b"
+        r"|\b(?:get|set|front|back|panic|unreachable)!|\]\s*!"
     )
-    actual = Counter(line.strip() for line in source.splitlines() if forbidden_dispatch.search(line))
+    actual = Counter()
+    seen = set()
+    owner = None
+    code = strip_lean_comments(source)
+    if '"' in code:
+        raise RuntimeError("unexpected string in generated DDF")
+    for line in code.splitlines():
+        header = re.match(r"^(?:def|theorem)\s+(\w+)\b", line)
+        if header:
+            owner = header[1]
+            if owner in seen:
+                raise RuntimeError(f"duplicate DDF declaration: {owner}")
+            seen.add(owner)
+        elif line and not line[0].isspace():
+            owner = None
+        if restricted.search(line):
+            actual[owner, line.strip()] += 1
     if actual != allowed:
         raise RuntimeError(f"unexpected DDF dispatch: {actual - allowed}, missing: {allowed - actual}")
 

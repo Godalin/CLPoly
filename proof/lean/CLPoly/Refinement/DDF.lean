@@ -1666,7 +1666,7 @@ private theorem pass8Loop_refines
     ∀ state : DDFProofState this original,
       ∃ finalState : DDFProofState this original,
         _loop___ddf_Zp_0_ir state.d state.fStar state.h state.result this._p =
-          .ok (1, finalState.fStar, finalState.result) ∧
+          .ok (0, finalState.fStar, finalState.result) ∧
         get_deg finalState.fStar < (2 * finalState.d).toInt64 ∧
         ddfLoop (SparsePolyZp.toPoly this._p.toNat state.h)
             (SparsePolyZp.toPoly this._p.toNat state.fStar) state.d.toNat
@@ -1676,7 +1676,7 @@ private theorem pass8Loop_refines
       ddfProofStateMeasure state = n →
       ∃ finalState : DDFProofState this original,
         _loop___ddf_Zp_0_ir state.d state.fStar state.h state.result this._p =
-          .ok (1, finalState.fStar, finalState.result) ∧
+          .ok (0, finalState.fStar, finalState.result) ∧
         get_deg finalState.fStar < (2 * finalState.d).toInt64 ∧
         ddfLoop (SparsePolyZp.toPoly this._p.toNat state.h)
             (SparsePolyZp.toPoly this._p.toNat state.fStar) state.d.toNat
@@ -1916,7 +1916,7 @@ theorem strictDDFEntryIR_refines_ddf
       rw [getElem!_pos f 0 hfNonempty] at hfPrime
       simp only [hfPrime]
       have hloop : _loop___ddf_Zp_0_ir 1 f initialH #[] this._p =
-          .ok (1, finalState.fStar, finalState.result) := hloopRun
+          .ok (0, finalState.fStar, finalState.result) := hloopRun
       dsimp only [initialH] at hloop
       rw [hloop]
       simp [hguard, hmonicPass8]
@@ -1955,7 +1955,7 @@ theorem strictDDFEntryIR_refines_ddf
       rw [getElem!_pos f 0 hfNonempty] at hfPrime
       simp only [hfPrime]
       have hloop : _loop___ddf_Zp_0_ir 1 f initialH #[] this._p =
-          .ok (1, finalState.fStar, finalState.result) := hloopRun
+          .ok (0, finalState.fStar, finalState.result) := hloopRun
       dsimp only [initialH] at hloop
       rw [hloop]
       simp [hguard]

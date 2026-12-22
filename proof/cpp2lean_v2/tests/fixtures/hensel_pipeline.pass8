@@ -378,27 +378,18 @@ partial def __binomial_ir (n : Int64) (k : Int64) : ZZ :=
 
 === __isqrt_ceil ===
 partial def _loop___isqrt_ceil_0_ir (x_3 : ZZ) (n : ZZ) : (Int64 × ZZ) :=
-  if true then
-    @cpp2lean_require (h_nonzero): (x_3 != 0)
-    @cpp2lean_require (h_nonzero): (((2 : Int32)).toInt != 0)
-    let x1_1 : ZZ := ((x_3 + (n / x_3)) / ((2 : Int32)).toInt)
-    if (x1_1 >= x_3) then
-      ((1 : Int64), x_3)
-    else
-      let x_4 : ZZ := x1_1
-      _loop___isqrt_ceil_0_ir x_4 n
-  else
+  @cpp2lean_require (h_nonzero): (x_3 != 0)
+  @cpp2lean_require (h_nonzero): (((2 : Int32)).toInt != 0)
+  let x1_1 : ZZ := ((x_3 + (n / x_3)) / ((2 : Int32)).toInt)
+  if (x1_1 >= x_3) then
     ((0 : Int64), x_3)
+  else
+    let x_6 : ZZ := x1_1
+    _loop___isqrt_ceil_0_ir x_6 n
 
 partial def __isqrt_ceil_ir (n : ZZ) : ZZ :=
-  let bb_14 := fun x_6 =>
-    x_6
-  let bb_7 := fun x_3 n =>
-    if ((x_3 * x_3) < n) then
-      let x_5 : ZZ := (x_3 + ((1 : Int32)).toInt)
-      bb_14 x_5
-    else
-      bb_14 x_3
+  let bb_14 := fun x_5 =>
+    x_5
   if (n <= ((0 : Int32)).toInt) then
     ((0 : Int32)).toInt
   else
@@ -408,11 +399,11 @@ partial def __isqrt_ceil_ir (n : ZZ) : ZZ :=
     let x_2 : ZZ := (x_1 <<< ((bits_1 + (1 : Nat)) / (2 : Nat)))
     let __loop_ret___isqrt_ceil_0_1 : (Int64 × ZZ) := (_loop___isqrt_ceil_0_ir x_2 n)
     let x_3 : ZZ := __loop_ret___isqrt_ceil_0_1.snd
-    let __loop_ret___isqrt_ceil_0__kind_1 : Int64 := __loop_ret___isqrt_ceil_0_1.fst
-    if (__loop_ret___isqrt_ceil_0__kind_1 == (0 : Int64)) then
-      bb_7 x_3 n
+    if ((x_3 * x_3) < n) then
+      let x_4 : ZZ := (x_3 + ((1 : Int32)).toInt)
+      bb_14 x_4
     else
-      bb_7 x_3 n
+      bb_14 x_3
 
 === __upoly_norm_l2_sq ===
 def _loop___upoly_norm_l2_sq_upoly_0_ir (__rangefor_idx_0_2 : Nat) (s_2 : ZZ) (__rangefor_cont_0_1 : SparsePolyZZ) : (Int64 × ZZ) :=

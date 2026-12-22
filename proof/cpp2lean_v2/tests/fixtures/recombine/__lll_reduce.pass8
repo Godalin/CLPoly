@@ -310,7 +310,7 @@ partial def __lll_reduce_ir (M : LLLMatrix) (U : LLLMatrix) (B : ZZ) (final_gs_n
     let i_7 : Nat := (0 : Nat)
     let __loop_ret___lll_reduce_10_1 : (Int64 × Array Nat) := (_loop___lll_reduce_10_ir short_rows_1 i_7 B M_1 n_1)
     let short_rows_2 : Array Nat := __loop_ret___lll_reduce_10_1.snd
-    let short_rows_5 : Array Nat := (short_rows_2.toList.mergeSort (fun a b => !((_lambda___lll_reduce_5_ir M_1 dot_1) b a))).toArray
+    let short_rows_5 : Array Nat := (short_rows_2.toList.mergeSort (let cmp := ((_lambda___lll_reduce_5_ir M_1 dot_1)); fun a b => !(cmp b a))).toArray
     (short_rows_5, M_1, U_4)
   let n_1 : Nat := (LLLMatrix.size M)
   let mu_1 : Array (Array QQ) := (Array.replicate (n_1) (Array.replicate (n_1) (QQ.ofInt (0 : Int32))))

@@ -683,8 +683,11 @@ def _resolve_method_call(call: Call, method: str, typectx: dict, gap: GapLog,
 
     if disposition == "field":
         # FieldAccess
-        return FieldAccess(obj=recv, field_name=target or method,
-                           ty=call.ty if T == 'UMonomial' and method == 'deg' else None)
+        field = target or method
+        ty = call.ty if T == 'UMonomial' and method == 'deg' else None
+        if T == "Zp" and field == "val":
+            ty = _zp_val_type(call.ty)
+        return FieldAccess(obj=recv, field_name=field, ty=ty)
 
     if disposition == "method":
         # Call(target, [recv, *extra_args])
@@ -1036,8 +1039,16 @@ def _arithmetic(e: BinOp | UnaryOp, gap: GapLog):
     return replace(e, site=site)
 
 
+def _zp_val_type(ty):
+    if not _is_unresolved(ty) and ty != BaseType.UINT64:
+        raise ValueError(f"unexpected Zp.val type: {ty}")
+    return BaseType.UINT64
+
+
 def _walk_expr(e: ExprIR, typectx: dict, gap: GapLog) -> ExprIR:
     """递归处理表达式（不处理 stmt 级 mutator，由 caller 处理）。"""
+    if isinstance(e, Var) and e.ty == NamedType("DependentType") and e.name in typectx:
+        return replace(e, ty=typectx[e.name])
     if isinstance(e, Cast):
         return _resolve_cast(e, typectx, gap)
     if isinstance(e, Call) and isinstance(e.callee, UnresolvedOp):
@@ -1074,6 +1085,8 @@ def _walk_expr(e: ExprIR, typectx: dict, gap: GapLog) -> ExprIR:
     if isinstance(e, FieldAccess):
         obj = _walk_expr(e.obj, typectx, gap)
         ty = e.ty
+        if e.field_name == "val" and _strip_ref(_expr_ty(obj, typectx)) == NamedType("Zp"):
+            ty = _zp_val_type(ty)
         if ty is None and e.field_name == "deg" and _expr_ty(obj, typectx) == NamedType("UMonomial"):
             ty = BaseType.INT64
         return FieldAccess(obj=obj, field_name=e.field_name, ty=ty)
