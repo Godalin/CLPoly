@@ -61,7 +61,7 @@ unsafe def dispatch (fn : String) (args : Array Json) : Except String Json := do
         if result.complete != expectedComplete || factors != expected then
           throw "try-recombine differs from independently known factors/completion"
         return Json.arr #[toJson result.complete, Json.arr factors,
-          toJson result.cldColumns.toInt, toJson result.retainedRows.toInt]
+          toJson result.cldColumns.toInt, toJson result.retainedRows]
     else throw "factor count must fit Int32"
   | "__vanhoeij_choose_parameters" =>
     let count ← args[0]!.getNat?
@@ -76,9 +76,9 @@ unsafe def dispatch (fn : String) (args : Array Json) : Except String Json := do
   | "__vanhoeij_cld_width" =>
     let input ← args[0]!.getArr?
     let cld ← input.mapM parseSparsePolyZZ
-    if cld.any (fun poly => !poly.isEmpty && get_deg poly ≥ 2147483647) then
-      throw "degree+1 must fit Int32"
-    return toJson (Generated.StrictVanHoeijParameters.cldWidth cld).toInt
+    match Generated.StrictVanHoeijParameters.cldWidth cld with
+    | .error fault => throw s!"strict CLD width failed: {repr fault}"
+    | .ok width => return toJson width.toInt
   | "__vanhoeij_singleton_groups" =>
     let count ← args[0]!.getNat?
     if count > 4096 then throw "test count must be in 0..4096"
@@ -143,7 +143,7 @@ unsafe def dispatch (fn : String) (args : Array Json) : Except String Json := do
       let factors := ((answer.factors.map encodeSparsePolyZZ).toList.mergeSort
         fun a b => a.compress < b.compress).toArray
       return Json.arr #[toJson accepted, toJson answer.complete, Json.arr factors,
-        toJson answer.cldColumns.toInt, toJson answer.retainedRows.toInt]
+        toJson answer.cldColumns.toInt, toJson answer.retainedRows]
   | "__upoly_norm_l1" =>
     let f ← parseSparsePolyZZ args[0]!
     return encodeZZ (Generated.StrictVanHoeij.normL1 f)

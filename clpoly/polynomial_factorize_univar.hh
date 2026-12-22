@@ -1306,7 +1306,8 @@ namespace clpoly{
         std::vector<upolynomial_<ZZ>> factors;
         bool complete = false;
         int cld_columns = 0;
-        int retained_rows = 0;
+        // The span may contain both factor and modulus rows.
+        size_t retained_rows = 0;
     };
 
     // Validate a whole partition, publishing the answer only after every
@@ -1463,7 +1464,7 @@ namespace clpoly{
             __lll_reduce(matrix, transform, bound, &norms);
             auto retained = __lll_short_span_from_norms(norms, bound);
             answer.cld_columns = added;
-            answer.retained_rows = (int)retained.size();
+            answer.retained_rows = retained.size();
             auto groups = __extract_candidates(retained, transform, r);
             if (__vanhoeij_validate_partition(f, lifted, m, groups, answer)) return answer;
             if (target == width) break;

@@ -158,6 +158,7 @@ theorem concrete_lllFactorize_succeeds_of_heuristic
       StrictHensel.concreteDivmodTermination mulProvider) f selection.factors selection.prime
       (Fact.out : Nat.Prime selection.prime.toNat).two_le = .ok output := by
     unfold lllFactorize
+    rw [if_pos hcountFits]
     simp only [hheuristic, bind, Except.bind]
     exact ho
   exact ⟨output, hrun, concreteVanHoeijRetry_refines_FactorZZCorrect this

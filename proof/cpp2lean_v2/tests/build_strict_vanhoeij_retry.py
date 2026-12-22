@@ -109,9 +109,11 @@ decreasing_by
 def lllFactorize (execution : RetryExecution) (f : SparsePolyZZ)
     (factors : Array SparsePolyZp) (p : UInt64) (hp : 2 ≤ p.toNat) :
     RawExec (Array SparsePolyZZ) := do
-  let count := Int32.ofNat factors.size
-  let precision ← StrictVanHoeijHeuristic.startingPrecision f count p
-  retryLoop execution f factors p hp precision.2 precision.1
+  if factors.size < 2 ^ 31 then do
+    let count := Int32.ofNat factors.size
+    let precision ← StrictVanHoeijHeuristic.startingPrecision f count p
+    retryLoop execution f factors p hp precision.2 precision.1
+  else .error .arithmeticOverflow
 
 end Generated.StrictVanHoeijRetry
 '''

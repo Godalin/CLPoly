@@ -23,13 +23,32 @@ def clampPrecision (value : Float) : Int32 :=
 
 ''' + full_precision("fullPrecision") + r'''
 
+theorem primeBits_fits (p : UInt64) (hp : 2 ≤ p.toNat) :
+    (ZZ.sizeinbase (p.toNat : Int) 2).toNat ≤ 64 := by
+  have hn : (p.toNat : Int) ≠ 0 := by omega
+  have h := ZZ.pow_pred_sizeinbase_nat_le hn (by decide : 2 ≤ 2)
+  rw [Int.natAbs_natCast] at h
+  have bound : p.toNat < 2 ^ 64 := p.toNat_lt
+  have hbits : ZZ.sizeinbase_nat (p.toNat : Int) 2 ≤ 64 := by
+    by_contra hbad
+    have hpow := Nat.pow_le_pow_right (by decide : 0 < 2)
+      (show 64 ≤ ZZ.sizeinbase_nat (p.toNat : Int) 2 - 1 by omega)
+    omega
+  change (ZZ.sizeinbase_nat (p.toNat : Int) 2).toUInt64.toNat ≤ 64
+  rw [Nat.toUInt64_eq, UInt64.toNat_ofNat_of_lt' (by change _ < 2 ^ 64; omega)]
+  exact hbits
+
+def primeBits (p : UInt64) (hp : 2 ≤ p.toNat) : Int32 :=
+  let bits := ZZ.sizeinbase (p.toNat : Int) 2
+  (⟨bits, primeBits_fits p hp⟩ : {b : UInt64 // b.toNat ≤ 64}).val.toUInt32.toInt32
+
 /-- Actual heuristic prefix. Floating conversion is guarded, and the signed
 overflow check occurs inside the running source loop before each increment. -/
 def startingPrecision (f : SparsePolyZZ) (r : Int32) (p : UInt64) :
     RawExec (Int32 × Int32) :=
   if hp : 2 ≤ p.toNat then
     let logp := Float.log (Nat.toFloat p.toNat)
-    let minB : Int32 := (ZZ.sizeinbase (p.toNat : Int) 2).toUInt32.toInt32
+    let minB : Int32 := primeBits p hp
     let heuristicFloat := Float.ceil
       (((2.5 * Int.toFloat r.toInt + Int.toFloat minB.toInt) * Float.log 2.0 / logp) +
         (Float.log (Nat.toFloat f.size) / (2.0 * logp)))

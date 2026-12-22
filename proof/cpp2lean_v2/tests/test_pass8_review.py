@@ -27,6 +27,23 @@ def cached(name):
 
 
 class ReviewTests(unittest.TestCase):
+    def test_recombine_helper_operand_drift(self):
+        from checked_vanhoeij_sites import verify_helper
+        from pass5_operator_resolve import execution_nodes
+
+        for name in ("__vanhoeij_validate_partition", "__vanhoeij_cld_width",
+                     "__build_cld_matrix", "__extract_candidates"):
+            mir = lower_to_mir(vh.source_ast(name))
+            verify_helper(mir)
+            for expr in execution_nodes(mir):
+                if not hasattr(expr, "rhs"):
+                    continue
+                old = expr.rhs
+                expr.rhs = Lit(3, expr.ty)
+                with self.subTest(name=name, site=expr.site.index), self.assertRaises(ValueError):
+                    verify_helper(mir)
+                expr.rhs = old
+
     def test_word_assertions_and_divisors(self):
         import build_strict_gcd as gcd
         from checked_words import verify_assertions, guard_words

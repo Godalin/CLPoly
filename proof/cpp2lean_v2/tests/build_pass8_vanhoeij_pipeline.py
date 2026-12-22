@@ -23,6 +23,10 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = Path(__file__).with_name("fixtures") / "vanhoeij_pipeline.pass8"
 OUT = ROOT / "lean/CLPoly/Generated/Pass8VanHoeijPipeline.lean"
 ASSERTIONS = {
+    "__vanhoeij_cld_bound": ("n>0",),
+    "__vanhoeij_singleton_groups": ("r>=0",),
+    "__vanhoeij_truncate_cld": ("divisor>ZZ(0)",),
+    "__cld_polys": ("r_i.empty()",),
     "__factor_squarefree_primitive_ZZ": ("!f.empty()&&get_deg(f)>=2",),
     "__vanhoeij_try_recombine": ("r>=2&&m>ZZ(1)",),
     "__vanhoeij_full_precision": ("p>=2",),
@@ -93,6 +97,10 @@ def heuristic_lowering(cfgs):
     ).replace("Int.toFloat (r)", "Int.toFloat r.toInt").replace(
         "Int.toFloat (min_b_1)", "Int.toFloat min_b_1.toInt"
     ).replace("__vanhoeij_clamp_precision", "sourceClamp")
+    raw_bits = "(((ZZ.sizeinbase ((p).toNat : Int) (2 : Int32))).toUInt32.toInt32)"
+    if float_lines.count(raw_bits) != 1:
+        raise ValueError("unexpected heuristic prime bit width")
+    float_lines = float_lines.replace(raw_bits, "primeBits p hp")
     target = re.search(r"let target_1 : ZZ := (.+)", prelude)[1]
     return f"""{clamp}
 
@@ -101,7 +109,7 @@ def heuristic_lowering(cfgs):
 /-- Source heuristic prefix, with vector size viewed as Nat and explicit
 mapping of the checked precision exception. -/
 def sourceStarting (f : SparsePolyZZ) (r : Int32) (p : UInt64) : RawExec (Int32 × Int32) :=
-  if 2 ≤ p.toNat then do
+  if hp : 2 ≤ p.toNat then do
 {indent(float_lines, "  ")}
     let B_mig_1 ← Pass8HenselPipeline.__mignotte_bound_upoly_ir f
     match f[0]? with
@@ -205,7 +213,7 @@ def roundBody (execution : ControllerExecution)
     | .error fault => .error fault
     | .ok built => do
       let matrix_4 := built.1
-      let added_1 := Int32.ofNat built.2
+      let added_1 := CheckedColumns.added cld_2 target_2 modulus_1 matrix_2 built hb
       let bound_1 : ZZ := {bound}
       let ready := execution.buildValid cld_2 target_2.toInt.toNat scale_1 modulus_1
         matrix_2 built scaleNonzero modulusNonzero (countSize ▸ (cert.matrix _ _ ▸ hi)) hb
@@ -214,7 +222,7 @@ def roundBody (execution : ControllerExecution)
       let norms_2 := reduced.2.2.2
       let retained_1 := shortSpanFromNorms norms_2 bound_1
       let answer_4 := {{ answer_3 with cldColumns := added_1 }}
-      let answer_5 := {{ answer_4 with retainedRows := Int32.ofNat retained_1.size }}
+      let answer_5 := {{ answer_4 with retainedRows := retained_1.size }}
       let groups_1 ← extractCandidates retained_1 transform_2 r_1.toInt.toNat
       validatePartition f lifted m groups_1 answer_5
 
@@ -263,15 +271,17 @@ def recombine (execution : EntryExecution) (f : SparsePolyZZ)
           match ht : truncateCld cld_1 parameters_2.divisor with
           | .error fault => .error fault
           | .ok cld_2 =>
-            let width_1 := cldWidth cld_2
-            let target_1 := {target}
-            let countSize := (cert.count lifted.size countFits).trans
-              ((execution.cldSize f lifted m cld_1 hc).symm.trans
-                (execution.truncateSize cld_1 parameters_2.divisor cld_2 ht).symm)
-            columns execution.controller f lifted cld_2 m parameters_2.modulus scale_1
-              parameters_2.residual r_1 width_1 target_1 countSize (by decide)
-              (execution.parameterModulus r_1 coefficient_bound_1 m parameters_2 hp)
-              (execution.initialBound width_1) answer_2
+            match cldWidth cld_2 with
+            | .error fault => .error fault
+            | .ok width_1 =>
+              let target_1 := {target}
+              let countSize := (cert.count lifted.size countFits).trans
+                ((execution.cldSize f lifted m cld_1 hc).symm.trans
+                  (execution.truncateSize cld_1 parameters_2.divisor cld_2 ht).symm)
+              columns execution.controller f lifted cld_2 m parameters_2.modulus scale_1
+                parameters_2.residual r_1 width_1 target_1 countSize (by decide)
+                (execution.parameterModulus r_1 coefficient_bound_1 m parameters_2 hp)
+                (execution.initialBound width_1) answer_2
   else .error .assertionFailure
 
 def retry (execution : RetryExecution) (f : SparsePolyZZ)
@@ -301,12 +311,14 @@ decreasing_by exact (cert.advance _ _ _ hprec hn).2
 def lllFactorize (execution : RetryExecution) (f : SparsePolyZZ)
     (factors : Array SparsePolyZp) (p : UInt64) (hp : 2 ≤ p.toNat) :
     RawExec (Array SparsePolyZZ) := do
-  let r_1 : Int32 := {heuristic}
-  match hs : sourceStarting f r_1 p with
-  | .error fault => .error fault
-  | .ok pair =>
-    let ready := cert.start f r_1 p pair hs
-    retry execution f factors p hp pair.snd pair.fst ready.1 ready.2
+  if factors.size < 2 ^ 31 then do
+    let r_1 : Int32 := {heuristic}
+    match hs : sourceStarting f r_1 p with
+    | .error fault => .error fault
+    | .ok pair =>
+      let ready := cert.start f r_1 p pair hs
+      retry execution f factors p hp pair.snd pair.fst ready.1 ready.2
+  else .error .arithmeticOverflow
 
 def factorSquarefree
     (selectPrime : SparsePolyZZ → Bool → RawExec PrimeSelectionResult)
