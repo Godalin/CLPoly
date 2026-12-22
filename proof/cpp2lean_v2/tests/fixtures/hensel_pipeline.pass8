@@ -170,13 +170,18 @@ partial def __hensel_tree_build_ir (factors : Array SparsePolyZp) (p : UInt64) :
     bb_3 factors p
 
 === __hensel_lift ===
-partial def _loop___hensel_lift_upoly_0_ir (i_2 : Int32) (target_4 : ZZ) (a_target : Int32) (p : UInt64) : (Int64 × ZZ) :=
-  if (i_2 < a_target) then
+def _loop___hensel_lift_upoly_0_ir (i_2 : Int32) (target_4 : ZZ) (a_target : Int32) (p : UInt64) : (Int64 × ZZ) :=
+  if hmore : (i_2 < a_target) then
     let target_5 : ZZ := (target_4 * ((p).toNat : Int))
-    let i_3 : Int32 := (i_2 + (1 : Int32))
+    let i_3 : Int32 := (CheckedInt.increment32 i_2 (CheckedInt.notMax_of_lt i_2 a_target hmore)).val
     _loop___hensel_lift_upoly_0_ir i_3 target_5 a_target p
   else
     ((0 : Int64), target_4)
+termination_by (a_target.toInt - i_2.toInt).toNat
+decreasing_by
+  simp only [i_3, CheckedInt.increment32_exact]
+  have hlt := Int32.lt_iff_toInt_lt.mp hmore
+  omega
 
 def _loop___hensel_lift_upoly_1_ir (__rangefor_idx_0_2 : Nat) (__rangefor_cont_0_2 : SparsePolyZp) (lc_mod_p_1 : Zp) : (Int64 × SparsePolyZp) :=
   if (__rangefor_idx_0_2 < (Array.size __rangefor_cont_0_2)) then

@@ -43,7 +43,7 @@ from ir_types import (
     RequireStmt, ExprStmt, BlockStmt, UnknownStmt, StmtIR,
     HIRFunc, HIRParam, TranslationError,
 )
-from class_map import CHECKED_SCALARS, CLASS_MAP, FUNC_MAP
+from class_map import CHECKED_COUNTERS, CHECKED_SCALARS, CLASS_MAP, FUNC_MAP
 from cast_table import (
     CAST_KIND_DISPOSITION, lookup_cast, canonicalize_type,
     is_safe_to_strip_lit_cast,
@@ -63,6 +63,7 @@ class GapLog:
     op_miss:       list[tuple[str, str]] = field(default_factory=list)
     constructor_miss: list[tuple[str, int]] = field(default_factory=list)
     checked_owner: str | None = None
+    counter: tuple[str, str] | None = None
     sites: list[ArithmeticSite] = field(default_factory=list)
     pending_casts: list[RequireStmt] = field(default_factory=list)
 
@@ -897,6 +898,22 @@ def clang_arithmetic(ast: dict):
     yield from visit(ast)
 
 
+def verify_counter_source(ast: dict, func: HIRFunc) -> None:
+    """Reject additional, moved-to-another-variable or retyped source steps."""
+    name, _ = CHECKED_COUNTERS[func.base_name]
+    ops = [(node, domain) for node, _, domain in clang_arithmetic(ast)
+           if domain not in (BaseType.UINT32, BaseType.UINT64, BaseType.NAT, BaseType.FLOAT)]
+    if len(ops) != 1:
+        raise ValueError(f"{func.lean_name}: expected one counter operation")
+    node, domain = ops[0]
+    args = node.get("inner", [])
+    if not (node["kind"] == "UnaryOperator" and node["opcode"] == "++"
+            and not node.get("isPostfix") and domain == BaseType.INT32
+            and len(args) == 1 and args[0].get("kind") == "DeclRefExpr"
+            and args[0].get("referencedDecl", {}).get("name") == name):
+        raise ValueError(f"{func.lean_name}: expected prefix ++{name} on Int32")
+
+
 def verify_arithmetic_sites(ast: dict, func: HIRFunc) -> None:
     """Cross-check the Pass 5 inventory against Clang, before SSA or emission."""
     expected = []
@@ -1207,11 +1224,18 @@ def _walk_stmt(s: StmtIR, typectx: dict, gap: GapLog) -> list[StmtIR]:
             if isinstance(target, (Var, FieldAccess, ArrayAccess)):
                 target_ty = _strip_ref(_expr_ty(target, typectx))
                 op_sym = "+" if e.op == "++" else "-"
+                site = None
+                if gap.counter and target_ty == BaseType.INT32:
+                    name, owner = gap.counter
+                    if not isinstance(target, Var) or target.name != name or op_sym != "+":
+                        raise ValueError(f"{owner}: unexpected signed update")
+                    site = ArithmeticSite(owner, len(gap.sites), op_sym, target_ty)
+                    gap.sites.append(site)
+                one_ty = target_ty if gap.checked_owner or site else BaseType.INT64
                 new_assign = AssignStmt(
                     target=target,
                     value=_arithmetic(BinOp(op=op_sym, lhs=target,
-                        rhs=Lit(value=1, ty=target_ty if gap.checked_owner else BaseType.INT64),
-                        ty=target_ty), gap),
+                        rhs=Lit(value=1, ty=one_ty), ty=target_ty, site=site), gap),
                 )
                 return _collect_ub_requires(new_assign.value, typectx, gap) + [new_assign]
         if isinstance(e, Call) and isinstance(e.callee, UnresolvedOp):
@@ -1415,7 +1439,8 @@ def operator_resolve_pass(func: HIRFunc, *, checked: bool = False) -> tuple[HIRF
         if not _is_unresolved(p.ty):
             typectx[p.name] = p.ty
     checked = checked or func.base_name in CHECKED_SCALARS
-    gap = GapLog(checked_owner=func.lean_name if checked else None)
+    gap = GapLog(checked_owner=func.lean_name if checked else None,
+                 counter=CHECKED_COUNTERS.get(func.base_name))
     new_body = _walk_stmts(list(func.body), typectx, gap)
     new_aux = []
     for aux in func.aux_lambdas:
@@ -1424,6 +1449,8 @@ def operator_resolve_pass(func: HIRFunc, *, checked: bool = False) -> tuple[HIRF
             if not _is_unresolved(p.ty):
                 aux_typectx[p.name] = p.ty
         new_aux.append(replace(aux, body=_walk_stmts(list(aux.body), aux_typectx, gap)))
+    if gap.counter and len(gap.sites) != 1:
+        raise ValueError(f"{func.lean_name}: expected one signed counter step")
     return replace(func, body=new_body, aux_lambdas=new_aux,
                    checked_sites=tuple(gap.sites) if checked else None), gap
 

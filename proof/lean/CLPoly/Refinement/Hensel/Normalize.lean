@@ -929,12 +929,13 @@ private theorem henselExplicitTarget_eq (p : UInt64) (limit index : Int32) (targ
   rw [Generated.StrictHensel._loop___hensel_lift_upoly_0_ir]
   split
   · rename_i hmore
-    have hstep := Generated.StrictHensel.explicitTargetIndexStep index limit hmore
+    let step := CheckedInt.increment32 index (CheckedInt.notMax_of_lt index limit hmore)
+    have hstep := step.property
     have hlt := Int32.lt_iff_toInt_lt.mp hmore
     have hdistance : (limit.toInt - index.toInt).toNat =
-        (limit.toInt - (index + 1).toInt).toNat + 1 := by omega
+        (limit.toInt - step.val.toInt).toNat + 1 := by omega
     dsimp only
-    rw [henselExplicitTarget_eq p limit (index + 1) (target * (p.toNat : ZZ)),
+    rw [henselExplicitTarget_eq p limit step.val (target * (p.toNat : ZZ)),
       hdistance, pow_succ']
     ring
   · rename_i hdone
@@ -943,7 +944,7 @@ private theorem henselExplicitTarget_eq (p : UInt64) (limit index : Int32) (targ
     have hzero : (limit.toInt - index.toInt).toNat = 0 := by omega
     simp [hzero]
 termination_by (limit.toInt - index.toInt).toNat
-decreasing_by omega
+decreasing_by exact Nat.lt_of_succ_le (le_of_eq hdistance.symm)
 
 /-- L2 meaning of the explicit-precision source branch. -/
 def HenselExplicitTargetCorrect

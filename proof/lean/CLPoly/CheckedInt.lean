@@ -82,4 +82,27 @@ theorem double32_exact (p : Int32)
     ∃ v, mul32 2 p = .ok v ∧ v.toInt = 2 * p.toInt := by
   exact narrow32_exact (2 * p.toInt) (by omega)
 
+/-- The successor is exact by construction. Its proof is erased at runtime. -/
+def increment32 (i : Int32) (h : i ≠ 2147483647) :
+    {j : Int32 // j.toInt = i.toInt + 1} :=
+  ⟨i + 1, by
+    have hn : i.toInt ≠ 2147483647 := fun he => h (Int32.toInt_inj.mp he)
+    have hlo := Int32.le_toInt i
+    have hhi := Int32.toInt_lt i
+    rw [Int32.toInt_add]
+    change (i.toInt + 1).bmod (2 ^ 32) = i.toInt + 1
+    apply Int.bmod_eq_of_le <;> omega⟩
+
+theorem notMax_of_lt (i bound : Int32) (h : i < bound) : i ≠ 2147483647 := by
+  intro he
+  subst i
+  have hlt := Int32.lt_iff_toInt_lt.mp h
+  change (2147483647 : Int) < bound.toInt at hlt
+  have := Int32.toInt_lt bound
+  omega
+
+theorem increment32_exact (i : Int32) (h : i ≠ 2147483647) :
+    (increment32 i h).val.toInt = i.toInt + 1 :=
+  (increment32 i h).property
+
 end CheckedInt

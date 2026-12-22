@@ -37,6 +37,7 @@ from typing import Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from class_map import CHECKED_COUNTERS
 from ir_types import (
     BaseType, NamedType, UnknownType, TypeIR, PairType, TupleType,
     OptionType, StdMapType, ArrayType, RefType, PtrType,
@@ -52,6 +53,9 @@ from ir_types import (
 # ============================================================
 # 常量表（与 v1 lean_codegen 对齐 + v2 新增）
 # ============================================================
+
+HENSEL_COUNTER = CHECKED_COUNTERS["__hensel_lift"][1]
+FULL_COUNTER = CHECKED_COUNTERS["__vanhoeij_full_precision"][1]
 
 # Lean 4 关键字（不全，只列 SSA 名常见冲突；如撞需 «»）
 LEAN_KEYWORDS = frozenset({
@@ -1299,6 +1303,8 @@ def _get_loop_termination_measure(f: MIRFunc) -> Optional[str]:
         return None
     if f.base_name == "_loop___ddf_Zp_0":
         return "ddfWellFoundedMeasure f_star_2 d_2"
+    if f.base_name == HENSEL_COUNTER:
+        return "(a_target.toInt - i_2.toInt).toNat"
     if f.base_name == "_loop___upoly_powmod_0":
         return "upolyPowmodWellFoundedMeasure e_2"
     if f.base_name == "_loop_to_upoly_0":
@@ -1381,6 +1387,11 @@ def emit_mirfunc(f: MIRFunc,
                   lifted_caps: Optional[dict[str, list[str]]] = None,
                   *, aggregate: bool = False, partial: bool = False) -> str:
     """单个 MIRFunc → 顶层 `partial def` 或 `def ... termination_by`。"""
+    if f.base_name == HENSEL_COUNTER:
+        from pass8_counters import emit_hensel
+        return emit_hensel(f)
+    if f.base_name in ("__vanhoeij_full_precision", FULL_COUNTER):
+        raise ValueError(f"{f.lean_name}: use the checked full precision emitter")
     if f.checked_sites is not None:
         raise ValueError(f"{f.lean_name}: use the checked emitter")
     used_in_body = _collect_used_names_in_cfg(f.cfg) if f.cfg is not None else set()
@@ -1643,6 +1654,8 @@ def codegen_pass(top: MIRFunc) -> str:
     out.append("namespace Generated")
     out.append("")
     all_funcs = _topo_collect_funcs([top])
+    if any(f.base_name == HENSEL_COUNTER for f in all_funcs):
+        out.insert(2, "import CLPoly.CheckedInt")
     if any(f.base_name == "_loop___ddf_Zp_0" for f in all_funcs):
         out.append("def ddfWellFoundedMeasure (fStar : SparsePolyZp) (d : UInt64) : Nat :=")
         out.append("  if fStar.isEmpty then 0 else (get_deg fStar).toNat + 1 - 2 * d.toNat")
@@ -1679,6 +1692,8 @@ def codegen_corpus(top_funcs: list[MIRFunc],
             raise ValueError("diagnostic prelude requires the Generated namespace")
         out = [out[0], aggregate_header.rstrip(), ""]
     funcs = _topo_collect_funcs(top_funcs)
+    if aggregate_header is None and any(f.base_name == HENSEL_COUNTER for f in funcs):
+        out.insert(2, "import CLPoly.CheckedInt")
     if any(f.base_name == "_loop___ddf_Zp_0" for f in funcs):
         out.append("def ddfWellFoundedMeasure (fStar : SparsePolyZp) (d : UInt64) : Nat :=")
         out.append("  if fStar.isEmpty then 0 else (get_deg fStar).toNat + 1 - 2 * d.toNat")
@@ -1730,6 +1745,7 @@ def codegen_corpus(top_funcs: list[MIRFunc],
         "__upoly_subtract_x": 7,
         "_loop___ddf_Zp_0": 8,
         "__ddf_Zp": 9,
+        HENSEL_COUNTER: 10,
         "dense_upoly_zp_deg": 20,
         "dense_upoly_zp_lead": 21,
         "dense_upoly_zp_nmod_mul": 22,

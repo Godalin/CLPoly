@@ -180,7 +180,7 @@ pass5.body[1] UB-2 array_oob h_in_bounds (((idx).toInt64.toUInt64) < (Array.size
 mir pending __hensel_extract_factors_upoly_ir.bb[0].stmts[0] UB cast: nonneg h_nonneg (idx >= (0 : Int32))
 mir pending __hensel_extract_factors_upoly_ir.bb[0].stmts[1] UB-2 array_oob h_in_bounds (((idx).toInt64.toUInt64) < (Array.size nodes))
 [corpus/__hensel_lift]
-clang pending Int32 + ++(i)
+clang proved-step Int32 + ++(i)
 pass5.body[0] assert h_assert ((Array.size factors) >= (2 : UInt64))
 pass5.body[1] assert h_assert (! (Array.isEmpty f))
 pass5.body[4].then_body[1] UB-3 empty_container h_nonempty (! (Array.isEmpty f))
@@ -1993,7 +1993,7 @@ pass5.body[4] UB cast: fits_int32 h_fits_int32 (((Array.size factors) >= (-21474
 mir pending __hensel_tree_build_ir.bb[0].stmts[0] assert h_assert ((Array.size factors) >= (2 : UInt64))
 mir pending __hensel_tree_build_ir.bb[3].stmts[2] UB cast: fits_int32 h_fits_int32 (((Array.size factors) >= (-2147483648 : Int64)) && ((Array.size factors) <= (2147483647 : Int64)))
 [hensel/__hensel_lift]
-clang pending Int32 + ++(i)
+clang proved-step Int32 + ++(i)
 pass5.body[0] assert h_assert ((Array.size factors) >= (2 : UInt64))
 pass5.body[1] assert h_assert (! (Array.isEmpty f))
 pass5.body[4].then_body[1] UB-3 empty_container h_nonempty (! (Array.isEmpty f))
@@ -2082,7 +2082,7 @@ pass5.body[6] UB-3 empty_container h_nonempty (! (Array.isEmpty f))
 mir pending __heuristic_starting_precision_upoly_ir.bb[0].stmts[1] UB cast: fits_int32 h_fits_int32 (((ZZ.sizeinbase ((p).toNat : Int) (2 : Int32)) >= (-2147483648 : Int64)) && ((ZZ.sizeinbase ((p).toNat : Int) (2 : Int32)) <= (2147483647 : Int64)))
 mir pending __heuristic_starting_precision_upoly_ir.bb[0].stmts[6] UB-3 empty_container h_nonempty (! (Array.isEmpty f))
 [vanhoeij/__vanhoeij_full_precision]
-clang pending Int32 + ++(exponent)
+clang proved-step Int32 + ++(exponent)
 pass5.body[0] assert h_assert (p >= (2 : UInt64))
 mir pending __vanhoeij_full_precision_ir.bb[0].stmts[0] assert h_assert (p >= (2 : UInt64))
 [vanhoeij/__vanhoeij_clamp_precision]

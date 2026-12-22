@@ -261,6 +261,8 @@ let coeff_new := nmod_mul_ir (poly[i]!.coeff) lc_inv p ninv norm h_ub...
 
 幂模循环按 MIR 的两个分支汇合点输出，使用每个除数的非零证明和入口正性证明。固定的终止引理只接受除二。翻译范围的算术与条件清单用于发现新增和消失的站点，独立于可执行定义的 Lean 检查。详见[修正方案第五节](../../fixes/cpp2lean-fix-ub-compensation.md)。
 
+对已登记的单位自增，检验计算位宽、归属、控制流和回边。自增结果携带精确整数等式，必须提供非最大值证明。守卫与递归状态的联系见[两个计数器的修正方案](../../fixes/cpp2lean-fix-ub-compensation.md)。
+
 ### 4.1 分类
 
 | 类型 | C++ 触发 | Lean 处理 | 义务 |

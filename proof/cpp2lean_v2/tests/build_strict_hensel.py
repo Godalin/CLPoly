@@ -10,7 +10,7 @@ from textwrap import indent
 from build_pass8_corpus import lower_to_mir
 from lower_hensel_pipeline import current_ast, generate_pipeline_extension
 from pass8_codegen import emit_mirfunc
-from pass9_refine_gen import LoopTermination, strictify_loop
+from pass9_refine_gen import strictify_loop
 
 
 OUT = (
@@ -565,7 +565,7 @@ def __upoly_divmod_mod_raw_ir (termination : DivmodTermination)
 
 def generate_strict_hensel() -> str:
     prefix = r'''-- Auto-generated strict raw C++ control flow for `__hensel_step`.
-import CLPoly.Model
+import CLPoly.CheckedInt
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
@@ -574,27 +574,10 @@ namespace Generated.StrictHensel
 
 theorem explicitTargetIndexStep (index limit : Int32) (hlt : index < limit) :
     (index + 1).toInt = index.toInt + 1 := by
-  rw [Int32.toInt_add]
-  change (index.toInt + 1).bmod (2 ^ 32) = index.toInt + 1
-  have hi := Int32.le_toInt index
-  have hl := Int32.lt_iff_toInt_lt.mp hlt
-  have hlimit := Int32.toInt_lt limit
-  apply Int.bmod_eq_of_le <;> omega
+  exact CheckedInt.increment32_exact index (CheckedInt.notMax_of_lt index limit hlt)
 
 '''
-    target_loop = emit_total_auxiliary_loop(
-        "__hensel_lift", "_loop___hensel_lift_upoly_0",
-        LoopTermination(
-            measure="(a_target.toInt - i_2.toInt).toNat",
-            decreasing=(
-                "\n  simp only [i_3, explicitTargetIndexStep i_2 a_target hmore]"
-                "\n  have hlt := Int32.lt_iff_toInt_lt.mp hmore"
-                "\n  omega"
-            ),
-            guard="(i_2 < a_target)",
-            guard_name="hmore",
-        ),
-    )
+    target_loop = emit_total_auxiliary_loop("__hensel_lift", "_loop___hensel_lift_upoly_0")
     range_loops = (
         emit_total_auxiliary_loop("__hensel_lift", f"_loop___hensel_lift_upoly_{index}")
         for index in (1, 3)

@@ -18,6 +18,7 @@ import lower_hensel_pipeline as hensel
 from ir_types import BaseType, RequireStmt
 from pass5_operator_resolve import clang_arithmetic
 from pass8_checked import CheckedEmitter
+from pass8_counters import FULL, HENSEL, emit_full, emit_hensel
 from pass8_codegen import EmitCtx, emit_expr, emit_mirfunc
 
 
@@ -36,14 +37,14 @@ def operands(node):
     return f"{tag}({','.join(args)})" if args else str(tag)
 
 
-def arithmetic(ast, checked):
+def arithmetic(ast, checked, *, proved_step=False):
     for node, op, domain in clang_arithmetic(ast):
         if domain in (BaseType.NAT, BaseType.UINT32, BaseType.UINT64,
                       BaseType.UINT128, BaseType.FLOAT):
             continue
         if domain not in (BaseType.INT32, BaseType.INT64):
             raise ValueError(f"{ast['name']}: unclassified {op} on {domain}")
-        status = "checked" if checked else "pending"
+        status = "proved-step" if proved_step else "checked" if checked else "pending"
         yield f"clang {status} {domain.value} {op} {operands(node)}"
 
 
@@ -86,7 +87,19 @@ def inventory(label, ast, hir, mir):
         if mir.checked_sites != hir.checked_sites:
             raise ValueError(f"{label}: checked sites lost in MIR")
         CheckedEmitter(mir, overflow_throw=mir.base_name == "__vanhoeij_next_precision").emit()
-    yield from arithmetic(ast, checked)
+    counter = corpus.CHECKED_COUNTERS.get(hir.base_name)
+    if counter:
+        _, name = counter
+        if name == HENSEL:
+            loop, = (aux for aux in mir.aux_defs if aux.base_name == name)
+            body = emit_hensel(loop)
+        elif name == FULL:
+            body = emit_full(mir, "sourceFull")
+        else:
+            raise ValueError(f"{label}: unknown counter {name}")
+        if body.count("CheckedInt.increment32 ") != 1:
+            raise ValueError(f"{label}: missing or duplicated proved successor")
+    yield from arithmetic(ast, checked, proved_step=counter is not None)
     yield from obligations(hir, "pass5")
     yield from mir_sites(mir)
 

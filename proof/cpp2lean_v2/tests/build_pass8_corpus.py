@@ -14,14 +14,14 @@ sys.path.insert(0, str(V2_ROOT))
 sys.path.insert(0, str(V2_ROOT / "passes"))
 sys.path.insert(0, str(V2_ROOT / "tests"))
 
-from class_map import TRANSLATION_SCOPE
+from class_map import CHECKED_COUNTERS, TRANSLATION_SCOPE
 from pass1_parse import parse_pass
 from pass2_ref_elim import ref_elim_pass
 from pass2b_callsite_ref_elim import callsite_ref_elim_pass
 from pass3_lambda_lift import lambda_lift_pass
 from pass3b_lambda_ref_elim import lambda_ref_elim_pass
 from pass4_iter_recognize import iter_recognize_pass
-from pass5_operator_resolve import EDFRNG_DRAW, operator_resolve_pass, verify_arithmetic_sites
+from pass5_operator_resolve import EDFRNG_DRAW, operator_resolve_pass, verify_arithmetic_sites, verify_counter_source
 from pass6_ssa_build import ssa_build_pass
 from pass7_loop_lower import loop_lower_pass
 from pass8_codegen import codegen_corpus, emit_mirfunc
@@ -37,6 +37,8 @@ def lower_to_hir(ast: dict, *, checked: bool = False):
         ref_elim_pass(parse_pass(ast)))))
     h3 = iter_recognize_pass(h)
     h4, _ = operator_resolve_pass(h3, checked=checked)
+    if h4.base_name in CHECKED_COUNTERS:
+        verify_counter_source(ast, h4)
     if h4.checked_sites is not None:
         verify_arithmetic_sites(ast, h4)
     return h4

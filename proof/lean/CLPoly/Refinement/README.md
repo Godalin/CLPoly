@@ -31,6 +31,17 @@ the hypothesis for `int_natAbs_ediv_two_lt`. [DDF](DDF.lean) uses this loop
 directly, and [EDF](EDF.lean) selects it via `strictPowmodIR`. This covers
 two constant divisors, independently of the modulus and array obligations.
 
+The explicit-target loop in [StrictHensel](../Generated/StrictHensel.lean)
+and the full-precision loop in both [Strict](../Generated/StrictVanHoeijHeuristic.lean)
+and [Pass 8](../Generated/Pass8VanHoeijPipeline.lean) carry a proof at each
+signed increment. `CheckedInt.increment32` takes evidence that the counter
+is below its maximum and returns a successor with an exact integer equation.
+The Hensel loop uses the strict upper bound on the current index. Full precision
+tests the current power first and reports overflow only when another iteration
+is needed at the maximum. The previous feasibility requirement for success
+still applies. The two full-precision definitions share a MIR lowering,
+so equality alone cannot establish faithfulness to the C++ source.
+
 The [inventory](../../../cpp2lean_v2/tests/fixtures/ub-sites.txt) lists signed
 operations per translation route, Pass 5 and MIR conditions, and generated
 `-- require` comments. “Pending” means that the inventory has no verified
@@ -39,7 +50,8 @@ discharge for the site. Some strict adapters enforce additional conditions.
 to the inventory. The lists can overlap and do not establish correspondence
 between source operations and generated code.
 
-The checked emitter currently accepts a restricted, acyclic scalar CFG. Clang
+The scalar emitter accepts a restricted, acyclic CFG. The separate counter
+lowering checks two specific loop shapes, including the back edges. Clang
 extraction, type mapping and translation remain trusted. Unmigrated paths can
 still contain unchecked signed operations, assertion or bounds comments,
 and partial array operations. The aggregate corpus is diagnostic. A matching

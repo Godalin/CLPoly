@@ -1149,6 +1149,13 @@ REFINEMENT_MAP = {
 # never fall back to the pure corpus emitter, even when invoked individually.
 CHECKED_SCALARS = frozenset({"__vanhoeij_next_precision"})
 
+# Each registered function has one signed operation, a guarded unit step.
+# The enclosing root is still a mixed-type program, not a checked scalar.
+CHECKED_COUNTERS = {
+    "__hensel_lift": ("i", "_loop___hensel_lift_upoly_0"),
+    "__vanhoeij_full_precision": ("exponent", "_loop___vanhoeij_full_precision_0"),
+}
+
 TRANSLATION_SCOPE = {
     # Zp 模块 (13)
     "__make_zp", "__upoly_make_monic", "__upoly_mod", "__upoly_divmod",

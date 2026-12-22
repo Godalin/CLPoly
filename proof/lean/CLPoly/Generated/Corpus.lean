@@ -229,6 +229,19 @@ def __ddf_Zp_ir (f : SparsePolyZp) : Array (SparsePolyZp × UInt64) :=
   else
     bb_4 f_star_2 result_2
 
+def _loop___hensel_lift_upoly_0_ir (i_2 : Int32) (target_4 : ZZ) (a_target : Int32) (p : UInt64) : (Int64 × ZZ) :=
+  if hmore : (i_2 < a_target) then
+    let target_5 : ZZ := (target_4 * ((p).toNat : Int))
+    let i_3 : Int32 := (CheckedInt.increment32 i_2 (CheckedInt.notMax_of_lt i_2 a_target hmore)).val
+    _loop___hensel_lift_upoly_0_ir i_3 target_5 a_target p
+  else
+    ((0 : Int64), target_4)
+termination_by (a_target.toInt - i_2.toInt).toNat
+decreasing_by
+  simp only [i_3, CheckedInt.increment32_exact]
+  have hlt := Int32.lt_iff_toInt_lt.mp hmore
+  omega
+
 def _loop___factor_Zp_0_ir (__rangefor_idx_2_2 : Nat) (__rangefor_cont_2_2 : Array SparsePolyZp) (result_4 : Array (SparsePolyZp × UInt64)) (sj_ej_1 : (SparsePolyZp × UInt64)) : (Int64 × Array SparsePolyZp × Array (SparsePolyZp × UInt64)) :=
   if (__rangefor_idx_2_2 < (Array.size __rangefor_cont_2_2)) then
     let hi_1 : SparsePolyZp /- ref residual -/ := (__rangefor_cont_2_2[(__rangefor_idx_2_2)]!)
@@ -1256,14 +1269,6 @@ partial def __hensel_extract_factors_upoly_ir (nodes : Array HenselNode) (idx : 
   else
     let factors_2 : Array SparsePolyZZ := (__hensel_extract_factors_upoly_ir nodes node_1.left factors)
     bb_3 node_1 nodes factors_2
-
-partial def _loop___hensel_lift_upoly_0_ir (i_2 : Int32) (target_4 : ZZ) (a_target : Int32) (p : UInt64) : (Int64 × ZZ) :=
-  if (i_2 < a_target) then
-    let target_5 : ZZ := (target_4 * ((p).toNat : Int))
-    let i_3 : Int32 := (i_2 + (1 : Int32))
-    _loop___hensel_lift_upoly_0_ir i_3 target_5 a_target p
-  else
-    ((0 : Int64), target_4)
 
 partial def _loop___hensel_lift_upoly_1_ir (__rangefor_idx_0_2 : Nat) (__rangefor_cont_0_2 : SparsePolyZp) (lc_mod_p_1 : Zp) : (Int64 × SparsePolyZp) :=
   if (__rangefor_idx_0_2 < (Array.size __rangefor_cont_0_2)) then

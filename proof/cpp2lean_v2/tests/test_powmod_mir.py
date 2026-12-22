@@ -1,37 +1,18 @@
 """The powmod termination proof must not hide changes to the source loop."""
-from pathlib import Path
-import tempfile
 import unittest
 from unittest.mock import patch
 
 from build_pass8_corpus import lower_to_mir
 from ir_types import TailCallTerm
-from lower_hensel_pipeline import HEADERS
+from mutate_header import mutated_ast
 from pass8_codegen import emit_mirfunc
-import survey_ast
 
 
 def from_source(old, new):
-    source = (HEADERS / "polynomial_factorize_zp.hh").read_text()
-    start = source.index("inline upolynomial_<Zp> __upoly_powmod(")
-    end = source.index("\n    }", start) + len("\n    }")
-    body = source[start:end]
-    if body.count(old) != 1:
-        raise ValueError("powmod mutation anchor changed")
-    with tempfile.TemporaryDirectory() as tmp:
-        # Supply the same translation unit with one overridden header.
-        header = Path(tmp) / "clpoly/polynomial_factorize_zp.hh"
-        header.parent.mkdir()
-        header.write_text(source[:start] + body.replace(old, new) + source[end:])
-        with patch.object(survey_ast, "PROJECT_ROOT", Path(tmp)), patch.object(
-            survey_ast, "SYS_INCLUDES",
-            [f"-I{HEADERS.parent}", *survey_ast.SYS_INCLUDES],
-        ):
-            ast = survey_ast.dump_ast_json("__upoly_powmod", overload=lambda _: True)
-        if Path(ast["loc"]["file"]).resolve() != header.resolve():
-            raise ValueError("test did not compile the modified header")
-        loop, = lower_to_mir(ast).aux_defs
-        return loop
+    ast = mutated_ast("polynomial_factorize_zp.hh", "inline upolynomial_<Zp> __upoly_powmod(",
+                      "__upoly_powmod", old, new)
+    loop, = lower_to_mir(ast).aux_defs
+    return loop
 
 
 class PowmodTests(unittest.TestCase):

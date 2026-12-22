@@ -119,6 +119,7 @@ jobs:
           python3 tests/test_pass8_cfg.py
           python3 tests/test_pass8_review.py
           python3 tests/test_powmod_mir.py
+          python3 tests/test_precision_counters.py
           python3 tests/test_ub_inventory.py
           python3 tests/check_ub_inventory.py
           python3 tests/check_corpus_reproducible.py

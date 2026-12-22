@@ -52,9 +52,9 @@ def sourceClamp (value : Float) : Int32 :=
 def sourceFullLoop (p : UInt64) (hp : 2 ≤ p.toNat) (target pa_2 : ZZ)
     (hpa : 0 < pa_2) (exponent_2 : Int32) : RawExec Int32 :=
   if hcontinue : pa_2 ≤ target then
-    if exponent_2 = (2147483647 : Int32) then .error .arithmeticOverflow
+    if hmax : exponent_2 = (2147483647 : Int32) then .error .arithmeticOverflow
     else sourceFullLoop p hp target (pa_2 * ((p).toNat : Int))
-      (Int.mul_pos hpa (by omega)) (exponent_2 + (1 : Int32))
+      (Int.mul_pos hpa (by omega)) (CheckedInt.increment32 exponent_2 hmax).val
   else .ok exponent_2
 termination_by (target + 1 - pa_2).toNat
 decreasing_by
@@ -66,7 +66,7 @@ decreasing_by
   omega
 
 def sourceFull (p : UInt64) (target : ZZ) : RawExec Int32 :=
-  if hp : 2 ≤ p.toNat then sourceFullLoop p hp target 1 (by decide) 0
+  if hp : 2 ≤ p.toNat then sourceFullLoop p hp target ((1 : Int32)).toInt (by decide) (0 : Int32)
   else .error .assertionFailure
 
 /-- Source heuristic prefix, with vector size viewed as Nat and explicit
