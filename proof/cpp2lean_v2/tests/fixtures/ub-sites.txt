@@ -2555,7 +2555,7 @@ ssa.cfg.blocks[0].terminator.cond.rhs.rhs.lhs.lhs #0 Int32 neg (- (2147483647 : 
 ssa.cfg.blocks[3].terminator.cond.rhs #3 Int32 / ((2147483647 : Int32) / (2 : Int32))
 ssa.cfg.blocks[6].terminator.value.args[1].args[1] #4 Int32 * ((2 : Int32) * precision)
 [vanhoeij/__vanhoeij_try_recombine]
-clang pending Int32 + ++(i)
+clang proved-step Int32 + ++(i)
 hir.body[21].body[3].step[0].value #0 Int32 + (i + (1 : Int32))
 ssa.aux_defs[0].cfg.blocks[14].stmts[0].value #0 Int32 + (i_2 + (1 : Int32))
 pass5.body[0] UB cast: fits_int32 h_fits_int32 (((Array.size lifted) >= (-2147483648 : Int64)) && ((Array.size lifted) <= (2147483647 : Int64)))
@@ -2573,8 +2573,8 @@ mir pending _loop___vanhoeij_try_recombine_upoly_1_ir.bb[10].stmts[0] UB cast: n
 mir pending _loop___vanhoeij_try_recombine_upoly_1_ir.bb[10].stmts[1] UB cast: nonneg h_nonneg (r_1 >= (0 : Int32))
 mir pending _loop___vanhoeij_try_recombine_upoly_1_ir.bb[15].stmts[12] UB cast: fits_int32 h_fits_int32 (((Array.size retained_1) >= (-2147483648 : Int64)) && ((Array.size retained_1) <= (2147483647 : Int64)))
 [vanhoeij/__vanhoeij_next_target]
-clang pending Int32 / /(width,2)
-clang pending Int32 * *(2,target)
+clang checked Int32 / /(width,2)
+clang checked Int32 * *(2,target)
 hir.body[0].value.cond.rhs #0 Int32 / (width / (2 : Int32))
 hir.body[0].value.else_e #1 Int32 * ((2 : Int32) * target)
 ssa.cfg.blocks[0].terminator.value.cond.rhs #0 Int32 / (width / (2 : Int32))

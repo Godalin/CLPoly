@@ -204,6 +204,8 @@ class ReviewTests(unittest.TestCase):
                                ("__vanhoeij_next_precision", "CheckedInt.mul32", "CheckedInt.add32"),
                                ("__vanhoeij_next_precision", "← CheckedInt.mul32", "← pure"),
                                ("__vanhoeij_next_precision", "if ((precision", "-- require x\nif ((precision"),
+                               ("__vanhoeij_next_target", "CheckedInt.div32", "CheckedInt.sub32"),
+                               ("__vanhoeij_try_recombine", "diagonalNext index", "diagonalNext stop"),
                                ("__vanhoeij_try_recombine", "norms_2", "norms_1"),
                                ("__factor_squarefree_primitive_ZZ", "#[f]", "#[]")):
             with self.subTest(name=name), self.assertRaises(ValueError):

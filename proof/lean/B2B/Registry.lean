@@ -89,8 +89,10 @@ unsafe def dispatch (fn : String) (args : Array Json) : Except String Json := do
     let target ← args[0]!.getNat?
     let width ← args[1]!.getNat?
     if target = 0 || width ≥ 2^31 || target > width then throw "require 0 < target <= width < 2^31"
-    return toJson (Generated.Pass8VanHoeijPipeline.targetStep
-      target.toUInt32.toInt32 width.toUInt32.toInt32).toInt
+    match Generated.Pass8VanHoeijPipeline.targetStepRun
+        target.toUInt32.toInt32 width.toUInt32.toInt32 with
+    | .ok result => return toJson result.toInt
+    | .error fault => throw s!"unexpected target fault: {repr fault}"
   | "__vanhoeij_clamp_precision" =>
     let bits ← args[0]!.getNat?
     if bits ≥ 2^64 then throw "invalid float bits"

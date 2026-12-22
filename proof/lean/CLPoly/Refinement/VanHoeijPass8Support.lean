@@ -12,8 +12,9 @@ open StrictVanHoeijRetry
 open Pass8VanHoeijPipeline (diagonalRun sourceMatrix precisionStep)
 open Generated.StrictRecombine hiding nextPrecision
 
-private theorem diagonalRun_eq (scale : ZZ) (stop index : Nat) (matrix : StrictRecombine.LLLMatrix) :
-    diagonalRun scale stop index matrix = setInitialDiagonalLoop scale stop index matrix := by
+private theorem diagonalRun_eq (scale : ZZ) (stop index : Nat) (matrix : StrictRecombine.LLLMatrix)
+    (limit : stop < 2 ^ 31) :
+    diagonalRun scale stop index matrix limit = setInitialDiagonalLoop scale stop index matrix := by
   rw [diagonalRun, setInitialDiagonalLoop]
   split
   next h =>
@@ -21,9 +22,9 @@ private theorem diagonalRun_eq (scale : ZZ) (stop index : Nat) (matrix : StrictR
     next hr =>
       split
       next hc =>
-        simp only [Array.set!_eq_setIfInBounds, Array.setIfInBounds, hr, hc, ↓reduceDIte]
+        rw [(Pass8VanHoeijPipeline.diagonalNext index (by omega)).property.1]
         exact diagonalRun_eq scale stop (index + 1)
-          (matrix.set index (matrix[index].set index scale))
+          (matrix.set index (matrix[index].set index scale)) limit
       next => rfl
     next => rfl
   next => rfl
@@ -57,15 +58,30 @@ private theorem zeroRows_replicate (size columns index : Nat) (h : index ≤ siz
 termination_by size - index
 decreasing_by omega
 
-theorem sourceMatrix_eq (size : Nat) (scale : ZZ) :
-    sourceMatrix size scale = makeInitialMatrix size scale := by
+theorem diagonalNext_exact (i : Nat) (hi : i + 1 < 2 ^ 31) :
+    (Int32.ofNat (Pass8VanHoeijPipeline.diagonalNext i hi).val).toInt =
+      (Int32.ofNat i).toInt + 1 := by
+  rw [(Pass8VanHoeijPipeline.diagonalNext i hi).property.1, Int32.toInt_ofNat_of_lt hi,
+      Int32.toInt_ofNat_of_lt (by omega)]
+  omega
+
+theorem sourceMatrix_eq (count : Int32) (scale : ZZ) :
+    sourceMatrix count scale = makeInitialMatrix count.toInt.toNat scale := by
+  let size := count.toInt.toNat
   unfold sourceMatrix makeInitialMatrix zeroMatrix
+  dsimp only
   rw [diagonalRun_eq]
   have hrow : zeroMatrixRow size = Array.replicate size 0 :=
     zeroRow_replicate size 0 (Nat.zero_le _)
   have hrows : zeroMatrixLoop size size 0 #[] = Array.replicate size (zeroMatrixRow size) :=
     zeroRows_replicate size size 0 (Nat.zero_le _)
   rw [hrows, hrow]
+
+theorem targetStepRun_exact (target width : Int32)
+    (ht : 0 < target) (hb : target.toInt ≤ width.toInt) :
+    ∃ v, Pass8VanHoeijPipeline.targetStepRun target width = .ok v ∧
+      v.toInt = min width.toInt (2 * target.toInt) :=
+  StrictVanHoeij.nextCldTargetRun_exact target width ht hb
 
 theorem precisionStep_eq (precision full : Int32) :
     precisionStep precision full = nextPrecision precision full := by

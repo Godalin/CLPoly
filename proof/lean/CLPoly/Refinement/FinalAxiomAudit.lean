@@ -399,6 +399,10 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.StrictFactorZp.pass8_makeMonic_eq
 #print axioms Refinement.StrictSelectPrime.pass8_makeMonic_eq
 
+#print axioms Generated.StrictVanHoeij.nextCldTargetRun_exact
+#print axioms Generated.StrictVanHoeij.nextCldTarget_toInt
+#print axioms Refinement.VanHoeijPass8Pipeline.diagonalNext_exact
+#print axioms Refinement.VanHoeijPass8Pipeline.targetStepRun_exact
 #print axioms Refinement.VanHoeijPass8Pipeline.sourceMatrix_eq
 #print axioms Refinement.VanHoeijPass8Pipeline.starting_ready
 #print axioms Refinement.VanHoeijPass8Pipeline.lift_eq

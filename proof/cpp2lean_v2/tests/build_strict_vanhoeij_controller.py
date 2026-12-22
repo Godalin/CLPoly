@@ -22,12 +22,12 @@ structure ControllerExecution where
     makeInitialMatrix cld.size scale = .ok initial →
     buildCldMatrix initial cld 0 target modulus = .ok built →
     lll.inputValid built.1
-  targetBound : ∀ target width : Int32, 0 < target → target ≠ width →
-    target.toInt ≤ width.toInt →
-    (nextCldTarget target width).toInt ≤ width.toInt
-  targetDecreases : ∀ target width : Int32, 0 < target → target ≠ width →
-    target.toInt ≤ width.toInt →
-    (width.toInt - (nextCldTarget target width).toInt).toNat <
+  targetBound : ∀ (target width : Int32) (ht : 0 < target), target ≠ width →
+    ∀ hb : target.toInt ≤ width.toInt,
+    (nextCldTarget target width ht hb).toInt ≤ width.toInt
+  targetDecreases : ∀ (target width : Int32) (ht : 0 < target), target ≠ width →
+    ∀ hb : target.toInt ≤ width.toInt,
+    (width.toInt - (nextCldTarget target width ht hb).toInt).toNat <
       (width.toInt - target.toInt).toNat
 
 /-- One source loop body, rebuilding the canonical matrix on every call.
@@ -71,7 +71,7 @@ def columnLoop (execution : ControllerExecution)
       if result.1 then .ok result.2
       else if he : target = width then .ok result.2
       else columnLoop execution f lifted cld originalModulus modulus scale residual
-        count width (nextCldTarget target width) countSize scaleNonzero modulusNonzero
+        count width (nextCldTarget target width ht targetBound) countSize scaleNonzero modulusNonzero
         (execution.targetBound target width ht he targetBound) result.2
   else .ok answer
 termination_by (width.toInt - target.toInt).toNat

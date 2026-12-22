@@ -15,7 +15,33 @@ private def checkPower (target : ZZ) (exponent : Int32) (expected : Option Int32
     | .error .arithmeticOverflow, none => pure ()
     | _, _ => throw (IO.userError "wrong overflow branch")
 
+private def checkColumns : IO Unit := do
+  for (target, width, expected) in ([
+      (1, 2, some 2), (3, 5, some 5), (1073741823, 2147483647, some 2147483646),
+      (1073741824, 2147483647, some 2147483647), (2147483647, 2147483647, some 2147483647),
+      (-1073741824, 0, some (-2147483648)), (-1073741825, 0, none),
+      (-2147483648, 2147483647, none)] : List (Int32 × Int32 × Option Int32)) do
+    for run in [targetStepRun, StrictVanHoeij.nextCldTargetRun] do
+      match run target width, expected with
+      | .ok actual, some value =>
+        unless actual == value do throw (IO.userError "incorrect column count")
+      | .error .arithmeticOverflow, none => pure ()
+      | _, _ => throw (IO.userError "wrong target branch")
+  unless (diagonalNext 2147483646 (by decide)).val == 2147483647 do
+    throw (IO.userError "wrong final diagonal step")
+  match diagonalRun 3 2 0 #[#[0, 0], #[0, 0]] (by decide) with
+  | .ok matrix =>
+    unless matrix == #[#[3, 0], #[0, 3]] do throw (IO.userError "incorrect diagonal")
+  | _ => throw (IO.userError "rejected valid matrix")
+  match diagonalRun 3 2 1 #[#[0], #[0]] (by decide) with
+  | .error (.outOfBounds 1 1) => pure ()
+  | _ => throw (IO.userError "missing column guard")
+  match diagonalRun 3 2147483647 2147483646 #[] (by decide) with
+  | .error (.outOfBounds 0 2147483646) => pure ()
+  | _ => throw (IO.userError "missing row guard")
+
 def main : IO Unit := do
+  checkColumns
   checkPower 0 2147483647 (some 2147483647)
   checkPower 1 2147483647 none
   checkPower 1 2147483646 (some 2147483647)

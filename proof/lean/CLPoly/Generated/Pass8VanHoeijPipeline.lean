@@ -8,8 +8,20 @@ namespace Generated.Pass8VanHoeijPipeline
 open StrictRecombine StrictVanHoeij StrictVanHoeijParameters StrictVanHoeijController
 open StrictVanHoeijEntry StrictVanHoeijRetry StrictVanHoeijHeuristic StrictHensel
 
-def targetStep (target width : Int32) : Int32 :=
-  (if (target > (width / (2 : Int32))) then width else ((2 : Int32) * target))
+def targetStepRun (target width : Int32) : RawExec Int32 :=
+  do
+    let __checked_0 ← CheckedInt.div32 width (2 : Int32)
+    let __checked_2 ← if (decide (target > __checked_0)) then
+      pure width
+    else
+      do
+        let __checked_1 ← CheckedInt.mul32 (2 : Int32) target
+        pure __checked_1
+    .ok __checked_2
+
+def targetStep (target width : Int32) (ht : 0 < target)
+    (hb : target.toInt ≤ width.toInt) : Int32 :=
+  CheckedInt.constant (targetStepRun target width) (nextCldTargetRun_ok target width ht hb)
 
 def precisionStep (precision full_precision : Int32) : RawExec Int32 :=
   if ((precision == (2147483647 : Int32)) || (decide (precision < (CheckedInt.constant (CheckedInt.div32 (CheckedInt.constant (CheckedInt.sub32 (CheckedInt.constant (CheckedInt.neg32 (2147483647 : Int32)) (by decide)) (1 : Int32)) (by decide)) (2 : Int32)) (by decide))))) then
@@ -22,23 +34,38 @@ def precisionStep (precision full_precision : Int32) : RawExec Int32 :=
         let __checked_0 ← CheckedInt.mul32 (2 : Int32) precision
         .ok (max full_precision (max (1 : Int32) __checked_0))
 
-/-- The first emitted loop writes only the diagonal of the zero matrix.
-Indices are lowered to Nat and invalid accesses become raw bounds faults. -/
-def diagonalRun (scale : ZZ) (stop index : Nat) (matrix : StrictRecombine.LLLMatrix) :
-    RawExec StrictRecombine.LLLMatrix :=
-  if index < stop then
+def diagonalNext (index : Nat) (h : index + 1 < 2 ^ 31) :
+    {j : Nat // j = index + 1 ∧ j < 2 ^ 31} :=
+  let i := Int32.ofNat index
+  have he : i.toInt = index := Int32.toInt_ofNat_of_lt (by omega)
+  have hm : i ≠ 2147483647 := by
+    intro hmax
+    rw [hmax] at he
+    change (2147483647 : Int) = index at he
+    omega
+  let j := CheckedInt.increment32 i hm
+  have hj := j.property
+  ⟨j.val.toInt.toNat, by omega⟩
+
+def diagonalRun (scale : ZZ) (stop index : Nat) (matrix : StrictRecombine.LLLMatrix)
+    (limit : stop < 2 ^ 31) : RawExec StrictRecombine.LLLMatrix :=
+  if hindex : index < stop then
     if hr : index < matrix.size then
       if hc : index < matrix[index].size then
-        diagonalRun scale stop (index + 1)
-          (matrix.set! index (matrix[index].set! index scale))
+        diagonalRun scale stop (diagonalNext index (by omega)).val
+          (matrix.set index (matrix[index].set index scale)) limit
       else .error (.outOfBounds 1 index)
     else .error (.outOfBounds 0 index)
   else .ok matrix
 termination_by stop - index
-decreasing_by omega
+decreasing_by
+  rw [(diagonalNext index (by omega)).property.1]
+  omega
 
-def sourceMatrix (size : Nat) (scale : ZZ) : RawExec StrictRecombine.LLLMatrix :=
+def sourceMatrix (count : Int32) (scale : ZZ) : RawExec StrictRecombine.LLLMatrix :=
+  let size := count.toInt.toNat
   diagonalRun scale size 0 (Array.replicate size (Array.replicate size 0))
+    (by have := count.toInt_lt; omega)
 
 def sourceClamp (value : Float) : Int32 :=
   if ((value.isNaN) || (value >= ((2147483647.0 : Float)))) then
@@ -92,7 +119,7 @@ def sourceStarting (f : SparsePolyZZ) (r : Int32) (p : UInt64) : RawExec (Int32 
 /-- Erased obligations for the emitted calls. The closed instance is proved
 in Refinement.VanHoeijPass8Support, independently of the caller. -/
 class Evidence : Prop where
-  matrix : ∀ size scale, sourceMatrix size scale = makeInitialMatrix size scale
+  matrix : ∀ count scale, sourceMatrix count scale = makeInitialMatrix count.toInt.toNat scale
   count : ∀ n : Nat, n < 2 ^ 31 → (Int32.ofNat n).toInt.toNat = n
   start : ∀ f r p result, sourceStarting f r p = .ok result →
     (∃ leading, f[0]? = some leading) ∧ 0 ≤ result.1
@@ -113,7 +140,7 @@ def roundBody (execution : ControllerExecution)
     (countSize : r_1.toInt.toNat = cld_2.size)
     (scaleNonzero : scale_1 ≠ 0) (modulusNonzero : modulus_1 ≠ 0)
     (answer_3 : VanHoeijResult) : RawExec (Bool × VanHoeijResult) := do
-  match hi : sourceMatrix r_1.toInt.toNat scale_1 with
+  match hi : sourceMatrix r_1 scale_1 with
   | .error fault => .error fault
   | .ok matrix_2 =>
     match hb : buildCldMatrix matrix_2 cld_2 0 target_2.toInt.toNat modulus_1 with
@@ -148,9 +175,10 @@ def columns (execution : ControllerExecution)
       if result.1 then .ok result.2
       else if he : (target_2 = width) then .ok result.2
       else
-        have hnext : targetStep target_2 width = nextCldTarget target_2 width := rfl
+        have hnext : targetStep target_2 width ht targetBound =
+            nextCldTarget target_2 width ht targetBound := rfl
         columns execution f lifted cld m modulus scale residual count width
-          (targetStep target_2 width) countSize scaleNonzero modulusNonzero
+          (targetStep target_2 width ht targetBound) countSize scaleNonzero modulusNonzero
           (hnext ▸ execution.targetBound target_2 width ht he targetBound) result.2
   else .ok answer
 termination_by (width.toInt - target_2.toInt).toNat

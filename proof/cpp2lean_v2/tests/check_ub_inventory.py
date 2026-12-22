@@ -19,7 +19,7 @@ import lower_hensel_pipeline as hensel
 from ir_types import BaseType, BinOp, UnaryOp, RequireStmt
 from pass5_operator_resolve import clang_arithmetic, verify_execution_sites
 from pass8_checked import CheckedEmitter
-from pass8_counters import FULL, HENSEL, emit_full, emit_hensel
+from pass8_counters import DIAGONAL, FULL, HENSEL, emit_diagonal, emit_full, emit_hensel
 from pass8_codegen import EmitCtx, emit_expr, emit_mirfunc
 
 
@@ -111,6 +111,9 @@ def inventory(label, ast, hir, mir):
         if name == HENSEL:
             loop, = (aux for aux in mir.aux_defs if aux.base_name == name)
             body = emit_hensel(loop)
+        elif name == DIAGONAL:
+            loop, = (aux for aux in mir.aux_defs if aux.base_name == name)
+            body = emit_diagonal(loop)
         elif name == FULL:
             body = emit_full(mir, "sourceFull")
         else:

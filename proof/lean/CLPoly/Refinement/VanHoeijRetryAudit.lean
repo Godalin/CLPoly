@@ -55,6 +55,10 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.StrictRecombine.concreteSelectedPrime
 #print axioms Refinement.StrictRecombine.concreteFactorSquarefree_refines_FactorZZCorrect
 
+#print axioms Generated.StrictVanHoeij.nextCldTargetRun_exact
+#print axioms Generated.StrictVanHoeij.nextCldTarget_toInt
+#print axioms Refinement.VanHoeijPass8Pipeline.diagonalNext_exact
+#print axioms Refinement.VanHoeijPass8Pipeline.targetStepRun_exact
 #print axioms Refinement.VanHoeijPass8Pipeline.sourceMatrix_eq
 #print axioms Refinement.VanHoeijPass8Pipeline.starting_ready
 #print axioms Refinement.VanHoeijPass8Pipeline.lift_eq

@@ -1,20 +1,21 @@
-"""Total lowering for two power loops with a proof-carrying Int32 step."""
+"""Total lowering for loops with a proof-carrying Int32 step."""
 from class_map import CHECKED_COUNTERS
 from ir_types import (
-    ArithmeticSite, BaseType, BinOp, Call, CondJumpTerm, FieldAccess, JumpTerm,
+    ArithmeticSite, ArrayAccess, BaseType, BinOp, Call, Cast, CondJumpTerm, FieldAccess, JumpTerm,
     LetStmt, Lit, NamedType, PairType, RequireStmt, ReturnTerm, TailCallTerm, TupleExpr,
-    UnknownExpr, Var,
+    UnknownExpr, UnknownType, Var,
 )
 from pass8_codegen import EmitCtx, emit_expr, emit_params, emit_terminator, emit_type, emit_var_name
 
 I32, U64, ZZ = BaseType.INT32, BaseType.UINT64, NamedType("ZZ")
 HENSEL = CHECKED_COUNTERS["__hensel_lift"][1]
 FULL = CHECKED_COUNTERS["__vanhoeij_full_precision"][1]
+DIAGONAL = CHECKED_COUNTERS["__vanhoeij_try_recombine"][1]
 
 
 def require(ok, detail):
     if not ok:
-        raise ValueError(f"unsupported precision counter: {detail}")
+        raise ValueError(f"unsupported signed counter: {detail}")
 
 
 def expr(node):
@@ -41,13 +42,17 @@ class Blocks:
         require(not self.remaining, f"unhandled blocks {sorted(self.remaining)}")
 
 
-def increment(loop, stmt, counter, proof):
+def verify_step(loop, stmt, counter):
     """A proof for any other SSA value cannot justify this addition."""
     site = ArithmeticSite(loop.base_name, 0, "+", I32)
     require(stmt.ty == stmt.var.ty == I32 and stmt.var.name == counter.name
             and stmt.var != counter
             and stmt.value == BinOp("+", counter, Lit(1, I32), I32, site),
             f"{loop.lean_name} signed unit step")
+
+
+def increment(loop, stmt, counter, proof):
+    verify_step(loop, stmt, counter)
     return f"(CheckedInt.increment32 {expr(stmt.value.lhs)} {proof}).val"
 
 
@@ -167,3 +172,58 @@ decreasing_by
 def {name} (p : UInt64) (target : ZZ) : RawExec Int32 :=
   if hp : 2 ≤ p.toNat then {name}Loop p hp target {start} (by decide) {zero}
   else .error .assertionFailure"""
+
+def emit_diagonal(loop):
+    """The source row and column must be the same guarded Int32 SSA value."""
+    i, stop = Var("i", 2, I32), Var("r", 1, I32)
+    matrix = Var("matrix", 2, NamedType("LLLMatrix"))
+    scale = Var("scale", 1, ZZ)
+    loop_args(loop, DIAGONAL, [i, matrix, stop, scale], matrix.ty)
+    blocks = Blocks(loop)
+    head = blocks.take(loop.cfg.entry, CondJumpTerm).terminator
+    require(head.cond == BinOp("<", i, stop, BaseType.BOOL), "diagonal guard")
+    body = blocks.take(head.then_bb, JumpTerm, RequireStmt, RequireStmt, LetStmt)
+    proof = RequireStmt(BinOp(">=", i, Lit(0, BaseType.INT64), BaseType.BOOL),
+                        "h_nonneg", "UB cast: nonneg")
+    require(body.stmts[:2] == [proof, proof], "diagonal index projection")
+    update = body.stmts[2]
+    word = Call("__cast__({x}).toInt64.toUInt64", [i], U64)
+    idx = Cast(word, U64, BaseType.NAT, "IntegralCast")
+    row = Call("Array.set!", [ArrayAccess(matrix, word), idx, scale], UnknownType(""))
+    require(update.value == Call("Array.set!", [matrix, idx, row], UnknownType("")),
+            "diagonal assignment")
+    latch = blocks.take(body.terminator.target, TailCallTerm, LetStmt)
+    step, = latch.stmts
+    verify_step(loop, step, i)
+    require(latch.terminator == TailCallTerm(DIAGONAL, [step.var, update.var, stop, scale]),
+            "diagonal back edge")
+    done = blocks.take(head.else_bb, ReturnTerm)
+    require(done.terminator.value == TupleExpr([Lit(0, BaseType.INT64), matrix]), "diagonal exit")
+    blocks.finish()
+    return """def diagonalNext (index : Nat) (h : index + 1 < 2 ^ 31) :
+    {j : Nat // j = index + 1 ∧ j < 2 ^ 31} :=
+  let i := Int32.ofNat index
+  have he : i.toInt = index := Int32.toInt_ofNat_of_lt (by omega)
+  have hm : i ≠ 2147483647 := by
+    intro hmax
+    rw [hmax] at he
+    change (2147483647 : Int) = index at he
+    omega
+  let j := CheckedInt.increment32 i hm
+  have hj := j.property
+  ⟨j.val.toInt.toNat, by omega⟩
+
+def diagonalRun (scale : ZZ) (stop index : Nat) (matrix : StrictRecombine.LLLMatrix)
+    (limit : stop < 2 ^ 31) : RawExec StrictRecombine.LLLMatrix :=
+  if hindex : index < stop then
+    if hr : index < matrix.size then
+      if hc : index < matrix[index].size then
+        diagonalRun scale stop (diagonalNext index (by omega)).val
+          (matrix.set index (matrix[index].set index scale)) limit
+      else .error (.outOfBounds 1 index)
+    else .error (.outOfBounds 0 index)
+  else .ok matrix
+termination_by stop - index
+decreasing_by
+  rw [(diagonalNext index (by omega)).property.1]
+  omega"""
