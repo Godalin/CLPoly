@@ -806,8 +806,8 @@ def swapQQRows (matrix : QQMatrix) (left right : Nat) : RawExec QQMatrix :=
   if hleft : left < matrix.size then
     if hright : right < matrix.size then
       .ok ((matrix.set left matrix[right]).set right matrix[left] (by simpa))
-    else .error (.outOfBounds 0 right)
-  else .error (.outOfBounds 0 left)
+    else .error (.outOfBounds 4 right)
+  else .error (.outOfBounds 4 left)
 
 inductive LLLStepResult where
   | advanced (state : LLLState)
