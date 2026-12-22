@@ -353,6 +353,7 @@ theorem {theorem_name}
     (hfactors : ∀ factor ∈ factors.toList,
       SparsePolyZp.Canonical this._p.toNat factor)
     (hfactorsNonempty : ∀ factor ∈ factors.toList, 0 < factor.size)
+    (hprodFits : StrictHensel.TreeProductFits this._p.toNat factors)
     (hfactorsMonicAfterZero : ∀ index (hindex : index < factors.size),
       0 < index → (SparsePolyZp.toPoly this._p.toNat
         (getElem factors index hindex)).Monic)
@@ -386,7 +387,7 @@ theorem {theorem_name}
   simp only [← HenselPass8Pipeline.strictTreeRoot_eq_source
     (StrictHensel.strictHenselTreeBuildRawOps this mulProvider) factors this._p]
   exact {proof_theorem} this hcfg mulProvider factors hfactors
-    hfactorsNonempty hfactorsMonicAfterZero hpairwise htwo hfactorFits
+    hfactorsNonempty hprodFits hfactorsMonicAfterZero hpairwise htwo hfactorFits
       hfitsInt32
 """
     if contract["kind"] == "strict_hensel_lift_upoly":

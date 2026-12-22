@@ -42,26 +42,6 @@ def workspaceMatrix : HgcdMat :=
   { poly := #[rawPtr 16, rawPtr 17, rawPtr 18, rawPtr 19]
     len := #[0, 0, 0, 0] }
 
-unsafe def rawMulWorkspace (this : DenseUPolyZp)
-    (left right : SparsePolyZp) :
-    Refinement.StrictDDF.RawMulWorkspace this left right :=
-  { heap := workspaceHeap left right
-    leftPtr := rawPtr 1
-    rightPtr := rawPtr 2
-    outputPtr := rawPtr 0
-    scratchPtr := rawPtr 10
-    leftValid := erasedValue
-    rightValid := erasedValue
-    outputValid := erasedValue
-    scratchValid := erasedValue
-    inputsDisjoint := erasedValue
-    outputLeftDisjoint := erasedValue
-    outputRightDisjoint := erasedValue
-    outputScratchDisjoint := erasedValue
-    scratchLeftDisjoint := erasedValue
-    scratchRightDisjoint := erasedValue
-    leftLengthWord := erasedValue }
-
 unsafe def rawGCDWorkspace (this : DenseUPolyZp)
     [Fact (Nat.Prime this._p.toNat)] (left right : SparsePolyZp) :
     Refinement.StrictDDF.RawGCDWorkspace this left right :=
@@ -122,9 +102,7 @@ unsafe def yunRawGCDWorkspace (this : DenseUPolyZp)
     readyAB := erasedValue
     readyBA := erasedValue }
 
-unsafe def rawMulProvider (this : DenseUPolyZp) :
-    Refinement.StrictDDF.RawMulWorkspaceProvider this :=
-  { workspace := fun left right _ _ => rawMulWorkspace this left right }
+def rawMulProvider := Refinement.StrictDDF.freshMulProvider
 
 unsafe def sqfOps : Generated.StrictSquarefreeZp.SQFRawOps :=
   { EntryInvariant := fun f => 0 < f.size
@@ -217,7 +195,7 @@ unsafe def factorZpRuntimeOps (this : DenseUPolyZp)
     edf := fun result f d rng =>
       Generated.StrictEDF.__edf_Zp_raw_ir edf
         { splitStep := erasedValue }
-        { retryTrace := fun f d rng _ => EDFRuntime.buildRetryTrace edf f d rng }
+        { retryTrace := fun f d rng _ _ _ => EDFRuntime.buildRetryTrace edf f d rng }
         result f d rng trivial }
 
 def denseContext (p : UInt64) (hp : p ≠ 0) : DenseUPolyZp :=
@@ -259,7 +237,7 @@ unsafe def selectPrimeCandidateOps (p : UInt64) (hp : p ≠ 0) :
     edf := fun result f d rng =>
       Generated.StrictEDF.__edf_Zp_raw_ir edf
         { splitStep := erasedValue }
-        { retryTrace := fun f d rng _ => EDFRuntime.buildRetryTrace edf f d rng }
+        { retryTrace := fun f d rng _ _ _ => EDFRuntime.buildRetryTrace edf f d rng }
         result f d rng trivial }
 
 unsafe def trySelectPrimeCandidate (f : SparsePolyZZ) (degree : Int64)

@@ -741,6 +741,46 @@ theorem sparsePolyZpToPoly_ne_zero_of_canonical_nonempty
   rw [hzero, Polynomial.degree_zero] at hdegree
   simp at hdegree
 
+/-- The constructor stores the leading degree plus one in a machine word.
+Every prefix encountered by the product loops divides the full product. -/
+def TreeProductFits (p : Nat) (factors : Array SparsePolyZp) : Prop :=
+  (factors.toList.map (CLPoly.Math.SparsePolyZp.toPoly p)).prod.natDegree + 1 <
+    CLPoly.Impl.StrictWordArithmetic.limbBase
+
+private theorem range_eq_list (p : Nat) (factors : Array SparsePolyZp) (stop start : Nat) :
+    henselFactorRangeProduct p factors stop start =
+      ((henselFactorRangeList factors stop start).map (CLPoly.Math.SparsePolyZp.toPoly p)).prod := by
+  rw [henselFactorRangeProduct, henselFactorRangeList]
+  split
+  next h => simp only [if_pos h, List.map_cons, List.prod_cons,
+    range_eq_list p factors stop (start + 1)]
+  next h => simp [h]
+termination_by stop - start
+decreasing_by omega
+
+theorem range_dvd_product (p : Nat) (factors : Array SparsePolyZp)
+    (start stop : Nat) (h : start ≤ stop) (hs : stop ≤ factors.size) :
+    henselFactorRangeProduct p factors stop start ∣
+      (factors.toList.map (CLPoly.Math.SparsePolyZp.toPoly p)).prod := by
+  rw [range_eq_list, ← henselFactorRangeList_full factors,
+    henselFactorRangeList_split factors 0 start _ (Nat.zero_le _) (h.trans hs),
+    henselFactorRangeList_split factors start stop _ h hs,
+    List.map_append, List.map_append, List.prod_append, List.prod_append]
+  exact dvd_mul_of_dvd_right (dvd_mul_right _ _) _
+
+private theorem lengthFits_of_dvd (p : Nat) [Fact (Nat.Prime p)]
+    (a : SparsePolyZp) (ha : CLPoly.Math.SparsePolyZp.Canonical p a)
+    (hne : 0 < a.size) (g : Polynomial (ZMod p)) (hg : g ≠ 0)
+    (hfit : g.natDegree + 1 < CLPoly.Impl.StrictWordArithmetic.limbBase)
+    (hd : CLPoly.Math.SparsePolyZp.toPoly p a ∣ g) :
+    StrictDDF.LengthFits a := by
+  have h := StrictDDF.canonical_term_degree_le_natDegree p a ha a[0]
+    (Array.getElem_mem_toList hne)
+  have hl := h.trans (Polynomial.natDegree_le_of_dvd hd hg)
+  unfold StrictDDF.LengthFits CLPoly.Impl.StrictPolynomialGCDRefinement.sparseDenseLength
+  rw [dif_pos hne]
+  exact lt_of_le_of_lt (Nat.add_le_add_right hl 1) hfit
+
 private theorem strictHenselTreeProductLoopRawIR_refines
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
     (hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this)
@@ -749,10 +789,15 @@ private theorem strictHenselTreeProductLoopRawIR_refines
     (hfactors : ∀ factor ∈ factors.toList,
       CLPoly.Math.SparsePolyZp.Canonical this._p.toNat factor)
     (hfactorsNonempty : ∀ factor ∈ factors.toList, 0 < factor.size)
+    (hfit : TreeProductFits this._p.toNat factors)
+    (hfull : (factors.toList.map (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat)).prod ≠ 0)
     (stop : Nat) (hstop : stop ≤ factors.size) :
     ∀ index product,
       CLPoly.Math.SparsePolyZp.Canonical this._p.toNat product →
       0 < product.size →
+      CLPoly.Math.SparsePolyZp.toPoly this._p.toNat product *
+        henselFactorRangeProduct this._p.toNat factors stop index ∣
+        (factors.toList.map (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat)).prod →
       ∃ output,
         Generated.StrictHensel.henselTreeProductLoopRawIR
             (strictHenselTreeBuildRawOps this mulProvider) factors stop index
@@ -762,7 +807,7 @@ private theorem strictHenselTreeProductLoopRawIR_refines
         CLPoly.Math.SparsePolyZp.toPoly this._p.toNat output =
           CLPoly.Math.SparsePolyZp.toPoly this._p.toNat product *
             henselFactorRangeProduct this._p.toNat factors stop index := by
-  intro index product hproduct hproductNonempty
+  intro index product hproduct hproductNonempty hdvd
   rw [Generated.StrictHensel.henselTreeProductLoopRawIR]
   rw [henselFactorRangeProduct]
   by_cases hmore : index < stop
@@ -774,8 +819,14 @@ private theorem strictHenselTreeProductLoopRawIR_refines
     rw [hget]
     have hfactorMem : factors[index] ∈ factors.toList :=
       Array.getElem_mem_toList hindex
+    rw [henselFactorRangeProduct, if_pos hmore, getElem!_pos factors index hindex] at hdvd
+    have hl := lengthFits_of_dvd this._p.toNat product hproduct hproductNonempty _
+      hfull hfit ((dvd_mul_right _ _).trans hdvd)
+    have hr := lengthFits_of_dvd this._p.toNat factors[index] (hfactors _ hfactorMem)
+      (hfactorsNonempty _ hfactorMem) _ hfull hfit
+      ((dvd_mul_of_dvd_right (dvd_mul_right _ _) _).trans hdvd)
     rcases StrictDDF.strictMulIR_refines_mul this hcfg product factors[index]
-        mulProvider hproduct (hfactors factors[index] hfactorMem) with
+        mulProvider hl hr hproduct (hfactors factors[index] hfactorMem) with
       ⟨next, hnextRun, hnextCanonical, hnextPoly⟩
     have hproductPolyNonzero :=
       sparsePolyZpToPoly_ne_zero_of_canonical_nonempty this._p.toNat product
@@ -797,8 +848,8 @@ private theorem strictHenselTreeProductLoopRawIR_refines
         (CLPoly.Math.SparsePolyZp.toPoly_empty this._p.toNat)
     simp only [strictHenselTreeBuildRawOps, hnextRun, bind, Except.bind]
     rcases strictHenselTreeProductLoopRawIR_refines this hcfg mulProvider
-        factors hfactors hfactorsNonempty stop hstop (index + 1) next
-        hnextCanonical hnextNonempty with
+        factors hfactors hfactorsNonempty hfit hfull stop hstop (index + 1) next
+        hnextCanonical hnextNonempty (by rw [hnextPoly, mul_assoc]; exact hdvd) with
       ⟨output, houtputRun, houtputCanonical, houtputNonempty, houtputPoly⟩
     refine ⟨output, houtputRun, houtputCanonical, houtputNonempty, ?_⟩
     rw [houtputPoly, hnextPoly]
@@ -808,7 +859,7 @@ private theorem strictHenselTreeProductLoopRawIR_refines
     exact ⟨product, rfl, hproduct, hproductNonempty, by
       rw [if_neg hmore]
       ring⟩
-termination_by index product _ _ => stop - index
+termination_by index product _ _ _ => stop - index
 decreasing_by simp_wf; omega
 
 /-- Total semantic contract for each of the two actual factor-product loops
@@ -821,6 +872,7 @@ theorem strictHenselTreeProductRangeRawIR_refines
     (hfactors : ∀ factor ∈ factors.toList,
       CLPoly.Math.SparsePolyZp.Canonical this._p.toNat factor)
     (hfactorsNonempty : ∀ factor ∈ factors.toList, 0 < factor.size)
+    (hfit : TreeProductFits this._p.toNat factors)
     (start stop : Nat) (hnonempty : start < stop)
     (hstop : stop ≤ factors.size) :
     ∃ output,
@@ -836,10 +888,18 @@ theorem strictHenselTreeProductRangeRawIR_refines
     Array.getElem?_eq_getElem hstart
   have hfirstCanonical := hfactors factors[start]
     (Array.getElem_mem_toList hstart)
+  have hfull : (factors.toList.map (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat)).prod ≠ 0 := by
+    apply List.prod_ne_zero
+    intro hz
+    obtain ⟨x, hx, hzero⟩ := List.mem_map.mp hz
+    exact sparsePolyZpToPoly_ne_zero_of_canonical_nonempty _ x
+      (hfactors _ hx) (hfactorsNonempty _ hx) hzero
+  have hdvd := range_dvd_product this._p.toNat factors start stop hnonempty.le hstop
+  rw [henselFactorRangeProduct, if_pos hnonempty, getElem!_pos factors start hstart] at hdvd
   rcases strictHenselTreeProductLoopRawIR_refines this hcfg mulProvider
-      factors hfactors hfactorsNonempty stop hstop (start + 1)
+      factors hfactors hfactorsNonempty hfit hfull stop hstop (start + 1)
       factors[start] hfirstCanonical
-      (hfactorsNonempty factors[start] (Array.getElem_mem_toList hstart)) with
+      (hfactorsNonempty factors[start] (Array.getElem_mem_toList hstart)) hdvd with
     ⟨output, hrun, hcanonical, houtputNonempty, hpoly⟩
   refine ⟨output, ?_, hcanonical, houtputNonempty, ?_⟩
   · simp [Generated.StrictHensel.henselTreeProductRangeRawIR, hnonempty,

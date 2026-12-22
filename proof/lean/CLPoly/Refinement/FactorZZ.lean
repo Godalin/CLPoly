@@ -1090,6 +1090,25 @@ theorem selectionAdjustedFactors_product_eq_source
   rw [hleadingSemantic leading hleading, ← hsourceLeading]
   exact hselectedExact.symm
 
+/-- Each Hensel multiplication uses a subproduct of the selected factors.
+Adjustment restores the input modulo the prime, so the original degree
+bound suffices independently of the number and order of factors. -/
+theorem selectionAdjustedFactors_fit
+    {f : SparsePolyZZ} {selection : PrimeSelectionResult}
+    {adjusted : Array SparsePolyZp}
+    [Fact (Nat.Prime selection.prime.toNat)]
+    (hfactors : StrictSelectPrime.SelectionPhysical selection)
+    (hleading : ∀ leading, f[0]? = some leading →
+      (leading.2 : ZMod selection.prime.toNat) = (SparsePolyZZ.toPoly f).leadingCoeff)
+    (hselection : StrictSelectPrime.SelectionCorrect (SparsePolyZZ.toPoly f) selection)
+    (hbound : (SparsePolyZZ.toPoly f).natDegree < 2 ^ 62)
+    (hadjust : StrictHensel.HenselAdjustFirstFactorCorrect f
+      selection.factors selection.prime adjusted) :
+    StrictHensel.TreeProductFits selection.prime.toNat adjusted := by
+  unfold StrictHensel.TreeProductFits CLPoly.Impl.StrictWordArithmetic.limbBase
+  rw [selectionAdjustedFactors_product_eq_source hfactors hleading hselection hadjust]
+  exact lt_of_le_of_lt (Nat.add_le_add_right Polynomial.natDegree_map_le 1) (by omega)
+
 /-- A squarefree product in a principal ideal domain has pairwise coprime
 list entries.  This direction is kept separate because the library's
 `squarefree_mul_iff` exposes relative primality, while the Hensel tree builder
@@ -5713,6 +5732,7 @@ theorem concreteHenselLift_success_of_selection {State : Type}
       (sourceLeading.2 : ZMod selection.prime.toNat) =
         (SparsePolyZZ.toPoly f).leadingCoeff)
     (hnonempty : 0 < f.size) (hdegreeBound : f[0].1.deg < 2 ^ 63)
+    (hdegree62 : (SparsePolyZZ.toPoly f).natDegree < 2 ^ 62)
     (hruntime :
       let candidate := provider.physical selection.prime hp
       @HenselLiftRuntimeReadiness candidate.dense
@@ -5755,6 +5775,7 @@ theorem concreteHenselLift_success_of_selection {State : Type}
         adjustedCanonical := ?_
         adjustedNonempty := ?_
         factorsMonic := selectionFactors_monic hselection
+        adjustedFits := ?_
         adjustedPairwise := ?_
         liftReady := hruntime.liftReady
         normalizeReady := hruntime.normalizeReady }
@@ -5763,6 +5784,8 @@ theorem concreteHenselLift_success_of_selection {State : Type}
     · intro adjusted hadjust
       exact selectionFactors_adjusted_nonempty hphysical hleadingSemantic
         hselection hadjust
+    · intro adjusted hadjust
+      exact selectionAdjustedFactors_fit hphysical hleadingSemantic hselection hdegree62 hadjust
     · intro adjusted hadjust
       exact selectionAdjustedFactors_pairwise_isCoprime hphysical
         hleadingSemantic hselection hadjust
@@ -6129,7 +6152,7 @@ theorem concreteSelectHensel___factor_squarefree_primitive_ZZ_raw_ir_refines
         rw [StrictRecombine.sparsePolyZZ_leadingCoeff_eq_head f hcanonical
           hnonempty, hfront]
       exact concreteHenselLift_success_of_selection engine provider f selection
-        hp aTarget hselection hphysical hleadingSemantic hnonempty hdegree63
+        hp aTarget hselection hphysical hleadingSemantic hnonempty hdegree63 hdegree62
         (hhenselInvariant selection hp aTarget) henselOutput hhenselRun)
     (by
       intro selection hp aTarget henselOutput hhenselRun

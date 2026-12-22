@@ -302,6 +302,7 @@ theorem __hensel_tree_build_raw_ir_refines
     (hfactors : ∀ factor ∈ factors.toList,
       SparsePolyZp.Canonical this._p.toNat factor)
     (hfactorsNonempty : ∀ factor ∈ factors.toList, 0 < factor.size)
+    (hprodFits : StrictHensel.TreeProductFits this._p.toNat factors)
     (hfactorsMonicAfterZero : ∀ index (hindex : index < factors.size),
       0 < index → (SparsePolyZp.toPoly this._p.toNat
         (getElem factors index hindex)).Monic)
@@ -335,7 +336,7 @@ theorem __hensel_tree_build_raw_ir_refines
   simp only [← HenselPass8Pipeline.strictTreeRoot_eq_source
     (StrictHensel.strictHenselTreeBuildRawOps this mulProvider) factors this._p]
   exact Refinement.StrictHensel.strictHenselTreeBuildRawIR_refines_topology_root this hcfg mulProvider factors hfactors
-    hfactorsNonempty hfactorsMonicAfterZero hpairwise htwo hfactorFits
+    hfactorsNonempty hprodFits hfactorsMonicAfterZero hpairwise htwo hfactorFits
       hfitsInt32
 
 /-- Generated public contract for the original C++

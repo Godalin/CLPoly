@@ -100,6 +100,17 @@ class ReviewTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 emit_call(failure, ctx)
 
+    def test_edf_retry_requires_both_branch_guards(self):
+        source = " ".join(edf.generate_strict_edf().split())
+        self.assertIn(
+            "retryTrace : ∀ f d rng, ops.EntryInvariant f d → "
+            "((get_deg f).toUInt64 == d) = false → 0 < get_deg f → RetryTrace ops f d rng",
+            source,
+        )
+        self.assertEqual(source.count("termination.retryTrace"), 1)
+        self.assertLess(source.index("if hleaf :"), source.index("else if hsmall :"))
+        self.assertLess(source.index("else if hsmall :"), source.index("termination.retryTrace"))
+
     def test_edf_conditions(self):
         src = emit_template(edf.lower_edf_source("__edf_Zp"))
         edf.generate_entry(src)

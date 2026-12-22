@@ -54,18 +54,29 @@ unsafe def run : IO Unit := do
         remaining == [4] do
       throw (IO.userError "the characteristic-two sampler lost its upper endpoint")
   | .error _ => throw (IO.userError "the characteristic-two sampler failed")
+  -- Only the executable test harness erases split proofs. Both cases
+  -- evaluate the real generated entry and build traces on demand.
+  let runEntry := fun (ops : EDFRawOps (List UInt64)) (f : SparsePolyZp)
+      (rng : List UInt64) (hv : ops.EntryInvariant f 1) =>
+    __edf_Zp_raw_ir ops
+      { splitStep := unsafeCast Unit.unit }
+      { retryTrace := fun g d state _ _ _ => EDFRuntime.buildRetryTrace ops g d state }
+      #[] f 1 rng hv
+  -- X at d = 1 is a leaf. A stray retry would fail immediately.
+  let leafOps := { EDFRuntime.ops stream with random := fun _ _ _ => .error .arithmeticDomain }
+  let x := poly [(1, 1)]
+  match runEntry leafOps x [4] trivial with
+  | .ok (#[g], [4]) =>
+    unless g.toList.map (fun (m, c) => (m.deg, c.val, c.prime)) == [(1, 1, 5)] do
+      throw (IO.userError "EDF changed its monic leaf")
+    IO.println "PASS: EDF degree-one leaf bypasses retry"
+  | _ => throw (IO.userError "EDF leaf changed the RNG or result length")
   let ops := EDFRuntime.ops stream
   let trace := EDFRuntime.buildRetryTrace ops input 1 draws
   match trace with
   | .empty _ _ _ _ _ (.failed _ _ _ _ _ _ _ _ _ (.success ..)) => pure ()
   | _ => throw (IO.userError "expected empty, failed, successful root attempts")
-  -- Proofs are erased here exactly as in the regular B2B runtime. The trace
-  -- builder must run the selected sampler and candidate to obtain its values.
-  let run := __edf_Zp_raw_ir ops
-    { splitStep := unsafeCast Unit.unit }
-    { retryTrace := fun f d rng _ => EDFRuntime.buildRetryTrace ops f d rng }
-    #[] input 1 draws trivial
-  match run with
+  match runEntry ops input draws trivial with
   | .error _ => throw (IO.userError "Strict EDF rejected the scripted execution")
   | .ok (output, remaining) =>
     let coefficients := fun (f : SparsePolyZp) =>
