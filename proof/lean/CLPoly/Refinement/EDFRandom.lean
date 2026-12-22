@@ -55,13 +55,6 @@ private theorem canonicalPushDescending (p degree : Nat)
       subst term
       exact hnonzero
 
-private theorem randomIndexSub (index : Int64) (h : 0 ≤ index) :
-    (index - (1 : Int64)).toInt = index.toInt - 1 := by
-  have hlo : 0 ≤ index.toInt := by simpa [Int64.le_iff_toInt_le] using h
-  have hhi := Int64.toInt_lt index
-  have hone : (1 : Int64).toInt = 1 := by decide
-  rw [Int64.toInt_sub, hone, Int.bmod_eq_of_le] <;> omega
-
 private theorem randomLoopSpec {State : Type}
     (engine : Generated.StrictEDF.RandomEngine State)
     (index : Int64) (result : SparsePolyZp) (p : UInt64) (rng : State)
@@ -82,8 +75,8 @@ private theorem randomLoopSpec {State : Type}
         (index - (1 : Int64)).toNatClampNeg < index.toNatClampNeg := by
       have hnextInt : 0 ≤ (index - (1 : Int64)).toInt := by
         simpa [Int64.le_iff_toInt_le] using hnext
-      rw [Int64.toNatClampNeg, Int64.toNatClampNeg, randomIndexSub index hi]
-      rw [randomIndexSub index hi] at hnextInt
+      rw [Int64.toNatClampNeg, Int64.toNatClampNeg, CheckedInt.decrement64_exact index hi]
+      rw [CheckedInt.decrement64_exact index hi] at hnextInt
       omega
     have hnextBound (hnext : 0 ≤ index - (1 : Int64)) :
         (index - (1 : Int64)).toNatClampNeg < upper :=
@@ -132,6 +125,15 @@ private theorem randomLoopSpec {State : Type}
 termination_by (index.toInt + 1).toNat
 decreasing_by all_goals exact int64_sub_one_measure_lt _ hi
 
+/-- Nonpositive degree skips both subtraction and sampling, including at Int64.minValue. -/
+theorem __upoly_random_raw_ir_nonpositive
+    {State : Type} (engine : Generated.StrictEDF.RandomEngine State)
+    (maxDegree : Int64) (p : UInt64) (rng : State) (hp : 0 < p)
+    (hstop : maxDegree ≤ 0) :
+    Generated.StrictEDF.__upoly_random_raw_ir engine maxDegree p rng = .ok (#[], rng) := by
+  simp only [Generated.StrictEDF.__upoly_random_raw_ir, hp, hstop, ↓reduceIte, ↓reduceDIte]
+  rfl
+
 /-- The generated entry succeeds for a positive modulus. Its output and
 advanced RNG state are the values computed by the well-founded source loop. -/
 theorem __upoly_random_raw_ir_terminates
@@ -141,10 +143,10 @@ theorem __upoly_random_raw_ir_terminates
       Generated.StrictEDF.__upoly_random_raw_ir engine maxDegree p rng =
         .ok (output, rngNext) := by
   unfold Generated.StrictEDF.__upoly_random_raw_ir
-  rw [if_pos hp]
+  simp only [hp, ↓reduceIte]
   split
-  · exact ⟨_, _, rfl⟩
   · exact ⟨#[], rng, rfl⟩
+  · exact ⟨_, _, rfl⟩
 
 /-- The generated random entry returns a canonical sparse polynomial.  This
 is proved from its actual coefficient draws and descending push order; no
@@ -159,23 +161,24 @@ theorem __upoly_random_raw_ir_canonical
       (∀ term ∈ output.toList,
         term.1.deg < maxDegree.toNatClampNeg) := by
   unfold Generated.StrictEDF.__upoly_random_raw_ir
-  rw [if_pos hp]
+  simp only [hp, ↓reduceIte]
   split
-  · rename_i hpositive
-    refine ⟨_, _, rfl, ?_⟩
-    have hposInt : 0 < maxDegree.toInt := by
-      simpa [Int64.lt_iff_toInt_lt] using hpositive
-    have hnonneg : 0 ≤ maxDegree := Int64.le_iff_toInt_le.mpr (by simpa using le_of_lt hposInt)
-    apply randomLoopSpec engine (maxDegree - 1) #[] p rng maxDegree.toNatClampNeg hp
-    · intro hnext
-      rw [Int64.toNatClampNeg, Int64.toNatClampNeg, randomIndexSub maxDegree hnonneg]
-      omega
-    · simp [SparsePolyZp.Canonical, SparsePolyZp.WellFormed_arr, SparsePolyZp.AllReduced]
-    · simp
-    · simp
   · refine ⟨#[], rng, rfl, ?_, ?_⟩
     · simp [SparsePolyZp.Canonical, SparsePolyZp.WellFormed_arr,
         SparsePolyZp.AllReduced]
+    · simp
+  · rename_i hstop
+    refine ⟨_, _, rfl, ?_⟩
+    have hposInt : 0 < maxDegree.toInt := by
+      rw [Int64.le_iff_toInt_le] at hstop
+      simpa using Int.lt_of_not_ge hstop
+    have hnonneg : 0 ≤ maxDegree := Int64.le_iff_toInt_le.mpr (by simpa using le_of_lt hposInt)
+    apply randomLoopSpec engine (maxDegree - 1) #[] p rng maxDegree.toNatClampNeg hp
+    · intro hnext
+      rw [Int64.toNatClampNeg, Int64.toNatClampNeg, CheckedInt.decrement64_exact maxDegree hnonneg]
+      omega
+    · simp [SparsePolyZp.Canonical, SparsePolyZp.WellFormed_arr, SparsePolyZp.AllReduced]
+    · simp
     · simp
 
 end Refinement.StrictEDF

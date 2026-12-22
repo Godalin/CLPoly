@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from build_pass8_corpus import AST_CACHE, lower_to_mir
 import build_pass8_vanhoeij_pipeline as vh
+from build_strict_edf import generate_random
 from ir_types import Lit, TailCallTerm
 from mutate_header import mutated_ast
 from pass8_codegen import emit_expr, EmitCtx, emit_mirfunc
@@ -25,12 +26,35 @@ def back_edge(loop):
 
 
 class CounterTests(unittest.TestCase):
-    def test_source_steps(self):
-        for name, old, new in [
-            ("__hensel_lift", "++i", "i += 2"),
-            ("__vanhoeij_full_precision", "++exponent;", "++exponent; ++exponent;"),
+    def test_random_source(self):
+        name = "__upoly_random"
+        for old, new in [
+            ("max_deg <= 0", "max_deg < 0"),
+            ("max_deg - 1", "max_deg - 2"),
+            ("d >= 0", "d >= -1"),
+            ("--d", "d -= 2"),
+            ("if (max_deg <= 0) return result;", ""),
         ]:
-            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "counter step"):
+            with self.subTest(old=old):
+                ast = mutated_ast("polynomial_factorize_zp.hh", name + "(", name, old, new)
+                with self.assertRaisesRegex(ValueError, "unsupported signed counter"):
+                    generate_random(lower_to_mir(ast))
+
+    def test_random_back_edge(self):
+        root = lower_to_mir(json.loads((AST_CACHE / "__upoly_random.json").read_text()))
+        body = generate_random(root)
+        self.assertEqual(body.count("CheckedInt.decrement64 "), 2)
+        self.assertNotIn("-- require", body)
+        back_edge(root.aux_defs[0]).terminator.args[1] = Lit(0)
+        with self.assertRaisesRegex(ValueError, "random back edge"):
+            generate_random(root)
+
+    def test_source_steps(self):
+        for name, old, new, reason in [
+            ("__hensel_lift", "++i", "i += 2", r"expected prefix \+\+i on Int32"),
+            ("__vanhoeij_full_precision", "++exponent;", "++exponent; ++exponent;", "counter step"),
+        ]:
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, reason):
                 altered(name, old, new)
 
     def test_source_guards(self):

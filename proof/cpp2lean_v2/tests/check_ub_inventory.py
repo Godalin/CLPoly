@@ -14,6 +14,7 @@ import sys
 import build_pass8_corpus as corpus
 import build_pass8_vanhoeij_pipeline as vh
 import build_strict_gcd as gcd
+from build_strict_edf import generate_random
 from build_strict_ddf import STRICT_DDF_ROOTS
 import lower_hensel_pipeline as hensel
 from ir_types import BaseType, BinOp, UnaryOp, RequireStmt
@@ -123,7 +124,10 @@ def inventory(label, ast, hir, mir):
     raw = label.startswith("corpus/")
     verify_execution_sites(hir)
     verify_execution_sites(mir)
-    yield from arithmetic(ast, checked, proved_step=counter is not None, raw=raw)
+    random_step = label == "strict/__upoly_random"
+    if random_step and generate_random(mir).count("CheckedInt.decrement64 ") != 2:
+        raise ValueError(f"{label}: missing or duplicated proved decrement")
+    yield from arithmetic(ast, checked, proved_step=counter is not None or random_step, raw=raw)
     yield from site_paths(hir, "hir")
     yield from site_paths(mir, "ssa")
     if raw:

@@ -1807,10 +1807,10 @@ reference mir pending _loop___upoly_primitive_upoly_0_ir.bb[9].stmts[1] UB-1 div
 [corpus/__upoly_random]
 clang raw Int64 - -(max_deg,1)
 clang raw Int64 - --(d)
-hir.body[3].init[0].value #0 Int64 - (max_deg - (1 : Int64))
-hir.body[3].step[0].value #1 Int64 - (d - (1 : Int64))
-ssa.cfg.blocks[0].stmts[3].value #0 Int64 - (max_deg - (1 : Int64))
-ssa.aux_defs[0].cfg.blocks[3].stmts[0].value #1 Int64 - (d_2 - (1 : Int64))
+hir.body[4].init[0].value #0 Int64 - (max_deg - (1 : Int64))
+hir.body[4].step[0].value #1 Int64 - (d - (1 : Int64))
+ssa.cfg.blocks[3].stmts[0].value #0 Int64 - (max_deg - (1 : Int64))
+ssa.aux_defs[0].cfg.blocks[7].stmts[0].value #1 Int64 - (d_2 - (1 : Int64))
 reference pass5.body[0] uniform_int_distribution h_draw_positive (p > (0 : UInt64))
 reference mir pending __upoly_random_ir.bb[0].stmts[0] uniform_int_distribution h_draw_positive (p > (0 : UInt64))
 [corpus/__upoly_subtract_one]
@@ -2251,12 +2251,12 @@ mir pending __upoly_powmod_ir.bb[0].stmts[1] UB-3 empty_container h_nonempty (! 
 mir proved-divisor _loop___upoly_powmod_0_ir.bb[2].stmts[0] UB-1 div_by_zero h_nonzero (((2 : Int32)).toInt != (0 : Int64))
 mir proved-divisor _loop___upoly_powmod_0_ir.bb[6].stmts[1] UB-1 div_by_zero h_nonzero (((2 : Int32)).toInt != (0 : Int64))
 [strict/__upoly_random]
-clang pending Int64 - -(max_deg,1)
-clang pending Int64 - --(d)
-hir.body[3].init[0].value #0 Int64 - (max_deg - (1 : Int64))
-hir.body[3].step[0].value #1 Int64 - (d - (1 : Int64))
-ssa.cfg.blocks[0].stmts[3].value #0 Int64 - (max_deg - (1 : Int64))
-ssa.aux_defs[0].cfg.blocks[3].stmts[0].value #1 Int64 - (d_2 - (1 : Int64))
+clang proved-step Int64 - -(max_deg,1)
+clang proved-step Int64 - --(d)
+hir.body[4].init[0].value #0 Int64 - (max_deg - (1 : Int64))
+hir.body[4].step[0].value #1 Int64 - (d - (1 : Int64))
+ssa.cfg.blocks[3].stmts[0].value #0 Int64 - (max_deg - (1 : Int64))
+ssa.aux_defs[0].cfg.blocks[7].stmts[0].value #1 Int64 - (d_2 - (1 : Int64))
 pass5.body[0] uniform_int_distribution h_draw_positive (p > (0 : UInt64))
 mir pending __upoly_random_ir.bb[0].stmts[0] uniform_int_distribution h_draw_positive (p > (0 : UInt64))
 [strict/__upoly_subtract_one]

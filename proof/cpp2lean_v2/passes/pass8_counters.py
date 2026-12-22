@@ -1,8 +1,8 @@
-"""Total lowering for loops with a proof-carrying Int32 step."""
+"""Total lowering for loops with proof-carrying signed steps."""
 from class_map import CHECKED_COUNTERS
 from ir_types import (
     ArithmeticSite, ArrayAccess, BaseType, BinOp, Call, Cast, CondJumpTerm, FieldAccess, JumpTerm,
-    LetStmt, Lit, NamedType, PairType, RequireStmt, ReturnTerm, TailCallTerm, TupleExpr,
+    LetStmt, Lit, NamedType, PairType, PhiStmt, RequireStmt, ReturnTerm, TailCallTerm, TupleExpr,
     UnknownExpr, UnknownType, Var,
 )
 from pass8_codegen import EmitCtx, emit_expr, emit_params, emit_terminator, emit_type, emit_var_name
@@ -227,3 +227,74 @@ termination_by stop - index
 decreasing_by
   rw [(diagonalNext index (by omega)).property.1]
   omega"""
+
+
+def verify_random(root):
+    """Check both signed subtractions and the control edges supplying their proofs."""
+    i64 = BaseType.INT64
+    name = "_loop___upoly_random_0"
+    require(root.base_name == "__upoly_random" and len(root.aux_defs) == 1,
+            "random entry")
+    loop, = root.aux_defs
+    require(loop.base_name == name and not loop.aux_defs, "random loop")
+    zero = Lit(0, i64)
+    degree, p = Var("max_deg", 0, i64), Var("p", 0, U64)
+    rng, poly = NamedType("Rng"), NamedType("SparsePolyZp")
+    d = Var("d", 2, i64)
+
+    def decrement(stmt, operand, index):
+        site = ArithmeticSite(root.lean_name, index, "-", i64)
+        require(stmt.var == Var("d", 1 + 2 * index, i64) and stmt.ty == i64
+                and stmt.value == BinOp("-", operand, Lit(1, i64), i64, site),
+                "random signed decrement")
+
+    entry = Blocks(root)
+    head = entry.take(root.cfg.entry, CondJumpTerm, RequireStmt, LetStmt, LetStmt)
+    guard = head.terminator
+    check, dist, empty = head.stmts
+    require(check.source == "uniform_int_distribution"
+            and check.cond == BinOp(">", p, Lit(0, U64), BaseType.BOOL)
+            and dist.value == p and empty.value == Call("__ctor__SparsePolyZp.empty", [], poly)
+            and guard.cond == BinOp("<=", degree, zero, BaseType.BOOL), "random degree guard")
+    early = entry.take(guard.then_bb, ReturnTerm)
+    require(early.terminator.value == TupleExpr([empty.var, Var("rng", 0)]), "random empty state")
+    start = entry.take(guard.else_bb, JumpTerm)
+    init = entry.take(start.terminator.target, JumpTerm, LetStmt)
+    first, = init.stmts
+    decrement(first, degree, 0)
+    call = entry.take(init.terminator.target, JumpTerm, LetStmt, LetStmt, LetStmt)
+    result, value, state = call.stmts
+    require(result.value == Call(name, [Var("rng", 0, rng), first.var, empty.var, dist.var, p],
+                                 result.ty), "random initial cursor")
+    done = entry.take(call.terminator.target, ReturnTerm)
+    require(state.var == Var("rng", 1, rng) and
+            done.terminator.value == TupleExpr([value.var, Var("rng", 1)]), "random loop result")
+    entry.finish()
+
+    blocks = Blocks(loop)
+    test = blocks.take(loop.cfg.entry, CondJumpTerm).terminator
+    require(test.cond == BinOp(">=", d, zero, BaseType.BOOL), "random cursor guard")
+    stop = blocks.take(test.else_bb, ReturnTerm)
+    acc, current = Var("result", 2, poly), Var("rng", 1, rng)
+    require(stop.terminator.value == TupleExpr([zero, acc, current]), "random stop")
+    draw = blocks.take(test.then_bb, CondJumpTerm, LetStmt, LetStmt, LetStmt)
+    pair, advanced, coeff = draw.stmts
+    require(pair.value == Call("edfDrawBelow", [current, dist.var], U64)
+            and advanced.value == FieldAccess(pair.var, "snd", rng)
+            and coeff.value == FieldAccess(pair.var, "fst", U64)
+            and draw.terminator.cond == BinOp("!=", coeff.var, Lit(0, U64), BaseType.BOOL),
+            "random draw")
+    push = blocks.take(draw.terminator.then_bb, JumpTerm, LetStmt)
+    skip = blocks.take(draw.terminator.else_bb, JumpTerm)
+    join = blocks.take(push.terminator.target, JumpTerm, PhiStmt)
+    phi, = join.stmts
+    require(skip.terminator.target == join.bb_id
+            and phi.sources == {push.bb_id: push.stmts[0].var, skip.bb_id: acc},
+            "random coefficient join")
+    latch = blocks.take(join.terminator.target, TailCallTerm, LetStmt)
+    step, = latch.stmts
+    decrement(step, d, 1)
+    require(latch.terminator == TailCallTerm(name, [advanced.var, step.var, phi.target,
+                                                    dist.var, p]), "random back edge")
+    blocks.finish()
+    return loop, f"bb_{join.bb_id}"

@@ -39,11 +39,11 @@ private def expected : Array SparsePolyZp :=
     poly [(1, 1), (0, 3)], poly [(1, 1)]]
 
 unsafe def run : IO Unit := do
-  for degree in ([-1, 0, 1, 10] : List Int64) do
+  for degree in ([Int64.minValue, -1, 0, 1, 10] : List Int64) do
     match __upoly_random_raw_ir stream degree 0 [1, 4] with
     | .error .arithmeticDomain => pure ()
     | _ => throw (IO.userError s!"zero sampling bound accepted at degree {degree}")
-  for degree in ([-1, 0] : List Int64) do
+  for degree in ([Int64.minValue, -1, 0] : List Int64) do
     match __upoly_random_raw_ir stream degree 5 [1, 4] with
     | .ok (#[], [1, 4]) => pure ()
     | _ => throw (IO.userError "empty sampler advanced its state")
