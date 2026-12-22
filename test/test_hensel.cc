@@ -109,6 +109,22 @@ int main() {
         for (int i = 0; i < 2048; ++i) {
             const int p = sample(rng);
             ok = ok && agrees(p, sample(rng));
+
+            std::uniform_int_distribution<int> index(0, INT_MAX);
+            const int a = index(rng), b = index(rng);
+            const int64_t midpoint = (int64_t(a) + b) / 2;
+            ok = ok && __hensel_midpoint(std::min(a, b), std::max(a, b)) == midpoint;
+
+            const int64_t raw = int64_t(sample(rng)) * 2;
+            const int64_t clamped = std::max<int64_t>(1, std::min<int64_t>(INT_MAX, raw));
+            ok = ok && __vanhoeij_clamp_precision(double(raw) + 0.75) == clamped;
+
+            // Reference by repeated division, independent of the ZZ power loop.
+            const int64_t base = 2 + rng() % 1023;
+            const int64_t target = int64_t(index(rng)) * index(rng);
+            int64_t exponent = 0;
+            for (int64_t t = target; t > 0; t /= base) ++exponent;
+            ok = ok && __vanhoeij_full_precision(base, ZZ(target)) == exponent;
         }
         CLPOLY_ASSERT(ok);
     }
