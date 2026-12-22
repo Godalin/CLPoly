@@ -277,8 +277,8 @@ def __binomial_ir (n : Int64) (k : Int64) : ZZ :=
         bb_11 k h.2
 
 def _loop___upoly_norm_l2_sq_upoly_0_ir (__rangefor_idx_0_2 : Nat) (s_2 : ZZ) (__rangefor_cont_0_1 : SparsePolyZZ) : (Int64 × ZZ) :=
-  if (__rangefor_idx_0_2 < (Array.size __rangefor_cont_0_1)) then
-    let term_1 : (UMonomial × ZZ) /- ref residual -/ := (__rangefor_cont_0_1[(__rangefor_idx_0_2)]!)
+  if live : (__rangefor_idx_0_2 < (Array.size __rangefor_cont_0_1)) then
+    let term_1 : (UMonomial × ZZ) /- ref residual -/ := (__rangefor_cont_0_1[__rangefor_idx_0_2]'live)
     let s_3 : ZZ := (s_2 + (term_1.snd * term_1.snd))
     let __rangefor_idx_0_3 : Nat := (__rangefor_idx_0_2 + (1 : Nat))
     _loop___upoly_norm_l2_sq_upoly_0_ir __rangefor_idx_0_3 s_3 __rangefor_cont_0_1
@@ -294,23 +294,28 @@ def __upoly_norm_l2_sq_upoly_ir (f : SparsePolyZZ) : ZZ :=
   let s_2 : ZZ := __loop_ret___upoly_norm_l2_sq_upoly_0_1.snd
   s_2
 
-def sourceNewton (n : ZZ) (hn : 0 ≤ n) (x : Nat) : ZZ :=
+theorem sourceNewton_positive (n : Int) (hn : 0 < n) (x : Nat) (hx : 0 < x) :
+    0 < (((x : Int) + n / x) / 2).toNat := by
+  by_cases h : x = 1
+  · subst x
+    change 0 < (((1 : Int) + n / (1 : Int)) / 2).toNat
+    rw [Int.ediv_one]
+    omega
+  · have := Int.ediv_nonneg (Int.le_of_lt hn) (Int.natCast_nonneg x)
+    omega
+
+def sourceNewton (n : ZZ) (hn : 0 < n) (x : Nat) (hx : 0 < x) : ZZ :=
   let x_3 : ZZ := x
-  let x1_1 : ZZ := ((x_3 + (n / x_3)) / ((2 : Int32)).toInt)
+  let x1_1 : ZZ := ((x_3 + (n / x_3)) / (⟨2, by decide⟩ : {d : Int // d ≠ 0}).val)
   if hstop : x1_1 >= x_3 then
     x_3
   else
-    sourceNewton n hn x1_1.toNat
+    sourceNewton n hn x1_1.toNat (sourceNewton_positive n hn x hx)
 termination_by x
 decreasing_by
-  simp only [x_3] at hstop
-  have hnonneg : 0 ≤ x1_1 := by
-    dsimp [x1_1, x_3]
-    exact Int.ediv_nonneg (Int.add_nonneg (Int.natCast_nonneg _)
-      (Int.ediv_nonneg hn (Int.natCast_nonneg _))) (by decide)
   have hlt : x1_1 < (x : Int) := Int.lt_of_not_ge hstop
-  rw [← Int.toNat_of_nonneg hnonneg] at hlt
-  exact Int.ofNat_lt.mp hlt
+  have pos : 0 < x1_1.toNat := sourceNewton_positive n hn x hx
+  exact (Int.toNat_lt (by omega : (0 : Int) ≤ x1_1)).mpr hlt
 
 def __isqrt_ceil_ir (n : ZZ) : ZZ :=
   let bb_14 := fun x_6 =>
@@ -326,8 +331,11 @@ def __isqrt_ceil_ir (n : ZZ) : ZZ :=
   else
     let bits_1 : Nat := (ZZ.sizeinbase_nat n 2)
     let x_1 : ZZ := ((1 : Int32)).toInt
-    let x_2 : ZZ := (x_1 <<< ((bits_1 + (1 : Nat)) / (2 : Nat)))
-    let x_3 := sourceNewton n (Int.le_of_lt (Int.lt_of_not_ge hzero)) x_2.toNat
+    let x_2 : ZZ := (x_1 <<< ((bits_1 + (1 : Nat)) / (⟨2, by decide⟩ : {d : Nat // d ≠ 0}).val))
+    have hx : 0 < x_2.toNat := by
+      simp only [x_2, x_1, Int.shiftLeft_eq', Int32.toInt_one, one_mul, Int.toNat_natCast]
+      exact Nat.pow_pos (by decide)
+    let x_3 := sourceNewton n (Int.lt_of_not_ge hzero) x_2.toNat hx
     bb_7 x_3 n
 
 def __mignotte_bound_upoly_ir (f : SparsePolyZZ) : RawExec ZZ :=

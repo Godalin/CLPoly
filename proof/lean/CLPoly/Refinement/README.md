@@ -64,6 +64,13 @@ subtractions and proves their exact values. The Mignotte routine rejects
 an empty polynomial. Its [binomial arithmetic](../CheckedBinomial.lean)
 checks the symmetry difference, both successor uses, the multiplier and
 division by two. The integer divisor requires a proof of positivity.
+The [Newton iteration](HenselPass8Helpers.lean) takes proofs that the
+input and current estimate are positive. When the estimate is one, the
+quotient is at least one. Otherwise the estimate alone is at least two.
+In either case halving their sum preserves positivity on the back edge.
+The historical two-pass [controller](../Generated/StrictFactorZZ.lean)
+also rejects out-of-range exponents and lengths before conversion. The
+integer entry uses the retry controller below.
 The [tree builder](Hensel/TreeBuild.lean) carries interval bounds and a
 node budget through each child. The midpoint uses three checked Int32
 operations. [Modular division](HenselPass8Divmod.lean) requires nonzero

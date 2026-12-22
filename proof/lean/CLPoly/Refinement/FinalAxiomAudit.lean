@@ -51,7 +51,8 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.HenselPass8Helpers.leftProductLoop_unfolds_word
 #print axioms Refinement.HenselPass8Helpers.rightProductLoop_unfolds_word
 #print axioms Refinement.HenselPass8Helpers.sqrtEstimate_word_eq
-#print axioms Refinement.HenselPass8Helpers.bound_eq
+#print axioms Generated.Pass8HenselPipeline.sourceNewton_positive
+#print axioms Refinement.HenselPass8Helpers.sqrt_eq
 #print axioms Refinement.HenselPass8Pipeline.treeRun_eq
 #print axioms Refinement.HenselPass8Pipeline.strictPrecision_unfolds_source
 #print axioms Refinement.__factor_Zp_raw_ir_refines_FactorZpCorrect

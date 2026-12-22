@@ -317,8 +317,10 @@ theorem __lll_factorize_raw_ir_low_precision_cases
         (output = resultMig ∨
           ops.zassenhausRecombine f liftedMig mMig = .ok output) := by
   unfold Generated.StrictFactorZZ.__lll_factorize_raw_ir at hrun
+  split at hrun <;> try contradiction
   dsimp only at hrun
   simp only [hheuristic, hlift, hrecombine] at hrun
+  split at hrun <;> try contradiction
   by_cases hless : Int32.ofNat result.size < Int32.ofNat factors.size
   · rw [if_pos (by simp [hless, hprecision])] at hrun
     split at hrun
@@ -477,12 +479,7 @@ theorem heuristic_starting_precision_full_pow_gt
       next hfit =>
         have hout := Except.ok.inj hrun
         cases hout
-        have hfullNonnegative :
-            0 ≤ (Generated.StrictFactorZZ.heuristicPrecisionLoop p.toNat
-              (2 * -leading.2 * bound).natAbs hp 1 (by omega) 0).toUInt32.toInt32 :=
-          hnonnegative
-        have hfullFits := nat_toUInt32_toInt32_nonnegative_implies_fits _ hfit
-          hfullNonnegative
+        have hfullFits := hfit
         have hroundtrip :=
           StrictRecombine.nat_toUInt32_toInt32_nonnegative_and_toNat _ hfullFits
         have hexponent :
@@ -503,12 +500,7 @@ theorem heuristic_starting_precision_full_pow_gt
       next hfit =>
         have hout := Except.ok.inj hrun
         cases hout
-        have hfullNonnegative :
-            0 ≤ (Generated.StrictFactorZZ.heuristicPrecisionLoop p.toNat
-              (2 * leading.2 * bound).natAbs hp 1 (by omega) 0).toUInt32.toInt32 :=
-          hnonnegative
-        have hfullFits := nat_toUInt32_toInt32_nonnegative_implies_fits _ hfit
-          hfullNonnegative
+        have hfullFits := hfit
         have hroundtrip :=
           StrictRecombine.nat_toUInt32_toInt32_nonnegative_and_toNat _ hfullFits
         have hexponent :
@@ -5428,6 +5420,7 @@ theorem __lll_factorize_raw_ir_refines_FactorZZCorrect
       hnonempty hcellDegree leading hleading result
     exact hz
   unfold Generated.StrictFactorZZ.__lll_factorize_raw_ir at hrun
+  split at hrun <;> try contradiction
   simp only [concreteRecombineFactorZZRawOps] at hrun
   cases hheuristic :
       Generated.StrictFactorZZ.__heuristic_starting_precision_raw_ir f
@@ -5447,6 +5440,7 @@ theorem __lll_factorize_raw_ir_refines_FactorZZCorrect
       | error fault => simp [hvan] at hrun
       | ok result =>
         simp only [hvan] at hrun
+        split at hrun <;> try contradiction
         by_cases hlow :
             (decide (result.size.toUInt32.toInt32 <
                 selection.factors.size.toUInt32.toInt32) &&

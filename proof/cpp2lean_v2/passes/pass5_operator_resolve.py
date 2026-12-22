@@ -1014,6 +1014,13 @@ def _arithmetic(e: BinOp | UnaryOp, gap: GapLog):
     ops = ("-",) if unary else ("+", "-", "*", "/", "%")
     if e.op not in ops:
         return e
+    if (gap.inline_checks and not unary and e.op in ("/", "%")
+            and e.ty == NamedType("DependentType")
+            and getattr(e.lhs, "ty", None) == BaseType.UINT64
+            and isinstance(e.rhs, Lit) and e.rhs.ty == e.ty
+            and type(e.rhs.value) is int and 0 <= e.rhs.value < 2**31):
+        # A dependent integer literal in an instantiated UInt64 operation.
+        return replace(e, ty=BaseType.UINT64, rhs=replace(e.rhs, ty=BaseType.UINT64))
     if e.ty in (BaseType.UINT32, BaseType.UINT64):
         return e  # unsigned +, -, * and negation wrap by definition
     if e.ty not in (BaseType.INT32, BaseType.INT64):

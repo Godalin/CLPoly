@@ -275,29 +275,38 @@ decreasing_by
     ]:
         binomial_entry = bind(binomial_entry, old, new)
     norm = cfgs["__upoly_norm_l2_sq"].replace("partial def ", "def ", 1)
+    norm = bind(norm, "if (__rangefor_idx_0_2 <", "if live : (__rangefor_idx_0_2 <")
+    norm = bind(norm, "__rangefor_cont_0_1[(__rangefor_idx_0_2)]!",
+                "__rangefor_cont_0_1[__rangefor_idx_0_2]'live")
     sqrt_loop, sqrt_entry = cfgs["__isqrt_ceil"].split("\n\n")
     sqrt_step = re.search(r"^    let x1_1 : ZZ := (.+)$", sqrt_loop, re.M)
     if not sqrt_step:
         raise ValueError("missing Pass 8 Newton update")
-    # Preserve the integer arithmetic and break test. Nonnegative Nat
-    # stores the current estimate, and the well-founded edge casts it back.
-    sqrt_loop = f"""def sourceNewton (n : ZZ) (hn : 0 ≤ n) (x : Nat) : ZZ :=
+    # The positive state is preserved by the exact source update.
+    update = bind(sqrt_step[1], " / ((2 : Int32)).toInt",
+                  " / (⟨2, by decide⟩ : {d : Int // d ≠ 0}).val")
+    sqrt_loop = """theorem sourceNewton_positive (n : Int) (hn : 0 < n) (x : Nat) (hx : 0 < x) :
+    0 < (((x : Int) + n / x) / 2).toNat := by
+  by_cases h : x = 1
+  · subst x
+    change 0 < (((1 : Int) + n / (1 : Int)) / 2).toNat
+    rw [Int.ediv_one]
+    omega
+  · have := Int.ediv_nonneg (Int.le_of_lt hn) (Int.natCast_nonneg x)
+    omega
+
+def sourceNewton (n : ZZ) (hn : 0 < n) (x : Nat) (hx : 0 < x) : ZZ :=
   let x_3 : ZZ := x
-  let x1_1 : ZZ := {sqrt_step[1]}
+  let x1_1 : ZZ := """ + update + """
   if hstop : x1_1 >= x_3 then
     x_3
   else
-    sourceNewton n hn x1_1.toNat
+    sourceNewton n hn x1_1.toNat (sourceNewton_positive n hn x hx)
 termination_by x
 decreasing_by
-  simp only [x_3] at hstop
-  have hnonneg : 0 ≤ x1_1 := by
-    dsimp [x1_1, x_3]
-    exact Int.ediv_nonneg (Int.add_nonneg (Int.natCast_nonneg _)
-      (Int.ediv_nonneg hn (Int.natCast_nonneg _))) (by decide)
   have hlt : x1_1 < (x : Int) := Int.lt_of_not_ge hstop
-  rw [← Int.toNat_of_nonneg hnonneg] at hlt
-  exact Int.ofNat_lt.mp hlt"""
+  have pos : 0 < x1_1.toNat := sourceNewton_positive n hn x hx
+  exact (Int.toNat_lt (by omega : (0 : Int) ≤ x1_1)).mpr hlt"""
     # The emitted bits local is Nat; explicitly select the Nat view of
     # sizeinbase and pass the nonnegative Newton state across the back edge.
     sqrt_entry = (sqrt_entry.replace("partial def ", "def ", 1)
@@ -311,9 +320,13 @@ decreasing_by
                       "      bb_7 x_3 n\n"
                       "    else\n"
                       "      bb_7 x_3 n",
-                      "let x_3 := sourceNewton n (Int.le_of_lt (Int.lt_of_not_ge hzero)) x_2.toNat\n"
+                      "have hx : 0 < x_2.toNat := by\n"
+                      "      simp only [x_2, x_1, Int.shiftLeft_eq\x27, Int32.toInt_one, one_mul, Int.toNat_natCast]\n"
+                      "      exact Nat.pow_pos (by decide)\n"
+                      "    let x_3 := sourceNewton n (Int.lt_of_not_ge hzero) x_2.toNat hx\n"
                       "    bb_7 x_3 n",
                   ))
+    sqrt_entry = bind(sqrt_entry, "/ (2 : Nat)", "/ (⟨2, by decide⟩ : {d : Nat // d ≠ 0}).val")
     if "_loop___isqrt_ceil" in sqrt_entry:
         raise ValueError("unexpected Newton return continuation")
     source = cfgs["__mignotte_bound"]
