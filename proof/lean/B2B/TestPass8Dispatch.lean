@@ -36,7 +36,22 @@ private unsafe def checkPrime (p : UInt64) : IO Unit := do
     check "Pass 8 quotient" (StrictDDF.strictExactDivIR dividend b) expected
     check "VHC quotient" (StrictSquarefreeZp.pairVecDivIR ctx dividend b) expected
 
+private def checkPowmod : IO Unit := do
+  -- In F₇[x]/(x² - 3), x^(2k+r) = 3^k x^r and 3^6 = 1.
+  let x : SparsePolyZp := #[(⟨1⟩, ⟨1, 7⟩)]
+  let modulus : SparsePolyZp := #[(⟨2⟩, ⟨1, 7⟩), (⟨0⟩, ⟨4, 7⟩)]
+  let exponents : List Nat := List.range 64 ++ [2^64 - 1, 2^64, 2^127 + 1]
+  for e in exponents do
+    let coeff : Nat := 3 ^ (e / 2 % 6) % 7
+    let expected : SparsePolyZp := #[(⟨e % 2⟩, ⟨coeff.toUInt64, 7⟩)]
+    check s!"powmod exponent {e}" (StrictDDF.strictPowmodIR x e modulus) expected
+  match StrictDDF.strictPowmodIR x 1 #[] with
+  | .error .assertionFailure => pure ()
+  | _ => throw (IO.userError "powmod accepted an empty modulus")
+
 unsafe def main : IO Unit := do
+  checkPowmod
+  IO.println "PASS: 67 powmod values and the empty-modulus fault"
   for p in ([2, 5, 101, 4294967291] : List UInt64) do
     checkPrime p
   IO.println "PASS: dense and Yun GCDs and four-argument quotients"

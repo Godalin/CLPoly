@@ -82,14 +82,18 @@ def __upoly_mod_ir (f : SparsePolyZp) (g : SparsePolyZp) : SparsePolyZp :=
 def _loop___upoly_powmod_0_ir (e_2 : ZZ) (b_2 : SparsePolyZp) (result_2 : SparsePolyZp) (modpoly : SparsePolyZp) : (Int64 × SparsePolyZp) :=
   if hpos : (e_2 > ((0 : Int32)).toInt) then
     let result_5 : SparsePolyZp :=
-      if ((e_2 % ((2 : Int32)).toInt) != ((0 : Int32)).toInt) then
-        __upoly_mod_ir (result_2 * b_2) modpoly
+      if ((e_2 % (⟨((2 : Int32)).toInt, by decide⟩ : {d : ZZ // d ≠ 0}).val) != ((0 : Int32)).toInt) then
+        let result_3 : SparsePolyZp := (result_2 * b_2)
+        let result_4 : SparsePolyZp := (__upoly_mod_ir result_3 modpoly)
+        result_4
       else
         result_2
-    let e_3 : ZZ := (e_2 / ((2 : Int32)).toInt)
+    let e_3 : ZZ := (e_2 / (⟨((2 : Int32)).toInt, by decide⟩ : {d : ZZ // d ≠ 0}).val)
     let b_5 : SparsePolyZp :=
       if (e_3 > ((0 : Int32)).toInt) then
-        __upoly_mod_ir (b_2 * b_2) modpoly
+        let b_3 : SparsePolyZp := (b_2 * b_2)
+        let b_4 : SparsePolyZp := (__upoly_mod_ir b_3 modpoly)
+        b_4
       else
         b_2
     _loop___upoly_powmod_0_ir e_3 b_5 result_5 modpoly

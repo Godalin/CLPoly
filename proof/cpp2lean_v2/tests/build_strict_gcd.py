@@ -96,7 +96,7 @@ def dense_method_ast(name: str):
     return matches[0]
 
 
-def lower_method(name: str):
+def method_stages(name: str):
     ast = (dense_constructor_ast(name) if name in CONSTRUCTOR_ARITIES else
            dense_method_ast(name) if name == "gcd" else
            dump_ast_json(name, timeout=120))
@@ -121,7 +121,11 @@ def lower_method(name: str):
         "dense_upoly_zp_divrem_nonalias" if name == "divrem" else
         name if name == "inv_prime" or name in CONSTRUCTOR_ARITIES else
         f"dense_upoly_zp_{name}")
-    return mir
+    return ast, hir, mir
+
+
+def lower_method(name: str):
+    return method_stages(name)[2]
 
 
 def _strip_casts(expr):

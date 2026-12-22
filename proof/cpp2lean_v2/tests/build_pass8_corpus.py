@@ -32,13 +32,21 @@ AST_CACHE = V2_ROOT / "tests" / "ast_cache"
 OUT = V2_ROOT.parent / "lean" / "CLPoly" / "Generated" / "Corpus.lean"
 
 
-def lower_to_mir(ast: dict, *, checked: bool = False):
+def lower_to_hir(ast: dict, *, checked: bool = False):
     h = lambda_ref_elim_pass(lambda_lift_pass(callsite_ref_elim_pass(
         ref_elim_pass(parse_pass(ast)))))
     h3 = iter_recognize_pass(h)
     h4, _ = operator_resolve_pass(h3, checked=checked)
     if h4.checked_sites is not None:
         verify_arithmetic_sites(ast, h4)
+    return h4
+
+
+def lower_to_mir(ast: dict, *, checked: bool = False):
+    return hir_to_mir(lower_to_hir(ast, checked=checked))
+
+
+def hir_to_mir(h4):
     # Pass 5 may introduce new ref-output RNG calls.
     h4 = callsite_ref_elim_pass(h4, callee_filter={"Rng.next_advance", EDFRNG_DRAW})
     return loop_lower_pass(ssa_build_pass(h4))

@@ -118,6 +118,9 @@ jobs:
           python3 tests/test_pass8_emit_basics.py
           python3 tests/test_pass8_cfg.py
           python3 tests/test_pass8_review.py
+          python3 tests/test_powmod_mir.py
+          python3 tests/test_ub_inventory.py
+          python3 tests/check_ub_inventory.py
           python3 tests/check_corpus_reproducible.py
           python3 tests/test_checked_arithmetic.py
           generators=(tests/build_strict_*.py tests/build_pass8_vanhoeij_pipeline.py)

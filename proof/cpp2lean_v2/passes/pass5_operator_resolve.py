@@ -872,15 +872,13 @@ def _resolve_unresolved_op_call(call: Call, typectx: dict, gap: GapLog,
 # Walk expr
 # ============================================================
 
-def verify_arithmetic_sites(ast: dict, func: HIRFunc) -> None:
-    """Cross-check the Pass 5 inventory against Clang, before SSA or emission."""
+def clang_arithmetic(ast: dict):
+    """Yield built-in calculations in evaluation-tree postorder, before lowering."""
     from pass1_parse import parse_type
-
-    expected = []
 
     def visit(node):
         for child in node.get("inner", []):
-            visit(child)
+            yield from visit(child)
         kind = node.get("kind")
         op = node.get("opcode")
         ty = node.get("type", {})
@@ -893,14 +891,22 @@ def verify_arithmetic_sites(ast: dict, func: HIRFunc) -> None:
             return
         if op not in ("+", "-", "*", "/", "%", "neg"):
             return
-        domain = parse_type(ty.get("qualType", ""), ty.get("desugaredQualType"))
+        domain = parse_type(ty.get("desugaredQualType") or ty.get("qualType", ""))
+        yield node, op, domain
+
+    yield from visit(ast)
+
+
+def verify_arithmetic_sites(ast: dict, func: HIRFunc) -> None:
+    """Cross-check the Pass 5 inventory against Clang, before SSA or emission."""
+    expected = []
+    for _, op, domain in clang_arithmetic(ast):
         if domain in (BaseType.UINT32, BaseType.UINT64):
-            return
+            continue
         if domain not in (BaseType.INT32, BaseType.INT64):
-            raise ValueError(f"{func.lean_name}: unknown Clang calculation type {ty}")
+            raise ValueError(f"{func.lean_name}: unknown Clang calculation type {domain}")
         expected.append(ArithmeticSite(func.lean_name, len(expected), op, domain))
 
-    visit(ast)
     if tuple(expected) != func.checked_sites:
         raise ValueError(f"{func.lean_name}: Clang / Pass 5 arithmetic site mismatch")
 

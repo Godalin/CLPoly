@@ -712,7 +712,7 @@ def emit_stmt(s: MIRStmt, ctx: EmitCtx) -> str:
     if isinstance(s, RequireStmt):
         if s.source == "assert":
             return f"{pad}-- assert side effect represented by RequireStmt"
-        # MIR 中 require 通常已被 hoist 到 func sig；body 内残留作注释
+        # Legacy diagnostic only. check_ub_inventory.py tracks outstanding sites.
         cond = emit_expr(s.cond, ctx)
         return f"{pad}-- require ({s.name}): {cond}"
 
@@ -761,11 +761,110 @@ def emit_params(params: list[HIRParam], used_names: Optional[set[str]] = None) -
 # S2: CFG / 终止子 emit
 # ============================================================
 
+def _emit_powmod_loop(f: MIRFunc, ctx: EmitCtx) -> str:
+    """Keep the positive guard in scope across two single-phi diamonds.
+
+    Only the proof shape is specialized. Read both arms, phi inputs, arithmetic
+    and tail arguments from the CFG, including the actual UB-1 obligations.
+    """
+    def check(ok, what):
+        if not ok:
+            raise ValueError(f"{f.lean_name}: unsupported powmod {what}")
+
+    seen = set()
+
+    def take(index, term, *kinds):
+        block = f.cfg.blocks.get(index)
+        check(block is not None and index == block.bb_id and index not in seen
+              and isinstance(block.terminator, term)
+              and tuple(map(type, block.stmts)) == kinds, f"block {index}")
+        seen.add(index)
+        return block
+
+    def diamond(branch, condition, term, *extra):
+        yes = take(branch.then_bb, JumpTerm, LetStmt, LetStmt)
+        no = take(branch.else_bb, JumpTerm)
+        check(yes.terminator == no.terminator, "join")
+        join = take(yes.terminator.target, term, PhiStmt, *extra)
+        phi = join.stmts[0]
+        check(set(phi.sources) == {yes.bb_id, no.bb_id}, "phi predecessors")
+        lines = [f"    let {emit_var_name(phi.target)} : {emit_type(phi.ty)} :=",
+                 f"      if {condition} then"]
+        for arm in (yes, no):
+            for stmt in arm.stmts:
+                # No extra nested arithmetic or side-effect-only statements.
+                v = stmt.value
+                check((isinstance(v, BinOp) and v.op == "*" and v.ty == poly
+                       and isinstance(v.lhs, Var) and isinstance(v.rhs, Var))
+                      or (isinstance(v, Call) and v.callee == "__upoly_mod"
+                          and len(v.args) == 2 and all(isinstance(a, Var) for a in v.args)),
+                      "polynomial operation")
+                lines.append(emit_stmt(stmt, replace(ctx, indent=4)))
+            source = phi.sources[arm.bb_id]
+            check(isinstance(source, Var), "phi input")
+            lines.append("        " + emit_expr(source, ctx))
+            if arm is yes:
+                lines.append("      else")
+        return join, lines
+
+    zz, poly = NamedType("ZZ"), NamedType("SparsePolyZp")
+    zero = Call("__ctor__(({a0}) : Int)", [Lit(0)], zz)
+    two = Call("__ctor__(({a0}) : Int)", [Lit(2)], zz)
+
+    def checked(op, expr, req):
+        check(isinstance(expr, BinOp) and expr.op == op and expr.ty == zz
+              and expr.site is None and expr.lhs == exponent and expr.rhs == two,
+              f"{op} by two")
+        check(req.source == "UB-1 div_by_zero" and req.name == "h_nonzero"
+              and req.cond == BinOp("!=", expr.rhs, Lit(0, BaseType.INT64), BaseType.BOOL),
+              f"{op} nonzero obligation")
+        divisor = emit_expr(expr.rhs, ctx)
+        proof = f"(⟨{divisor}, by decide⟩ : {{d : ZZ // d ≠ 0}}).val"
+        return f"({emit_expr(expr.lhs, ctx)} {expr.op} {proof})"
+
+    check(not f.requires and len(f.params) == 4 and f.params[0].name == "e_2", "signature")
+    entry = take(f.cfg.entry, CondJumpTerm).terminator
+    check(isinstance(entry.cond, BinOp) and isinstance(entry.cond.lhs, Var)
+          and entry.cond.lhs.lean_name() == f.params[0].name
+          and entry.cond.lhs.ty == f.params[0].ty == zz, "exponent parameter")
+    exponent = entry.cond.lhs
+    check(entry.cond == BinOp(">", exponent, zero, BaseType.BOOL), "positive guard")
+    done = take(entry.else_bb, ReturnTerm)
+    output = done.terminator.value
+    check(isinstance(output, TupleExpr) and len(output.elems) == 2 and
+          isinstance(output.elems[0], Lit) and isinstance(output.elems[1], Var), "exit")
+    step = take(entry.then_bb, CondJumpTerm, RequireStmt)
+    parity = step.terminator.cond
+    check(isinstance(parity, BinOp) and parity.op == "!=" and parity.rhs == zero
+          and parity.site is None and parity.ty == BaseType.BOOL, "parity")
+    rem = checked("%", parity.lhs, step.stmts[0])
+    half, result = diamond(step.terminator,
+                           f"({rem} {parity.op} {emit_expr(parity.rhs, ctx)})",
+                           CondJumpTerm, RequireStmt, LetStmt)
+    _, req, assign = half.stmts
+    div = checked("/", assign.value, req)
+    check(assign.ty == zz and half.terminator.cond ==
+          BinOp(">", assign.var, zero, BaseType.BOOL), "square guard")
+    recur, base = diamond(half.terminator, emit_expr(half.terminator.cond, ctx), TailCallTerm)
+    tail = recur.terminator
+    check(tail.target_func == f.base_name and len(tail.args) == 4 and
+          all(isinstance(arg, Var) for arg in tail.args) and tail.args[0] == assign.var,
+          "recursive descent")
+    check(seen == set(f.cfg.blocks), "unconsumed blocks")
+    inner = replace(ctx, indent=2)
+    return "\n".join([
+        f"  if hpos : {emit_expr(entry.cond, ctx)} then", *result,
+        f"    let {emit_var_name(assign.var)} : {emit_type(assign.ty)} := {div}", *base,
+        emit_terminator(tail, recur.bb_id, inner), "  else",
+        emit_terminator(done.terminator, done.bb_id, inner)])
+
+
 def emit_cfg(cfg: CFG, base_indent: int = 1,
               caller_instance: str = "",
               func_instances: Optional[dict[str, set[str]]] = None,
               lifted_caps: Optional[dict[str, list[str]]] = None,
-              aggregate: bool = False, optional_output: Optional[str] = None) -> str:
+              aggregate: bool = False, optional_output: Optional[str] = None,
+              powmod_loop: MIRFunc | None = None) -> str:
     """MIRFunc.cfg → Lean 函数体表达式（不含 def 头/尾）。
 
     算法（见 pass8_codegen 文档 S2）：
@@ -851,6 +950,9 @@ def emit_cfg(cfg: CFG, base_indent: int = 1,
     # 与 (name, ver) 二选一匹配 emit_stmt 的 lookup 即可）
     for lname in used_lean_names:
         used.add((lname, 0))
+
+    if powmod_loop is not None:
+        return _emit_powmod_loop(powmod_loop, ctx)
 
     # 顺序：先 emit 所有 merge BB lambdas（被调用者后序），再 emit entry
     # BB inline。Merge BB body 引用 caller-scope vars 通过 Lean 闭包捕获——
@@ -1055,7 +1157,7 @@ def emit_bb_inline(bb_id: int, ctx: EmitCtx) -> str:
             if ctx.aggregate and s.source == "uniform_int_distribution":
                 lines.append(f'{pad}if !{emit_expr(s.cond, ctx)} then panic! "empty EDF distribution" else')
                 continue
-            # Other requirements are consumed by the strict generators.
+            # Only some of these sites have a separate strict adapter.
             lines.append(emit_stmt(s, ctx))
             continue
         if isinstance(s, LetStmt):
@@ -1316,7 +1418,8 @@ def emit_mirfunc(f: MIRFunc,
                      caller_instance=f.instance_suffix,
                      func_instances=func_instances or {},
                      lifted_caps=lifted_caps or {}, aggregate=aggregate,
-                     optional_output=optional_output)
+                     optional_output=optional_output,
+                     powmod_loop=f if f.base_name == "_loop___upoly_powmod_0" else None)
     if f.base_name == "_loop___ddf_Zp_0":
         # The source loop has two recursive edges and terminates by the DDF
         # invariant, not by a syntactic range counter.  Keep the emitted MIR
@@ -1332,27 +1435,6 @@ def emit_mirfunc(f: MIRFunc,
             "    else\n"
             "      default\n")
         body = recur + body
-    elif f.base_name == "_loop___upoly_powmod_0":
-        # Preserve the square-and-multiply loop as one guarded recursive
-        # block.  Generic continuation lifting otherwise separates `e / 2`
-        # from the source guard `e > 0` and forces an executable fallback.
-        body = (
-            "  if hpos : (e_2 > ((0 : Int32)).toInt) then\n"
-            "    let result_5 : SparsePolyZp :=\n"
-            "      if ((e_2 % ((2 : Int32)).toInt) != "
-            "((0 : Int32)).toInt) then\n"
-            "        __upoly_mod_ir (result_2 * b_2) modpoly\n"
-            "      else\n"
-            "        result_2\n"
-            "    let e_3 : ZZ := (e_2 / ((2 : Int32)).toInt)\n"
-            "    let b_5 : SparsePolyZp :=\n"
-            "      if (e_3 > ((0 : Int32)).toInt) then\n"
-            "        __upoly_mod_ir (b_2 * b_2) modpoly\n"
-            "      else\n"
-            "        b_2\n"
-            f"    {f.lean_name} e_3 b_5 result_5 modpoly\n"
-            "  else\n"
-            "    ((0 : Int64), result_2)")
     elif f.base_name == "_loop___upoly_subtract_x_0":
         # Keep the CFG continuations (and hence the generated induction
         # principle) but make descent evidence an explicit erased argument.

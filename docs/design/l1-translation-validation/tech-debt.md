@@ -70,6 +70,8 @@
 
 仍未关闭。2026-12-22 首个生产入口 `__vanhoeij_next_precision` 接入了受检算术。Pass 5 在表达式上记录计算类型与编号，Pass 8 在求值分支发射检查。Lean 证明覆盖该函数所有 Int32 输入。详见[修正方案](../../fixes/cpp2lean-fix-ub-compensation.md)。
 
+[当前站点清单](../../../proof/cpp2lean_v2/tests/fixtures/ub-sites.txt)按翻译路径列出 Clang 内建有符号运算、Pass 5 及 MIR 条件和生成文件中的注释。复核办法见[第二阶段日志](../../devlog/2026-12-22-cpp2lean-powmod-inventory.md)。同一源码在多条路径出现时分别登记。幂模的两处 ZZ 除数属于 UB-1，不计入已迁移的 Int32 站点。
+
 历史调查的 113 处来自当时的源码范围。当前 Corpus 根与独立生成器覆盖范围不同，不能据此推算剩余数量。下一步按当前实例审查其他 Strict 入口、循环和跨函数调用，并逐项迁移旧的注释条件。不能把未执行分支上的检查上提到函数入口。
 
 ## TD-6: UB-7 unsigned→signed 截断 require 8 个未生成

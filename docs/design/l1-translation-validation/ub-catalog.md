@@ -16,6 +16,7 @@
 | 触发 | `a / b`, `a % b`（signed 和 unsigned 均适用） |
 | 检测规则 | `BinOp("/", lhs, rhs)` 或 `BinOp("%", lhs, rhs)` → 对 `rhs` 生成目标 |
 | Lean 证明目标 | `rhs ≠ 0` |
+| 当前幂模循环 | 在 `__upoly_powmod` 中，Pass 8 将求余和除法各自的实际除数投影自 Lean 非零子类型，`by decide` 检查常量。二分递归依赖除二，其他除数须重新验证。 |
 | 示例 | `uint64_t q = a / p;` → `require hp : p ≠ 0` |
 
 ### UB-2: 数组越界访问

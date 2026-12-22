@@ -28,13 +28,18 @@ ASSERTIONS = {
 }
 
 
-def emit(name):
+def source_ast(name):
     # The precision helper is not overloaded. Require exactly one definition.
     ast = (dump_ast_json(name, overload=lambda _: True)
            if name == "__vanhoeij_next_precision" else dump_ast_json(name))
     if ast is None:
         raise ValueError(f"missing current C++ AST: {name}")
     verify_source_assertions(name, ast, ASSERTIONS.get(name, ()))
+    return ast
+
+
+def emit(name):
+    ast = source_ast(name)
     if name in ("__vanhoeij_next_precision", "__vanhoeij_full_precision"):
         throws = [node for node in ast_nodes(ast) if node.get("kind") == "CXXThrowExpr"]
         if len(throws) != 1 or throws[0]["inner"][0]["type"]["qualType"] != "std::overflow_error":

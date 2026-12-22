@@ -649,6 +649,9 @@ def main():
     print(f"\nOutput in: {SURVEY_DIR}", file=sys.stderr)
     print(f"Cache in: {AST_CACHE_DIR}", file=sys.stderr)
 
+    if args.strict and missing:
+        raise SystemExit(f"missing AST targets: {missing}")
+
     if DEGRADED:
         print(f"\n!! {len(DEGRADED)} target(s) DEGRADED (instantiation incomplete) !!",
               file=sys.stderr)

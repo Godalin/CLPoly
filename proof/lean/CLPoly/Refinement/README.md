@@ -24,6 +24,21 @@ equal to 2147483647 it reports overflow. Otherwise it returns the exact maximum
 or the saturated upper bound. [Retry success](VanHoeijRetryTotal.lean) uses
 positive precision and the completeness test to exclude both errors.
 
+The [powmod loop](../Generated/StrictDDF.lean) now uses the MIR branches,
+phi inputs and recursive arguments. Both remainder and division use the value
+of a Lean subtype with a proof of nonzero divisor. The positive guard supplies
+the hypothesis for `int_natAbs_ediv_two_lt`. [DDF](DDF.lean) uses this loop
+directly, and [EDF](EDF.lean) selects it via `strictPowmodIR`. This covers
+two constant divisors, independently of the modulus and array obligations.
+
+The [inventory](../../../cpp2lean_v2/tests/fixtures/ub-sites.txt) lists signed
+operations per translation route, Pass 5 and MIR conditions, and generated
+`-- require` comments. “Pending” means that the inventory has no verified
+discharge for the site. Some strict adapters enforce additional conditions.
+[CI](../../../cpp2lean_v2/tests/check_ub_inventory.py) checks for changes
+to the inventory. The lists can overlap and do not establish correspondence
+between source operations and generated code.
+
 The checked emitter currently accepts a restricted, acyclic scalar CFG. Clang
 extraction, type mapping and translation remain trusted. Unmigrated paths can
 still contain unchecked signed operations, assertion or bounds comments,
