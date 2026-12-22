@@ -4,7 +4,7 @@ C++ → Lean 映射表
 翻译器查此表。不在表中 → sorry。
 """
 
-from ir_types import BaseType, StructType
+from ir_types import ArrayType, BaseType, NamedType, StructType
 
 # ============================================================
 # CLASS_MAP: 类方法映射
@@ -734,9 +734,10 @@ CALL_OPERATOR_MAP = {
 
 # M2：TRANSLATION_SCOPE 中函数的输出参数（从 C++ 源码扫描）
 # func_name → [输出参数索引]（非 const 引用参数位置）
-# Optional output pointers become additional return values only at calls
-# that supply the address of a concrete destination.
-OPTIONAL_OUTPUT_POINTERS = {("__lll_reduce", 4): (3,)}
+# One trailing, default-null output pointer. The emitted ABI is independent
+# of the call site: Bool input, (ordinary return, Option output) result.
+OPTIONAL_OUTPUT_TYPES = {("__lll_reduce", 4): ArrayType(NamedType("QQ"))}
+OPTIONAL_OUTPUT_POINTERS = {key: (key[1] - 1,) for key in OPTIONAL_OUTPUT_TYPES}
 
 TRANSLATION_SCOPE_OUTPUT_PARAMS = {
     "_umul128": [0, 1],                 # hi, lo

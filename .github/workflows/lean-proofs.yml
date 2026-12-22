@@ -84,6 +84,7 @@ jobs:
           cd proof/lean
           # 三个审计文件不在默认 lake build 目标的导入闭包里；构建它们会顺带编译
           # VanHoeijRetryTotal 等 70 个原本 CI 不编译的模块
+          python3 scripts/test_axiom_audit.py
           audits=(
             CLPoly/Refinement/FinalAxiomAudit.lean
             CLPoly/Refinement/VanHoeijRetryAudit.lean
@@ -108,6 +109,10 @@ jobs:
           lake env lean "$RUNNER_TEMP/CheckedProbe.lean"
           python3 ../cpp2lean_v2/tests/test_raw_cfg.py --lean > "$RUNNER_TEMP/RawProbe.lean"
           lake env lean "$RUNNER_TEMP/RawProbe.lean"
+          python3 ../cpp2lean_v2/tests/test_optional_output.py --lean > "$RUNNER_TEMP/OptionalProbe.lean"
+          lake env lean --run "$RUNNER_TEMP/OptionalProbe.lean"
+          python3 ../cpp2lean_v2/tests/test_range_writeback.py --lean > "$RUNNER_TEMP/RangeProbe.lean"
+          lake env lean "$RUNNER_TEMP/RangeProbe.lean"
           python3 ../cpp2lean_v2/tests/differential_arithmetic.py
           python3 ../b2b/generate_vanhoeij_precision_vectors.py --check
 

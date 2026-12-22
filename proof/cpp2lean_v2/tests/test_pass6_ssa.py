@@ -23,7 +23,7 @@ sys.path.insert(0, str(V2_ROOT / "passes"))
 
 from ir_types import (
     BaseType, NamedType, UnknownType, RefType, ArrayType,
-    Var, Lit, BinOp, Call, FieldAccess, ArrayAccess,
+    Var, Lit, BinOp, UnaryOp, Call, FieldAccess, ArrayAccess,
     LetStmt, AssignStmt, IfStmt, WhileStmt, BreakStmt, ContinueStmt, ReturnStmt,
     RangeForStmt, ForStmt,
     HIRFunc, HIRParam, MIRFunc,
@@ -467,6 +467,20 @@ def test_invariant_rejects_no_cfg():
 # Runner
 # ============================================================
 
+def test_constant_loop_headers():
+    one = Lit(1, BaseType.INT32)
+    for cond in (one, Lit(True, BaseType.BOOL), UnaryOp("bool", one, BaseType.BOOL)):
+        for body in ([BreakStmt()], [ReturnStmt(None)], [ContinueStmt()]):
+            cfg = cfg_from_hir([WhileStmt(cond=cond, body=body)], BaseType.UNIT)
+            head = cfg.blocks[cfg.blocks[cfg.entry].terminator.target]
+            assert isinstance(head.terminator, JumpTerm)
+    inner = WhileStmt(cond=Lit(True, BaseType.BOOL), body=[ReturnStmt(Lit(9, BaseType.INT32))])
+    for cond in (Lit(False, BaseType.BOOL), Var("c", ty=BaseType.BOOL)):
+        cfg = cfg_from_hir([WhileStmt(cond=cond, body=[inner])], BaseType.INT32)
+        head = cfg.blocks[cfg.blocks[cfg.entry].terminator.target]
+        assert isinstance(head.terminator, CondJumpTerm)
+
+
 def test_unconditional_value_loops():
     for loop in (WhileStmt, ForStmt):
         body = [IfStmt(Var("ready", ty=BaseType.BOOL), [ReturnStmt(Lit(9, BaseType.INT64))], [])]
@@ -490,6 +504,7 @@ def test_unconditional_value_loops():
 
 
 if __name__ == "__main__":
+    test_constant_loop_headers()
     test_unconditional_value_loops()
     tests = [
         test_trivial_passthrough,

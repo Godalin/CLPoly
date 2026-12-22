@@ -131,7 +131,7 @@ C++ `__factor_squarefree_primitive_ZZ` model: strict prime selection followed
 by certificate-only van Hoeij retries at increasing Hensel precision, with no
 Zassenhaus fallback. This wrapper states partial correctness (a successful run
 is correct); retry success is proved separately in
-`Refinement.StrictRecombine.concrete_lllFactorize_succeeds`. The Pass 8-derived outer, retry and recombination runs agree with their
+`Refinement.VanHoeijPass8Pipeline.concrete_lllFactorize_succeeds`. The Pass 8-derived outer, retry and recombination runs agree with their
 Strict counterparts under the checked primitive bindings. -/
 theorem {theorem_name}
     {{State : Type}} (engine : Generated.StrictEDF.RandomEngine State)

@@ -93,13 +93,17 @@ class CFGBuilder:
             current = self._process_one(s, current, loop_ctx)
         return current
 
-    def _value_loop_header(self, cond, header, body):
-        # An infinite loop returning a value cannot fall through to a
-        # synthetic unit return. Keep real break edges to the exit block.
-        if isinstance(cond, Lit) and cond.ty == BaseType.BOOL and cond.value is True:
-            terms = (self.blocks[i].terminator for i in range(body.bb_id, self.bb_counter))
-            if any(isinstance(term, ReturnTerm) and term.value is not None for term in terms):
-                header.terminator = JumpTerm(target=body.bb_id)
+    @staticmethod
+    def _constant_loop_header(cond, header, body):
+        # Only the condition determines whether a fallthrough edge exists.
+        # Exits through break or return remain in their own basic blocks.
+        if isinstance(cond, UnaryOp) and cond.op == "bool":
+            cond = cond.operand
+        if (isinstance(cond, Lit) and type(cond.value) in (bool, int)
+                and cond.value != 0 and cond.ty in (
+                    BaseType.BOOL, BaseType.INT32, BaseType.INT64, BaseType.UINT32,
+                    BaseType.UINT64, BaseType.NAT)):
+            header.terminator = JumpTerm(target=body.bb_id)
 
     def _process_one(self, s: StmtIR, current: BasicBlock,
                      loop_ctx: dict | None) -> BasicBlock:
@@ -133,7 +137,7 @@ class CFGBuilder:
             body_end = self._process(list(s.body), body, body_ctx)
             if body_end.terminator is None:
                 body_end.terminator = JumpTerm(target=header.bb_id)  # back edge
-            self._value_loop_header(s.cond, header, body)
+            self._constant_loop_header(s.cond, header, body)
             return exit_bb
 
         if isinstance(s, DoWhileStmt):
@@ -150,6 +154,7 @@ class CFGBuilder:
             cond = s.cond if s.cond is not None else Lit(True, ty=BaseType.BOOL)
             check.terminator = CondJumpTerm(
                 cond=cond, then_bb=body.bb_id, else_bb=exit_bb.bb_id)
+            self._constant_loop_header(cond, check, body)
             return exit_bb
 
         if isinstance(s, ForStmt):
@@ -173,7 +178,7 @@ class CFGBuilder:
             step_end = self._process(list(s.step), step_bb, loop_ctx)
             if step_end.terminator is None:
                 step_end.terminator = JumpTerm(target=header.bb_id)
-            self._value_loop_header(cond, header, body)
+            self._constant_loop_header(cond, header, body)
             return exit_bb
 
         if isinstance(s, RangeForStmt):
@@ -247,12 +252,6 @@ class CFGBuilder:
                         value=FieldAccess(obj=s.var, field_name=field,
                                           ty=dvar.ty)))
 
-            body_ctx = {"header": header, "exit": exit_bb,
-                        "continue_target": latch}
-            body_end = self._process(list(s.body), body, body_ctx)
-            if body_end.terminator is None:
-                body_end.terminator = JumpTerm(target=latch.bb_id)
-
             # P0-1 修复：is_mutable_ref（auto&）时，latch 必须把 var 回写到
             # cont[idx]，否则 body 中通过 var 的写入丢失（C++ 引用语义）
             # 必须在 idx++ 之前——读 idx 仍是当前迭代值
@@ -264,6 +263,16 @@ class CFGBuilder:
                                args=[cont_var, idx_var, s.var],
                                ty=cont_ty),
                 ))
+            body_ctx = {"header": header, "exit": exit_bb,
+                        "continue_target": latch}
+            if s.is_mutable_ref:
+                # break bypasses the latch. Store the current element once,
+                # without advancing the index or affecting nested loops.
+                body_ctx["break_store"] = latch.stmts[0]
+            body_end = self._process(list(s.body), body, body_ctx)
+            if body_end.terminator is None:
+                body_end.terminator = JumpTerm(target=latch.bb_id)
+
             # latch: idx ++ then jump header（idx 是 Nat，B1 续修）
             latch.stmts.append(AssignStmt(
                 target=idx_var,
@@ -291,6 +300,8 @@ class CFGBuilder:
                 raise TranslationError(
                     pass_name="ssa_build", func_name="?",
                     reason="break outside loop")
+            if "break_store" in loop_ctx:
+                current.stmts.append(replace(loop_ctx["break_store"]))
             current.terminator = JumpTerm(target=loop_ctx["exit"].bb_id)
             return self.new_bb()  # unreachable
 

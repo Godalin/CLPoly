@@ -37,7 +37,7 @@ from typing import Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from class_map import CHECKED_COUNTERS
+from class_map import CHECKED_COUNTERS, OPTIONAL_OUTPUT_TYPES
 from ir_types import (
     BaseType, NamedType, UnknownType, TypeIR, PairType, TupleType,
     OptionType, StdMapType, ArrayType, RefType, PtrType,
@@ -433,6 +433,12 @@ def emit_call(e: Call, ctx: EmitCtx) -> str:
     if not isinstance(callee, str):
         return _sorry(f"non-str callee: {type(callee).__name__}")
 
+    if any(name == callee for name, _ in OPTIONAL_OUTPUT_TYPES):
+        output = OPTIONAL_OUTPUT_TYPES.get((callee, len(e.args)))
+        if (output is None or not isinstance(e.args[-1], Lit)
+                or e.args[-1].ty != BaseType.BOOL or type(e.args[-1].value) is not bool
+                or not isinstance(e.ty, PairType) or e.ty.snd != OptionType(output)):
+            raise ValueError(f"{callee}: unlowered optional output call")
     args_str = " ".join(_paren(emit_expr(a, ctx)) for a in e.args)
 
     if callee == "__iterator_succ":
@@ -443,7 +449,10 @@ def emit_call(e: Call, ctx: EmitCtx) -> str:
     if callee == "Array.sort" and len(e.args) == 2:
         array, cmp = (emit_expr(a, ctx) for a in e.args)
         # std::sort uses a strict comparator, List.mergeSort needs a weak one.
-        return f"({_paren(array)}.toList.mergeSort (fun a b => !({cmp} b a))).toArray"
+        # Bind the comparator outside the two arguments' scope. This also
+        # gives partial applications and lambdas the same precedence.
+        return (f"({_paren(array)}.toList.mergeSort "
+                f"(let cmp := ({cmp}); fun a b => !(cmp b a))).toArray")
 
     # 查表（顺序与 v1 一致）
     try:
@@ -485,16 +494,23 @@ def emit_call(e: Call, ctx: EmitCtx) -> str:
     # 模板含 {a0}/{a1}/... 占位符，按位置 args 替换为实际表达式
     if callee.startswith("__ctor__"):
         template = callee[len("__ctor__"):]
-        if template == "Rng.mk {a0}" and len(e.args) == 1:
+        if template == "Rng.mk {a0}":
+            if len(e.args) != 1:
+                raise ValueError("unexpected Rng.mk arity")
             seed = e.args[0]
             while isinstance(seed, Cast) and seed.target_ty in (BaseType.UINT32, BaseType.UINT64):
                 seed = seed.expr
-            if isinstance(seed, Call) and seed.callee == "__cast__({x}).toUInt64":
+            if (isinstance(seed, Call) and seed.callee == "__cast__({x}).toUInt64"
+                    and len(seed.args) == 1):
                 seed = seed.args[0]
-            if getattr(seed, "ty", None) == NamedType("Rng"):
+            if seed is e.args[0] and getattr(seed, "ty", None) == NamedType("Rng"):
                 return emit_expr(seed, ctx)
-            if isinstance(seed, Lit) and 0 <= int(seed.value) < 2**31:
+            if (isinstance(seed, Lit) and type(seed.value) is int
+                    and seed.ty in (BaseType.INT32, BaseType.INT64, BaseType.UINT32,
+                                    BaseType.UINT64, BaseType.NAT)
+                    and 0 <= seed.value < 2**31):
                 return f"(Rng.mk ({seed.value} : Int32))"
+            raise ValueError("unsupported Rng.mk seed: expected a nonnegative Int32 literal")
         # vector(n, T()) 特判：模板 `Array.replicate (({a0}).toNat) {a1}` 中
         # {a1} 若是 Unit literal（来自 C++ 默认构造的 fallback），改用 `default`
         # 让 Lean 按上下文 Inhabited 实例推断 element 默认值。
@@ -524,9 +540,6 @@ def emit_call(e: Call, ctx: EmitCtx) -> str:
                 arg = arg.args[0]
             inner = emit_expr(arg, ctx)
             arg_ty = getattr(arg, "ty", None)
-            if (isinstance(arg, FieldAccess) and arg.field_name == "val"
-                    and getattr(arg.obj, "ty", None) == NamedType("Zp")):
-                arg_ty = BaseType.UINT64
             if arg_ty in (BaseType.INT64, BaseType.INT32):
                 return f"({inner}).toInt"
             if arg_ty in (BaseType.UINT64, BaseType.UINT32):
@@ -1237,6 +1250,7 @@ def emit_terminator(t, src_bb_id: int, ctx: EmitCtx) -> str:
             if not (isinstance(write, Call) and write.callee == "__write__" and len(write.args) == 2
                     and isinstance(write.args[0], UnaryOp) and write.args[0].op == "*"
                     and write.args[0].operand == t.cond.expr and not no.stmts
+                    and isinstance(write.args[1], Var) and write.args[1].ty == t.cond.expr.ty.elem
                     and isinstance(yes.terminator, JumpTerm) and yes.terminator == no.terminator):
                 raise ValueError("unsupported optional pointer output control flow")
             join = yes.terminator.target
@@ -1422,6 +1436,43 @@ def _is_strict_total_entry(f: MIRFunc) -> bool:
     return f.base_name in _STRICT_TOTAL_ENTRIES
 
 
+def _check_output_pointer(cfg: CFG, pointer: HIRParam) -> None:
+    """Accept one unconditionally reached, guarded write of a local value."""
+    from dataclasses import fields, is_dataclass
+
+    def mentions(node):
+        if isinstance(node, Var):
+            return int(node.name == pointer.name)
+        if isinstance(node, dict):
+            node = node.values()
+            return sum(map(mentions, node))
+        if isinstance(node, (list, tuple)):
+            return sum(map(mentions, node))
+        if is_dataclass(node):
+            return sum(mentions(getattr(node, f.name)) for f in fields(node))
+        return 0
+
+    # Before the guard, even a single branch could bypass the assignment.
+    current = cfg.entry
+    seen = set()
+    while current not in seen and current in cfg.blocks:
+        seen.add(current)
+        term = cfg.blocks[current].terminator
+        if isinstance(term, JumpTerm):
+            current = term.target
+            continue
+        if (isinstance(term, CondJumpTerm) and isinstance(term.cond, Cast)
+                and term.cond.cast_kind == "PointerToBoolean"
+                and term.cond.expr == Var(pointer.name, ty=pointer.ty)
+                and term.then_bb != term.else_bb
+                and mentions(cfg.blocks) == 2):
+            # emit_terminator also checks the matching dereference, shared
+            # continuation and identical arguments at the join.
+            return
+        break
+    raise ValueError("unsupported optional pointer output uses or early return")
+
+
 def emit_mirfunc(f: MIRFunc,
                   func_instances: Optional[dict[str, set[str]]] = None,
                   lifted_caps: Optional[dict[str, list[str]]] = None,
@@ -1447,18 +1498,15 @@ def emit_mirfunc(f: MIRFunc,
         raise ValueError(f"{f.lean_name}: invalid raw emission request")
     used_in_body = _collect_used_names_in_cfg(f.cfg, raw) if f.cfg is not None else set()
     optional_output = None
-    if aggregate:
-        from class_map import OPTIONAL_OUTPUT_POINTERS
-        indices = OPTIONAL_OUTPUT_POINTERS.get((f.base_name, len(f.params)), ())
-        if indices:
-            (index,) = indices
-            params = list(f.params)
-            pointer = params[index]
-            if not isinstance(pointer.ty, PtrType) or pointer.ty.is_const:
-                raise ValueError("expected a mutable output pointer")
-            optional_output = pointer.name
-            params[index] = replace(pointer, ty=BaseType.BOOL)
-            f = replace(f, params=params, ret_ty=PairType(f.ret_ty, OptionType(pointer.ty.elem)))
+    if any(name == f.base_name for name, _ in OPTIONAL_OUTPUT_TYPES):
+        output = OPTIONAL_OUTPUT_TYPES.get((f.base_name, len(f.params)))
+        if output is None or f.params[-1].ty != PtrType(output) or f.cfg is None:
+            raise ValueError("expected a mutable optional output pointer")
+        pointer = f.params[-1]
+        _check_output_pointer(f.cfg, pointer)
+        optional_output = pointer.name
+        params = [*f.params[:-1], replace(pointer, ty=BaseType.BOOL)]
+        f = replace(f, params=params, ret_ty=PairType(f.ret_ty, OptionType(output)))
     sig_params = emit_params(f.params, used_names=used_in_body, raw=raw)
     sig_params_str = f" {sig_params}" if sig_params else ""
     if f.base_name in ("_loop_divrem_1", "_loop_divrem_2"):

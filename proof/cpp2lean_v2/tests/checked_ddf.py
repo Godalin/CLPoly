@@ -35,9 +35,12 @@ def checked_ddf(source):
         source = edit(source, sig + " :=", f"{signature} (live : 0 < {arg}.size) : {result} :=")
         checks = (f"  @cpp2lean_assert (! (Array.isEmpty {arg}))\n"
                   f"  @cpp2lean_require (h_nonempty): (! (Array.isEmpty {arg}))\n")
-        # The DDF entry emits two continuations before its first statement.
-        at = (source.index("      bb_14 result_2\n", split) + len("      bb_14 result_2\n")
-              if fn == "__ddf_Zp_ir" else source.index("\n", split) + 1)
+        at = source.index("\n", split) + 1
+        if fn == "__ddf_Zp_ir":
+            continuation = "  let bb_14 := fun result_4 =>\n    result_4\n"
+            if not source.startswith(continuation, at):
+                raise ValueError("unexpected DDF exit continuation")
+            at += len(continuation)
         if not source.startswith(checks, at):
             raise ValueError(f"{fn}: missing head guards")
         source = source[:at] + source[at + len(checks):]
@@ -60,27 +63,28 @@ def checked_ddf(source):
     body = edit(body, "(p_1 : UInt64) : (Int64 × SparsePolyZp × Array (SparsePolyZp × UInt64)) :=",
                 "(p_1 : UInt64) : RawExec (Int64 × SparsePolyZp × Array (SparsePolyZp × UInt64)) :=")
     body = edit(body, "      default\n", "      .error .arithmeticDomain\n")
-    body = edit(body, "  if true then\n"
-                "    @cpp2lean_require (h_fits_int64): (((2 : UInt64) * d_2) <= (9223372036854775807 : UInt64))",
-                "  if (2 : UInt64) * d_2 ≤ 9223372036854775807 then")
-    body = edit(body, "      ((1 : Int64), f_star_2, result_2)\n    else\n",
-                "      .ok ((1 : Int64), f_star_2, result_2)\n    else if hp : 0 < f_star_2.size then\n")
-    body = edit(body, "(__upoly_powmod_ir h_2 ((p_1).toNat : Int) f_star_2)",
-                "(__upoly_powmod_ir h_2 ((p_1).toNat : Int) f_star_2 hp)")
-    body = edit(body, "  else\n    ((0 : Int64), f_star_2, result_2)",
-                "    else .error .assertionFailure\n  else .error .arithmeticOverflow")
+    # The only remaining exit is the C++ break (tag 0). Nest the exact
+    # emitted branches beneath the word guard without synthesizing an exit.
+    guard = "  @cpp2lean_require (h_fits_int64): (((2 : UInt64) * d_2) <= (9223372036854775807 : UInt64))\n"
+    before, after = body.split(guard)
+    branch, termination = after.split("termination_by ddfWellFoundedMeasure")
+    branch = edit(branch, "    ((0 : Int64), f_star_2, result_2)\n  else\n",
+                  "    .ok ((0 : Int64), f_star_2, result_2)\n  else if hp : 0 < f_star_2.size then\n")
+    branch = edit(branch, "(__upoly_powmod_ir h_2 ((p_1).toNat : Int) f_star_2)",
+                  "(__upoly_powmod_ir h_2 ((p_1).toNat : Int) f_star_2 hp)")
+    body = (before + "  if (2 : UInt64) * d_2 ≤ 9223372036854775807 then\n" + indent(branch, "  ")
+            + "    else .error .assertionFailure\n  else .error .arithmeticOverflow\n"
+            + "termination_by ddfWellFoundedMeasure" + termination)
     for arr in ("gd_1", "f_star_2"):
         guard = f"((! (Array.isEmpty {arr})) && ((get_deg {arr}) > (0 : Int64)))"
         body = edit(body, f"if {guard} then", f"if hn : {guard} then")
         body = edit(body, f"(__upoly_make_monic_ir {arr})", f"(__upoly_make_monic_ir {arr} (positiveHead {arr} hn))")
-    body = edit(body, "  let bb_14 := fun result_6 =>\n    result_6",
-                "  let bb_14 := fun (result_6 : Array (SparsePolyZp × UInt64)) =>\n"
-                "    (Except.ok result_6 : RawExec (Array (SparsePolyZp × UInt64)))")
-    body = edit(body, "  let bb_4 := fun f_star_2 result_2 =>",
-                "  let bb_4 := fun (f_star_2 : SparsePolyZp) result_2 =>")
-    body = edit(body, "      @cpp2lean_require (h_nonneg): ((get_deg f_star_6) >= (0 : Int64))\n"
-                "      let result_5", "      if get_deg f_star_6 ≥ 0 then\n        let result_5")
-    body = edit(body, "      bb_14 result_5", "        bb_14 result_5\n      else .error .arithmeticDomain")
+    body = edit(body, "  let bb_14 := fun result_4 =>\n    result_4",
+                "  let bb_14 := fun (result_4 : Array (SparsePolyZp × UInt64)) =>\n"
+                "    (Except.ok result_4 : RawExec (Array (SparsePolyZp × UInt64)))")
+    body = edit(body, "    @cpp2lean_require (h_nonneg): ((get_deg f_star_3) >= (0 : Int64))\n"
+                "    let result_3", "    if get_deg f_star_3 ≥ 0 then\n      let result_3")
+    body = edit(body, "    bb_14 result_3", "      bb_14 result_3\n    else .error .arithmeticDomain")
     name = "__loop_ret___ddf_Zp_0_1"
     call = f"({loop} d_1 f_star_1 h_1 result_1 p_1)"
     before, tail = body.split(f"  let {name} : (Int64 × SparsePolyZp × Array (SparsePolyZp × UInt64)) := {call}\n")

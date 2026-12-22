@@ -171,16 +171,47 @@ class ReviewTests(unittest.TestCase):
             node = {"kind": "CXXConstructExpr", "type": {"qualType": name}}
             self.assertEqual(parse_expr(node).callee, model + ".empty")
             node.update(ctorType={"qualType": f"void ({name} &&)"},
-                        inner=[{"kind": "DeclRefExpr", "referencedDecl": {"name": "src"}}])
+                        inner=[{"kind": "DeclRefExpr", "type": {"qualType": name},
+                                "referencedDecl": {"name": "src"}}])
             self.assertEqual(parse_expr(node).name, "src")
+            for foreign in ("void (Other &&)", "void (const Other &)", "void (int)"):
+                node["ctorType"]["qualType"] = foreign
+                with self.assertRaisesRegex(ValueError, "constructor"):
+                    parse_expr(node)
+            node["ctorType"]["qualType"] = f"void ({name} &&)"
+            node["inner"][0]["type"]["qualType"] = "Other"
+            with self.assertRaisesRegex(ValueError, "constructor"):
+                parse_expr(node)
+
+    def test_vector_ctor_variants(self):
+        for name in ("std::vector<int>", "std::__1::vector<int>"):
+            ref = {"kind": "DeclRefExpr", "type": {"qualType": name + " const"},
+                   "referencedDecl": {"name": "src"}}
+            node = {"kind": "CXXConstructExpr", "type": {"qualType": name}, "inner": [ref],
+                    "ctorType": {"qualType": f"void ({name} const &)"}}
+            self.assertEqual(parse_expr(node).name, "src")
+            init = {"kind": "InitListExpr", "inner": []}
+            wrapper = {"kind": "CXXStdInitializerListExpr", "inner": [init]}
+            node["inner"] = [wrapper, {"kind": "CXXDefaultArgExpr"}]
+            self.assertEqual(parse_expr(node), parse_expr(init))
+            for extras in ([ref], [ref, ref], [{"kind": "CXXDefaultArgExpr"}] * 2):
+                with self.assertRaisesRegex(ValueError, "initializer-list"):
+                    parse_expr({**node, "inner": [wrapper, *extras]})
+            with self.assertRaisesRegex(ValueError, "initializer-list"):
+                parse_expr({**wrapper, "inner": [init, ref]})
 
     def test_hensel_field_order(self):
         fields = ["g", "h", "s", "t", "left", "right", "leaf_start", "leaf_end"]
         node = {"kind": "InitListExpr", "type": {"qualType": "__hensel_node"},
                 "inner": [{"kind": "DeclRefExpr", "referencedDecl": {"name": k}} for k in fields]}
+        with self.assertRaisesRegex(ValueError, "metadata"):
+            parse_expr(node)
+        node["_record_fields"] = [[k, "int" if i >= 4 else "upolynomial_<ZZ>"]
+                                  for i, k in enumerate(fields)]
         self.assertEqual([a.name for a in parse_expr(node).args],
                          ["left", "right", "g", "h", "s", "t", "leaf_start", "leaf_end"])
-        with patch("pass1_parse._hensel_fields", return_value=fields[:-1] + ["left"]):
+        for bad in (["left", "int"], ["leaf_end", "long long"]):
+            node["_record_fields"][-1] = bad
             with self.assertRaisesRegex(ValueError, "aggregate"):
                 parse_expr(node)
 
@@ -217,7 +248,25 @@ class ReviewTests(unittest.TestCase):
             seed = Call("__ctor__Rng.mk {a0}", [Lit(123, width)])
             self.assertEqual(emit_call(seed, EmitCtx()), "(Rng.mk (123 : Int32))")
         sort = Call("Array.sort", [Var("items"), Var("compare")])
-        self.assertIn("!(compare b a)", emit_call(sort, EmitCtx()))
+        self.assertIn("let cmp := (compare); fun a b => !(cmp b a)", emit_call(sort, EmitCtx()))
+
+    def test_seed_boundaries(self):
+        def seed(value):
+            return emit_call(Call("__ctor__Rng.mk {a0}", [value]), EmitCtx())
+
+        import random
+        rng = random.Random(20261223)
+        for _ in range(128):
+            x = rng.randrange(2**31)
+            self.assertEqual(seed(Lit(x, BaseType.UINT32)), f"(Rng.mk ({x} : Int32))")
+            with self.assertRaisesRegex(ValueError, "Rng.mk seed"):
+                seed(Lit(x + 2**31, BaseType.UINT32))
+        for x in [0, 2**31 - 1]:
+            self.assertEqual(seed(Lit(x, BaseType.UINT64)), f"(Rng.mk ({x} : Int32))")
+        for value in [Var("state", ty=BaseType.UINT64), Lit(-1), Lit(2**31, BaseType.UINT32),
+                      Lit(2**64 - 1, BaseType.UINT64), Lit(True, BaseType.BOOL)]:
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "Rng.mk seed"):
+                seed(value)
 
     def test_corpus_type_spellings(self):
         pair = "std::pair<const long, long>"
@@ -238,6 +287,26 @@ class ReviewTests(unittest.TestCase):
         ctor["ctorType"] = {"qualType": "void (const Other &)"}
         self.assertNotEqual(parse_expr(ctor), parse_expr(arg))
 
+    def test_cache_freshness(self):
+        node = corpus.cached_ast("__ddf_Zp")
+        self.assertEqual(node["name"], "__ddf_Zp")
+        with patch.object(corpus, "source_digest", return_value="changed"):
+            with self.assertRaisesRegex(ValueError, "stale AST cache"):
+                ddf.cached_ast("__ddf_Zp")
+            with self.assertRaisesRegex(ValueError, "stale AST cache"):
+                corpus.generate_corpus()
+
+    def test_typed_projection_and_widening(self):
+        from cast_table import lookup_cast
+        from ir_types import FieldAccess, NamedType
+        from pass5_operator_resolve import _walk_expr, GapLog
+        val = FieldAccess(Var("z", ty=NamedType("Zp")), "val")
+        self.assertEqual(_walk_expr(val, {}, GapLog()).ty, BaseType.UINT64)
+        val.ty = BaseType.INT32
+        with self.assertRaisesRegex(ValueError, "Zp.val"):
+            _walk_expr(val, {}, GapLog())
+        self.assertEqual(lookup_cast(BaseType.UINT64, BaseType.NAT).template, "({x}).toNat")
+
     def test_incomplete_corpus(self):
         with patch.object(corpus, "TRANSLATION_SCOPE", {"factorize"}), \
                 patch.object(corpus, "_get_factorize_instances", return_value=[]):
@@ -254,6 +323,31 @@ class ReviewTests(unittest.TestCase):
         block.stmts.clear()
         with self.assertRaisesRegex(ValueError, "pointer output"):
             emit_mirfunc(root, raw=True, aggregate=True)
+
+    def test_optional_control_flow(self):
+        from ir_types import ReturnTerm, CondJumpTerm
+        root = lower_to_mir(cached("__lll_reduce"), inline_checks=True)
+        blocks = root.cfg.blocks
+        test, = (b.terminator for b in blocks.values() if isinstance(b.terminator, CondJumpTerm))
+        write = blocks[test.then_bb]
+        join = blocks[write.terminator.target]
+        for change in (patch.object(blocks[root.cfg.entry], "terminator", ReturnTerm(None)),
+                       patch.object(write, "stmts", write.stmts * 2),
+                       patch.object(join, "stmts", write.stmts + join.stmts),
+                       patch.object(join, "terminator", ReturnTerm(test.cond.expr))):
+            with change, self.assertRaisesRegex(ValueError, "pointer output"):
+                emit_mirfunc(root, raw=True, aggregate=True)
+
+    def test_optional_pointer_rejections(self):
+        args = [Var(k) for k in ("m", "u", "bound")]
+        for pointer in [Var("ptr"), Lit(0), UnaryOp("&", Lit(4)), UnaryOp("*", Var("p"))]:
+            with self.subTest(pointer=pointer), self.assertRaises(ValueError):
+                _call_outputs(Call("__lll_reduce", args + [pointer]))
+        from pass2b_callsite_ref_elim import _ref_elim_call_at_stmt
+        with self.assertRaisesRegex(ValueError, "aliased"):
+            _ref_elim_call_at_stmt(Call("__lll_reduce", [args[0], *args[:1], args[2]]), [0])
+        with self.assertRaisesRegex(ValueError, "unlowered"):
+            emit_call(Call("__lll_reduce", args + [Var("norms")]), EmitCtx())
 
     def test_edf_draw_guard_drift(self):
         root = lower_to_mir(cached("__upoly_random"), inline_checks=True)
@@ -274,11 +368,29 @@ class ReviewTests(unittest.TestCase):
         header = HEADERS / "polynomial_factorize_univar.hh"
         loc = {"file": str(header), "offset": header.read_bytes().index(b"assert(!f.empty());")}
         ast = {"referencedDecl": {"name": "__assert_fail"}, "range": {"begin": {"expansionLoc": loc}}}
-        with self.assertRaisesRegex(ValueError, "changed source assertions"):
+        with self.assertRaisesRegex(ValueError, "origin"):
             verify_source_assertions("__lll_factorize", ast)
         loc["file"] = "other.hh"
         with self.assertRaisesRegex(ValueError, "origin"):
             verify_source_assertions("__lll_factorize", ast, ("!f.empty()",))
+
+    def test_assertion_scope_and_lexing(self):
+        from lower_hensel_pipeline import _assert_argument, current_ast, ast_nodes
+        sample = b'assert(ok && check("a ); b", /* ) */ \')\'));'
+        self.assertEqual(_assert_argument(sample, 0, len(sample)),
+                         'ok&&check("a ); b",\')\')')
+        with self.assertRaises(ValueError):
+            _assert_argument(sample, 0, len(sample) - 2)
+        root = current_ast("__hensel_lift")
+        locs = [n["range"]["begin"]["expansionLoc"] for n in ast_nodes(root)
+                if n.get("referencedDecl", {}).get("name") in
+                ("__assert_fail", "__assert_rtn", "__assert")]
+        header = HEADERS / "polynomial_factorize_univar.hh"
+        outside = header.read_bytes().index(b"assert(!f.empty());")
+        with patch.dict(locs[1], offset=outside), self.assertRaisesRegex(ValueError, "outside"):
+            verify_source_assertions("__hensel_lift", root)
+        with patch.dict(locs[1], offset=locs[0]["offset"]), self.assertRaisesRegex(ValueError, "repeated"):
+            verify_source_assertions("__hensel_lift", root)
 
     def test_head_and_pth_root_assertions(self):
         from checked_ddf import verify_heads
@@ -307,6 +419,17 @@ class ReviewTests(unittest.TestCase):
         for bad in ("SparsePolyZp.divmod", "Array.get!", "HasPolyDivmod", "default"):
             with self.subTest(bad=bad), self.assertRaises(RuntimeError):
                 ddf.check_dispatch(src.replace("polynomial_GCD", bad, 1))
+
+    def test_ddf_dispatch_scope(self):
+        source = ddf.OUT.read_text()
+        call, = (line for line in source.splitlines() if "(polynomial_GCD " in line)
+        for bad in ["-- " + call, "/- /- comment -/ " + call + " -/",
+                    "def unrelated :=\n" + call,
+                    *("      let x := " + x + "\n" + call for x in
+                      ("xs[i]!", "HasPolyGCD.polyGCD", "panic! x", "admit")),
+                    "      let polynomial_GCD := f\n" + call]:
+            with self.subTest(bad=bad), self.assertRaises(RuntimeError):
+                ddf.check_dispatch(source.replace(call, bad))
 
     def test_sqf_drift(self):
         src = emit_template(lower_to_mir(cached("__squarefree_Zp")))

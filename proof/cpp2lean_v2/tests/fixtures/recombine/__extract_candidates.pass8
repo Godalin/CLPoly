@@ -115,7 +115,7 @@ partial def __extract_candidates_ir (short_rows : Array Nat) (U : LLLMatrix) (r 
     let __loop_ret___extract_candidates_1_1 : (Int64 × Array (Array ZZ)) := (_loop___extract_candidates_1_ir k_1 U_short_1 U r s_1 short_rows)
     let U_short_2 : Array (Array ZZ) := __loop_ret___extract_candidates_1_1.snd
     @cpp2lean_require (h_nonneg): (r >= (0 : Int32))
-    let part_1 : Array Int32 := (Array.replicate (((r).toInt64.toUInt64)).toNat (- (1 : Int32)))
+    let part_1 : Array Int32 := (Array.replicate ((((r).toInt64.toUInt64)).toNat) (- (1 : Int32)))
     let num_classes_1 : Int32 := (0 : Int32)
     let j_4 : Int32 := (0 : Int32)
     let __loop_ret___extract_candidates_4_1 : (Int64 × Int32 × Array Int32) := (_loop___extract_candidates_4_ir num_classes_1 part_1 j_4 U_short_2 r s_1)

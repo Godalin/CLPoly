@@ -1,11 +1,9 @@
 /-
   CLPoly/Pipeline/L1.lean — L1 翻译代码的管线实例化
 
-  用 L1 `_ir` 函数（来自 Corpus.lean，翻译自 C++）实例化 factor_Zp_correct。
-  精化定理填补后，此文件直接验证翻译出的 C++ 代码。
-
-  当前不导出算法级 L1 正确性；各阶段只有在严格 generated→L2
-  证明闭合后才能进入此文件。
+  本文件导出有限域和整数分解入口的精化结论。实现来自严格生成模块及
+  Pass8VanHoeijPipeline，公开定理见 Refinement/Generated.lean。
+  Corpus.lean 用于翻译诊断和执行测试。
 -/
 
 import CLPoly.Pipeline.FactorZp

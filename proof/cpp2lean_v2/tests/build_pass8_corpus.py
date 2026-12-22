@@ -14,6 +14,7 @@ sys.path.insert(0, str(V2_ROOT))
 sys.path.insert(0, str(V2_ROOT / "passes"))
 sys.path.insert(0, str(V2_ROOT / "tests"))
 
+from scripts.survey_ast import source_digest
 from class_map import CHECKED_COUNTERS, TRANSLATION_SCOPE
 from pass1_parse import parse_pass
 from pass2_ref_elim import ref_elim_pass
@@ -30,6 +31,13 @@ from smoke_pass2_full import _get_factorize_instances
 
 AST_CACHE = V2_ROOT / "tests" / "ast_cache"
 OUT = V2_ROOT.parent / "lean" / "CLPoly" / "Generated" / "Corpus.lean"
+
+
+def cached_ast(name: str, digest: str | None = None) -> dict:
+    node = json.loads((AST_CACHE / f"{name}.json").read_text())
+    if node.get("_source_digest") != (digest or source_digest()) or node.get("name") != name:
+        raise ValueError(f"{name}: stale AST cache, run scripts/survey_ast.py --strict --refresh")
+    return node
 
 
 def lower_to_hir(ast: dict, *, checked: bool = False, inline_checks: bool = False):
@@ -60,13 +68,14 @@ def hir_to_mir(h4):
 def emit_total_auxiliary_loop(
     source_name: str, loop_name: str, termination: LoopTermination | None = None
 ) -> str:
-    root = lower_to_mir(json.loads((AST_CACHE / f"{source_name}.json").read_text()))
+    root = lower_to_mir(cached_ast(source_name))
     (loop,) = (aux for aux in root.aux_defs if aux.base_name == loop_name)
     return strictify_loop(emit_template(loop), termination)
 
 
 def generate_corpus() -> tuple[str, list[tuple[str, str]], list]:
     targets = sorted(TRANSLATION_SCOPE)
+    digest = source_digest()
     mirs = []
     skipped = []
     for fn in targets:
@@ -86,8 +95,8 @@ def generate_corpus() -> tuple[str, list[tuple[str, str]], list]:
         if not cache.exists():
             skipped.append((fn, "no AST cache"))
             continue
+        ast = cached_ast(fn, digest)
         try:
-            with open(cache) as f: ast = json.load(f)
             mirs.append(lower_to_mir(ast, inline_checks=fn != "__upoly_powmod"))
         except Exception as e:
             skipped.append((fn, type(e).__name__))

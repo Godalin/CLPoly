@@ -19,6 +19,7 @@ sys.path.insert(0, str(V2_ROOT))
 sys.path.insert(0, str(V2_ROOT / "passes"))
 sys.path.insert(0, str(V2_ROOT / "tests"))
 
+from functools import lru_cache
 from scripts.survey_ast import dump_ast_json
 from pass1_parse import parse_pass
 from pass2_ref_elim import ref_elim_pass
@@ -52,10 +53,16 @@ CONSTRUCTOR_ARITIES = {
 }
 
 
-def dense_constructor_ast(name: str):
+@lru_cache(maxsize=1)
+def dense_record():
     record = dump_ast_json("dense_upoly_zp", timeout=120)
     if record is None or record.get("kind") != "CXXRecordDecl":
         raise RuntimeError("missing dense_upoly_zp record AST")
+    return record
+
+
+def dense_constructor_ast(name: str):
+    record = dense_record()
     arity = CONSTRUCTOR_ARITIES[name]
     matches = []
     for node in record.get("inner", []):
@@ -83,9 +90,7 @@ def dense_method_ast(name: str):
     This is required for names such as `gcd` that collide with free/template
     functions elsewhere in the translation unit.
     """
-    record = dump_ast_json("dense_upoly_zp", timeout=120)
-    if record is None or record.get("kind") != "CXXRecordDecl":
-        raise RuntimeError("missing dense_upoly_zp record AST")
+    record = dense_record()
     matches = [node for node in record.get("inner", [])
                if node.get("kind") == "CXXMethodDecl" and
                node.get("name") == name and
@@ -99,8 +104,8 @@ def dense_method_ast(name: str):
 
 def method_stages(name: str):
     ast = (dense_constructor_ast(name) if name in CONSTRUCTOR_ARITIES else
-           dense_method_ast(name) if name == "gcd" else
-           dump_ast_json(name, timeout=120))
+           dump_ast_json(name, timeout=120) if name == "inv_prime" else
+           dense_method_ast(name))
     expected_kind = ("CXXConstructorDecl" if name in CONSTRUCTOR_ARITIES else
                      "FunctionDecl" if name == "inv_prime" else "CXXMethodDecl")
     if ast is None or ast.get("kind") != expected_kind:

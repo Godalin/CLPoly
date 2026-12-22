@@ -56,6 +56,48 @@ def ast_nodes(node: dict):
         yield from ast_nodes(child)
 
 
+def _assert_argument(source: bytes, offset: int, end: int) -> str:
+    """Read one bounded macro invocation. Never scan into the next function."""
+    match = re.compile(rb"assert\s*\(").match(source, offset, end)
+    if match is None:
+        raise ValueError(f"unrecognized source assertion at offset {offset}")
+    i, depth = match.end(), 1
+    result = bytearray()
+    while i < end:
+        token = source[i:i+1]
+        if source.startswith(b"//", i):
+            i = source.find(b"\n", i + 2, end)
+            if i < 0:
+                break
+        elif source.startswith(b"/*", i):
+            i = source.find(b"*/", i + 2, end)
+            if i < 0:
+                break
+            i += 2
+        elif source.startswith(b'R"', i):
+            raise ValueError("unsupported raw string in assertion")
+        elif token in (b'"', b"'"):
+            start = i
+            i += 1
+            while i < end and source[i:i+1] != token:
+                i += 2 if source[i:i+1] == b"\\" else 1
+            i += 1
+            result.extend(source[start:i])
+        else:
+            i += 1
+            if token == b"(":
+                depth += 1
+            elif token == b")":
+                depth -= 1
+                if not depth:
+                    if re.match(rb"\s*;", source[i:end]):
+                        return result.decode()
+                    break
+            if not token.isspace():
+                result.extend(token)
+    raise ValueError(f"incomplete source assertion at offset {offset}")
+
+
 def verify_source_assertions(
     name: str, ast: dict, expected: tuple[str, ...] | None = None,
 ) -> None:
@@ -74,13 +116,29 @@ def verify_source_assertions(
         loc = node.get("range", {}).get("begin", {}).get("expansionLoc", {})
         if Path(loc.get("file", "")).resolve() != (HEADERS / header).resolve():
             raise ValueError(f"{name}: unexpected assertion origin: {loc}")
-        offsets.add(loc["offset"])
+        offset = loc.get("offset")
+        if not isinstance(offset, int) or offset in offsets:
+            raise ValueError(f"{name}: invalid or repeated assertion offset")
+        offsets.add(offset)
     assertions = []
-    for offset in sorted(offsets):
-        invocation = re.match(rb"assert\s*\((.*?)\)\s*;", source[offset:], re.S)
-        if invocation is None:
-            raise ValueError(f"{name}: unrecognized source assertion at offset {offset}")
-        assertions.append("".join(invocation[1].decode().split()))
+    if offsets:
+        path = (HEADERS / header).resolve()
+        loc = ast.get("loc", {})
+        bodies = [c for c in ast.get("inner", []) if c.get("kind") == "CompoundStmt"]
+        if (ast.get("name") != name or Path(loc.get("file", "")).resolve() != path
+                or len(bodies) != 1):
+            raise ValueError(f"{name}: invalid assertion origin or function body")
+        span = bodies[0].get("range", {})
+        lo = span.get("begin", {}).get("offset")
+        hi = span.get("end", {}).get("offset")
+        if (not isinstance(lo, int) or not isinstance(hi, int)
+                or not 0 <= lo < hi < len(source)
+                or source[lo:lo+1] != b"{" or source[hi:hi+1] != b"}"):
+            raise ValueError(f"{name}: invalid function body range")
+        for offset in sorted(offsets):
+            if not lo < offset < hi:
+                raise ValueError(f"{name}: assertion outside selected function")
+            assertions.append(_assert_argument(source, offset, hi))
     if tuple(assertions) != (SOURCE_ASSERTIONS.get(name, ()) if expected is None else expected):
         raise ValueError(f"{name}: changed source assertions: {assertions}")
 
@@ -279,7 +337,7 @@ decreasing_by
     norm = bind(norm, "__rangefor_cont_0_1[(__rangefor_idx_0_2)]!",
                 "__rangefor_cont_0_1[__rangefor_idx_0_2]'live")
     sqrt_loop, sqrt_entry = cfgs["__isqrt_ceil"].split("\n\n")
-    sqrt_step = re.search(r"^    let x1_1 : ZZ := (.+)$", sqrt_loop, re.M)
+    sqrt_step = re.search(r"^  let x1_1 : ZZ := (.+)$", sqrt_loop, re.M)
     if not sqrt_step:
         raise ValueError("missing Pass 8 Newton update")
     # The positive state is preserved by the exact source update.
@@ -314,17 +372,11 @@ decreasing_by
                   .replace("(ZZ.sizeinbase n (2 : Int32))", "(ZZ.sizeinbase_nat n 2)")
                   .replace(
                       "let __loop_ret___isqrt_ceil_0_1 : (Int64 × ZZ) := (_loop___isqrt_ceil_0_ir x_2 n)\n"
-                      "    let x_3 : ZZ := __loop_ret___isqrt_ceil_0_1.snd\n"
-                      "    let __loop_ret___isqrt_ceil_0__kind_1 : Int64 := __loop_ret___isqrt_ceil_0_1.fst\n"
-                      "    if (__loop_ret___isqrt_ceil_0__kind_1 == (0 : Int64)) then\n"
-                      "      bb_7 x_3 n\n"
-                      "    else\n"
-                      "      bb_7 x_3 n",
+                      "    let x_3 : ZZ := __loop_ret___isqrt_ceil_0_1.snd",
                       "have hx : 0 < x_2.toNat := by\n"
                       "      simp only [x_2, x_1, Int.shiftLeft_eq\x27, Int32.toInt_one, one_mul, Int.toNat_natCast]\n"
                       "      exact Nat.pow_pos (by decide)\n"
-                      "    let x_3 := sourceNewton n (Int.lt_of_not_ge hzero) x_2.toNat hx\n"
-                      "    bb_7 x_3 n",
+                      "    let x_3 := sourceNewton n (Int.lt_of_not_ge hzero) x_2.toNat hx",
                   ))
     sqrt_entry = bind(sqrt_entry, "/ (2 : Nat)", "/ (⟨2, by decide⟩ : {d : Nat // d ≠ 0}).val")
     if "_loop___isqrt_ceil" in sqrt_entry:
@@ -688,7 +740,7 @@ def source_bound_arithmetic(cfgs: dict[str, str]) -> dict[str, str]:
         r"    let result_4 : ZZ := \(result_3 / \(\(i_2 \+ \(1 : Int64\)\)\).toInt\)$",
         cfgs["__binomial"], re.M,
     )
-    sqrt = re.search(r"^    let x1_1 : ZZ := \((.*) / \(\(2 : Int32\)\).toInt\)$",
+    sqrt = re.search(r"^  let x1_1 : ZZ := \((.*) / \(\(2 : Int32\)\).toInt\)$",
                      cfgs["__isqrt_ceil"], re.M)
     if norm is None or binomial is None or sqrt is None:
         raise ValueError("unexpected Mignotte helper recurrence")

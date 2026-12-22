@@ -173,44 +173,33 @@ def _loop___ddf_Zp_0_ir (d_2 : UInt64) (f_star_2 : SparsePolyZp) (h_2 : SparsePo
       _loop___ddf_Zp_0_ir d_next f_star_next h_next result_next p_next
     else
       throw .assertionFailure
-  let bb_11 := fun d_2 p_1 f_star_5 h_5 result_4 => do
+  let bb_11 := fun d_2 p_1 f_star_6 h_5 result_6 => do
     let d_3 : UInt64 := (d_2 + (1 : UInt64))
-    recur d_3 f_star_5 h_5 result_4 p_1
-  if true then
-    if ((get_deg f_star_2) < (← CheckedInt.narrow64 (CheckedOps.value ((2 : UInt64) * d_2)))) then
-      pure (((1 : Int64), f_star_2, result_2))
-    else
-      let h_3 : SparsePolyZp := (← (__upoly_powmod_ir h_2 ((p_1).toNat : Int) f_star_2))
-      let h_minus_x_1 : SparsePolyZp := (← (__upoly_subtract_x_ir h_3 p_1))
-      let gd_1 : SparsePolyZp := (polynomial_GCD h_minus_x_1 f_star_2)
-      if (← if (! (Array.isEmpty gd_1)) then (do pure ((((get_deg gd_1) > (0 : Int64)) : Bool))) else (do pure (false))) then
-        let __refret_0_1 : (Zp × SparsePolyZp) := (← (__upoly_make_monic_ir gd_1))
-        let gd_2 : SparsePolyZp := __refret_0_1.snd
-        let result_3 : Array (SparsePolyZp × UInt64) := (Array.push result_2 ((gd_2, d_2)))
-        let f_new_1 : SparsePolyZp := (SparsePolyZp.empty)
-        let f_new_2 : SparsePolyZp := (pair_vec_div f_new_1 f_star_2 gd_2 (SparsePolyZp.comp f_star_2))
-        let f_star_3 : SparsePolyZp := (id f_new_2)
-        let f_star_4 : SparsePolyZp := (SparsePolyZp.normalization f_star_3)
-        let h_4 : SparsePolyZp := (__upoly_mod_ir h_3 f_star_4)
-        bb_11 d_2 p_1 f_star_4 h_4 result_3
-      else
-        bb_11 d_2 p_1 f_star_2 h_3 result_2
-  else
+    recur d_3 f_star_6 h_5 result_6 p_1
+  if ((get_deg f_star_2) < (← CheckedInt.narrow64 (CheckedOps.value ((2 : UInt64) * d_2)))) then
     pure (((0 : Int64), f_star_2, result_2))
+  else
+    let h_3 : SparsePolyZp := (← (__upoly_powmod_ir h_2 ((p_1).toNat : Int) f_star_2))
+    let h_minus_x_1 : SparsePolyZp := (← (__upoly_subtract_x_ir h_3 p_1))
+    let gd_1 : SparsePolyZp := (polynomial_GCD h_minus_x_1 f_star_2)
+    if (← if (! (Array.isEmpty gd_1)) then (do pure ((((get_deg gd_1) > (0 : Int64)) : Bool))) else (do pure (false))) then
+      let __refret_0_1 : (Zp × SparsePolyZp) := (← (__upoly_make_monic_ir gd_1))
+      let gd_2 : SparsePolyZp := __refret_0_1.snd
+      let result_5 : Array (SparsePolyZp × UInt64) := (Array.push result_2 ((gd_2, d_2)))
+      let f_new_1 : SparsePolyZp := (SparsePolyZp.empty)
+      let f_new_2 : SparsePolyZp := (pair_vec_div f_new_1 f_star_2 gd_2 (SparsePolyZp.comp f_star_2))
+      let f_star_4 : SparsePolyZp := (id f_new_2)
+      let f_star_5 : SparsePolyZp := (SparsePolyZp.normalization f_star_4)
+      let h_4 : SparsePolyZp := (__upoly_mod_ir h_3 f_star_5)
+      bb_11 d_2 p_1 f_star_5 h_4 result_5
+    else
+      bb_11 d_2 p_1 f_star_2 h_3 result_2
 termination_by ddfWellFoundedMeasure f_star_2 d_2
 decreasing_by exact hdec
 
 def __ddf_Zp_ir (f : SparsePolyZp) : RawExec (Array (SparsePolyZp × UInt64)) := do
-  let bb_14 := fun result_6 => do
-    pure (result_6)
-  let bb_4 := fun f_star_2 result_2 => do
-    if (← if (! (Array.isEmpty f_star_2)) then (do pure ((((get_deg f_star_2) > (0 : Int64)) : Bool))) else (do pure (false))) then
-      let __refret_1_1 : (Zp × SparsePolyZp) := (← (__upoly_make_monic_ir f_star_2))
-      let f_star_6 : SparsePolyZp := __refret_1_1.snd
-      let result_5 : Array (SparsePolyZp × UInt64) := (Array.push result_2 (((id f_star_6), (((get_deg f_star_6)).toUInt64))))
-      bb_14 result_5
-    else
-      bb_14 result_2
+  let bb_14 := fun result_4 => do
+    pure (result_4)
   if !((! (Array.isEmpty f))) then throw RawFault.assertionFailure
   let p_1 : UInt64 := (← CheckedOps.get f 0).snd.prime
   let result_1 : Array (SparsePolyZp × UInt64) := (#[])
@@ -220,11 +209,13 @@ def __ddf_Zp_ir (f : SparsePolyZp) : RawExec (Array (SparsePolyZp × UInt64)) :=
   let __loop_ret___ddf_Zp_0_1 : (Int64 × SparsePolyZp × Array (SparsePolyZp × UInt64)) := (← (_loop___ddf_Zp_0_ir d_1 f_star_1 h_1 result_1 p_1))
   let f_star_2 : SparsePolyZp := __loop_ret___ddf_Zp_0_1.2.1
   let result_2 : Array (SparsePolyZp × UInt64) := __loop_ret___ddf_Zp_0_1.2.2
-  let __loop_ret___ddf_Zp_0__kind_1 : Int64 := __loop_ret___ddf_Zp_0_1.1
-  if (__loop_ret___ddf_Zp_0__kind_1 == (0 : Int64)) then
-    bb_4 f_star_2 result_2
+  if (← if (! (Array.isEmpty f_star_2)) then (do pure ((((get_deg f_star_2) > (0 : Int64)) : Bool))) else (do pure (false))) then
+    let __refret_1_1 : (Zp × SparsePolyZp) := (← (__upoly_make_monic_ir f_star_2))
+    let f_star_3 : SparsePolyZp := __refret_1_1.snd
+    let result_3 : Array (SparsePolyZp × UInt64) := (Array.push result_2 (((id f_star_3), (((get_deg f_star_3)).toUInt64))))
+    bb_14 result_3
   else
-    bb_4 f_star_2 result_2
+    bb_14 result_2
 
 def _loop___hensel_lift_upoly_0_ir (i_2 : Int32) (target_4 : ZZ) (a_target : Int32) (p : UInt64) : (Int64 × ZZ) :=
   if hmore : (i_2 < a_target) then
@@ -732,7 +723,7 @@ partial def __extract_candidates_ir (short_rows : Array Nat) (U : LLLMatrix) (r 
     let k_1 : Nat := (0 : Nat)
     let __loop_ret___extract_candidates_1_1 : (Int64 × Array (Array ZZ)) := (← (_loop___extract_candidates_1_ir k_1 U_short_1 U r s_1 short_rows))
     let U_short_2 : Array (Array ZZ) := __loop_ret___extract_candidates_1_1.snd
-    let part_1 : Array Int32 := (Array.replicate (((r).toInt64.toUInt64)).toNat (← CheckedInt.neg32 (1 : Int32)))
+    let part_1 : Array Int32 := (Array.replicate ((((r).toInt64.toUInt64)).toNat) (← CheckedInt.neg32 (1 : Int32)))
     let num_classes_1 : Int32 := (0 : Int32)
     let j_4 : Int32 := (0 : Int32)
     let __loop_ret___extract_candidates_4_1 : (Int64 × Int32 × Array Int32) := (← (_loop___extract_candidates_4_ir num_classes_1 part_1 j_4 U_short_2 r s_1))
@@ -943,12 +934,12 @@ partial def _loop___factor_multivar_lex_1_ir (e_5 : UInt64) (result_7 : Factoriz
 
 partial def _loop___factor_multivar_lex_2_ir (__rangefor_idx_1_2 : Nat) (__rangefor_cont_1_2 : Array (MvPolyZZ × UInt64)) (result_9 : Factorization MvPolyZZ) (mk_1 : UInt64) : RawExec ((Int64 × Array (MvPolyZZ × UInt64) × Factorization MvPolyZZ)) := do
   if (__rangefor_idx_1_2 < (Array.size __rangefor_cont_1_2)) then
-    let __decomp_3 : (MvPolyZZ × UInt64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_1_2 (← CheckedOps.asNat __rangefor_idx_1_2))
-    let fi_1 : MvPolyZZ := __decomp_3.fst
-    let ei_1 : UInt64 := __decomp_3.snd
+    let __decomp_4 : (MvPolyZZ × UInt64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_1_2 (← CheckedOps.asNat __rangefor_idx_1_2))
+    let fi_1 : MvPolyZZ := __decomp_4.fst
+    let ei_1 : UInt64 := __decomp_4.snd
     let result_10 : Factorization MvPolyZZ := { result_9 with factors := (Array.push result_9.factors ((fi_1, (ei_1 * mk_1)))) }
-    let __decomp_4 := (fi_1, ei_1)
-    let __rangefor_cont_1_3 : Array (MvPolyZZ × UInt64) := (← CheckedOps.set __rangefor_cont_1_2 (← CheckedOps.asNat __rangefor_idx_1_2) __decomp_4).val
+    let __decomp_5 := (fi_1, ei_1)
+    let __rangefor_cont_1_3 : Array (MvPolyZZ × UInt64) := (← CheckedOps.set __rangefor_cont_1_2 (← CheckedOps.asNat __rangefor_idx_1_2) __decomp_5).val
     let __rangefor_idx_1_3 : Nat := (__rangefor_idx_1_2 + (1 : Nat))
     _loop___factor_multivar_lex_2_ir __rangefor_idx_1_3 __rangefor_cont_1_3 result_10 mk_1
   else
@@ -956,17 +947,17 @@ partial def _loop___factor_multivar_lex_2_ir (__rangefor_idx_1_2 : Nat) (__range
 
 partial def _loop___factor_multivar_lex_3_ir (__rangefor_idx_2_2 : Nat) (__rangefor_cont_2_2 : Array (Variable × Int64)) (result_11 : Factorization MvPolyZZ) (gk_1 : MvPolyZZ) (mk_1 : UInt64) : RawExec ((Int64 × Array (Variable × Int64) × Factorization MvPolyZZ)) := do
   if (__rangefor_idx_2_2 < (Array.size __rangefor_cont_2_2)) then
-    let __decomp_5 : (Variable × Int64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_2_2 (← CheckedOps.asNat __rangefor_idx_2_2))
-    let var_1 : Variable := __decomp_5.fst
-    let vdeg_1 : Int64 := __decomp_5.snd
+    let __decomp_6 : (Variable × Int64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_2_2 (← CheckedOps.asNat __rangefor_idx_2_2))
+    let var_1 : Variable := __decomp_6.fst
+    let vdeg_1 : Int64 := __decomp_6.snd
     let var_poly_1 : Poly := (MvPolyZZ.mk (MvPolyZZ.comp gk_1))
     let mono_1 : Monomial := (Monomial.empty)
     let mono_2 : Monomial := (Array.push mono_1 ((var_1, (1 : Int32))))
     let var_poly_2 : Poly := (Array.push var_poly_1 (((id mono_2), ((1 : Int32)).toInt)))
     let var_poly_3 : Poly := (MvPolyZZ.normalization var_poly_2)
     let result_12 : Factorization MvPolyZZ := { result_11 with factors := (Array.push result_11.factors (((id var_poly_3), (((vdeg_1).toUInt64) * mk_1)))) }
-    let __decomp_6 := (var_1, vdeg_1)
-    let __rangefor_cont_2_3 : Array (Variable × Int64) := (← CheckedOps.set __rangefor_cont_2_2 (← CheckedOps.asNat __rangefor_idx_2_2) __decomp_6).val
+    let __decomp_7 := (var_1, vdeg_1)
+    let __rangefor_cont_2_3 : Array (Variable × Int64) := (← CheckedOps.set __rangefor_cont_2_2 (← CheckedOps.asNat __rangefor_idx_2_2) __decomp_7).val
     let __rangefor_idx_2_3 : Nat := (__rangefor_idx_2_2 + (1 : Nat))
     _loop___factor_multivar_lex_3_ir __rangefor_idx_2_3 __rangefor_cont_2_3 result_12 gk_1 mk_1
   else
@@ -982,12 +973,12 @@ partial def _loop___factor_multivar_lex_4_ir (e_8 : UInt64) (result_13 : Factori
 
 partial def _loop___factor_multivar_lex_5_ir (__rangefor_idx_3_2 : Nat) (__rangefor_cont_3_2 : Array (MvPolyZZ × UInt64)) (result_15 : Factorization MvPolyZZ) (mk_1 : UInt64) : RawExec ((Int64 × Array (MvPolyZZ × UInt64) × Factorization MvPolyZZ)) := do
   if (__rangefor_idx_3_2 < (Array.size __rangefor_cont_3_2)) then
-    let __decomp_7 : (MvPolyZZ × UInt64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_3_2 (← CheckedOps.asNat __rangefor_idx_3_2))
-    let fi_2 : MvPolyZZ := __decomp_7.fst
-    let ei_2 : UInt64 := __decomp_7.snd
+    let __decomp_8 : (MvPolyZZ × UInt64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_3_2 (← CheckedOps.asNat __rangefor_idx_3_2))
+    let fi_2 : MvPolyZZ := __decomp_8.fst
+    let ei_2 : UInt64 := __decomp_8.snd
     let result_16 : Factorization MvPolyZZ := { result_15 with factors := (Array.push result_15.factors ((fi_2, (ei_2 * mk_1)))) }
-    let __decomp_8 := (fi_2, ei_2)
-    let __rangefor_cont_3_3 : Array (MvPolyZZ × UInt64) := (← CheckedOps.set __rangefor_cont_3_2 (← CheckedOps.asNat __rangefor_idx_3_2) __decomp_8).val
+    let __decomp_9 := (fi_2, ei_2)
+    let __rangefor_cont_3_3 : Array (MvPolyZZ × UInt64) := (← CheckedOps.set __rangefor_cont_3_2 (← CheckedOps.asNat __rangefor_idx_3_2) __decomp_9).val
     let __rangefor_idx_3_3 : Nat := (__rangefor_idx_3_2 + (1 : Nat))
     _loop___factor_multivar_lex_5_ir __rangefor_idx_3_3 __rangefor_cont_3_3 result_16 mk_1
   else
@@ -1005,12 +996,12 @@ partial def _loop___factor_multivar_lex_6_ir (__rangefor_idx_4_2 : Nat) (__range
 
 partial def _loop___factor_multivar_lex_7_ir (__rangefor_idx_5_2 : Nat) (__rangefor_cont_5_2 : Array (MvPolyZZ × UInt64)) (result_17 : Factorization MvPolyZZ) (mk_1 : UInt64) : RawExec ((Int64 × Array (MvPolyZZ × UInt64) × Factorization MvPolyZZ)) := do
   if (__rangefor_idx_5_2 < (Array.size __rangefor_cont_5_2)) then
-    let __decomp_9 : (MvPolyZZ × UInt64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_5_2 (← CheckedOps.asNat __rangefor_idx_5_2))
-    let fi_3 : MvPolyZZ := __decomp_9.fst
-    let ei_3 : UInt64 := __decomp_9.snd
+    let __decomp_10 : (MvPolyZZ × UInt64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_5_2 (← CheckedOps.asNat __rangefor_idx_5_2))
+    let fi_3 : MvPolyZZ := __decomp_10.fst
+    let ei_3 : UInt64 := __decomp_10.snd
     let result_18 : Factorization MvPolyZZ := { result_17 with factors := (Array.push result_17.factors ((fi_3, (ei_3 * mk_1)))) }
-    let __decomp_10 := (fi_3, ei_3)
-    let __rangefor_cont_5_3 : Array (MvPolyZZ × UInt64) := (← CheckedOps.set __rangefor_cont_5_2 (← CheckedOps.asNat __rangefor_idx_5_2) __decomp_10).val
+    let __decomp_11 := (fi_3, ei_3)
+    let __rangefor_cont_5_3 : Array (MvPolyZZ × UInt64) := (← CheckedOps.set __rangefor_cont_5_2 (← CheckedOps.asNat __rangefor_idx_5_2) __decomp_11).val
     let __rangefor_idx_5_3 : Nat := (__rangefor_idx_5_2 + (1 : Nat))
     _loop___factor_multivar_lex_7_ir __rangefor_idx_5_3 __rangefor_cont_5_3 result_18 mk_1
   else
@@ -1022,8 +1013,8 @@ partial def _loop___factor_multivar_lex_8_ir (__rangefor_idx_0_2 : Nat) (__range
     let __rangefor_idx_0_3 : Nat := (__rangefor_idx_0_2 + (1 : Nat))
     _loop___factor_multivar_lex_8_ir __rangefor_idx_0_3 __rangefor_cont_0_3 result_4
   let bb_15 := fun gk_1 mk_1 __rangefor_cont_0_2 __rangefor_idx_0_2 result_23 => do
-    let __decomp_11 := (gk_1, mk_1)
-    bb_3 __rangefor_cont_0_2 __rangefor_idx_0_2 __decomp_11 result_23
+    let __decomp_12 := (gk_1, mk_1)
+    bb_3 __rangefor_cont_0_2 __rangefor_idx_0_2 __decomp_12 result_23
   let bb_30 := fun gk_1 mk_1 __rangefor_cont_0_2 __rangefor_idx_0_2 result_22 => do
     bb_15 gk_1 mk_1 __rangefor_cont_0_2 __rangefor_idx_0_2 result_22
   let bb_52 := fun gk_1 mk_1 __rangefor_cont_0_2 __rangefor_idx_0_2 result_21 => do
@@ -1055,7 +1046,8 @@ partial def _loop___factor_multivar_lex_8_ir (__rangefor_idx_0_2 : Nat) (__range
       let e_1 : UInt64 := (0 : UInt64)
       let __loop_ret___factor_multivar_lex_0_1 : (Int64 × Factorization MvPolyZZ) := (← (_loop___factor_multivar_lex_0_ir e_1 result_3 c_1 mk_1))
       let result_5 : Factorization MvPolyZZ := __loop_ret___factor_multivar_lex_0_1.snd
-      bb_3 __rangefor_cont_0_2 __rangefor_idx_0_2 __decomp_1 result_5
+      let __decomp_3 := (gk_1, mk_1)
+      bb_3 __rangefor_cont_0_2 __rangefor_idx_0_2 __decomp_3 result_5
     else
       let gk_vars_1 : Array (Variable × Int64) := (get_variables gk_1)
       if ((Array.size gk_vars_1) <= (1 : UInt64)) then
@@ -1122,16 +1114,16 @@ partial def _loop___factor_multivar_lex_9_ir (__rangefor_idx_7_2 : Nat) (__range
 
 partial def _loop___factor_multivar_lex_10_ir (__rangefor_idx_6_2 : Nat) (__rangefor_cont_6_2 : Array (MvPolyZZ × UInt64)) (result_24 : Factorization MvPolyZZ) : RawExec ((Int64 × Array (MvPolyZZ × UInt64) × Factorization MvPolyZZ)) := do
   let bb_62 := fun mult_1 __rangefor_cont_6_2 __rangefor_idx_6_2 fac_3 result_27 => do
-    let __decomp_13 := (fac_3, mult_1)
-    let __rangefor_cont_6_3 : Array (MvPolyZZ × UInt64) := (← CheckedOps.set __rangefor_cont_6_2 (← CheckedOps.asNat __rangefor_idx_6_2) __decomp_13).val
+    let __decomp_14 := (fac_3, mult_1)
+    let __rangefor_cont_6_3 : Array (MvPolyZZ × UInt64) := (← CheckedOps.set __rangefor_cont_6_2 (← CheckedOps.asNat __rangefor_idx_6_2) __decomp_14).val
     let __rangefor_idx_6_3 : Nat := (__rangefor_idx_6_2 + (1 : Nat))
     _loop___factor_multivar_lex_10_ir __rangefor_idx_6_3 __rangefor_cont_6_3 result_27
   let bb_69 := fun mult_1 __rangefor_cont_6_2 __rangefor_idx_6_2 fac_2 result_26 => do
     bb_62 mult_1 __rangefor_cont_6_2 __rangefor_idx_6_2 fac_2 result_26
   if (__rangefor_idx_6_2 < (Array.size __rangefor_cont_6_2)) then
-    let __decomp_12 : (MvPolyZZ × UInt64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_6_2 (← CheckedOps.asNat __rangefor_idx_6_2))
-    let fac_1 : MvPolyZZ := __decomp_12.fst
-    let mult_1 : UInt64 := __decomp_12.snd
+    let __decomp_13 : (MvPolyZZ × UInt64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_6_2 (← CheckedOps.asNat __rangefor_idx_6_2))
+    let fac_1 : MvPolyZZ := __decomp_13.fst
+    let mult_1 : UInt64 := __decomp_13.snd
     if (← if (! (MvPolyZZ.isEmpty fac_1)) then (do pure ((((← CheckedOps.get fac_1 0).snd < ((0 : Int32)).toInt) : Bool))) else (do pure (false))) then
       let __rangefor_cont_7_1 : MvPolyZZ := fac_1
       let __rangefor_idx_7_1 : Nat := (0 : Nat)
@@ -1159,9 +1151,9 @@ partial def _loop___factor_multivar_lex_11_ir (check_5 : Poly) (e_11 : UInt64) (
 
 partial def _loop___factor_multivar_lex_12_ir (__rangefor_idx_8_2 : Nat) (check_4 : Poly) (__rangefor_cont_8_1 : Array (MvPolyZZ × UInt64)) : RawExec ((Int64 × Poly)) := do
   if (__rangefor_idx_8_2 < (Array.size __rangefor_cont_8_1)) then
-    let __decomp_14 : (MvPolyZZ × UInt64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_8_1 (← CheckedOps.asNat __rangefor_idx_8_2))
-    let fi_4 : MvPolyZZ := __decomp_14.fst
-    let ei_4 : UInt64 := __decomp_14.snd
+    let __decomp_15 : (MvPolyZZ × UInt64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_8_1 (← CheckedOps.asNat __rangefor_idx_8_2))
+    let fi_4 : MvPolyZZ := __decomp_15.fst
+    let ei_4 : UInt64 := __decomp_15.snd
     let e_10 : UInt64 := (0 : UInt64)
     let __loop_ret___factor_multivar_lex_11_1 : (Int64 × Poly) := (← (_loop___factor_multivar_lex_11_ir check_4 e_10 ei_4 fi_4))
     let check_5 : Poly := __loop_ret___factor_multivar_lex_11_1.snd
@@ -1638,25 +1630,16 @@ partial def __heuristic_starting_precision_upoly_ir (f : SparsePolyZZ) (r : Int3
     bb_3 B_mig_1 p a_h_1 lc_f_1
 
 partial def _loop___isqrt_ceil_0_ir (x_3 : ZZ) (n : ZZ) : RawExec ((Int64 × ZZ)) := do
-  if true then
-    let x1_1 : ZZ := ((x_3 + (n / (← CheckedOps.nonzero x_3))) / (← CheckedOps.nonzero (((2 : Int32)).toInt)))
-    if (x1_1 >= x_3) then
-      pure (((1 : Int64), x_3))
-    else
-      let x_4 : ZZ := x1_1
-      _loop___isqrt_ceil_0_ir x_4 n
-  else
+  let x1_1 : ZZ := ((x_3 + (n / (← CheckedOps.nonzero x_3))) / (← CheckedOps.nonzero (((2 : Int32)).toInt)))
+  if (x1_1 >= x_3) then
     pure (((0 : Int64), x_3))
+  else
+    let x_6 : ZZ := x1_1
+    _loop___isqrt_ceil_0_ir x_6 n
 
 partial def __isqrt_ceil_ir (n : ZZ) : RawExec (ZZ) := do
-  let bb_14 := fun x_6 => do
-    pure (x_6)
-  let bb_7 := fun x_3 n => do
-    if ((x_3 * x_3) < n) then
-      let x_5 : ZZ := (x_3 + ((1 : Int32)).toInt)
-      bb_14 x_5
-    else
-      bb_14 x_3
+  let bb_14 := fun x_5 => do
+    pure (x_5)
   if (n <= ((0 : Int32)).toInt) then
     pure (((0 : Int32)).toInt)
   else
@@ -1665,11 +1648,11 @@ partial def __isqrt_ceil_ir (n : ZZ) : RawExec (ZZ) := do
     let x_2 : ZZ := (x_1 <<< ((bits_1 + (1 : Nat)) / (← CheckedOps.nonzero (2 : Nat))))
     let __loop_ret___isqrt_ceil_0_1 : (Int64 × ZZ) := (← (_loop___isqrt_ceil_0_ir x_2 n))
     let x_3 : ZZ := __loop_ret___isqrt_ceil_0_1.snd
-    let __loop_ret___isqrt_ceil_0__kind_1 : Int64 := __loop_ret___isqrt_ceil_0_1.fst
-    if (__loop_ret___isqrt_ceil_0__kind_1 == (0 : Int64)) then
-      bb_7 x_3 n
+    if ((x_3 * x_3) < n) then
+      let x_4 : ZZ := (x_3 + ((1 : Int32)).toInt)
+      bb_14 x_4
     else
-      bb_7 x_3 n
+      bb_14 x_3
 
 partial def _loop___lll_factorize_upoly_0_ir (precision_2 : Int32) (f : SparsePolyZZ) (factors : Array SparsePolyZp) (full_precision_1 : Int32) (p : UInt64) : RawExec ((Int64 × VanHoeijResult)) := do
   let current_1 : (Array SparsePolyZZ × ZZ) := (← (__hensel_lift_upoly_ir f factors p precision_2))
@@ -2054,7 +2037,7 @@ partial def _loop___mtshl_lift_upoly_5_ir (j_2 : Int32) (F_8 : Array PolyZp) (au
     let eval_vars_1 : Array Variable := (Array.drop aux_var_list_2 (((((← CheckedInt.sub32 j_2 (1 : Int32))).toInt64)).toNat))
     let eval_alphas_1 : Array Zp := (Array.drop ideal_alphas_zp_2 (((((← CheckedInt.sub32 j_2 (1 : Int32))).toInt64)).toNat))
     let aj_1 : PolyZp := (← (__assign_partial_zp_lex_ir f_scaled eval_vars_1 eval_alphas_1 p))
-    let lc_tau_zp_1 : Array PolyZp := (Array.replicate (((r_1).toInt64.toUInt64)).toNat (MvPolyZp.mk comp_ptr_1))
+    let lc_tau_zp_1 : Array PolyZp := (Array.replicate ((((r_1).toInt64.toUInt64)).toNat) (MvPolyZp.mk comp_ptr_1))
     let i_4 : Int32 := (0 : Int32)
     let __loop_ret___mtshl_lift_upoly_4_1 : (Int64 × Array PolyZp) := (← (_loop___mtshl_lift_upoly_4_ir lc_tau_zp_1 i_4 eval_alphas_1 eval_vars_1 lc_targets p r_1))
     let lc_tau_zp_2 : Array PolyZp := __loop_ret___mtshl_lift_upoly_4_1.snd
@@ -2230,7 +2213,7 @@ partial def __mtshl_lift_upoly_ir (f_scaled : MvPolyZZ) (scaled_factors : Array 
   let __rangefor_idx_1_1 : Nat := (0 : Nat)
   let __loop_ret___mtshl_lift_upoly_1_1 : (Int64 × Array Zp) := (← (_loop___mtshl_lift_upoly_1_ir __rangefor_idx_1_1 ideal_alphas_zp_1 __rangefor_cont_1_1 eval_point p))
   let ideal_alphas_zp_2 : Array Zp := __loop_ret___mtshl_lift_upoly_1_1.snd
-  let F_1 : Array PolyZp := (Array.replicate (((r_1).toInt64.toUInt64)).toNat (MvPolyZp.mk comp_ptr_1))
+  let F_1 : Array PolyZp := (Array.replicate ((((r_1).toInt64.toUInt64)).toNat) (MvPolyZp.mk comp_ptr_1))
   let i_1 : Int32 := (0 : Int32)
   let __loop_ret___mtshl_lift_upoly_3_1 : (Int64 × Array PolyZp) := (← (_loop___mtshl_lift_upoly_3_ir i_1 F_1 comp_ptr_1 main_var p r_1 scaled_factors))
   let F_2 : Array PolyZp := __loop_ret___mtshl_lift_upoly_3_1.snd
@@ -2239,7 +2222,7 @@ partial def __mtshl_lift_upoly_ir (f_scaled : MvPolyZZ) (scaled_factors : Array 
   let F_8 : Array PolyZp := __loop_ret___mtshl_lift_upoly_5_1.snd
   let __loop_ret___mtshl_lift_upoly_5__kind_1 : Int64 := __loop_ret___mtshl_lift_upoly_5_1.fst
   if (__loop_ret___mtshl_lift_upoly_5__kind_1 == (0 : Int64)) then
-    let result_1 : Array Poly := (Array.replicate (((r_1).toInt64.toUInt64)).toNat (MvPolyZZ.mk comp_ptr_1))
+    let result_1 : Array Poly := (Array.replicate ((((r_1).toInt64.toUInt64)).toNat) (MvPolyZZ.mk comp_ptr_1))
     let i_7 : Int32 := (0 : Int32)
     let __loop_ret___mtshl_lift_upoly_6_1 : (Int64 × Array Poly) := (← (_loop___mtshl_lift_upoly_6_ir result_1 i_7 F_8 p r_1))
     let result_2 : Array Poly := __loop_ret___mtshl_lift_upoly_6_1.snd
@@ -2457,7 +2440,7 @@ partial def __mtshl_multi_bdp_lex_ir (F : Array MvPolyZp) (c : MvPolyZp) (x1 : V
     let i_4 : Int32 := (0 : Int32)
     let __loop_ret___mtshl_multi_bdp_lex_1_1 : (Int64 × Array MvPolyZp) := (← (_loop___mtshl_multi_bdp_lex_1_ir result_1 i_4 comp_ptr_1 r_1 sigma0_2 x1))
     let result_2 : Array MvPolyZp := __loop_ret___mtshl_multi_bdp_lex_1_1.snd
-    let bi_1 : Array PolyZp := (Array.replicate (((r_1).toInt64.toUInt64)).toNat (MvPolyZp.mk comp_ptr_1))
+    let bi_1 : Array PolyZp := (Array.replicate ((((r_1).toInt64.toUInt64)).toNat) (MvPolyZp.mk comp_ptr_1))
     let i_7 : Int32 := (0 : Int32)
     let __loop_ret___mtshl_multi_bdp_lex_3_1 : (Int64 × Array PolyZp) := (← (_loop___mtshl_multi_bdp_lex_3_ir bi_1 i_7 F r_1))
     let bi_2 : Array PolyZp := __loop_ret___mtshl_multi_bdp_lex_3_1.snd
@@ -2675,11 +2658,11 @@ partial def _loop___mtshl_sparse_int_lex_11_ir (__rangefor_idx_1_2 : Nat) (__ran
     let d_4 : Int64 := __decomp_1.fst
     let indices_1 : Array Int32 := __decomp_1.snd
     let t_1 : Int32 := (← CheckedInt.narrow32 (CheckedOps.value (Array.size indices_1)))
-    let thetas_1 : Array Zp := (Array.replicate (((t_1).toInt64.toUInt64)).toNat (Zp.ofInt ((0 : Int32)).toInt p))
+    let thetas_1 : Array Zp := (Array.replicate ((((t_1).toInt64.toUInt64)).toNat) (Zp.ofInt ((0 : Int32)).toInt p))
     let k_4 : Int32 := (0 : Int32)
     let __loop_ret___mtshl_sparse_int_lex_8_1 : (Int64 × Array Zp) := (← (_loop___mtshl_sparse_int_lex_8_ir thetas_1 k_4 compute_theta_1 forms i_14 indices_1 t_1))
     let thetas_2 : Array Zp := __loop_ret___mtshl_sparse_int_lex_8_1.snd
-    let values_1 : Array Zp := (Array.replicate (((t_1).toInt64.toUInt64)).toNat (Zp.ofInt ((0 : Int32)).toInt p))
+    let values_1 : Array Zp := (Array.replicate ((((t_1).toInt64.toUInt64)).toNat) (Zp.ofInt ((0 : Int32)).toInt p))
     let l_4 : Int32 := (0 : Int32)
     let __loop_ret___mtshl_sparse_int_lex_9_1 : (Int64 × Array Zp) := (← (_loop___mtshl_sparse_int_lex_9_ir values_1 l_4 d_4 i_14 sigma_vals_2 t_1 upzp_coeff_1))
     let values_2 : Array Zp := __loop_ret___mtshl_sparse_int_lex_9_1.snd
@@ -2792,7 +2775,7 @@ partial def __mtshl_sparse_int_lex_ir (F : Array MvPolyZp) (c : MvPolyZp) (forms
       let i_4 : Int32 := (0 : Int32)
       let __loop_ret___mtshl_sparse_int_lex_2_1 : (Int64 × Array (Array SparsePolyZp)) := (← (_loop___mtshl_sparse_int_lex_2_ir images_F_1 i_4 F aux_vars r_1 s_2 sparse_betas_2 x1))
       let images_F_2 : Array (Array SparsePolyZp) := __loop_ret___mtshl_sparse_int_lex_2_1.snd
-      let sigma_vals_1 : Array (Array SparsePolyZp) := (Array.replicate (((r_1).toInt64.toUInt64)).toNat (Array.replicate ((((s_2).toInt64.toUInt64)).toNat) default))
+      let sigma_vals_1 : Array (Array SparsePolyZp) := (Array.replicate ((((r_1).toInt64.toUInt64)).toNat) (Array.replicate ((((s_2).toInt64.toUInt64)).toNat) default))
       let l_1 : Int32 := (0 : Int32)
       let __loop_ret___mtshl_sparse_int_lex_5_1 : (Int64 × Array (Array SparsePolyZp)) := (← (_loop___mtshl_sparse_int_lex_5_ir l_1 sigma_vals_1 images_F_2 images_c_2 r_1 s_2))
       let sigma_vals_2 : Array (Array SparsePolyZp) := __loop_ret___mtshl_sparse_int_lex_5_1.snd
@@ -3061,7 +3044,7 @@ partial def __mtshl_step_j_lex_ir (aj : MvPolyZp) (F : Array MvPolyZp) (lc_tau :
   let i_1 : Int32 := (0 : Int32)
   let __loop_ret___mtshl_step_j_lex_0_1 : (Int64 × Array MvPolyZp) := (← (_loop___mtshl_step_j_lex_0_ir F i_1 comp_ptr_1 lc_tau p r_1 x1))
   let F_1 : Array MvPolyZp := __loop_ret___mtshl_step_j_lex_0_1.snd
-  let F_base_1 : Array PolyZp := (Array.replicate (((r_1).toInt64.toUInt64)).toNat (MvPolyZp.mk comp_ptr_1))
+  let F_base_1 : Array PolyZp := (Array.replicate ((((r_1).toInt64.toUInt64)).toNat) (MvPolyZp.mk comp_ptr_1))
   let i_4 : Int32 := (0 : Int32)
   let __loop_ret___mtshl_step_j_lex_1_1 : (Int64 × Array PolyZp) := (← (_loop___mtshl_step_j_lex_1_ir F_base_1 i_4 F_1 alpha_j r_1 xj))
   let F_base_2 : Array PolyZp := __loop_ret___mtshl_step_j_lex_1_1.snd
@@ -3280,7 +3263,7 @@ partial def __mtshl_wmds_lex_ir (F : Array MvPolyZp) (c : MvPolyZp) (x1 : Variab
     let alpha_prev_1 : Zp := (((← CheckedOps.last ideal_alphas_zp) : Zp))
     let aux_sub_1 : Array Variable := (Array.take aux_vars ((Array.size aux_vars) - (1 : Nat)))
     let alphas_sub_1 : Array Zp := (Array.take ideal_alphas_zp ((Array.size ideal_alphas_zp) - (1 : Nat)))
-    let F_base_1 : Array PolyZp := (Array.replicate (((r_1).toInt64.toUInt64)).toNat (MvPolyZp.mk comp_ptr_1))
+    let F_base_1 : Array PolyZp := (Array.replicate ((((r_1).toInt64.toUInt64)).toNat) (MvPolyZp.mk comp_ptr_1))
     let i_7 : Int32 := (0 : Int32)
     let __loop_ret___mtshl_wmds_lex_2_1 : (Int64 × Array PolyZp) := (← (_loop___mtshl_wmds_lex_2_ir F_base_1 i_7 F alpha_prev_1 r_1 xj_prev_1))
     let F_base_2 : Array PolyZp := __loop_ret___mtshl_wmds_lex_2_1.snd
@@ -3296,7 +3279,7 @@ partial def __mtshl_wmds_lex_ir (F : Array MvPolyZp) (c : MvPolyZp) (x1 : Variab
       let i_10 : Int32 := (0 : Int32)
       let __loop_ret___mtshl_wmds_lex_3_1 : (Int64 × Array MvPolyZp) := (← (_loop___mtshl_wmds_lex_3_ir result_5 i_10 r_1 result_base_2))
       let result_6 : Array MvPolyZp := __loop_ret___mtshl_wmds_lex_3_1.snd
-      let bi_1 : Array PolyZp := (Array.replicate (((r_1).toInt64.toUInt64)).toNat (MvPolyZp.mk comp_ptr_1))
+      let bi_1 : Array PolyZp := (Array.replicate ((((r_1).toInt64.toUInt64)).toNat) (MvPolyZp.mk comp_ptr_1))
       let i_13 : Int32 := (0 : Int32)
       let __loop_ret___mtshl_wmds_lex_5_1 : (Int64 × Array PolyZp) := (← (_loop___mtshl_wmds_lex_5_ir bi_1 i_13 F r_1))
       let bi_2 : Array PolyZp := __loop_ret___mtshl_wmds_lex_5_1.snd
@@ -3475,35 +3458,35 @@ partial def _loop___select_eval_point_lex_3_ir (max_abs_2 : Int32) (tmp_2 : Int3
   else
     pure (((0 : Int64), alpha_2, max_abs_2))
 
-partial def _loop___select_eval_point_lex_4_ir (__rangefor_idx_2_2 : Nat) (__rangefor_cont_2_2 : Array Poly) (vals_2 : Array ZZ) (alpha_2 : StdMap Variable ZZ) : RawExec ((Int64 × Array Poly × Array ZZ)) := do
+partial def _loop___select_eval_point_lex_4_ir (__rangefor_idx_2_2 : Nat) (__rangefor_cont_2_2 : Array Poly) (vals_2 : Array ZZ) (alpha_2 : StdMap Variable ZZ) : RawExec ((Int64 × Array Poly × Nat × MvPolyZZ × Array ZZ)) := do
   if (__rangefor_idx_2_2 < (Array.size __rangefor_cont_2_2)) then
     let lj_2 : MvPolyZZ /- ref residual -/ := (← CheckedOps.get __rangefor_cont_2_2 (← CheckedOps.asNat __rangefor_idx_2_2))
     let lj_eval_1 : MvPolyZZ := (assign2 lj_2 alpha_2)
     if (MvPolyZZ.isEmpty lj_eval_1) then
-      pure (((1 : Int64), __rangefor_cont_2_2, vals_2))
+      pure (((1 : Int64), __rangefor_cont_2_2, __rangefor_idx_2_2, lj_2, vals_2))
     else
       let v_2 : ZZ := (← if (is_number lj_eval_1) then (do pure ((← CheckedOps.get lj_eval_1 0).snd)) else (do pure (((0 : Int32)).toInt)))
       if (v_2 == ((0 : Int32)).toInt) then
-        pure (((2 : Int64), __rangefor_cont_2_2, vals_2))
+        pure (((2 : Int64), __rangefor_cont_2_2, __rangefor_idx_2_2, lj_2, vals_2))
       else
         let vals_3 : Array ZZ := (Array.push vals_2 (Int.natAbs v_2))
-        let __rangefor_cont_2_3 : Array Poly := (← CheckedOps.set __rangefor_cont_2_2 (← CheckedOps.asNat __rangefor_idx_2_2) lj_2).val
+        let __rangefor_cont_2_5 : Array Poly := (← CheckedOps.set __rangefor_cont_2_2 (← CheckedOps.asNat __rangefor_idx_2_2) lj_2).val
         let __rangefor_idx_2_3 : Nat := (__rangefor_idx_2_2 + (1 : Nat))
-        _loop___select_eval_point_lex_4_ir __rangefor_idx_2_3 __rangefor_cont_2_3 vals_3 alpha_2
+        _loop___select_eval_point_lex_4_ir __rangefor_idx_2_3 __rangefor_cont_2_5 vals_3 alpha_2
   else
-    pure (((0 : Int64), __rangefor_cont_2_2, vals_2))
+    pure (((0 : Int64), __rangefor_cont_2_2, __rangefor_idx_2_2, default, vals_2))
 
-partial def _loop___select_eval_point_lex_5_ir (__rangefor_idx_3_2 : Nat) (__rangefor_cont_3_2 : Array ZZ) : RawExec ((Int64 × Array ZZ)) := do
+partial def _loop___select_eval_point_lex_5_ir (__rangefor_idx_3_2 : Nat) (__rangefor_cont_3_2 : Array ZZ) : RawExec ((Int64 × Array ZZ × Nat × ZZ)) := do
   if (__rangefor_idx_3_2 < (Array.size __rangefor_cont_3_2)) then
     let v_3 : ZZ /- ref residual -/ := (← CheckedOps.get __rangefor_cont_3_2 (← CheckedOps.asNat __rangefor_idx_3_2))
     if (v_3 <= ((1 : Int32)).toInt) then
-      pure (((1 : Int64), __rangefor_cont_3_2))
+      pure (((1 : Int64), __rangefor_cont_3_2, __rangefor_idx_3_2, v_3))
     else
-      let __rangefor_cont_3_3 : Array ZZ := (← CheckedOps.set __rangefor_cont_3_2 (← CheckedOps.asNat __rangefor_idx_3_2) v_3).val
+      let __rangefor_cont_3_4 : Array ZZ := (← CheckedOps.set __rangefor_cont_3_2 (← CheckedOps.asNat __rangefor_idx_3_2) v_3).val
       let __rangefor_idx_3_3 : Nat := (__rangefor_idx_3_2 + (1 : Nat))
-      _loop___select_eval_point_lex_5_ir __rangefor_idx_3_3 __rangefor_cont_3_3
+      _loop___select_eval_point_lex_5_ir __rangefor_idx_3_3 __rangefor_cont_3_4
   else
-    pure (((0 : Int64), __rangefor_cont_3_2))
+    pure (((0 : Int64), __rangefor_cont_3_2, __rangefor_idx_3_2, default))
 
 partial def _loop___select_eval_point_lex_6_ir (j_2 : Nat) (pairwise_coprime_3 : Bool) (i_8 : Nat) (vals_4 : Array ZZ) : RawExec ((Int64 × Bool)) := do
   let bb_105 := fun j_2 i_8 vals_4 pairwise_coprime_5 => do
@@ -3538,8 +3521,8 @@ partial def _loop___select_eval_point_lex_8_ir (skip_2 : Int32) (idx_2 : Int32) 
       bb_25 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_4 lc_irr_factors_9
     else
       pure (((1 : Int64), alpha_2, lc_irr_factors_9, skip_2))
-  let bb_86 := fun __rangefor_cont_3_2 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 lc_irr_factors_8 alpha_2 bad_point_6 => do
-    let vals_4 : Array ZZ := __rangefor_cont_3_2
+  let bb_86 := fun idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 lc_irr_factors_8 alpha_2 __rangefor_cont_3_5 bad_point_6 => do
+    let vals_4 : Array ZZ := __rangefor_cont_3_5
     if bad_point_6 then
       bb_25 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 lc_irr_factors_8
     else
@@ -3551,40 +3534,47 @@ partial def _loop___select_eval_point_lex_8_ir (skip_2 : Int32) (idx_2 : Int32) 
         bb_25 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 lc_irr_factors_8
       else
         bb_66 skip_2 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 alpha_2 lc_irr_factors_8
-  let bb_70 := fun __rangefor_cont_2_2 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 vals_2 alpha_2 bad_point_4 => do
-    let lc_irr_factors_8 : Array Poly := __rangefor_cont_2_2
+  let bb_70 := fun idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 vals_2 alpha_2 __rangefor_cont_2_6 bad_point_4 => do
+    let lc_irr_factors_8 : Array Poly := __rangefor_cont_2_6
     if bad_point_4 then
       bb_25 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 lc_irr_factors_8
     else
       let __rangefor_cont_3_1 : Array ZZ := vals_2
       let __rangefor_idx_3_1 : Nat := (0 : Nat)
-      let __loop_ret___select_eval_point_lex_5_1 : (Int64 × Array ZZ) := (← (_loop___select_eval_point_lex_5_ir __rangefor_idx_3_1 __rangefor_cont_3_1))
-      let __rangefor_cont_3_2 : Array ZZ := __loop_ret___select_eval_point_lex_5_1.snd
-      let __loop_ret___select_eval_point_lex_5__kind_1 : Int64 := __loop_ret___select_eval_point_lex_5_1.fst
+      let __loop_ret___select_eval_point_lex_5_1 : (Int64 × Array ZZ × Nat × ZZ) := (← (_loop___select_eval_point_lex_5_ir __rangefor_idx_3_1 __rangefor_cont_3_1))
+      let __rangefor_cont_3_2 : Array ZZ := __loop_ret___select_eval_point_lex_5_1.2.1
+      let __rangefor_idx_3_2 : Nat := __loop_ret___select_eval_point_lex_5_1.2.2.1
+      let v_3 : ZZ := __loop_ret___select_eval_point_lex_5_1.2.2.2
+      let __loop_ret___select_eval_point_lex_5__kind_1 : Int64 := __loop_ret___select_eval_point_lex_5_1.1
       if (__loop_ret___select_eval_point_lex_5__kind_1 == (0 : Int64)) then
-        bb_86 __rangefor_cont_3_2 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 lc_irr_factors_8 alpha_2 bad_point_4
+        bb_86 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 lc_irr_factors_8 alpha_2 __rangefor_cont_3_2 bad_point_4
       else
         let bad_point_5 : Bool := true
-        bb_86 __rangefor_cont_3_2 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 lc_irr_factors_8 alpha_2 bad_point_5
+        let __rangefor_cont_3_3 : Array ZZ := (← CheckedOps.set __rangefor_cont_3_2 (← CheckedOps.asNat __rangefor_idx_3_2) v_3).val
+        bb_86 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 lc_irr_factors_8 alpha_2 __rangefor_cont_3_3 bad_point_5
   let bb_59 := fun lc_irr_factors_6 alpha_2 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 => do
     if (! (Array.isEmpty lc_irr_factors_6)) then
       let vals_1 : Array ZZ := (#[])
       let bad_point_1 : Bool := false
       let __rangefor_cont_2_1 : Array Poly := lc_irr_factors_6
       let __rangefor_idx_2_1 : Nat := (0 : Nat)
-      let __loop_ret___select_eval_point_lex_4_1 : (Int64 × Array Poly × Array ZZ) := (← (_loop___select_eval_point_lex_4_ir __rangefor_idx_2_1 __rangefor_cont_2_1 vals_1 alpha_2))
+      let __loop_ret___select_eval_point_lex_4_1 : (Int64 × Array Poly × Nat × MvPolyZZ × Array ZZ) := (← (_loop___select_eval_point_lex_4_ir __rangefor_idx_2_1 __rangefor_cont_2_1 vals_1 alpha_2))
       let __rangefor_cont_2_2 : Array Poly := __loop_ret___select_eval_point_lex_4_1.2.1
-      let vals_2 : Array ZZ := __loop_ret___select_eval_point_lex_4_1.2.2
+      let __rangefor_idx_2_2 : Nat := __loop_ret___select_eval_point_lex_4_1.2.2.1
+      let lj_2 : MvPolyZZ := __loop_ret___select_eval_point_lex_4_1.2.2.2.1
+      let vals_2 : Array ZZ := __loop_ret___select_eval_point_lex_4_1.2.2.2.2
       let __loop_ret___select_eval_point_lex_4__kind_1 : Int64 := __loop_ret___select_eval_point_lex_4_1.1
       if (__loop_ret___select_eval_point_lex_4__kind_1 == (0 : Int64)) then
-        bb_70 __rangefor_cont_2_2 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 vals_2 alpha_2 bad_point_1
+        bb_70 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 vals_2 alpha_2 __rangefor_cont_2_2 bad_point_1
       else
         if (__loop_ret___select_eval_point_lex_4__kind_1 == (1 : Int64)) then
           let bad_point_2 : Bool := true
-          bb_70 __rangefor_cont_2_2 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 vals_2 alpha_2 bad_point_2
+          let __rangefor_cont_2_3 : Array Poly := (← CheckedOps.set __rangefor_cont_2_2 (← CheckedOps.asNat __rangefor_idx_2_2) lj_2).val
+          bb_70 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 vals_2 alpha_2 __rangefor_cont_2_3 bad_point_2
         else
           let bad_point_3 : Bool := true
-          bb_70 __rangefor_cont_2_2 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 vals_2 alpha_2 bad_point_3
+          let __rangefor_cont_2_4 : Array Poly := (← CheckedOps.set __rangefor_cont_2_2 (← CheckedOps.asNat __rangefor_idx_2_2) lj_2).val
+          bb_70 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 vals_2 alpha_2 __rangefor_cont_2_4 bad_point_3
     else
       bb_66 skip_2 idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 alpha_2 lc_irr_factors_6
   let bb_40 := fun idx_2 L_1 bound_2 f lc_coprime_mod n_1 range_1 total_2 vars_2 skip_2 lc_irr_factors_6 alpha_2 delta_4 => do
@@ -3910,15 +3900,15 @@ partial def __si_theta_array_eval_lex_ir (f : MvPolyZp) (x1 : Variable) (aux_var
   let nterms_1 : Int32 := (← CheckedInt.narrow32 (CheckedOps.value (MvPolyZp.size_u64 f)))
   let nauxvars_1 : Int32 := (← CheckedInt.narrow32 (CheckedOps.value (Array.size aux_vars)))
   let p_1 : UInt64 := (← if (nterms_1 > (0 : Int32)) then (do pure ((← CheckedOps.get f (← CheckedOps.asNat 0)).snd.prime)) else (do pure ((← if (! (Array.isEmpty sparse_betas)) then (do pure ((← CheckedOps.get sparse_betas (← CheckedOps.asNat (0 : UInt64))).prime)) else (do pure ((2 : UInt64)))))))
-  let e1_arr_1 : Array Int64 := (Array.replicate (((nterms_1).toInt64.toUInt64)).toNat (0 : Int64))
-  let coeff_arr_1 : Array Zp := (Array.replicate (((nterms_1).toInt64.toUInt64)).toNat (Zp.ofInt ((0 : Int32)).toInt p_1))
-  let theta_arr_1 : Array Zp := (Array.replicate (((nterms_1).toInt64.toUInt64)).toNat (Zp.ofInt ((1 : Int32)).toInt p_1))
+  let e1_arr_1 : Array Int64 := (Array.replicate ((((nterms_1).toInt64.toUInt64)).toNat) (0 : Int64))
+  let coeff_arr_1 : Array Zp := (Array.replicate ((((nterms_1).toInt64.toUInt64)).toNat) (Zp.ofInt ((0 : Int32)).toInt p_1))
+  let theta_arr_1 : Array Zp := (Array.replicate ((((nterms_1).toInt64.toUInt64)).toNat) (Zp.ofInt ((1 : Int32)).toInt p_1))
   let t_1 : Int32 := (0 : Int32)
   let __loop_ret___si_theta_array_eval_lex_3_1 : (Int64 × Array Zp × Array Int64 × Array Zp) := (← (_loop___si_theta_array_eval_lex_3_ir t_1 theta_arr_1 coeff_arr_1 e1_arr_1 aux_vars f nauxvars_1 nterms_1 p_1 sparse_betas x1))
   let coeff_arr_2 : Array Zp := __loop_ret___si_theta_array_eval_lex_3_1.2.1
   let e1_arr_2 : Array Int64 := __loop_ret___si_theta_array_eval_lex_3_1.2.2.1
   let theta_arr_2 : Array Zp := __loop_ret___si_theta_array_eval_lex_3_1.2.2.2
-  let running_m_1 : Array Zp := (Array.replicate (((nterms_1).toInt64.toUInt64)).toNat (Zp.ofInt ((1 : Int32)).toInt p_1))
+  let running_m_1 : Array Zp := (Array.replicate ((((nterms_1).toInt64.toUInt64)).toNat) (Zp.ofInt ((1 : Int32)).toInt p_1))
   let images_1 : Array SparsePolyZp := (Array.resize images ((s).toInt64.toUInt64))
   let l_1 : Int32 := (0 : Int32)
   let __loop_ret___si_theta_array_eval_lex_6_1 : (Int64 × Array SparsePolyZp) := (← (_loop___si_theta_array_eval_lex_6_ir l_1 images_1 running_m_1 coeff_arr_2 e1_arr_2 nterms_1 s theta_arr_2))
@@ -4055,11 +4045,11 @@ partial def __si_vandermonde_solve_ir (values : Array Zp) (thetas : Array Zp) (c
   let s_1 : Int32 := (← CheckedInt.narrow32 (CheckedOps.value (Array.size values)))
   if !((← if (s_1 > (0 : Int32)) then (do pure ((((← CheckedInt.narrow32 (CheckedOps.value (Array.size thetas))) == s_1) : Bool))) else (do pure (false)))) then throw RawFault.assertionFailure
   let p_1 : UInt64 := (← CheckedOps.get thetas (← CheckedOps.asNat (0 : UInt64))).prime
-  let pow_theta_1 : Array (Array Zp) := (Array.replicate (((s_1).toInt64.toUInt64)).toNat (Array.replicate (((s_1).toInt64.toUInt64)).toNat (Zp.ofInt ((1 : Int32)).toInt p_1)))
+  let pow_theta_1 : Array (Array Zp) := (Array.replicate ((((s_1).toInt64.toUInt64)).toNat) (Array.replicate ((((s_1).toInt64.toUInt64)).toNat) (Zp.ofInt ((1 : Int32)).toInt p_1)))
   let t_1 : Int32 := (0 : Int32)
   let __loop_ret___si_vandermonde_solve_1_1 : (Int64 × Array (Array Zp)) := (← (_loop___si_vandermonde_solve_1_ir t_1 pow_theta_1 s_1 thetas))
   let pow_theta_2 : Array (Array Zp) := __loop_ret___si_vandermonde_solve_1_1.snd
-  let M_1 : Array (Array Zp) := (Array.replicate (((s_1).toInt64.toUInt64)).toNat (Array.replicate (((((← CheckedInt.add32 s_1 (1 : Int32))).toInt64.toUInt64)).toNat) (Zp.ofInt ((0 : Int32)).toInt p_1)))
+  let M_1 : Array (Array Zp) := (Array.replicate ((((s_1).toInt64.toUInt64)).toNat) (Array.replicate (((((← CheckedInt.add32 s_1 (1 : Int32))).toInt64.toUInt64)).toNat) (Zp.ofInt ((0 : Int32)).toInt p_1)))
   let l_4 : Int32 := (0 : Int32)
   let __loop_ret___si_vandermonde_solve_3_1 : (Int64 × Array (Array Zp)) := (← (_loop___si_vandermonde_solve_3_ir M_1 l_4 pow_theta_2 s_1 values))
   let M_2 : Array (Array Zp) := __loop_ret___si_vandermonde_solve_3_1.snd
@@ -5487,13 +5477,15 @@ partial def _loop_factorize_upoly_2_ir (__rangefor_idx_0_2 : Nat) (__rangefor_co
     let mult_1 : UInt64 := __decomp_1.snd
     if (is_number sqf_factor_1) then
       let result_9 : Factorization SparsePolyZZ := { result_7 with content := (result_7.content * (← CheckedOps.get sqf_factor_1 0).snd) }
-      bb_15 __rangefor_cont_0_2 __rangefor_idx_0_2 __decomp_1 result_9
+      let __decomp_3 := (sqf_factor_1, mult_1)
+      bb_15 __rangefor_cont_0_2 __rangefor_idx_0_2 __decomp_3 result_9
     else
       let usqf_1 : SparsePolyZZ := (SparsePolyZZ.empty)
       let usqf_2 : SparsePolyZZ := (poly_convert sqf_factor_1 usqf_1)
       if ((get_deg usqf_2) <= (1 : Int64)) then
         let result_10 : Factorization SparsePolyZZ := { result_7 with factors := (Array.push result_7.factors (((id usqf_2), mult_1))) }
-        bb_15 __rangefor_cont_0_2 __rangefor_idx_0_2 __decomp_1 result_10
+        let __decomp_4 := (sqf_factor_1, mult_1)
+        bb_15 __rangefor_cont_0_2 __rangefor_idx_0_2 __decomp_4 result_10
       else
         let irr_factors_1 : Array SparsePolyZZ := (← (__factor_squarefree_primitive_ZZ_upoly_ir usqf_2))
         let __rangefor_cont_1_1 : Array SparsePolyZZ := irr_factors_1
@@ -5502,8 +5494,8 @@ partial def _loop_factorize_upoly_2_ir (__rangefor_idx_0_2 : Nat) (__rangefor_co
         let __rangefor_cont_1_2 : Array SparsePolyZZ := __loop_ret_factorize_upoly_1_1.2.1
         let result_11 : Factorization SparsePolyZZ := __loop_ret_factorize_upoly_1_1.2.2
         let _irr_factors_2 : Array SparsePolyZZ := __rangefor_cont_1_2
-        let __decomp_3 := (sqf_factor_1, mult_1)
-        bb_15 __rangefor_cont_0_2 __rangefor_idx_0_2 __decomp_3 result_11
+        let __decomp_5 := (sqf_factor_1, mult_1)
+        bb_15 __rangefor_cont_0_2 __rangefor_idx_0_2 __decomp_5 result_11
   else
     pure (((0 : Int64), __rangefor_cont_0_2, result_7))
 
@@ -5518,9 +5510,9 @@ partial def _loop_factorize_upoly_3_ir (e_2 : UInt64) (check_poly_5 : MvPolyZZ) 
 
 partial def _loop_factorize_upoly_4_ir (__rangefor_idx_3_2 : Nat) (check_poly_4 : MvPolyZZ) (__rangefor_cont_3_1 : Array (SparsePolyZZ × UInt64)) (__xdbg_1 : Variable) : RawExec ((Int64 × MvPolyZZ)) := do
   if (__rangefor_idx_3_2 < (Array.size __rangefor_cont_3_1)) then
-    let __decomp_4 : (SparsePolyZZ × UInt64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_3_1 (← CheckedOps.asNat __rangefor_idx_3_2))
-    let fi_1 : SparsePolyZZ := __decomp_4.fst
-    let ei_1 : UInt64 := __decomp_4.snd
+    let __decomp_6 : (SparsePolyZZ × UInt64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_3_1 (← CheckedOps.asNat __rangefor_idx_3_2))
+    let fi_1 : SparsePolyZZ := __decomp_6.fst
+    let ei_1 : UInt64 := __decomp_6.snd
     let fi_poly_1 : MvPolyZZ := (MvPolyZZ.empty)
     let fi_poly_2 : MvPolyZZ := (poly_convert3 fi_1 fi_poly_1 __xdbg_1)
     let e_1 : UInt64 := (0 : UInt64)
@@ -5619,14 +5611,16 @@ partial def _loop_factorize_lex_2_ir (__rangefor_idx_0_2 : Nat) (__rangefor_cont
     let mult_1 : UInt64 := __decomp_1.snd
     if (is_number sqf_factor_1) then
       let result_9 : Factorization MvPolyZZ := { result_7 with content := (result_7.content * (← CheckedOps.get sqf_factor_1 0).snd) }
-      bb_19 __rangefor_cont_0_2 __rangefor_idx_0_2 F var_1 __decomp_1 result_9
+      let __decomp_3 := (sqf_factor_1, mult_1)
+      bb_19 __rangefor_cont_0_2 __rangefor_idx_0_2 F var_1 __decomp_3 result_9
     else
       let usqf_1 : SparsePolyZZ := (SparsePolyZZ.empty)
       let usqf_2 : SparsePolyZZ := (poly_convert sqf_factor_1 usqf_1)
       if ((get_deg usqf_2) <= (1 : Int64)) then
         let p_2 : MvPolyZZ := (← (__upoly_to_poly_upoly_ir usqf_2 var_1 (MvPolyZZ.comp F)))
         let result_10 : Factorization MvPolyZZ := { result_7 with factors := (Array.push result_7.factors (((id p_2), mult_1))) }
-        bb_19 __rangefor_cont_0_2 __rangefor_idx_0_2 F var_1 __decomp_1 result_10
+        let __decomp_4 := (sqf_factor_1, mult_1)
+        bb_19 __rangefor_cont_0_2 __rangefor_idx_0_2 F var_1 __decomp_4 result_10
       else
         let irr_factors_1 : Array SparsePolyZZ := (← (__factor_squarefree_primitive_ZZ_upoly_ir usqf_2))
         let __rangefor_cont_1_1 : Array SparsePolyZZ := irr_factors_1
@@ -5635,8 +5629,8 @@ partial def _loop_factorize_lex_2_ir (__rangefor_idx_0_2 : Nat) (__rangefor_cont
         let __rangefor_cont_1_2 : Array SparsePolyZZ := __loop_ret_factorize_lex_1_1.2.1
         let result_11 : Factorization MvPolyZZ := __loop_ret_factorize_lex_1_1.2.2
         let _irr_factors_2 : Array SparsePolyZZ := __rangefor_cont_1_2
-        let __decomp_3 := (sqf_factor_1, mult_1)
-        bb_19 __rangefor_cont_0_2 __rangefor_idx_0_2 F var_1 __decomp_3 result_11
+        let __decomp_5 := (sqf_factor_1, mult_1)
+        bb_19 __rangefor_cont_0_2 __rangefor_idx_0_2 F var_1 __decomp_5 result_11
   else
     pure (((0 : Int64), __rangefor_cont_0_2, result_7))
 
@@ -5651,9 +5645,9 @@ partial def _loop_factorize_lex_3_ir (e_2 : UInt64) (check_5 : Poly) (ei_1 : UIn
 
 partial def _loop_factorize_lex_4_ir (__rangefor_idx_3_2 : Nat) (check_4 : Poly) (__rangefor_cont_3_1 : Array (MvPolyZZ × UInt64)) : RawExec ((Int64 × Poly)) := do
   if (__rangefor_idx_3_2 < (Array.size __rangefor_cont_3_1)) then
-    let __decomp_4 : (MvPolyZZ × UInt64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_3_1 (← CheckedOps.asNat __rangefor_idx_3_2))
-    let fi_1 : MvPolyZZ := __decomp_4.fst
-    let ei_1 : UInt64 := __decomp_4.snd
+    let __decomp_6 : (MvPolyZZ × UInt64) /- ref residual -/ := (← CheckedOps.get __rangefor_cont_3_1 (← CheckedOps.asNat __rangefor_idx_3_2))
+    let fi_1 : MvPolyZZ := __decomp_6.fst
+    let ei_1 : UInt64 := __decomp_6.snd
     let e_1 : UInt64 := (0 : UInt64)
     let __loop_ret_factorize_lex_3_1 : (Int64 × Poly) := (← (_loop_factorize_lex_3_ir e_1 check_4 ei_1 fi_1))
     let check_5 : Poly := __loop_ret_factorize_lex_3_1.snd
@@ -5745,29 +5739,24 @@ partial def _loop_squarefreefactorize_lex_0_ir (i_2 : UInt64) (F_3_2 : MvPolyZZ)
   let bb_28 := fun F_2_2 F_1_2 i_2 lst_7 => do
     let F_3_3 : MvPolyZZ := (id F_2_2)
     bb_25 F_1_2 i_2 F_3_3 lst_7
-  if true then
-    let F_1_2 : MvPolyZZ := (polynomial_GCD F__4 (derivative F__4))
-    if (is_number F_1_2) then
-      pure (((1 : Int64), F__4, F_3_2, i_2, lst_2))
-    else
-      let F_2_2 : MvPolyZZ := (F__4 / F_1_2)
-      if (F_2_2 != F_3_2) then
-        if (i_2 > (1 : UInt64)) then
-          let lst_6 : Array (MvPolyZZ × UInt64) := (Array.push lst_2 (((F_3_2 / F_2_2), (i_2 - (1 : UInt64)))))
-          bb_28 F_2_2 F_1_2 i_2 lst_6
-        else
-          bb_28 F_2_2 F_1_2 i_2 lst_2
-      else
-        bb_25 F_1_2 i_2 F_3_2 lst_2
-  else
+  let F_1_2 : MvPolyZZ := (polynomial_GCD F__4 (derivative F__4))
+  if (is_number F_1_2) then
     pure (((0 : Int64), F__4, F_3_2, i_2, lst_2))
+  else
+    let F_2_2 : MvPolyZZ := (F__4 / F_1_2)
+    if (F_2_2 != F_3_2) then
+      if (i_2 > (1 : UInt64)) then
+        let lst_6 : Array (MvPolyZZ × UInt64) := (Array.push lst_2 (((F_3_2 / F_2_2), (i_2 - (1 : UInt64)))))
+        bb_28 F_2_2 F_1_2 i_2 lst_6
+      else
+        bb_28 F_2_2 F_1_2 i_2 lst_2
+    else
+      bb_25 F_1_2 i_2 F_3_2 lst_2
 
 partial def squarefreefactorize_lex_ir (F : MvPolyZZ) : RawExec (Array (MvPolyZZ × UInt64)) := do
-  let bb_15 := fun lst_9 => do
-    pure (lst_9)
   let bb_21 := fun F__4 i_2 lst_4 => do
     let lst_5 : Array (MvPolyZZ × UInt64) := (Array.push lst_4 ((F__4, i_2)))
-    bb_15 lst_5
+    pure (lst_5)
   let bb_11 := fun F F__3 f_cont_3 => do
     let lst_1 : Array (MvPolyZZ × UInt64) := (← (squarefreefactorize_lex_ir f_cont_3))
     let _F_1_1 : MvPolyZZ := (MvPolyZZ.mk (MvPolyZZ.comp F))
@@ -5779,15 +5768,11 @@ partial def squarefreefactorize_lex_ir (F : MvPolyZZ) : RawExec (Array (MvPolyZZ
     let F_3_2 : MvPolyZZ := __loop_ret_squarefreefactorize_lex_0_1.2.2.1
     let i_2 : UInt64 := __loop_ret_squarefreefactorize_lex_0_1.2.2.2.1
     let lst_2 : Array (MvPolyZZ × UInt64) := __loop_ret_squarefreefactorize_lex_0_1.2.2.2.2
-    let __loop_ret_squarefreefactorize_lex_0__kind_1 : Int64 := __loop_ret_squarefreefactorize_lex_0_1.1
-    if (__loop_ret_squarefreefactorize_lex_0__kind_1 == (0 : Int64)) then
-      bb_15 lst_2
+    if (← if (i_2 > (1 : UInt64)) then (do pure (((F__4 != F_3_2) : Bool))) else (do pure (false))) then
+      let lst_3 : Array (MvPolyZZ × UInt64) := (Array.push lst_2 (((F_3_2 / F__4), (i_2 - (1 : UInt64)))))
+      bb_21 F__4 i_2 lst_3
     else
-      if (← if (i_2 > (1 : UInt64)) then (do pure (((F__4 != F_3_2) : Bool))) else (do pure (false))) then
-        let lst_3 : Array (MvPolyZZ × UInt64) := (Array.push lst_2 (((F_3_2 / F__4), (i_2 - (1 : UInt64)))))
-        bb_21 F__4 i_2 lst_3
-      else
-        bb_21 F__4 i_2 lst_2
+      bb_21 F__4 i_2 lst_2
   if (MvPolyZZ.isEmpty F) then
     pure ((#[]))
   else
