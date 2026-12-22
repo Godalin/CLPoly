@@ -913,9 +913,9 @@ def generate_divmod_cfg() -> str:
     merge = open_loop(
         merge_name,
         """def mergeBody {α : Type}
-    (done : SparsePolyZZ → α) (again : Int64 → Int64 → SparsePolyZZ → ZZ →
+    (done : SparsePolyZZ → α) (again : Nat → Nat → SparsePolyZZ → ZZ →
       Int64 → SparsePolyZZ → ZZ → SparsePolyZZ → α)
-    (__iter_idx_g_it_3 __iter_idx_r_it_3 : Int64) (new_r_2 : SparsePolyZZ)
+    (__iter_idx_g_it_3 __iter_idx_r_it_3 : Nat) (new_r_2 : SparsePolyZZ)
     (coeff_2 : ZZ) (d_1 : Int64) (g : SparsePolyZZ) (m : ZZ) (r_3 : SparsePolyZZ) : α :=""",
         "((0 : Int64), new_r_2)", "done new_r_2",
     )
@@ -924,7 +924,7 @@ def generate_divmod_cfg() -> str:
         """def outerBody {α : Type}
     (done : SparsePolyZZ → SparsePolyZZ → α)
     (again : SparsePolyZZ → SparsePolyZZ → Int64 → SparsePolyZZ → ZZ → ZZ → α)
-    (merge : Int64 → Int64 → SparsePolyZZ → ZZ → Int64 → SparsePolyZZ → ZZ →
+    (merge : Nat → Nat → SparsePolyZZ → ZZ → Int64 → SparsePolyZZ → ZZ →
       SparsePolyZZ → ((Int64 × SparsePolyZZ) → α) → α)
     (r_3 q_2 : SparsePolyZZ) (deg_g_1 : Int64) (g : SparsePolyZZ)
     (lc_inv_2 m : ZZ) : α :=""",

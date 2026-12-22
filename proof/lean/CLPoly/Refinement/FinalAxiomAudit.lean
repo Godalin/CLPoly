@@ -1,6 +1,7 @@
 -- Kernel-axiom report for the public strict C++ L1 → Lean L2 contracts.
 import CLPoly.Refinement.Generated
 import CLPoly.Refinement.HenselPass8Divmod
+import CLPoly.Refinement.HenselPass8Visits
 import CLPoly.Refinement.DDFMod
 import CLPoly.Refinement.FactorZZ
 import CLPoly.Refinement.Recombine
@@ -409,6 +410,10 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.StrictHensel.Pass8Divmod.OuterRun.unique
 #print axioms Refinement.StrictHensel.Pass8Divmod.EntryRun.unique
 #print axioms Refinement.StrictHensel.Pass8Divmod.pass8_modDivmod_iff_strict
+#print axioms Refinement.StrictHensel.Pass8Divmod.divisionCall
+#print axioms Refinement.StrictHensel.Pass8Divmod.stepCalls
+#print axioms Refinement.StrictHensel.Pass8Divmod.Visit.invariant
+#print axioms Refinement.StrictHensel.Pass8Divmod.entryCalls
 #print axioms Refinement.StrictEDF.retryLoop_refines_source
 #print axioms Refinement.StrictSelectPrime.nextPrimeRaw_eq_corpus
 #print axioms Refinement.StrictFactorZp.pass8_makeMonic_eq

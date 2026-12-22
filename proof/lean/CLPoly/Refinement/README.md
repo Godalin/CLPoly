@@ -94,9 +94,13 @@ generated modules reject any leftover marker.
 The checks in the aggregate do not establish fault freedom of the public
 entries. The remaining adapter casts, divisors, array accesses and assertions
 need separate proofs, including conditions consumed before the final text is
-emitted. The modular division theorem relates successful Strict calls under
-representation and word bounds to finite executions. It does not discharge
-those bounds throughout the integer entry.
+emitted. The modular division theorem represents the source iterators by natural
+positions, with evidence at every access and increment. It needs no Int64
+array length assumption. [Step calls](HenselPass8Calls.lean) and
+[visits](HenselPass8Visits.lean) give both finite division runs at every node
+reached from the Hensel entry, under its existing runtime readiness
+hypothesis. This is the hypothesis supplied at each target by the integer
+entry. Establishing that hypothesis from algebraic input alone is separate.
 
 The EDF termination provider still requests retry traces for leaf inputs.
 The raw multiplication provider still quantifies over lengths outside the
@@ -215,7 +219,7 @@ Build an individual module from `proof/lean` with, for example,
 | SQF, DDF and EDF, including the dense GCD, Yun GCD output and exact four-argument monic quotient equalities | The sparse bindings in Model.lean are related to physical calls on the domains listed above. | No unconditional heap allocation or allocator proof |
 | Stateful EDF with a finite retry trace and a bounded sample contract | Trusted Boundary: bounded draws and state transitions | MT19937 implementation, distribution and termination for arbitrary streams |
 | Canonical arithmetic and the monic remainder bridge in DDFMod | Open / Trusted Boundary: sparse pair_vec_multiplies in basic_polynomial.hh and the five-argument pair_vec_div in basic.hh | Native heap traversal and the non-monic internal division path |
-| Hensel tree and lift correspondence, separate Pass8Divmod and arithmetic lemmas | The step theorem still uses StrictHensel. The independent division lemmas are audited separately. | No claim that the step theorem invokes every auxiliary bridge |
+| Hensel tree, lift and open Pass8Divmod | Under HenselLiftRuntimeReadiness, entryCalls proves agreement for both divisions at every reachable node. | The step theorem uses StrictHensel and the same runtime assumptions. |
 | Pass 8 van Hoeij retry, Hensel lift, Mignotte bound and conditional success | CLD, LLL and partition validation use the StrictVanHoeij templates. | The translator and the C++ standard library as a whole |
 
 The extended GCD entry requires both input arrays to be nonempty. The

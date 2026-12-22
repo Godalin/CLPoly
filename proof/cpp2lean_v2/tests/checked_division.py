@@ -50,7 +50,7 @@ def guard_merge(text):
         params, args = [], []
         for arm in arms:
             i, a = (ri, "r_3") if arm == "r" else (gi, "g")
-            params.append(f"(h{arm} : {i} < Int64.ofNat {a}.size)")
+            params.append(f"(h{arm} : {i} < {a}.size)")
             args.append(f"h{arm}")
         name = f"bb_{bb}"
         values = " ".join(ri if a == "r" else gi for a in arms)
@@ -69,15 +69,18 @@ def guard_merge(text):
                 lines.append(line)
             text = "\n".join(lines)
         text = edit(text, f"({i} + (1 : Int64))",
-                    f"(CheckedInt.increment64 {i} (Int64.ofNat {a}.size) safe.{arm}Index h{arm}).val", 3)
+                    f"(advance {i} {a}.size h{arm}).val", 3)
+        for n in (4, 5, 6):
+            text = edit(text, f"let __iter_idx_{arm}_it_{n} : Int64 :=",
+                        f"let __iter_idx_{arm}_it_{n} : Nat :=")
     text = edit(text, f"if (({ri} < (Array.size r_3)) || ({gi} < (Array.size g))) then",
-                f"if hmore : {ri} < Int64.ofNat r_3.size ∨ {gi} < Int64.ofNat g.size then")
+                f"if hmore : {ri} < r_3.size ∨ {gi} < g.size then")
     text = edit(text, f"if ({gi} >= (Array.size g)) then",
-                f"if hgend : {gi} ≥ Int64.ofNat g.size then\n"
+                f"if hgend : {gi} ≥ g.size then\n"
                 f"      have hr := rightExhausted _ _ _ _ hmore hgend")
     text = edit(text, f"if ({ri} >= (Array.size r_3)) then",
                 f"have hg := belowEnd {gi} _ hgend\n"
-                f"      if hrend : {ri} ≥ Int64.ofNat r_3.size then")
+                f"      if hrend : {ri} ≥ r_3.size then")
     text = edit(text, "let deg_r_1 : Int64 :=",
                 f"have hr := belowEnd {ri} _ hrend\n        let deg_r_1 : Int64 :=")
     ga = f"(g[({gi}).toNatClampNeg]!)"
@@ -88,8 +91,8 @@ def guard_merge(text):
                 f": Int64 := (safeDegree {ra}.fst.deg (by rw [safeRead_eq]; exact safe.rDegree)).val")
     text = edit(text, f"(((coeff_2 * {ga}.snd) % m) % m)",
                 f"(modTwice (coeff_2 * {ga}.snd) m safe.modulus)", 2)
-    text = edit(text, ga, f"(safeRead g {gi} safe.gSize safe.gIndex hg)", 5)
-    text = edit(text, ra, f"(safeRead r_3 {ri} safe.rSize safe.rIndex hr)", 7)
+    text = edit(text, ga, f"(safeRead g {gi} hg)", 5)
+    text = edit(text, ra, f"(safeRead r_3 {ri} hr)", 7)
     for n in range(1, 10, 2):
         text = edit(text, f"(ZZ.fdiv_r c_{n} c_{n} m)",
                     f"(reduceCoeff c_{n} c_{n} m safe.modulus)")
@@ -111,8 +114,10 @@ def guard_outer(text):
     text = edit(text, "(ZZ.fdiv_r coeff_1 coeff_1 m)", "(reduceCoeff coeff_1 coeff_1 m hm)")
     for letter in ("g", "r"):
         i = f"__iter_idx_{letter}_it_1"
-        text = edit(text, f"({i} + (1 : Int64))",
-                    f"(CheckedInt.constant (CheckedInt.add64 {i} 1) (by change (CheckedInt.add64 0 1).isOk = true; decide))")
+        # C++ iterator positions, no machine-word addition.
+        j = f"__iter_idx_{letter}_it_2"
+        text = edit(text, f"let {i} : Int64 := (0 : Int64)", f"let {i} : Nat := 0")
+        text = edit(text, f"let {j} : Int64 := ({i} + (1 : Int64))", f"let {j} : Nat := {i} + 1")
     return text
 
 

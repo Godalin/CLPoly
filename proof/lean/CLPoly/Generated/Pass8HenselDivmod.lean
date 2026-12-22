@@ -6,27 +6,22 @@ set_option autoImplicit false
 namespace Generated.Pass8HenselDivmod
 
 /-- Invariants supplied at every visit to the merge header. -/
-structure MergeSafe (r g : SparsePolyZZ) (m : ZZ) (d ri gi : Int64) : Prop where
+structure MergeSafe (r g : SparsePolyZZ) (m : ZZ) (d : Int64) (ri gi : Nat) : Prop where
   modulus : m ≠ 0
-  rSize : r.size < 2 ^ 63
-  gSize : g.size < 2 ^ 63
-  rIndex : 0 ≤ ri.toInt
-  gIndex : 0 ≤ gi.toInt
+  rIndex : ri ≤ r.size
+  gIndex : gi ≤ g.size
   shift : 0 ≤ d.toInt
-  rDegree : r[ri.toNatClampNeg]!.1.deg < 2 ^ 63
-  shifted : g[gi.toNatClampNeg]!.1.deg + d.toNatClampNeg < 2 ^ 63
+  rDegree : r[ri]!.1.deg < 2 ^ 63
+  shifted : g[gi]!.1.deg + d.toNatClampNeg < 2 ^ 63
 
-def safeRead (a : SparsePolyZZ) (i : Int64) (ha : a.size < 2 ^ 63)
-    (hi : 0 ≤ i.toInt) (hl : i < Int64.ofNat a.size) : UMonomial × ZZ :=
-  a[i.toNatClampNeg]'(by
-    rw [Int64.lt_iff_toInt_lt, Int64.toInt_ofNat_of_lt ha] at hl
-    change i.toInt.toNat < a.size
-    omega)
+def safeRead (a : SparsePolyZZ) (i : Nat) (hl : i < a.size) : UMonomial × ZZ :=
+  a[i]'hl
 
-theorem safeRead_eq (a : SparsePolyZZ) (i : Int64) (ha hi hl) :
-    safeRead a i ha hi hl = a[i.toNatClampNeg]! := by
-  unfold safeRead
-  exact (getElem!_pos a _ _).symm
+theorem safeRead_eq (a : SparsePolyZZ) (i : Nat) (hl) :
+    safeRead a i hl = a[i]! := (getElem!_pos a _ hl).symm
+
+def advance (i limit : Nat) (h : i < limit) : {j : Nat // j ≤ limit} :=
+  ⟨i + 1, h⟩
 
 def safeShift (degree : Nat) (d : Int64) (hd : 0 ≤ d.toInt)
     (hfit : degree + d.toNatClampNeg < 2 ^ 63) :
@@ -44,19 +39,10 @@ def modTwice (x m : ZZ) (_hm : m ≠ 0) : ZZ := (x % m) % m
 
 def reduceCoeff (out x m : ZZ) (_hm : m ≠ 0) : ZZ := ZZ.fdiv_r out x m
 
-theorem belowEnd (i limit : Int64) (h : ¬i ≥ limit) : i < limit := by
-  change ¬limit ≤ i at h
-  rw [Int64.le_iff_toInt_le] at h
-  rw [Int64.lt_iff_toInt_lt]
-  omega
+theorem belowEnd (i limit : Nat) (h : ¬i ≥ limit) : i < limit := by omega
 
-theorem rightExhausted (ri gi rlen glen : Int64)
-    (hmore : ri < rlen ∨ gi < glen) (he : gi ≥ glen) : ri < rlen := by
-  rcases hmore with h | h
-  · exact h
-  · have := Int64.le_iff_toInt_le.mp he
-    rw [Int64.lt_iff_toInt_lt] at h
-    omega
+theorem rightExhausted (ri gi rlen glen : Nat)
+    (hmore : ri < rlen ∨ gi < glen) (he : gi ≥ glen) : ri < rlen := by omega
 
 theorem activeHead (r : SparsePolyZZ) (deg : Int64)
     (h : !r.isEmpty && get_deg r ≥ deg) :
@@ -72,50 +58,50 @@ theorem liveHead_eq (r : SparsePolyZZ) (h : 0 < r.size) :
     liveHead r h = r[0]! := (getElem!_pos r _ h).symm
 
 def mergeBody {α : Type}
-    (done : SparsePolyZZ → α) (again : Int64 → Int64 → SparsePolyZZ → ZZ →
+    (done : SparsePolyZZ → α) (again : Nat → Nat → SparsePolyZZ → ZZ →
       Int64 → SparsePolyZZ → ZZ → SparsePolyZZ → α)
-    (__iter_idx_g_it_3 __iter_idx_r_it_3 : Int64) (new_r_2 : SparsePolyZZ)
+    (__iter_idx_g_it_3 __iter_idx_r_it_3 : Nat) (new_r_2 : SparsePolyZZ)
     (coeff_2 : ZZ) (d_1 : Int64) (g : SparsePolyZZ) (m : ZZ) (r_3 : SparsePolyZZ)
     (safe : MergeSafe r_3 g m d_1 __iter_idx_r_it_3 __iter_idx_g_it_3) : α :=
   let bb_13 := fun coeff_2 d_1 g m r_3 __iter_idx_g_it_10 __iter_idx_r_it_10 new_r_16 =>
     again __iter_idx_g_it_10 __iter_idx_r_it_10 new_r_16 coeff_2 d_1 g m r_3
-  let bb_16 := fun (hr : __iter_idx_r_it_3 < Int64.ofNat r_3.size) coeff_2 d_1 m __iter_idx_g_it_3 new_r_4 =>
-    let __iter_idx_r_it_4 : Int64 := (CheckedInt.increment64 __iter_idx_r_it_3 (Int64.ofNat r_3.size) safe.rIndex hr).val
+  let bb_16 := fun (hr : __iter_idx_r_it_3 < r_3.size) coeff_2 d_1 m __iter_idx_g_it_3 new_r_4 =>
+    let __iter_idx_r_it_4 : Nat := (advance __iter_idx_r_it_3 r_3.size hr).val
     bb_13 coeff_2 d_1 g m r_3 __iter_idx_g_it_3 __iter_idx_r_it_4 new_r_4
   let bb_19 := fun coeff_2 d_1 g m r_3 __iter_idx_g_it_9 __iter_idx_r_it_9 new_r_15 =>
     bb_13 coeff_2 d_1 g m r_3 __iter_idx_g_it_9 __iter_idx_r_it_9 new_r_15
-  let bb_22 := fun (hg : __iter_idx_g_it_3 < Int64.ofNat g.size) coeff_2 d_1 m __iter_idx_r_it_3 new_r_6 =>
-    let __iter_idx_g_it_4 : Int64 := (CheckedInt.increment64 __iter_idx_g_it_3 (Int64.ofNat g.size) safe.gIndex hg).val
+  let bb_22 := fun (hg : __iter_idx_g_it_3 < g.size) coeff_2 d_1 m __iter_idx_r_it_3 new_r_6 =>
+    let __iter_idx_g_it_4 : Nat := (advance __iter_idx_g_it_3 g.size hg).val
     bb_19 coeff_2 d_1 g m r_3 __iter_idx_g_it_4 __iter_idx_r_it_3 new_r_6
   let bb_25 := fun coeff_2 d_1 g m r_3 __iter_idx_g_it_8 __iter_idx_r_it_8 new_r_14 =>
     bb_19 coeff_2 d_1 g m r_3 __iter_idx_g_it_8 __iter_idx_r_it_8 new_r_14
-  let bb_28 := fun (hr : __iter_idx_r_it_3 < Int64.ofNat r_3.size) coeff_2 d_1 m __iter_idx_g_it_3 new_r_8 =>
-    let __iter_idx_r_it_5 : Int64 := (CheckedInt.increment64 __iter_idx_r_it_3 (Int64.ofNat r_3.size) safe.rIndex hr).val
+  let bb_28 := fun (hr : __iter_idx_r_it_3 < r_3.size) coeff_2 d_1 m __iter_idx_g_it_3 new_r_8 =>
+    let __iter_idx_r_it_5 : Nat := (advance __iter_idx_r_it_3 r_3.size hr).val
     bb_25 coeff_2 d_1 g m r_3 __iter_idx_g_it_3 __iter_idx_r_it_5 new_r_8
   let bb_31 := fun coeff_2 d_1 g m r_3 __iter_idx_g_it_7 __iter_idx_r_it_7 new_r_13 =>
     bb_25 coeff_2 d_1 g m r_3 __iter_idx_g_it_7 __iter_idx_r_it_7 new_r_13
-  let bb_34 := fun (hg : __iter_idx_g_it_3 < Int64.ofNat g.size) coeff_2 d_1 m __iter_idx_r_it_3 new_r_10 =>
-    let __iter_idx_g_it_5 : Int64 := (CheckedInt.increment64 __iter_idx_g_it_3 (Int64.ofNat g.size) safe.gIndex hg).val
+  let bb_34 := fun (hg : __iter_idx_g_it_3 < g.size) coeff_2 d_1 m __iter_idx_r_it_3 new_r_10 =>
+    let __iter_idx_g_it_5 : Nat := (advance __iter_idx_g_it_3 g.size hg).val
     bb_31 coeff_2 d_1 g m r_3 __iter_idx_g_it_5 __iter_idx_r_it_3 new_r_10
-  let bb_37 := fun (hr : __iter_idx_r_it_3 < Int64.ofNat r_3.size) (hg : __iter_idx_g_it_3 < Int64.ofNat g.size) coeff_2 d_1 m new_r_12 =>
-    let __iter_idx_r_it_6 : Int64 := (CheckedInt.increment64 __iter_idx_r_it_3 (Int64.ofNat r_3.size) safe.rIndex hr).val
-    let __iter_idx_g_it_6 : Int64 := (CheckedInt.increment64 __iter_idx_g_it_3 (Int64.ofNat g.size) safe.gIndex hg).val
+  let bb_37 := fun (hr : __iter_idx_r_it_3 < r_3.size) (hg : __iter_idx_g_it_3 < g.size) coeff_2 d_1 m new_r_12 =>
+    let __iter_idx_r_it_6 : Nat := (advance __iter_idx_r_it_3 r_3.size hr).val
+    let __iter_idx_g_it_6 : Nat := (advance __iter_idx_g_it_3 g.size hg).val
     bb_31 coeff_2 d_1 g m r_3 __iter_idx_g_it_6 __iter_idx_r_it_6 new_r_12
-  if hmore : __iter_idx_r_it_3 < Int64.ofNat r_3.size ∨ __iter_idx_g_it_3 < Int64.ofNat g.size then
-    if hgend : __iter_idx_g_it_3 ≥ Int64.ofNat g.size then
+  if hmore : __iter_idx_r_it_3 < r_3.size ∨ __iter_idx_g_it_3 < g.size then
+    if hgend : __iter_idx_g_it_3 ≥ g.size then
       have hr := rightExhausted _ _ _ _ hmore hgend
-      let c_1 : ZZ := (safeRead r_3 __iter_idx_r_it_3 safe.rSize safe.rIndex hr).snd
+      let c_1 : ZZ := (safeRead r_3 __iter_idx_r_it_3 hr).snd
       let c_2 : ZZ := (reduceCoeff c_1 c_1 m safe.modulus)
       if (ZZ.toBool c_2) then
-        let new_r_3 : SparsePolyZZ := (Array.push new_r_2 (Prod.mk (safeRead r_3 __iter_idx_r_it_3 safe.rSize safe.rIndex hr).fst (id c_2)))
+        let new_r_3 : SparsePolyZZ := (Array.push new_r_2 (Prod.mk (safeRead r_3 __iter_idx_r_it_3 hr).fst (id c_2)))
         bb_16 hr coeff_2 d_1 m __iter_idx_g_it_3 new_r_3
       else
         bb_16 hr coeff_2 d_1 m __iter_idx_g_it_3 new_r_2
     else
       have hg := belowEnd __iter_idx_g_it_3 _ hgend
-      if hrend : __iter_idx_r_it_3 ≥ Int64.ofNat r_3.size then
-        let deg_term_1 : Int64 := (safeShift (safeRead g __iter_idx_g_it_3 safe.gSize safe.gIndex hg).fst.deg d_1 safe.shift (by rw [safeRead_eq]; exact safe.shifted)).val
-        let c_3 : ZZ := (m - (modTwice (coeff_2 * (safeRead g __iter_idx_g_it_3 safe.gSize safe.gIndex hg).snd) m safe.modulus))
+      if hrend : __iter_idx_r_it_3 ≥ r_3.size then
+        let deg_term_1 : Int64 := (safeShift (safeRead g __iter_idx_g_it_3 hg).fst.deg d_1 safe.shift (by rw [safeRead_eq]; exact safe.shifted)).val
+        let c_3 : ZZ := (m - (modTwice (coeff_2 * (safeRead g __iter_idx_g_it_3 hg).snd) m safe.modulus))
         let c_4 : ZZ := (reduceCoeff c_3 c_3 m safe.modulus)
         if (ZZ.toBool c_4) then
           let new_r_5 : SparsePolyZZ := (Array.push new_r_2 (Prod.mk (UMonomial.mk deg_term_1) (id c_4)))
@@ -124,19 +110,19 @@ def mergeBody {α : Type}
           bb_22 hg coeff_2 d_1 m __iter_idx_r_it_3 new_r_2
       else
         have hr := belowEnd __iter_idx_r_it_3 _ hrend
-        let deg_r_1 : Int64 := (safeDegree (safeRead r_3 __iter_idx_r_it_3 safe.rSize safe.rIndex hr).fst.deg (by rw [safeRead_eq]; exact safe.rDegree)).val
-        let deg_term_2 : Int64 := (safeShift (safeRead g __iter_idx_g_it_3 safe.gSize safe.gIndex hg).fst.deg d_1 safe.shift (by rw [safeRead_eq]; exact safe.shifted)).val
+        let deg_r_1 : Int64 := (safeDegree (safeRead r_3 __iter_idx_r_it_3 hr).fst.deg (by rw [safeRead_eq]; exact safe.rDegree)).val
+        let deg_term_2 : Int64 := (safeShift (safeRead g __iter_idx_g_it_3 hg).fst.deg d_1 safe.shift (by rw [safeRead_eq]; exact safe.shifted)).val
         if (deg_r_1 > deg_term_2) then
-          let c_5 : ZZ := (safeRead r_3 __iter_idx_r_it_3 safe.rSize safe.rIndex hr).snd
+          let c_5 : ZZ := (safeRead r_3 __iter_idx_r_it_3 hr).snd
           let c_6 : ZZ := (reduceCoeff c_5 c_5 m safe.modulus)
           if (ZZ.toBool c_6) then
-            let new_r_7 : SparsePolyZZ := (Array.push new_r_2 (Prod.mk (safeRead r_3 __iter_idx_r_it_3 safe.rSize safe.rIndex hr).fst (id c_6)))
+            let new_r_7 : SparsePolyZZ := (Array.push new_r_2 (Prod.mk (safeRead r_3 __iter_idx_r_it_3 hr).fst (id c_6)))
             bb_28 hr coeff_2 d_1 m __iter_idx_g_it_3 new_r_7
           else
             bb_28 hr coeff_2 d_1 m __iter_idx_g_it_3 new_r_2
         else
           if (deg_r_1 < deg_term_2) then
-            let c_7 : ZZ := (m - (modTwice (coeff_2 * (safeRead g __iter_idx_g_it_3 safe.gSize safe.gIndex hg).snd) m safe.modulus))
+            let c_7 : ZZ := (m - (modTwice (coeff_2 * (safeRead g __iter_idx_g_it_3 hg).snd) m safe.modulus))
             let c_8 : ZZ := (reduceCoeff c_7 c_7 m safe.modulus)
             if (ZZ.toBool c_8) then
               let new_r_9 : SparsePolyZZ := (Array.push new_r_2 (Prod.mk (UMonomial.mk deg_term_2) (id c_8)))
@@ -144,10 +130,10 @@ def mergeBody {α : Type}
             else
               bb_34 hg coeff_2 d_1 m __iter_idx_r_it_3 new_r_2
           else
-            let c_9 : ZZ := ((safeRead r_3 __iter_idx_r_it_3 safe.rSize safe.rIndex hr).snd - (coeff_2 * (safeRead g __iter_idx_g_it_3 safe.gSize safe.gIndex hg).snd))
+            let c_9 : ZZ := ((safeRead r_3 __iter_idx_r_it_3 hr).snd - (coeff_2 * (safeRead g __iter_idx_g_it_3 hg).snd))
             let c_10 : ZZ := (reduceCoeff c_9 c_9 m safe.modulus)
             if (ZZ.toBool c_10) then
-              let new_r_11 : SparsePolyZZ := (Array.push new_r_2 (Prod.mk (safeRead r_3 __iter_idx_r_it_3 safe.rSize safe.rIndex hr).fst (id c_10)))
+              let new_r_11 : SparsePolyZZ := (Array.push new_r_2 (Prod.mk (safeRead r_3 __iter_idx_r_it_3 hr).fst (id c_10)))
               bb_37 hr hg coeff_2 d_1 m new_r_11
             else
               bb_37 hr hg coeff_2 d_1 m new_r_2
@@ -157,7 +143,7 @@ def mergeBody {α : Type}
 def outerBody {α : Type}
     (done : SparsePolyZZ → SparsePolyZZ → α)
     (again : SparsePolyZZ → SparsePolyZZ → Int64 → SparsePolyZZ → ZZ → ZZ → α)
-    (merge : Int64 → Int64 → SparsePolyZZ → ZZ → Int64 → SparsePolyZZ → ZZ →
+    (merge : Nat → Nat → SparsePolyZZ → ZZ → Int64 → SparsePolyZZ → ZZ →
       SparsePolyZZ → ((Int64 × SparsePolyZZ) → α) → α)
     (r_3 q_2 : SparsePolyZZ) (deg_g_1 : Int64) (g : SparsePolyZZ)
     (lc_inv_2 m : ZZ) (hm : m ≠ 0) (hg : 0 ≤ deg_g_1.toInt) : α :=
@@ -172,10 +158,10 @@ def outerBody {α : Type}
     else
       let q_3 : SparsePolyZZ := (Array.push q_2 (Prod.mk (UMonomial.mk d_1) coeff_2))
       let new_r_1 : SparsePolyZZ := (SparsePolyZZ.empty)
-      let __iter_idx_r_it_1 : Int64 := (0 : Int64)
-      let __iter_idx_g_it_1 : Int64 := (0 : Int64)
-      let __iter_idx_r_it_2 : Int64 := (CheckedInt.constant (CheckedInt.add64 __iter_idx_r_it_1 1) (by change (CheckedInt.add64 0 1).isOk = true; decide))
-      let __iter_idx_g_it_2 : Int64 := (CheckedInt.constant (CheckedInt.add64 __iter_idx_g_it_1 1) (by change (CheckedInt.add64 0 1).isOk = true; decide))
+      let __iter_idx_r_it_1 : Nat := 0
+      let __iter_idx_g_it_1 : Nat := 0
+      let __iter_idx_r_it_2 : Nat := __iter_idx_r_it_1 + 1
+      let __iter_idx_g_it_2 : Nat := __iter_idx_g_it_1 + 1
       merge __iter_idx_g_it_2 __iter_idx_r_it_2 new_r_1 coeff_2 d_1 g m r_3 (fun __loop_ret___upoly_divmod_mod_upoly_0_1 =>
         let new_r_2 : SparsePolyZZ := __loop_ret___upoly_divmod_mod_upoly_0_1.snd
         let r_5 : SparsePolyZZ := (id new_r_2)
