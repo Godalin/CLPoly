@@ -8,7 +8,7 @@ from pathlib import Path
 from textwrap import indent
 
 from build_pass8_corpus import lower_to_mir
-from lower_hensel_pipeline import current_ast, generate_pipeline_extension
+from lower_hensel_pipeline import FIXTURES, check_cfg, current_ast, generate_pipeline_extension
 from pass8_codegen import emit_template
 from pass9_refine_gen import strictify_loop
 from pass8_counters import verify_tree
@@ -311,10 +311,16 @@ def __hensel_step_raw_ir (ops : HenselStepRawOps) (node : HenselNode)
 
 
 
+def divmod_driver_parts() -> dict[str, str]:
+    parts = emit_hensel_parts("__upoly_divmod_mod")
+    source = "\n\n".join(parts.values())
+    checked = check_cfg(source, (FIXTURES / "divmod.pass8").read_text().strip(), "__upoly_divmod_mod")
+    return dict(zip(parts, checked.split("\n\n"), strict=True))
+
+
 def generate_divmod_merge() -> str:
-    source = emit_hensel_parts("__upoly_divmod_mod")["_loop___upoly_divmod_mod_upoly_0"]
-    lines = iter(line.strip() for line in source.splitlines()
-                 if not line.lstrip().startswith("-- require"))
+    source = divmod_driver_parts()["_loop___upoly_divmod_mod_upoly_0"]
+    lines = iter(line.strip() for line in source.splitlines())
 
     def take(expected: str) -> None:
         actual = next(lines, None)
@@ -443,11 +449,11 @@ decreasing_by all_goals simp_wf; omega"""
 
 
 def generate_divmod_driver() -> str:
-    parts = emit_hensel_parts("__upoly_divmod_mod")
+    parts = divmod_driver_parts()
     outer = parts["_loop___upoly_divmod_mod_upoly_1"]
     # The merge is normalized separately. Retain both source continuations
     # of the outer loop and their payloads.
-    lines = [line for line in outer.splitlines() if not line.lstrip().startswith("--")]
+    lines = outer.splitlines()
     function, *cfg = lines
     if function != (
         "partial def _loop___upoly_divmod_mod_upoly_1_ir "
@@ -485,10 +491,8 @@ def generate_divmod_driver() -> str:
 
     entry = [
         line.strip() for line in parts["__upoly_divmod_mod"].splitlines()[1:]
-        if not line.lstrip().startswith("-- require (h_nonempty)")
     ]
     if entry != [
-        "-- assert side effect represented by RequireStmt",
         "let q_1 : SparsePolyZZ := (Array.clearVec q)",
         "let r_1 : SparsePolyZZ := f",
         "let r_2 : SparsePolyZZ := (__upoly_mod_coeff_upoly_ir r_1 m)",
@@ -496,7 +500,6 @@ def generate_divmod_driver() -> str:
         "let __refret_0_1 : (Bool × ZZ) := (ZZ.invert lc_inv_1 ((SparsePolyZZ.front! g).snd) m)",
         "let lc_inv_2 : ZZ := __refret_0_1.snd",
         "let ok_1 : Bool := __refret_0_1.fst",
-        "-- assert side effect represented by RequireStmt",
         "let deg_g_1 : Int64 := (get_deg g)",
         "let __loop_ret___upoly_divmod_mod_upoly_1_1 : (Int64 × SparsePolyZZ × SparsePolyZZ) := "
         "(_loop___upoly_divmod_mod_upoly_1_ir r_2 q_1 deg_g_1 g lc_inv_2 m)",
@@ -746,8 +749,8 @@ def generate_extract_factors() -> str:
         r"\(idx : Int32\) \(factors : Array SparsePolyZZ\) : Array SparsePolyZZ :=\n"
         r"  let bb_6 := fun factors_6 =>\n    factors_6\n"
         r"  let bb_3 := fun node_1 nodes factors_3 =>\n(?P<right>.*?)"
-        r"  -- require \(h_nonneg\): \(idx >= \(0 : Int32\)\)\n"
-        r"  -- require \(h_in_bounds\): \(\(\(idx\).toInt64.toUInt64\) < \(Array.size nodes\)\)\n"
+        r"  @cpp2lean_require \(h_nonneg\): \(idx >= \(0 : Int32\)\)\n"
+        r"  @cpp2lean_require \(h_in_bounds\): \(\(\(idx\).toInt64.toUInt64\) < \(Array.size nodes\)\)\n"
         r"  let node_1 : ValueType /- ref residual -/ := "
         r"\(nodes\[(?P<index>\(\(idx\).toInt64.toUInt64\).toNat)\]!\)\n(?P<left>.*)",
         entry.strip(), re.S,
@@ -813,9 +816,7 @@ def generate_recursive_lift() -> str:
     emitted = emit_template(
         root, func_instances={name: {root.instance_suffix}, "__hensel_step": {"upoly"}},
     )
-    statements = "\n".join(
-        line for line in emitted.splitlines() if not line.lstrip().startswith("-- ")
-    )
+    statements = check_cfg(emitted.strip(), (FIXTURES / "lift_recursive.pass8").read_text().strip(), name)
     statements = checked_sentinels(statements)
     index = "((idx).toInt64.toUInt64).toNat"
 
@@ -912,9 +913,9 @@ def generate_divmod_cfg() -> str:
     merge = open_loop(
         merge_name,
         """def mergeBody {α : Type}
-    (done : SparsePolyZZ → α) (again : Int64 → Int64 → SparsePolyZZ → ZZ →
+    (done : SparsePolyZZ → α) (again : Nat → Nat → SparsePolyZZ → ZZ →
       Int64 → SparsePolyZZ → ZZ → SparsePolyZZ → α)
-    (__iter_idx_g_it_3 __iter_idx_r_it_3 : Int64) (new_r_2 : SparsePolyZZ)
+    (__iter_idx_g_it_3 __iter_idx_r_it_3 : Nat) (new_r_2 : SparsePolyZZ)
     (coeff_2 : ZZ) (d_1 : Int64) (g : SparsePolyZZ) (m : ZZ) (r_3 : SparsePolyZZ) : α :=""",
         "((0 : Int64), new_r_2)", "done new_r_2",
     )
@@ -923,7 +924,7 @@ def generate_divmod_cfg() -> str:
         """def outerBody {α : Type}
     (done : SparsePolyZZ → SparsePolyZZ → α)
     (again : SparsePolyZZ → SparsePolyZZ → Int64 → SparsePolyZZ → ZZ → ZZ → α)
-    (merge : Int64 → Int64 → SparsePolyZZ → ZZ → Int64 → SparsePolyZZ → ZZ →
+    (merge : Nat → Nat → SparsePolyZZ → ZZ → Int64 → SparsePolyZZ → ZZ →
       SparsePolyZZ → ((Int64 × SparsePolyZZ) → α) → α)
     (r_3 q_2 : SparsePolyZZ) (deg_g_1 : Int64) (g : SparsePolyZZ)
     (lc_inv_2 m : ZZ) : α :=""",

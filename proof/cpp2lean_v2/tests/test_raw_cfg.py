@@ -28,6 +28,28 @@ def emit(f):
 
 
 class RawTests(unittest.TestCase):
+    def test_divisor_verification(self):
+        from ir_types import NamedType
+        f = lower("return a / b;", "unsigned")
+        source = emit(f)
+        self.assertIn("CheckedOps.nonzero", source)
+        with self.assertRaisesRegex(ValueError, "checked accesses"):
+            verify_fragment(f, source.replace("CheckedOps.nonzero", "pure"))
+        f.cfg.blocks[f.cfg.entry].terminator.value.rhs.ty = NamedType("DependentType")
+        with self.assertRaisesRegex(ValueError, "unresolved divisor"):
+            emit(f)
+
+    def test_lost_index_conversion(self):
+        from ir_types import ArrayAccess, ArrayType, Var
+        f = lower("return b;")
+        term = f.cfg.blocks[f.cfg.entry].terminator
+        i = BaseType.INT32
+        term.value = ArrayAccess(Var("xs", 0, ArrayType(i)), term.value, i)
+        source = emit(f)
+        self.assertIn("CheckedOps.asNat", source)
+        with self.assertRaisesRegex(ValueError, "checked accesses"):
+            verify_fragment(f, source.replace("CheckedOps.asNat", "pure"))
+
     def test_default_tagging(self):
         f = lower_to_mir(ast("a *= b; a /= b; ++a; return -a;"))
         self.assertEqual([x.op for x in f.arithmetic_sites], ["*", "/", "+", "neg"])
@@ -69,6 +91,7 @@ class RawTests(unittest.TestCase):
         f = lower("return a+b;")
         text = emit(f)
         for bad in (text.replace("add32", "sub32"), text + text, text + "\n-- require x",
+                    text + " sorry", text + " @cpp2lean_require",
                     text.replace("CheckedInt.add32 a b", "pure (a+b)")):
             with self.assertRaises(ValueError):
                 verify_fragment(f, bad)

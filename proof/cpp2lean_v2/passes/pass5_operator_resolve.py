@@ -961,15 +961,25 @@ def verify_arithmetic_sites(ast: dict, func: HIRFunc) -> None:
         raise ValueError(f"{func.lean_name}: Clang / Pass 5 arithmetic site mismatch")
 
 
-def execution_nodes(obj):
-    """Visit evaluated nodes. Derived predicates reference existing subtrees."""
-    if isinstance(obj, RequireStmt) and obj.source != "assert":
-        return
-    if isinstance(obj, (BinOp, UnaryOp)) and obj.site is not None:
+def verify_operation(obj: BinOp | UnaryOp) -> None:
+    if obj.site is None:
+        operations = ("-", "++", "--") if isinstance(obj, UnaryOp) else ("+", "-", "*", "/", "%")
+        if obj.op in operations and obj.ty in (BaseType.INT32, BaseType.INT64):
+            raise ValueError(f"untagged signed operation {obj}")
+    if obj.site is not None:
         site = obj.site
         op = "neg" if isinstance(obj, UnaryOp) and obj.op == "-" else obj.op
         if op != site.op or obj.ty != site.ty:
             raise ValueError(f"changed arithmetic site {site}")
+
+
+def execution_nodes(obj):
+    """Visit evaluated nodes. Derived predicates reference existing subtrees."""
+    if isinstance(obj, RequireStmt) and obj.source != "assert":
+        return
+    if isinstance(obj, (BinOp, UnaryOp)):
+        verify_operation(obj)
+    if isinstance(obj, (BinOp, UnaryOp)) and obj.site is not None:
         yield obj
     if isinstance(obj, (list, tuple)):
         for x in obj:
@@ -1004,6 +1014,13 @@ def _arithmetic(e: BinOp | UnaryOp, gap: GapLog):
     ops = ("-",) if unary else ("+", "-", "*", "/", "%")
     if e.op not in ops:
         return e
+    if (gap.inline_checks and not unary and e.op in ("/", "%")
+            and e.ty == NamedType("DependentType")
+            and getattr(e.lhs, "ty", None) == BaseType.UINT64
+            and isinstance(e.rhs, Lit) and e.rhs.ty == e.ty
+            and type(e.rhs.value) is int and 0 <= e.rhs.value < 2**31):
+        # A dependent integer literal in an instantiated UInt64 operation.
+        return replace(e, ty=BaseType.UINT64, rhs=replace(e.rhs, ty=BaseType.UINT64))
     if e.ty in (BaseType.UINT32, BaseType.UINT64):
         return e  # unsigned +, -, * and negation wrap by definition
     if e.ty not in (BaseType.INT32, BaseType.INT64):
@@ -1086,10 +1103,10 @@ def _walk_expr(e: ExprIR, typectx: dict, gap: GapLog) -> ExprIR:
 # UB require 生成
 # ============================================================
 
-def _emit_div_require(rhs: ExprIR) -> RequireStmt:
+def _emit_div_require(rhs: ExprIR, domain: TypeIR) -> RequireStmt:
     """除零保护：require rhs ≠ 0"""
     return RequireStmt(
-        cond=BinOp(op="!=", lhs=rhs, rhs=Lit(value=0, ty=BaseType.INT64), ty=BaseType.BOOL),
+        cond=BinOp(op="!=", lhs=rhs, rhs=Lit(value=0, ty=domain), ty=BaseType.BOOL),
         name="h_nonzero",
         source="UB-1 div_by_zero",
     )
@@ -1142,7 +1159,7 @@ def _collect_ub_requires(expr: ExprIR, typectx: dict, gap: GapLog) -> list[Requi
                         "ZZ", "Zp", "QQ"))
                 )
                 if is_int_like:
-                    reqs.append(_emit_div_require(e.rhs))
+                    reqs.append(_emit_div_require(e.rhs, rhs_ty))
         elif isinstance(e, UnaryOp):
             walk(e.operand)
         elif isinstance(e, CondExpr):

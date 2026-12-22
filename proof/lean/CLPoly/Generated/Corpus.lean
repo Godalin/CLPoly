@@ -1039,7 +1039,7 @@ partial def _loop___factor_multivar_lex_8_ir (__rangefor_idx_0_2 : Nat) (__range
     let result_17 : Factorization MvPolyZZ := __loop_ret___factor_multivar_lex_7_1.2.2
     let _wang_factors_2 : Array (MvPolyZZ × UInt64) := __rangefor_cont_5_2
     if negated_3 then
-      if ((mk_1 % 2) == 1) then
+      if ((mk_1 % (← CheckedOps.nonzero (2 : UInt64))) == 1) then
         let result_19 : Factorization MvPolyZZ := { result_17 with content := (- result_17.content) }
         bb_55 gk_1 mk_1 __rangefor_cont_0_2 __rangefor_idx_0_2 result_19
       else
@@ -1138,7 +1138,7 @@ partial def _loop___factor_multivar_lex_10_ir (__rangefor_idx_6_2 : Nat) (__rang
       let __loop_ret___factor_multivar_lex_9_1 : (Int64 × MvPolyZZ) := (← (_loop___factor_multivar_lex_9_ir __rangefor_idx_7_1 __rangefor_cont_7_1))
       let __rangefor_cont_7_2 : MvPolyZZ := __loop_ret___factor_multivar_lex_9_1.snd
       let fac_2 : MvPolyZZ := __rangefor_cont_7_2
-      if ((mult_1 % 2) != 0) then
+      if ((mult_1 % (← CheckedOps.nonzero (2 : UInt64))) != 0) then
         let result_25 : Factorization MvPolyZZ := { result_24 with content := (- result_24.content) }
         bb_69 mult_1 __rangefor_cont_6_2 __rangefor_idx_6_2 fac_2 result_25
       else

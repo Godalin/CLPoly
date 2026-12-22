@@ -186,7 +186,7 @@ private theorem normLoop_eq (f : SparsePolyZZ) (i : Nat) (sum : ZZ) :
   rw [_loop___upoly_norm_l2_sq_upoly_0_ir]
   split
   next h =>
-    rw [getElem!_pos f i h, normLoop_eq]
+    rw [normLoop_eq]
     have hlist : i < f.toList.length := by simpa using h
     rw [← List.getElem_cons_drop hlist]
     simp
@@ -202,25 +202,21 @@ theorem norm_eq (f : SparsePolyZZ) :
   rw [← Array.foldl_toList]
   exact normLoop_eq f 0 0
 
-private theorem newton_eq (n x : Nat) :
-    sourceNewton (n : Int) (by positivity) x = (__isqrt_ceil_loop_raw_ir n x : Int) := by
+private theorem newton_eq (n x : Nat) (hn : 0 < (n : Int)) (hx : 0 < x) :
+    sourceNewton (n : Int) hn x hx = (__isqrt_ceil_loop_raw_ir n x : Int) := by
   rw [sourceNewton, __isqrt_ceil_loop_raw_ir]
-  by_cases hz : x = 0
-  · subst x
-    simp
-  · let next := (x + n / x) / 2
-    have hnext : ((x : Int) + (n : Int) / (x : Int)) / 2 = (next : Int) := by
-      push_cast [next]
-      rfl
-    change (if _ : ((x : Int) + (n : Int) / (x : Int)) / 2 ≥ (x : Int)
-      then (x : Int) else sourceNewton (n : Int) _ _) = _
-    simp only [hnext, hz, Nat.cast_le]
-    by_cases h : next < x
-    · have hnot : ¬ x ≤ next := by omega
-      simp only [hnot, h, next, ↓reduceDIte]
-      exact newton_eq n next
-    · have hyes : x ≤ next := by omega
-      simp only [hyes, h, next, ↓reduceDIte]
+  let next := (x + n / x) / 2
+  have hnext : ((x : Int) + (n : Int) / (x : Int)) / 2 = (next : Int) := by
+    push_cast [next]
+    rfl
+  have hz : x ≠ 0 := Nat.ne_of_gt hx
+  simp only [hnext, hz, Nat.cast_le, Int.toNat_natCast, ↓reduceDIte]
+  by_cases h : next < x
+  · have hnot : ¬ x ≤ next := by omega
+    simp only [hnot, h, next, ↓reduceDIte]
+    exact newton_eq n next hn _
+  · have hyes : x ≤ next := by omega
+    simp only [hyes, h, next, ↓reduceDIte]
 termination_by x
 decreasing_by exact h
 

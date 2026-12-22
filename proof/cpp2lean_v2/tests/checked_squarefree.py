@@ -31,11 +31,11 @@ def guard_root(loop, entry):
     loop = edit(loop, "if (__rangefor_idx_0_2 <", "if live : (__rangefor_idx_0_2 <")
     loop = edit(loop, "__rangefor_cont_0_1[(__rangefor_idx_0_2)]!",
                 "__rangefor_cont_0_1[__rangefor_idx_0_2]'live")
-    before, after = loop.split("""    -- assert side effect represented by RequireStmt
-    -- require (h_nonneg): (term_1.fst.deg >= (0 : Int64))
-    -- require (h_nonneg): (term_1.fst.deg >= (0 : Int64))
-    -- require (h_fits_int64): ((((term_1.fst.deg).toUInt64) / p_1) <= (9223372036854775807 : UInt64))
-    -- require (h_nonzero): (p_1 != (0 : UInt64))
+    before, after = loop.split("""    @cpp2lean_assert ((((term_1.fst.deg).toUInt64) % p_1) == (0 : UInt64))
+    @cpp2lean_require (h_nonneg): (term_1.fst.deg >= (0 : Int64))
+    @cpp2lean_require (h_nonneg): (term_1.fst.deg >= (0 : Int64))
+    @cpp2lean_require (h_fits_int64): ((((term_1.fst.deg).toUInt64) / p_1) <= (9223372036854775807 : UInt64))
+    @cpp2lean_require (h_nonzero): (p_1 != (0 : UInt64))
 """)
     call, end = after.split("  else\n    ((0 : Int64), g_2)")
     call = edit(call, "((((term_1.fst.deg).toUInt64) / p_1)).toInt64", "quotient.toInt64")
@@ -49,7 +49,7 @@ def guard_root(loop, entry):
     else .error .arithmeticOverflow
   else
     .ok ((0 : Int64), g_2)""" + end
-    entry = edit(entry, " : SparsePolyZp :=\n  -- require (h_nonempty): (! (Array.isEmpty f))\n",
+    entry = edit(entry, " : SparsePolyZp :=\n  @cpp2lean_require (h_nonempty): (! (Array.isEmpty f))\n",
                  " : RawExec SparsePolyZp :=\n")
     entry = edit(entry, "(SparsePolyZp.front! f)", "(f[0]'live)")
     header, body = entry.split(" :=\n", 1)
@@ -61,8 +61,8 @@ def guard_root(loop, entry):
 
 
 def checked_step(step):
-    step = edit(step, "  -- assert side effect represented by RequireStmt\n", "")
-    step = edit(step, "  -- require (h_nonempty): (! (Array.isEmpty f))\n", "")
+    step = edit(step, "  @cpp2lean_assert (! (Array.isEmpty f))\n", "")
+    step = edit(step, "  @cpp2lean_require (h_nonempty): (! (Array.isEmpty f))\n", "")
     step = edit(step, "(SparsePolyZp.front! f)", "(f[0]'(ops.entryLive f state.valid))")
     for n, ref, arg, indent_by in [(1, 0, "f", 4), (3, 2, "c_2", 8)]:
         pad = " " * indent_by

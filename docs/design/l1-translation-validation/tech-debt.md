@@ -68,36 +68,17 @@
 
 ## TD-5: UB-6 有符号算术的覆盖范围
 
-仍未关闭。2026-12-22 首个生产入口 `__vanhoeij_next_precision` 接入了受检算术。Pass 5 在表达式上记录计算类型与编号，Pass 8 在求值分支发射检查。Lean 证明覆盖该函数所有 Int32 输入。详见[修正方案](../../fixes/cpp2lean-fix-ub-compensation.md)。
+2026-12-22 在当前支持的 Int32、Int64 内建运算范围内完成。Pass 5 记录提升后的运算、位宽和站点，Pass 8 和独立模板按执行分支生成受检操作或证明参数。见[完整修正方案](../../fixes/cpp2lean-fix-ub-compensation.md)和[所有输入的算术规格](../../../proof/lean/CLPoly/Refinement/CheckedArithmetic.lean)。
 
-[当前站点清单](../../../proof/cpp2lean_v2/tests/fixtures/ub-sites.txt)按翻译路径列出 Clang 内建有符号运算、Pass 5 及 MIR 条件和生成文件中的注释。复核办法见[第二阶段日志](../../devlog/2026-12-22-cpp2lean-powmod-inventory.md)。同一源码在多条路径出现时分别登记。幂模的两处 ZZ 除数属于 UB-1，不计入已迁移的 Int32 站点。
+[清单](../../../proof/cpp2lean_v2/tests/fixtures/ub-sites.txt)有 228 条有符号运算记录，按路径分别为 166 条 raw、10 条 checked、6 条 proved-step、46 条 proved。同一源码可以经多条路径。另有 278 条独立 MIR 条件。历史数字 113 来自旧范围。清单核对变化，Lean 检查实际程序与证明。诊断聚合支持故障传播，不保证任意输入成功。一般移位、重载、自定义算术和未支持的副作用不在这项结论内。
 
-2026-12-22 补充两条计数器执行路径。Hensel 的同一自增在 Corpus 和独立 Hensel 生成器各出现一次，完整精度自增在 van Hoeij 记录一次，三条均记为 `proved-step`。当时清单中仍有 208 条 `pending` 有符号运算记录。其他循环、非单位步长、下标与跨函数条件仍需逐项核对。
+## TD-6: UB-7 窄化转换
 
-同日扩大到整个诊断聚合。排除 Clang 重复展示的 21 个 lambda 运算，另登记独立适配器与聚合并用同一源码的 10 条运算。计入 Mignotte 上界时，205 条有符号运算中有 166 条 `raw`、7 条 `checked`、6 条 `proved-step`、6 条 `proved`、20 条 `pending`。这些是按生成路线统计的处理状态。动态检查能传播失败，尚须在精化中证明合法输入不会触发。加入树构造、模除法和选素数后为 166 条 `raw`、10 条 `checked`、6 条 `proved-step`、23 条 `proved`。之后有限域入口与稠密字运算分别消除最后的 13 和 8 行条件注释。生成检查在更新清单前禁止条件注释。模板在生成前消耗的条件仍须逐项复核。
+当前聚合的参考路径列出 38 个 fits 条件，执行程序绑定 36 次 narrow32 和 2 次 narrow64。独立路径另有 13 个 fits 条件，按实际输入使用范围证明、守卫或有界自然数。无符号源只需上界，有符号 Int64 转 Int32 必须同时检查上下界。普通有符号转无符号按模转换。转自然数表示的下标仍须检查非负。历史调查的 8 处不能用作全量分母。尚未给任意 C++ 隐式类型转换建立完备性证明。
 
-补入重组的 12 个独立辅助函数后为 228 条，按上述顺序分别有 166、10、6、46 条。这里的 proved 表示有受检实现和相应证明，也包括改写为自然数并在调用范围内证明源运算有效的情形。列数、次数、分组、部分和及保留行数的处理见修正方案第十八至二十节。模板展开前仍有 276 条断言、下标、除数和转换条件记录。
+## TD-7: 短路求值
 
-历史调查的 113 处来自当时的源码范围。当前 Corpus 根与独立生成器覆盖范围不同，不能据此推算剩余数量。下一步按当前实例审查其他 Strict 入口、循环和跨函数调用，并核对模板消耗的条件和清单覆盖范围。不能把未执行分支上的检查上提到函数入口。
-
-## TD-6: UB-7 unsigned→signed 截断 require 8 个未生成
-
-- **状态**：open（同 TD-5）
-- **影响范围**：8 个 cast 站点
-- **根因**：CAST_TABLE `ub_kind="fits_int32/fits_int64"` 在 Pass 5 P0-5 修复后已能生成 RequireStmt；本项是检查 P0-5 是否覆盖全部 UB-7 site
-- **修复方案**：实测 Pass 5 输出，若漏插则补 `_emit_cast_ub_require` 的覆盖
-- **修复成本**：5 行（基本由 P0-5 覆盖，需验证）
-- **暴露时间**：Pass 5 设计阶段
-
-## TD-7: 短路 `&&`/`||` 条件 require 错误提取
-
-- **状态**：open
-- **触发**：`if (cond1 && arr[i] != 0)` 中 `arr[i]` 的 oob require 被提到 if 之前，破坏 C++ `&&` 短路语义
-- **影响范围**：`__hensel_lift` line 50-52 已确认 1 处；其他 `&&`/`||` 含 ArrayAccess 的 if cond 同样问题
-- **根因**：`_collect_ub_requires` 在 IfStmt cond 上一律深扫提取 require，不区分逻辑分支
-- **修复方案**：identify `&&`/`||` short-circuit；右操作数的 require 只在左操作数为 true（`&&`）/ false（`||`）时才注入，需要嵌入分支 cond
-- **修复成本**：~40 行
-- **暴露时间**：Pass 5 第二轮审视（agent 报告）
+执行路径已修复。RawExec 发射器在 `&&`、`||` 和三元各分支内建立独立的 do 作用域。未选中的除法、窄化和数组读取不执行。旧式分离条件仅用于比对中间模板，禁止直接作为执行代码。独立生成器对照控制流保留实际分支，例如 Hensel 的非空判断先于首项读取。见[控制流测试](../../../proof/cpp2lean_v2/tests/test_raw_cfg.py)。
 
 ## TD-8: `__upoly_divmod` 的 TRANSLATION_SCOPE_OUTPUT_PARAMS 漏注册
 

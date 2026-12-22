@@ -16,26 +16,20 @@ private theorem signedNat_lt {a b : Nat} (ha : a < 2 ^ 63) (hb : b < 2 ^ 63) :
   rw [Int64.lt_iff_toInt_lt, Int64.toInt_ofNat_of_lt ha, Int64.toInt_ofNat_of_lt hb]
   omega
 
-private theorem signedNat_ge {a b : Nat} (ha : a < 2 ^ 63) (hb : b < 2 ^ 63) :
-    Int64.ofNat a ≥ Int64.ofNat b ↔ a ≥ b := by
-  change Int64.ofNat b ≤ Int64.ofNat a ↔ b ≤ a
-  rw [Int64.le_iff_toInt_le, Int64.toInt_ofNat_of_lt ha, Int64.toInt_ofNat_of_lt hb]
-  omega
-
 private def mergeStep (r g : SparsePolyZZ) (coefficient m : ZZ)
-    (shift ri gi : Int64) (acc : SparsePolyZZ) (safe : MergeSafe r g m shift ri gi) :
-    Sum SparsePolyZZ (Int64 × Int64 × SparsePolyZZ) :=
+    (shift : Int64) (ri gi : Nat) (acc : SparsePolyZZ) (safe : MergeSafe r g m shift ri gi) :
+    Sum SparsePolyZZ (Nat × Nat × SparsePolyZZ) :=
   mergeBody Sum.inl (fun gNext rNext output _ _ _ _ _ => .inr (rNext, gNext, output))
     gi ri acc coefficient shift g m r safe
 
 /-- Finite runs of the source merge, defined by its generated open body. -/
 inductive MergeRun (r g : SparsePolyZZ) (coefficient m : ZZ) (shift : Int64) :
-    Int64 → Int64 → SparsePolyZZ → SparsePolyZZ → Prop
-  | done (ri gi : Int64) (acc result : SparsePolyZZ)
+    Nat → Nat → SparsePolyZZ → SparsePolyZZ → Prop
+  | done (ri gi : Nat) (acc result : SparsePolyZZ)
       (safe : MergeSafe r g m shift ri gi)
       (hstep : mergeStep r g coefficient m shift ri gi acc safe = .inl result) :
       MergeRun r g coefficient m shift ri gi acc result
-  | next (ri gi ri' gi' : Int64) (acc acc' result : SparsePolyZZ)
+  | next (ri gi ri' gi' : Nat) (acc acc' result : SparsePolyZZ)
       (safe : MergeSafe r g m shift ri gi)
       (hstep : mergeStep r g coefficient m shift ri gi acc safe = .inr (ri', gi', acc'))
       (hrest : MergeRun r g coefficient m shift ri' gi' acc' result) :
@@ -43,43 +37,36 @@ inductive MergeRun (r g : SparsePolyZZ) (coefficient m : ZZ) (shift : Int64) :
 
 private theorem mergeStep_words (r g : SparsePolyZZ) (coefficient m : ZZ)
     (shift ri gi : Nat) (acc : SparsePolyZZ)
-    (hrLen : r.size < 2 ^ 63) (hgLen : g.size < 2 ^ 63)
-    (hrIdx : ri < 2 ^ 63) (hgIdx : gi < 2 ^ 63)
     (hRdegree : r[ri]!.1.deg < 2 ^ 63)
     (hGdegree : g[gi]!.1.deg + shift < 2 ^ 63)
-    (safe : MergeSafe r g m (Int64.ofNat shift) (Int64.ofNat ri) (Int64.ofNat gi)) :
+    (safe : MergeSafe r g m (Int64.ofNat shift) ri gi) :
     mergeStep r g coefficient m (Int64.ofNat shift)
-      (Int64.ofNat ri) (Int64.ofNat gi) acc safe =
+      ri gi acc safe =
     if ri < r.size ∨ gi < g.size then
       if gi ≥ g.size then
-        .inr (Int64.ofNat (ri+1), Int64.ofNat gi,
+        .inr (ri+1, gi,
           pushNonzero acc r[ri]!.1.deg (ZZ.fdiv_r r[ri]!.2 r[ri]!.2 m))
       else if ri ≥ r.size then
         let c := m - ((coefficient * g[gi]!.2 % m) % m)
-        .inr (Int64.ofNat ri, Int64.ofNat (gi+1),
+        .inr (ri, gi+1,
           pushNonzero acc (g[gi]!.1.deg + shift) (ZZ.fdiv_r c c m))
       else if r[ri]!.1.deg > g[gi]!.1.deg + shift then
-        .inr (Int64.ofNat (ri+1), Int64.ofNat gi,
+        .inr (ri+1, gi,
           pushNonzero acc r[ri]!.1.deg (ZZ.fdiv_r r[ri]!.2 r[ri]!.2 m))
       else if r[ri]!.1.deg < g[gi]!.1.deg + shift then
         let c := m - ((coefficient * g[gi]!.2 % m) % m)
-        .inr (Int64.ofNat ri, Int64.ofNat (gi+1),
+        .inr (ri, gi+1,
           pushNonzero acc (g[gi]!.1.deg + shift) (ZZ.fdiv_r c c m))
       else
         let c := r[ri]!.2 - coefficient * g[gi]!.2
-        .inr (Int64.ofNat (ri+1), Int64.ofNat (gi+1),
+        .inr (ri+1, gi+1,
           pushNonzero acc r[ri]!.1.deg (ZZ.fdiv_r c c m))
     else .inl acc := by
   simp only [mergeStep, mergeBody, safeShift, safeDegree, safeRead_eq,
-    CheckedInt.increment64, modTwice, reduceCoeff, dite_eq_ite]
-  simp only [Int64.toNatClampNeg_ofNat_of_lt hrIdx,
-    Int64.toNatClampNeg_ofNat_of_lt hgIdx,
-    signedNat_lt hrIdx hrLen, signedNat_lt hgIdx hgLen,
-    signedNat_ge hrIdx hrLen, signedNat_ge hgIdx hgLen, ← Int64.ofNat_add,
-    gt_iff_lt, signedNat_lt hRdegree hGdegree, signedNat_lt hGdegree hRdegree,
+    advance, modTwice, reduceCoeff, dite_eq_ite]
+  simp only [← Int64.ofNat_add, gt_iff_lt, signedNat_lt hRdegree hGdegree, signedNat_lt hGdegree hRdegree,
     Int64.toNatClampNeg_ofNat_of_lt hGdegree,
     ZZ.toBool, bne_iff_ne, pushNonzero, id_eq]
-  simp only [Int64.ofNat_add]
   split_ifs <;> rfl
 
 private theorem atBang_degree_bound (f : SparsePolyZZ) (i shift : Nat)
@@ -94,56 +81,49 @@ private theorem atBang_degree_bound (f : SparsePolyZZ) (i shift : Nat)
     simpa using hshift
 
 /-- The natural-index Strict merge produces a finite run of the original
-signed-index Pass 8 merge, with exactly the same returned sparse array. -/
+Pass 8 iterator merge, with exactly the same returned sparse array. -/
 theorem mergeRun_of_strict (r g : SparsePolyZZ) (coefficient m : ZZ)
     (shift ri gi : Nat) (acc : SparsePolyZZ)
-    (hrLen : r.size < 2 ^ 63) (hgLen : g.size < 2 ^ 63)
     (hrIdx : ri ≤ r.size) (hgIdx : gi ≤ g.size)
     (hrDegree : DegreesBound r) (hshift : shift < 2 ^ 63)
     (hgDegree : ∀ term ∈ g.toList, term.1.deg + shift < 2 ^ 63)
     (hm : m ≠ 0) :
-    MergeRun r g coefficient m (Int64.ofNat shift) (Int64.ofNat ri) (Int64.ofNat gi) acc
+    MergeRun r g coefficient m (Int64.ofNat shift) ri gi acc
       (divmodMergeLoop r g coefficient m shift ri gi acc) := by
   have hR : r[ri]!.1.deg < 2 ^ 63 := by
     exact (Nat.add_zero _).subst
       (atBang_degree_bound r ri 0 (by decide) (fun term hm => by simpa using hrDegree term hm))
   have hG := atBang_degree_bound g gi shift hshift hgDegree
-  have hrWord : ri < 2 ^ 63 := by omega
-  have hgWord : gi < 2 ^ 63 := by omega
-  have safe : MergeSafe r g m (Int64.ofNat shift) (Int64.ofNat ri) (Int64.ofNat gi) := by
-    refine ⟨hm, hrLen, hgLen, ?_, ?_, ?_, ?_, ?_⟩
-    · rw [Int64.toInt_ofNat_of_lt hrWord]; omega
-    · rw [Int64.toInt_ofNat_of_lt hgWord]; omega
+  have safe : MergeSafe r g m (Int64.ofNat shift) ri gi := by
+    refine ⟨hm, hrIdx, hgIdx, ?_, hR, ?_⟩
     · rw [Int64.toInt_ofNat_of_lt hshift]; omega
-    · rwa [Int64.toNatClampNeg_ofNat_of_lt hrWord]
-    · rwa [Int64.toNatClampNeg_ofNat_of_lt hgWord, Int64.toNatClampNeg_ofNat_of_lt hshift]
-  have hstep := mergeStep_words r g coefficient m shift ri gi acc hrLen hgLen
-    hrWord hgWord hR hG safe
+    · rwa [Int64.toNatClampNeg_ofNat_of_lt hshift]
+  have hstep := mergeStep_words r g coefficient m shift ri gi acc hR hG safe
   rw [divmodMergeLoop.eq_1]
   by_cases hmore : ri < r.size ∨ gi < g.size
   · by_cases hgd : gi ≥ g.size
     · simp only [hmore, hgd, ↓reduceDIte, ↓reduceIte] at hstep ⊢
       exact .next _ _ _ _ _ _ _ safe hstep
-        (mergeRun_of_strict r g coefficient m shift (ri+1) gi _ hrLen hgLen
+        (mergeRun_of_strict r g coefficient m shift (ri+1) gi _
           (by omega) hgIdx hrDegree hshift hgDegree hm)
     · by_cases hrd : ri ≥ r.size
       · simp only [hmore, hgd, hrd, ↓reduceDIte, ↓reduceIte] at hstep ⊢
         exact .next _ _ _ _ _ _ _ safe hstep
-          (mergeRun_of_strict r g coefficient m shift ri (gi+1) _ hrLen hgLen
+          (mergeRun_of_strict r g coefficient m shift ri (gi+1) _
             hrIdx (by omega) hrDegree hshift hgDegree hm)
       · by_cases hgreater : r[ri]!.1.deg > g[gi]!.1.deg + shift
         · simp only [hmore, hgd, hrd, hgreater, ↓reduceDIte, ↓reduceIte] at hstep ⊢
           exact .next _ _ _ _ _ _ _ safe hstep
-            (mergeRun_of_strict r g coefficient m shift (ri+1) gi _ hrLen hgLen
+            (mergeRun_of_strict r g coefficient m shift (ri+1) gi _
               (by omega) hgIdx hrDegree hshift hgDegree hm)
         · by_cases hless : r[ri]!.1.deg < g[gi]!.1.deg + shift
           · simp only [hmore, hgd, hrd, hgreater, hless, ↓reduceDIte, ↓reduceIte] at hstep ⊢
             exact .next _ _ _ _ _ _ _ safe hstep
-              (mergeRun_of_strict r g coefficient m shift ri (gi+1) _ hrLen hgLen
+              (mergeRun_of_strict r g coefficient m shift ri (gi+1) _
                 hrIdx (by omega) hrDegree hshift hgDegree hm)
           · simp only [hmore, hgd, hrd, hgreater, hless, ↓reduceDIte, ↓reduceIte] at hstep ⊢
             exact .next _ _ _ _ _ _ _ safe hstep
-              (mergeRun_of_strict r g coefficient m shift (ri+1) (gi+1) _ hrLen hgLen
+              (mergeRun_of_strict r g coefficient m shift (ri+1) (gi+1) _
                 (by omega) (by omega) hrDegree hshift hgDegree hm)
   · simp only [hmore, ↓reduceDIte, ↓reduceIte] at hstep ⊢
     exact .done _ _ _ _ safe hstep
@@ -153,7 +133,7 @@ decreasing_by all_goals omega
 private inductive OuterAction where
   | stop (q r : SparsePolyZZ)
   | next (r q : SparsePolyZZ)
-  | merge (gi ri : Int64) (acc : SparsePolyZZ) (coefficient : ZZ) (shift : Int64)
+  | merge (gi ri : Nat) (acc : SparsePolyZZ) (coefficient : ZZ) (shift : Int64)
       (g : SparsePolyZZ) (m : ZZ) (r : SparsePolyZZ)
       (resume : Int64 × SparsePolyZZ → OuterAction)
 
@@ -163,7 +143,7 @@ private def outerStep (g : SparsePolyZZ) (inverse m : ZZ) (r q : SparsePolyZZ)
     r q (get_deg g) g inverse m hm hg
 
 /-- Finite Pass 8 outer runs. A nested merge request must itself run the
-generated signed-index body to completion before its continuation executes. -/
+generated iterator body to completion before its continuation executes. -/
 inductive OuterRun (g : SparsePolyZZ) (inverse m : ZZ) :
     SparsePolyZZ → SparsePolyZZ → (SparsePolyZZ × SparsePolyZZ) → Prop
   | done (r q : SparsePolyZZ) (output : SparsePolyZZ × SparsePolyZZ)
@@ -175,7 +155,7 @@ inductive OuterRun (g : SparsePolyZZ) (inverse m : ZZ) :
       (step : outerStep g inverse m r q hm hg = .next r' q')
       (rest : OuterRun g inverse m r' q' output) :
       OuterRun g inverse m r q output
-  | merge (r q : SparsePolyZZ) (gi ri : Int64) (acc : SparsePolyZZ)
+  | merge (r q : SparsePolyZZ) (gi ri : Nat) (acc : SparsePolyZZ)
       (coefficient : ZZ) (shift : Int64) (g' : SparsePolyZZ) (m' : ZZ) (r₀ : SparsePolyZZ)
       (resume : Int64 × SparsePolyZZ → OuterAction)
       (r' q' merged : SparsePolyZZ) (output : SparsePolyZZ × SparsePolyZZ)
@@ -186,22 +166,6 @@ inductive OuterRun (g : SparsePolyZZ) (inverse m : ZZ) :
       (rest : OuterRun g inverse m r' q' output) :
       OuterRun g inverse m r q output
 
-private theorem chain_length_le (xs : List (UMonomial × Int)) (bound : Nat)
-    (hc : xs.IsChain (fun a b => a.1.deg > b.1.deg))
-    (hb : ∀ term ∈ xs, term.1.deg < bound) :
-    xs.length ≤ bound := by
-  induction xs generalizing bound with
-  | nil => simp
-  | cons head tail ih =>
-    let descending := fun (x y : UMonomial × Int) => x.1.deg > y.1.deg
-    haveI : Trans descending descending descending := ⟨fun h k => Nat.lt_trans k h⟩
-    have hp : (head :: tail).Pairwise descending := hc.pairwise
-    obtain ⟨hhead, htail⟩ := List.pairwise_cons.mp hp
-    have ht := ih head.1.deg htail.isChain hhead
-    have hh := hb head (by simp)
-    simp only [List.length_cons]
-    omega
-
 private theorem nonempty_of_active (r g : SparsePolyZZ)
     (active : !r.isEmpty && get_deg r ≥ get_deg g) : 0 < r.size := by
   have hn : r.isEmpty = false := (show r.isEmpty = false ∧ get_deg r ≥ get_deg g by
@@ -209,15 +173,15 @@ private theorem nonempty_of_active (r g : SparsePolyZZ)
   have he : r ≠ #[] := by simpa [Array.isEmpty_iff] using hn
   exact Nat.pos_of_ne_zero fun h => he (Array.eq_empty_of_size_eq_zero h)
 
-/-- Under actual signed-index representability, the finite trace consumed by
+/-- Under actual signed degree bounds, the finite trace consumed by
 Strict is a finite run of the opened Pass 8 outer loop. This fixes the exact
 quotient and remainder arrays, including the output of each nested merge. -/
 theorem outerRun_of_strict (g : SparsePolyZZ) (inverse m : ZZ)
     (hg : StrictPolynomialMod.SparsePolyZZCanonical g)
-    (hgNonempty : 0 < g.size) (hgLen : g.size < 2 ^ 63)
+    (hgNonempty : 0 < g.size)
     (hgBound : DegreesBound g) {r q : SparsePolyZZ}
     (trace : DivmodTrace g inverse m r q)
-    (hr : StrictPolynomialMod.SparsePolyZZCanonical r) (hrLen : r.size < 2 ^ 63)
+    (hr : StrictPolynomialMod.SparsePolyZZCanonical r)
     (hrBound : DegreesBound r) (hm : m ≠ 0) :
     OuterRun g inverse m r q (divmodLoop g inverse m trace) := by
   have hgDegree := hgBound g[0]! (by
@@ -236,9 +200,7 @@ theorem outerRun_of_strict (g : SparsePolyZZ) (inverse m : ZZ)
     refine .next r q (r.eraseIdxIfInBounds 0) q _ hm hgWord ?_ ?_
     · simp [outerStep, outerBody, active, liveHead_eq, reduceCoeff, CheckedInt.difference64, ZZ.toBool, Array.eraseAny, hrNonempty]
       simpa only [getElem!_pos r 0 hrNonempty] using hzero
-    · apply ih (eraseLeading_canonical r hrNonempty hr) _ (degreesBound_eraseIdxIfInBounds r 0 hrBound)
-      rw [Array.size_eraseIdxIfInBounds]
-      split <;> omega
+    · exact ih (eraseLeading_canonical r hrNonempty hr) (degreesBound_eraseIdxIfInBounds r 0 hrBound)
   | subtract r q active nonzero next ih =>
     have hrNonempty := nonempty_of_active r g active
     have hrDegree := hrBound r[0]! (by
@@ -270,15 +232,11 @@ theorem outerRun_of_strict (g : SparsePolyZZ) (inverse m : ZZ)
       omega
     have hmerge : MergeRun r g c m d 1 1 #[] merged := by
       rw [← Int64.ofNat_toNatClampNeg d hd]
-      exact mergeRun_of_strict r g c m shift 1 1 #[] hrLen hgLen (by omega) (by omega)
+      exact mergeRun_of_strict r g c m shift 1 1 #[] (by omega) (by omega)
         hrBound hshiftBound hgShift hm
     have hcanon := divmodRemainder_canonical r g c m shift hr hg
     have hbelow := divmodRemainder_degreesBelow_head r g c m hrNonempty hgNonempty hr hg
       hrDegree hgDegree hactive
-    have hlen : merged.size < 2 ^ 63 := by
-      have h := chain_length_le merged.toList r[0]!.1.deg hcanon.1 hbelow
-      simp only [Array.length_toList] at h
-      omega
     have hbound : DegreesBound merged :=
       fun term ht => Nat.lt_trans (hbelow term ht) hrDegree
     have hc : ZZ.fdiv_r (r[0]!.2 * inverse) (r[0]!.2 * inverse) m ≠ 0 := by
@@ -287,8 +245,7 @@ theorem outerRun_of_strict (g : SparsePolyZZ) (inverse m : ZZ)
       merged q' merged _ hm hgWord ?_ hmerge rfl ?_
     · simp [outerStep, outerBody, active, liveHead_eq, reduceCoeff, CheckedInt.difference64, hc, ZZ.toBool, c, d, q',
         shift, divmodCoefficient, SparsePolyZZ.empty]
-      rfl
-    · exact ih hcanon hlen hbound
+    · exact ih hcanon hbound
 
 /-- Result predicate on the actual Pass 8 entry, with its outer call opened.
 The latent C++ assertions are treated as domain conditions, not as successful
@@ -314,7 +271,6 @@ theorem pass8_modDivmod_of_strict_success (termination : DivmodTermination)
     (hf : StrictPolynomialMod.SparsePolyZZCanonical f)
     (hg : StrictPolynomialMod.SparsePolyZZCanonical g)
     (hfBound : DegreesBound f) (hgBound : DegreesBound g)
-    (hfLen : f.size < 2 ^ 63) (hgLen : g.size < 2 ^ 63)
     (result : SparsePolyZZ × SparsePolyZZ)
     (hrun : __upoly_divmod_mod_raw_ir termination f g m = .ok result) :
     EntryRun initialQ initialR f g m result := by
@@ -336,9 +292,8 @@ theorem pass8_modDivmod_of_strict_success (termination : DivmodTermination)
         let reduced := modCoeffOutput f m
         let inverse := (ZZ.invert 0 g[0]!.2 m).2
         let trace := termination.trace f g reduced m rfl hvalid
-        have hrLen : reduced.size < 2 ^ 63 := Nat.lt_of_le_of_lt Array.size_filterMap_le hfLen
-        have hfinite := outerRun_of_strict g inverse m hg hgNonempty hgLen hgBound trace
-          (modCoeffOutput_canonical f m hf) hrLen (modCoeffOutput_degreesBound f m hfBound) hm
+        have hfinite := outerRun_of_strict g inverse m hg hgNonempty hgBound trace
+          (modCoeffOutput_canonical f m hf) (modCoeffOutput_degreesBound f m hfBound) hm
         have hresult : divmodLoop g inverse m trace = result := Except.ok.inj hrun
         refine ⟨hgNonempty, hm, hinvert, ?_⟩
         unfold entryBody
@@ -346,7 +301,7 @@ theorem pass8_modDivmod_of_strict_success (termination : DivmodTermination)
         exact ⟨result, hresult ▸ hfinite, rfl⟩
 
 /-- Opening the source back edge does not add nondeterminism. -/
-theorem MergeRun.unique {r g : SparsePolyZZ} {c m : ZZ} {shift ri gi : Int64}
+theorem MergeRun.unique {r g : SparsePolyZZ} {c m : ZZ} {shift : Int64} {ri gi : Nat}
     {acc a b : SparsePolyZZ}
     (left : MergeRun r g c m shift ri gi acc a)
     (right : MergeRun r g c m shift ri gi acc b) : a = b := by
@@ -417,7 +372,6 @@ theorem pass8_modDivmod_iff_strict (termination : DivmodTermination)
     (hf : StrictPolynomialMod.SparsePolyZZCanonical f)
     (hg : StrictPolynomialMod.SparsePolyZZCanonical g)
     (hfBound : DegreesBound f) (hgBound : DegreesBound g)
-    (hfLen : f.size < 2 ^ 63) (hgLen : g.size < 2 ^ 63)
     (hgNonempty : 0 < g.size)
     (hvalid : termination.inputValid g (modCoeffOutput f m))
     (hinvert : (ZZ.invert 0 g[0]!.2 m).1 = true)
@@ -425,7 +379,7 @@ theorem pass8_modDivmod_iff_strict (termination : DivmodTermination)
     EntryRun initialQ initialR f g m result ↔
       __upoly_divmod_mod_raw_ir termination f g m = .ok result := by
   have checked := pass8_modDivmod_of_strict_success termination initialQ initialR f g m
-    hf hg hfBound hgBound hfLen hgLen
+    hf hg hfBound hgBound
   refine ⟨?_, checked result⟩
   intro hpass
   let reduced := modCoeffOutput f m

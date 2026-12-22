@@ -75,6 +75,8 @@ def checked_expr(e, ctx):
                           BaseType.INT32, BaseType.INT64, NamedType("ZZ"), NamedType("QQ"),
                           NamedType("Zp")):
                 return f"({expr(e.lhs)} {op} (← CheckedOps.nonzero {arg(e.rhs)}))"
+            if domain not in (BaseType.FLOAT, NamedType("MvPolyZZ")):
+                raise ValueError(f"unresolved divisor domain: {domain}")
     if isinstance(e, ArrayAccess):
         arr = arg(e.arr)
         if isinstance(getattr(e.arr, "ty", None), StdMapType):
@@ -114,7 +116,7 @@ def checked_expr(e, ctx):
 
 def verify_fragment(func, text):
     """Independently count emitted operations, including synthetic iterator steps."""
-    if re.search(r"--\s*require\b|panic!|\]!|\.(?:set|front|back|head|getLast)!|__checked_cast_", text):
+    if re.search(r"--\s*require\b|@cpp2lean_|\b(?:sorry|admit)\b|panic!|\]!|\.(?:set|front|back|head|getLast)!|__checked_cast_", text):
         raise ValueError(f"{func.lean_name}: unchecked output")
     expected = Counter()
     for site in execution_sites(func.cfg):
@@ -126,13 +128,21 @@ def verify_fragment(func, text):
     primitives = Counter()
 
     def visit(x):
+        if (isinstance(x, BinOp) and x.op in ("/", "%") and x.site is None
+                and func.base_name != "_loop___upoly_powmod_0"
+                and getattr(x.rhs, "ty", None) not in (BaseType.FLOAT, NamedType("MvPolyZZ"))):
+            primitives["nonzero"] += 1
         if isinstance(x, ArrayAccess):
             primitives["get"] += 1
+            primitives["asNat"] += 1
         if isinstance(x, Call) and isinstance(x.callee, str):
             if x.callee == "__iterator_succ":
                 expected["add64"] += 1
             elif x.callee == "Array.set!":
                 primitives["set"] += 1
+                primitives["asNat"] += 1
+            elif x.callee == "__checked_cast_nonneg":
+                primitives["asNat"] += 1
             elif x.callee.endswith((".head!", ".front!")):
                 primitives["get"] += 1
             elif x.callee.endswith((".back!", ".getLast!")):
@@ -158,7 +168,7 @@ def verify_fragment(func, text):
     actual = Counter(re.findall(r"\bCheckedInt\.((?:add|sub|mul|neg|div|rem|increment|narrow)(?:32|64))\b", text))
     if actual != expected:
         raise ValueError(f"{func.lean_name}: checked operations {actual} expected {expected}")
-    guards = Counter(re.findall(r"\bCheckedOps\.(get|set|last)\b", text))
+    guards = Counter(re.findall(r"\bCheckedOps\.(get|set|last|asNat|nonzero)\b", text))
     guards.update(re.findall(r"throw RawFault\.(assertionFailure|arithmeticDomain)\b", text))
     if guards != primitives:
         raise ValueError(f"{func.lean_name}: checked accesses {guards} expected {primitives}")

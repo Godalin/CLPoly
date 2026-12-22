@@ -1,25 +1,20 @@
 /-- Invariants supplied at every visit to the merge header. -/
-structure MergeSafe (r g : SparsePolyZZ) (m : ZZ) (d ri gi : Int64) : Prop where
+structure MergeSafe (r g : SparsePolyZZ) (m : ZZ) (d : Int64) (ri gi : Nat) : Prop where
   modulus : m ≠ 0
-  rSize : r.size < 2 ^ 63
-  gSize : g.size < 2 ^ 63
-  rIndex : 0 ≤ ri.toInt
-  gIndex : 0 ≤ gi.toInt
+  rIndex : ri ≤ r.size
+  gIndex : gi ≤ g.size
   shift : 0 ≤ d.toInt
-  rDegree : r[ri.toNatClampNeg]!.1.deg < 2 ^ 63
-  shifted : g[gi.toNatClampNeg]!.1.deg + d.toNatClampNeg < 2 ^ 63
+  rDegree : r[ri]!.1.deg < 2 ^ 63
+  shifted : g[gi]!.1.deg + d.toNatClampNeg < 2 ^ 63
 
-def safeRead (a : SparsePolyZZ) (i : Int64) (ha : a.size < 2 ^ 63)
-    (hi : 0 ≤ i.toInt) (hl : i < Int64.ofNat a.size) : UMonomial × ZZ :=
-  a[i.toNatClampNeg]'(by
-    rw [Int64.lt_iff_toInt_lt, Int64.toInt_ofNat_of_lt ha] at hl
-    change i.toInt.toNat < a.size
-    omega)
+def safeRead (a : SparsePolyZZ) (i : Nat) (hl : i < a.size) : UMonomial × ZZ :=
+  a[i]'hl
 
-theorem safeRead_eq (a : SparsePolyZZ) (i : Int64) (ha hi hl) :
-    safeRead a i ha hi hl = a[i.toNatClampNeg]! := by
-  unfold safeRead
-  exact (getElem!_pos a _ _).symm
+theorem safeRead_eq (a : SparsePolyZZ) (i : Nat) (hl) :
+    safeRead a i hl = a[i]! := (getElem!_pos a _ hl).symm
+
+def advance (i limit : Nat) (h : i < limit) : {j : Nat // j ≤ limit} :=
+  ⟨i + 1, h⟩
 
 def safeShift (degree : Nat) (d : Int64) (hd : 0 ≤ d.toInt)
     (hfit : degree + d.toNatClampNeg < 2 ^ 63) :
@@ -37,19 +32,10 @@ def modTwice (x m : ZZ) (_hm : m ≠ 0) : ZZ := (x % m) % m
 
 def reduceCoeff (out x m : ZZ) (_hm : m ≠ 0) : ZZ := ZZ.fdiv_r out x m
 
-theorem belowEnd (i limit : Int64) (h : ¬i ≥ limit) : i < limit := by
-  change ¬limit ≤ i at h
-  rw [Int64.le_iff_toInt_le] at h
-  rw [Int64.lt_iff_toInt_lt]
-  omega
+theorem belowEnd (i limit : Nat) (h : ¬i ≥ limit) : i < limit := by omega
 
-theorem rightExhausted (ri gi rlen glen : Int64)
-    (hmore : ri < rlen ∨ gi < glen) (he : gi ≥ glen) : ri < rlen := by
-  rcases hmore with h | h
-  · exact h
-  · have := Int64.le_iff_toInt_le.mp he
-    rw [Int64.lt_iff_toInt_lt] at h
-    omega
+theorem rightExhausted (ri gi rlen glen : Nat)
+    (hmore : ri < rlen ∨ gi < glen) (he : gi ≥ glen) : ri < rlen := by omega
 
 theorem activeHead (r : SparsePolyZZ) (deg : Int64)
     (h : !r.isEmpty && get_deg r ≥ deg) :

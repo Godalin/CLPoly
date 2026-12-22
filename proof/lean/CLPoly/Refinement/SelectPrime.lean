@@ -654,26 +654,28 @@ private theorem canonical_degree_bound
     (StrictDDF.canonical_term_degree_le_natDegree p f hcanonical term hterm)
     hbound
 
-/-- A successful execution of the fully expanded candidate body establishes
-the good-prime and irreducible-factor facts used by prime selection. -/
-theorem tryCandidateRaw_factored_refines {State : Type}
+/-- Every attempt either skips the candidate or completes its entire
+DDF/EDF loop. Only the interpretation of the factors uses the leading
+coefficient equation. -/
+theorem tryCandidateRaw_total {State : Type}
     (engine : Generated.StrictEDF.RandomEngine State)
     {p : UInt64} (physical : CandidatePhysical p)
     (edfTermination : Generated.StrictEDF.EDFTermination
       (StrictEDF.strictEDFRawOps engine physical.dense))
-    (f : SparsePolyZZ) (degF : Int64) (lcF : ZZ) (rng rng' : State)
+    (f : SparsePolyZZ) (degF : Int64) (lcF : ZZ) (rng : State)
     (hcanonicalZZ : StrictPolynomialMod.SparsePolyZZCanonical f)
-    (hdegreeBound : (SparsePolyZZ.toPoly f).natDegree < 2 ^ 62)
-    (hlcSemantic : (lcF : ZMod p.toNat) =
-      ((SparsePolyZZ.toPoly f).leadingCoeff : ZMod p.toNat))
-    (fp : SparsePolyZp) (factors : Array SparsePolyZp)
-    (hrun : Generated.StrictSelectPrime.tryCandidateRaw
-      (strictCandidateRawOps engine physical edfTermination)
-      f degF lcF p rng = .ok (.factored fp factors rng')) :
-    CandidateCorrect (SparsePolyZZ.toPoly f) p.toNat
-        (factorArrayToL2 p.toNat factors) ∧
-      (∀ factor ∈ factors.toList,
-        SparsePolyZp.Canonical p.toNat factor) := by
+    (hdegreeBound : (SparsePolyZZ.toPoly f).natDegree < 2 ^ 62) :
+    ∃ result, Generated.StrictSelectPrime.tryCandidateRaw
+        (strictCandidateRawOps engine physical edfTermination)
+        f degF lcF p rng = .ok result ∧
+      match result with
+      | .skip _ => True
+      | .factored _ factors _ =>
+        (lcF : ZMod p.toNat) =
+          ((SparsePolyZZ.toPoly f).leadingCoeff : ZMod p.toNat) →
+        CandidateCorrect (SparsePolyZZ.toPoly f) p.toNat
+          (factorArrayToL2 p.toNat factors) ∧
+        ∀ factor ∈ factors.toList, SparsePolyZp.Canonical p.toNat factor := by
   let rawMod := polynomial_mod f p
   letI : Fact (Nat.Prime p.toNat) := ⟨physical.prime⟩
   have hp : 0 < p.toNat := physical.prime.pos
@@ -687,20 +689,20 @@ theorem tryCandidateRaw_factored_refines {State : Type}
       Polynomial.map (Int.castRingHom (ZMod p.toNat))
         (SparsePolyZZ.toPoly f) :=
     StrictPolynomialMod.polynomial_mod_toPoly f p hp
-  unfold Generated.StrictSelectPrime.tryCandidateRaw at hrun
-  simp only [strictCandidateRawOps] at hrun
-  split at hrun
-  · simp_all
+  unfold Generated.StrictSelectPrime.tryCandidateRaw
+  simp only [strictCandidateRawOps]
+  split
+  · exact ⟨.skip rng, rfl, trivial⟩
   next hlcNonzero =>
-    rw [hmodRun] at hrun
+    rw [hmodRun]
     simp only [StrictSquarefreeEntry.pass8Derivative_eq_derivativeIR
-      physical.dense rawMod physical.configured hrawCanonical] at hrun
-    split at hrun
-    · simp_all
+      physical.dense rawMod physical.configured hrawCanonical]
+    split
+    · exact ⟨.skip rng, rfl, trivial⟩
     next hvalidRaw =>
       let derivative := StrictSquarefreeZp.derivativeIR physical.dense physical.configured.1 rawMod
-      split at hrun
-      · simp_all
+      split
+      · exact ⟨.skip rng, rfl, trivial⟩
       next hderivativeNonempty =>
         have hrawNonempty : 0 < rawMod.size := by
           apply Nat.pos_of_ne_zero
@@ -721,18 +723,18 @@ theorem tryCandidateRaw_factored_refines {State : Type}
         rcases StrictDDF.strictDDFGCDIR_refines physical.dense._p rawMod derivative
             hrawCanonicalDense hderivativeCanonicalDense with
           ⟨gcd, hgcdRun, hgcdCanonical, hgcdSemantic⟩
-        rw [hgcdRun] at hrun
-        simp only at hrun
-        split at hrun
-        · simp_all
+        rw [hgcdRun]
+        simp only
+        split
+        · exact ⟨.skip rng, rfl, trivial⟩
         next hgcdDegree =>
           rcases StrictFactorZp.upolyMakeMonicIR_refines physical.dense rawMod
               hrawCanonical hrawNonempty with
             ⟨lc, monic, hmonicRun, hmonicCanonical, hmonic,
               hreconstruct, hmonicSize, hmonicDegree⟩
           rw [pass8_makeMonic_eq physical.dense rawMod hrawCanonicalDense hrawNonempty,
-            hmonicRun] at hrun
-          simp only at hrun
+            hmonicRun]
+          simp only
           have hrawDegree : (SparsePolyZp.toPoly p.toNat rawMod).natDegree <
               2 ^ 62 := by
             rw [hrawSemantic]
@@ -816,8 +818,8 @@ theorem tryCandidateRaw_factored_refines {State : Type}
               hmonic, hsquarefreeMonic⟩
           rcases StrictFactorZp.strictDDFCall_refines physical.dense monic ready with
             ⟨components, hddfRun, hddfDecode, hedfReady⟩
-          rw [hddfRun] at hrun
-          simp only at hrun
+          rw [hddfRun]
+          simp only
           rcases factorComponentsLoop_refines engine physical.dense edfTermination
               (strictCandidateRawOps engine physical edfTermination) rfl
               components hedfReady 0 rng #[] (by simp) with
@@ -825,12 +827,10 @@ theorem tryCandidateRaw_factored_refines {State : Type}
               hquality, houtputCanonical⟩
           have hloops' := hloops
           simp only [strictCandidateRawOps] at hloops'
-          rw [hloops'] at hrun
-          simp only at hrun
-          have hout : monic = fp ∧ output = factors ∧ rngOut = rng' := by
-            exact Generated.StrictSelectPrime.CandidateResult.factored.inj
-              (Except.ok.inj hrun)
-          rcases hout with ⟨rfl, rfl, rfl⟩
+          rw [hloops']
+          simp only
+          refine ⟨.factored monic output rngOut, rfl, ?_⟩
+          intro hlcSemantic
           have hdecoded : factorArrayToL2 p.toNat output = decoded := by
             simpa using hdecode
           have hddfCorrect := ddf_correct
@@ -914,6 +914,48 @@ theorem tryCandidateRaw_factored_refines {State : Type}
                     (SparsePolyZp.toPoly p.toNat rawMod).natDegree := by
                 simpa using hmonicDegree
               exact lt_trans (hmonicDegreeP.trans_lt hrawDegree) (by norm_num))
+
+/-- A successful execution of the fully expanded candidate body establishes
+the good-prime and irreducible-factor facts used by prime selection. -/
+theorem tryCandidateRaw_factored_refines {State : Type}
+    (engine : Generated.StrictEDF.RandomEngine State)
+    {p : UInt64} (physical : CandidatePhysical p)
+    (edfTermination : Generated.StrictEDF.EDFTermination
+      (StrictEDF.strictEDFRawOps engine physical.dense))
+    (f : SparsePolyZZ) (degF : Int64) (lcF : ZZ) (rng rng' : State)
+    (hcanonicalZZ : StrictPolynomialMod.SparsePolyZZCanonical f)
+    (hdegreeBound : (SparsePolyZZ.toPoly f).natDegree < 2 ^ 62)
+    (hlcSemantic : (lcF : ZMod p.toNat) =
+      ((SparsePolyZZ.toPoly f).leadingCoeff : ZMod p.toNat))
+    (fp : SparsePolyZp) (factors : Array SparsePolyZp)
+    (hrun : Generated.StrictSelectPrime.tryCandidateRaw
+      (strictCandidateRawOps engine physical edfTermination)
+      f degF lcF p rng = .ok (.factored fp factors rng')) :
+    CandidateCorrect (SparsePolyZZ.toPoly f) p.toNat
+        (factorArrayToL2 p.toNat factors) ∧
+      (∀ factor ∈ factors.toList,
+        SparsePolyZp.Canonical p.toNat factor) := by
+  obtain ⟨result, he, hs⟩ := tryCandidateRaw_total engine physical edfTermination
+    f degF lcF rng hcanonicalZZ hdegreeBound
+  have eq := Except.ok.inj (he.symm.trans hrun)
+  subst result
+  exact hs hlcSemantic
+
+/-- This applies to the initial prime and to each successful advance of
+the iterator, independently of which candidates eventually get selected. -/
+theorem concreteTryCandidate_succeeds {State : Type}
+    (engine : Generated.StrictEDF.RandomEngine State)
+    (provider : CandidateRuntimeProvider engine)
+    (f : SparsePolyZZ) (degF : Int64) (lcF : ZZ)
+    (hcanonical : StrictPolynomialMod.SparsePolyZZCanonical f)
+    (hdegreeBound : (SparsePolyZZ.toPoly f).natDegree < 2 ^ 62)
+    (p : UInt64) (rng : State) (hp : Nat.Prime p.toNat) :
+    ∃ result, concreteTryCandidate engine provider f degF lcF p rng = .ok result := by
+  unfold concreteTryCandidate
+  rw [dif_pos hp]
+  obtain ⟨result, he, _⟩ := tryCandidateRaw_total engine (provider.physical p hp)
+    (provider.termination p hp) f degF lcF rng hcanonical hdegreeBound
+  exact ⟨result, he⟩
 
 /-- The concrete runtime callback satisfies the outer loop's execution
 contract by running the already-refined strict candidate body at the prime

@@ -95,10 +95,10 @@ def lower_outer(source: str) -> str:
 
 def lower_entry(source: str) -> str:
     _, body = source.split("\n", 1)
-    body = edit(body, "  -- assert side effect represented by RequireStmt\n"
-        "  -- require (h_nonempty): (! (Array.isEmpty f))\n", "")
+    body = edit(body, "  @cpp2lean_assert (! (Array.isEmpty f))\n"
+        "  @cpp2lean_require (h_nonempty): (! (Array.isEmpty f))\n", "")
     body = edit(body, "(((SparsePolyZp.front! f).snd, (#[])))", ".ok ((f[0]'live).snd, #[])")
-    body = edit(body, "    -- require (h_nonempty): (! (Array.isEmpty f))\n", "")
+    body = edit(body, "    @cpp2lean_require (h_nonempty): (! (Array.isEmpty f))\n", "")
     body = edit(body, "(SparsePolyZp.front! f)", "(f[0]'live)")
     # The caller supplies the initial state at the approved abstract RNG boundary.
     body = edit(body, "let rng_1 : Rng := (Rng.mk (42 : Int32))", "let rng_1 : State := initialRng")

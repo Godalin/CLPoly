@@ -128,7 +128,16 @@ def test_tailcall():
         terminator=ReturnTerm(value=Lit(0, BaseType.INT64)),
     )
     cfg = _make_cfg(0, {0: bb0, 1: bb1, 2: bb2})
-    out = emit_cfg(cfg)
+    try:
+        emit_cfg(cfg)
+    except ValueError as error:
+        assert "untagged signed" in str(error)
+    else:
+        raise AssertionError("untagged tail argument accepted")
+    from ir_types import ArithmeticSite
+    bb1.terminator.args[0].site = ArithmeticSite("_loop_foo_0", 0, "-", BaseType.INT64)
+    out = emit_cfg(cfg, raw=True, arities={"_loop_foo_0_ir": 1})
+    assert "CheckedInt.sub64" in out
     print("--- tailcall ---")
     print(out)
     # tail call 添加 _ir 后缀

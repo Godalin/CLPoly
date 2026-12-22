@@ -179,7 +179,7 @@ def search_parts(loop: str, entry: str, step_prime: str):
 
 def entry_body(source: str) -> str:
     # Retain the signed operation and the modular conversion as separate steps.
-    _, found, body = source.partition("  -- assert side effect represented by RequireStmt\n")
+    _, found, body = source.partition("  @cpp2lean_assert ((! (Array.isEmpty f)) && ((get_deg f) >= (2 : Int64)))\n")
     if not found:
         raise ValueError("expected the select-prime input assertion")
     body = body.split("  let __loop_ret___select_prime_upoly_2_1", 1)[0].rstrip()
@@ -187,7 +187,7 @@ def entry_body(source: str) -> str:
     body = edit(body, "let rng_1 : Rng := (Rng.mk (42 : Int32))", "let rng_1 : State := initialRng")
     body = edit(body, "((((- (1 : Int32))).toInt64.toUInt64) - (58 : UInt64))",
                 "((CheckedInt.constant (CheckedInt.neg32 1) (by decide)).toInt64.toUInt64 - 58)")
-    body = edit(body, "  -- require (h_nonempty): (! (Array.isEmpty f))\n", "")
+    body = edit(body, "  @cpp2lean_require (h_nonempty): (! (Array.isEmpty f))\n", "")
     body = edit(body, "(SparsePolyZZ.front! f)", "(f[0]'live)")
     return """def __select_prime_raw_ir {State : Type} (ops : SelectPrimeRawOps State)
     (termination : PrimeEnumerationTermination ops) (initialRng : State)

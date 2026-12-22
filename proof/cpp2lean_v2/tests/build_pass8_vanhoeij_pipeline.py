@@ -8,7 +8,7 @@ import re
 from textwrap import indent
 
 from lower_hensel_pipeline import (
-    ast_nodes, check_cfg, code, dump_ast_json, emit_template, lower_to_mir,
+    ast_nodes, check_cfg, dump_ast_json, emit_template, lower_to_mir,
     verify_source_assertions,
 )
 
@@ -78,8 +78,8 @@ def emit(name):
     root = lower_to_mir(ast)
     suffixes = {n: {"upoly"} for n in (*NAMES, "__hensel_lift", "__select_prime",
                                       "__heuristic_starting_precision")}
-    return code("\n\n".join(emit_template(f, func_instances=suffixes).strip()
-                           for f in (*root.aux_defs, root)))
+    return "\n\n".join(emit_template(f, func_instances=suffixes).strip()
+                           for f in (*root.aux_defs, root))
 
 
 def heuristic_lowering(cfgs):
@@ -128,12 +128,13 @@ def generate(cfgs):
     snapshot = dict(re.findall(r"^=== (\w+) ===\n(.*?)(?=^=== |\Z)", FIXTURE.read_text(), re.M | re.S))
     if set(cfgs) != set(snapshot) or set(cfgs) != set(NAMES):
         raise ValueError("incomplete van Hoeij CFG set")
+    cfgs = cfgs.copy()
     for name, cfg in cfgs.items():
         if name in ("__vanhoeij_next_precision", "__vanhoeij_full_precision", "__vanhoeij_next_target"):
             if cfg != snapshot[name].strip() or "--" in cfg or "/-" in cfg:
                 raise ValueError("changed or commented checked precision body")
         else:
-            check_cfg(cfg, snapshot[name].strip(), name)
+            cfgs[name] = check_cfg(cfg, snapshot[name].strip(), name)
 
     next_target = cfgs["__vanhoeij_next_target"]
     precision = cfgs["__vanhoeij_next_precision"]

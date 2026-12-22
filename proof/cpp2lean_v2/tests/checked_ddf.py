@@ -33,9 +33,14 @@ def checked_ddf(source):
         if fn == "__ddf_Zp_ir":
             result = f"RawExec ({result})"
         source = edit(source, sig + " :=", f"{signature} (live : 0 < {arg}.size) : {result} :=")
-        checks = ("  -- assert side effect represented by RequireStmt\n"
-                  f"  -- require (h_nonempty): (! (Array.isEmpty {arg}))\n")
-        source = source[:start] + source[start:].replace(checks, "", 1)
+        checks = (f"  @cpp2lean_assert (! (Array.isEmpty {arg}))\n"
+                  f"  @cpp2lean_require (h_nonempty): (! (Array.isEmpty {arg}))\n")
+        # The DDF entry emits two continuations before its first statement.
+        at = (source.index("      bb_14 result_2\n", split) + len("      bb_14 result_2\n")
+              if fn == "__ddf_Zp_ir" else source.index("\n", split) + 1)
+        if not source.startswith(checks, at):
+            raise ValueError(f"{fn}: missing head guards")
+        source = source[:at] + source[at + len(checks):]
         index = source.index(f"(SparsePolyZp.front! {arg})", start)
         source = source[:index] + source[index:].replace(
             f"(SparsePolyZp.front! {arg})", f"({arg}[0]'live)", 1)
@@ -56,7 +61,7 @@ def checked_ddf(source):
                 "(p_1 : UInt64) : RawExec (Int64 × SparsePolyZp × Array (SparsePolyZp × UInt64)) :=")
     body = edit(body, "      default\n", "      .error .arithmeticDomain\n")
     body = edit(body, "  if true then\n"
-                "    -- require (h_fits_int64): (((2 : UInt64) * d_2) <= (9223372036854775807 : UInt64))",
+                "    @cpp2lean_require (h_fits_int64): (((2 : UInt64) * d_2) <= (9223372036854775807 : UInt64))",
                 "  if (2 : UInt64) * d_2 ≤ 9223372036854775807 then")
     body = edit(body, "      ((1 : Int64), f_star_2, result_2)\n    else\n",
                 "      .ok ((1 : Int64), f_star_2, result_2)\n    else if hp : 0 < f_star_2.size then\n")
@@ -73,7 +78,7 @@ def checked_ddf(source):
                 "    (Except.ok result_6 : RawExec (Array (SparsePolyZp × UInt64)))")
     body = edit(body, "  let bb_4 := fun f_star_2 result_2 =>",
                 "  let bb_4 := fun (f_star_2 : SparsePolyZp) result_2 =>")
-    body = edit(body, "      -- require (h_nonneg): ((get_deg f_star_6) >= (0 : Int64))\n"
+    body = edit(body, "      @cpp2lean_require (h_nonneg): ((get_deg f_star_6) >= (0 : Int64))\n"
                 "      let result_5", "      if get_deg f_star_6 ≥ 0 then\n        let result_5")
     body = edit(body, "      bb_14 result_5", "        bb_14 result_5\n      else .error .arithmeticDomain")
     name = "__loop_ret___ddf_Zp_0_1"
@@ -87,6 +92,6 @@ def checked_ddf(source):
   simp [he] at h
 
 """ + body
-    if any(k in source for k in ("-- require", "-- assert", "front!", "]!", "Array.set!")):
+    if any(k in source for k in ("@cpp2lean_require", "@cpp2lean_assert", "front!", "]!", "Array.set!")):
         raise ValueError("unconsumed DDF condition or array operation")
     return source
