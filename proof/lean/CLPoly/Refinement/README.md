@@ -143,12 +143,36 @@ ends at an explicit C++ prime iterator exception. The trace records a
 successful candidate at every step, including the last. This distinguishes
 an iterator exception from a translated check with the same fault code.
 
-The EDF termination provider still requests retry traces for leaf inputs.
-The raw multiplication provider still quantifies over lengths outside the
-machine range. Until these hypotheses are corrected and witnessed, the
-affected public entry statements cannot support a claim of non-vacuous
-end-to-end safety. The primitive specifications are independent of both
-providers. The arithmetic scope covers the supported promoted Int32 and
+### Provider non-vacuity
+
+Only positive-degree non-leaves request an EDF retry trace.
+[ProviderWitness](ProviderWitness.lean) constructs a single inhabited
+natural-number state space and engine satisfying the real strict EDF
+termination contract at every machine prime. For each non-leaf,
+[EDFSplitExistence](EDFSplitExistence.lean) proves that a nonzero draw
+of sufficiently small degree yields a proper factor, including in
+characteristic two. [EDFFairEngine](EDFFairEngine.lean) proves that
+the generated sampler reaches such a draw on a retry boundary from
+any cursor if no earlier attempt succeeds. This deterministic stream
+witnesses existence only. MT19937 termination and distribution remain open.
+
+[DDF](DDF.lean) constructs four disjoint regions of the abstract heap.
+Nonempty multiplication checks that the longer dense length fits a word
+before allocation. An oversized length returns `.arithmeticOverflow`.
+The standalone Hensel tree contract requires `TreeProductFits`, and the
+lift invariant requires it after adjusting the first factor. Every partial
+product divides the full product. At the integer entry the adjusted product
+is the input reduced modulo the selected prime, so its degree bound follows
+from the existing input bound. No new hypothesis is needed at either
+factorization entry.
+
+Together these constructions give a `CandidateRuntimeProvider` for the
+same engine across primes. They establish consistency of the two reviewed
+provider assumptions. They do not establish physical memory availability
+or discharge the independent Hensel readiness and retry conditions above.
+See the [proof outline](../../../../docs/fixes/cpp2lean-fix-provider-nonvacuity.md).
+
+The arithmetic scope covers the supported promoted Int32 and
 Int64 built-ins. General shift semantics, overloaded arithmetic, arbitrary
 pointer operations, and all native heap accesses remain outside this
 claim. See the [review and reproducer](../../../../docs/fixes/cpp2lean-fix-ub-compensation.md).

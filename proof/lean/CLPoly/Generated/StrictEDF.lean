@@ -261,25 +261,29 @@ structure EDFState {State : Type} (ops : EDFRawOps State) where
   rng : State
   valid : ops.EntryInvariant f d
 
-/-- Termination evidence for each retry loop reached by recursive EDF.  Its
+/-- Only a positive-degree non-leaf calls the retry loop. Its
 only payload is an exact finite source execution trace. -/
 structure EDFTermination {State : Type} (ops : EDFRawOps State) where
-  retryTrace : ∀ f d rng, ops.EntryInvariant f d → RetryTrace ops f d rng
+  retryTrace : ∀ f d rng, ops.EntryInvariant f d →
+    ((get_deg f).toUInt64 == d) = false → 0 < get_deg f → RetryTrace ops f d rng
 
 def __edf_Zp_raw_ir_state {State : Type} (ops : EDFRawOps State)
     (splitLaw : EDFSplitLaw ops)
     (termination : EDFTermination ops)
     (state : EDFState ops) :
     RawExec (Array SparsePolyZp × State) :=
-  if ((((get_deg state.f)).toUInt64) == state.d) then
+  if hleaf : ((((get_deg state.f)).toUInt64) == state.d) then
     match certifyRawExec (ops.makeMonic state.f) with
     | .error fault => .error fault
     | .ok hmonic => .ok (state.result.push hmonic.val, state.rng)
-  else if ((get_deg state.f) <= (0 : Int64)) then
+  else if hsmall : ((get_deg state.f) <= (0 : Int64)) then
     .ok (state.result, state.rng)
   else
     match retryLoop ops state.f state.d state.rng
-        (termination.retryTrace state.f state.d state.rng state.valid) with
+        (termination.retryTrace state.f state.d state.rng state.valid
+          (Bool.eq_false_iff.mpr hleaf) (by
+            rw [Int64.le_iff_toInt_le] at hsmall
+            exact Int64.lt_iff_toInt_lt.mpr (by omega))) with
     | .error fault => .error fault
     | .ok split =>
       match certifyRawExec (ops.exactDiv state.f split.factor) with

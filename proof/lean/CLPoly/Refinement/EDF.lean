@@ -907,7 +907,7 @@ theorem strict_get_deg_lt_implies_natDegree_lt
       hfBound] at hclampLt
   exact hclampLt
 
-private theorem strictCandidateProper_iff
+theorem strictCandidateProper_iff
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
     (f g : SparsePolyZp) (d : UInt64) (hvalid : EDFEntryInvariant this f d)
     (hcanonical : SparsePolyZp.Canonical this._p.toNat g)
@@ -1229,10 +1229,14 @@ theorem strictEDFState_refines
             Int64.le_iff_toInt_le.mp hnonpositive
           omega
         next hpositiveBranch =>
+          have hpos : 0 < get_deg state.f := by
+            rw [Int64.le_iff_toInt_le] at hpositiveBranch
+            exact Int64.lt_iff_toInt_lt.mpr (by omega)
+          let trace := termination.retryTrace state.f state.d state.rng hvalid
+            (Bool.eq_false_iff.mpr hnotBase) hpos
           rcases retryLoop_terminates
               (strictEDFRawOps engine this) state.f state.d
-              state.rng
-              (termination.retryTrace state.f state.d state.rng hvalid) with
+              state.rng trace with
             ⟨splitState, hretryRun⟩
           rw [hretryRun]
           rcases strictSplitCalls_terminate engine this state.f
@@ -1294,7 +1298,7 @@ theorem strictEDFState_refines
           · rw [hrightDecode, hleftDecode]
             simp [rightState, leftState, List.append_assoc]
           · have hretry := strictRetryLoop_refines engine this state.f state.d state.rng
-              hvalid (termination.retryTrace state.f state.d state.rng hvalid) splitState hretryRun
+              hvalid trace splitState hretryRun
             have hnotLeaf : (SparsePolyZp.toPoly this._p.toNat state.f).natDegree ≠ state.d.toNat := by
               intro heq
               have hword := StrictDDF.strict_get_deg_toUInt64_toNat this._p.toNat state.f

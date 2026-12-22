@@ -553,6 +553,7 @@ theorem strictHenselTreeBuildStage
     (hfactors : ∀ factor ∈ factors.toList,
       SparsePolyZp.Canonical this._p.toNat factor)
     (hfactorsNonempty : ∀ factor ∈ factors.toList, 0 < factor.size)
+    (hprodFits : Refinement.StrictHensel.TreeProductFits this._p.toNat factors)
     (hfactorsMonicAfterZero : ∀ index (hindex : index < factors.size),
       0 < index → (SparsePolyZp.toPoly this._p.toNat
         (getElem factors index hindex)).Monic)
@@ -586,7 +587,7 @@ theorem strictHenselTreeBuildStage
       Refinement.StrictHensel.HenselArrayCanonical output ∧
       Refinement.StrictHensel.HenselArrayHOneHead output := by
   exact Refinement.__hensel_tree_build_raw_ir_refines this hcfg
-    mulProvider factors hfactors hfactorsNonempty hfactorsMonicAfterZero
+    mulProvider factors hfactors hfactorsNonempty hprodFits hfactorsMonicAfterZero
       hpairwise htwo hfactorFits hfitsInt32
 
 /-- Pipeline boundary for the complete generated C++

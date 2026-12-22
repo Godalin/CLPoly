@@ -28,6 +28,9 @@ structure HenselLiftAlgebraicInvariant
   factorsMonic : ∀ index (hindex : index < factors.size),
     (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat
       (getElem factors index hindex)).Monic
+  adjustedFits : ∀ adjusted,
+    HenselAdjustFirstFactorCorrect f factors this._p adjusted →
+    TreeProductFits this._p.toNat adjusted
   adjustedPairwise : ∀ adjusted,
     HenselAdjustFirstFactorCorrect f factors this._p adjusted →
     ∀ i j (hi : i < adjusted.size) (hj : j < adjusted.size), i < j →
@@ -473,6 +476,7 @@ theorem __hensel_lift_upoly_raw_ir_refines
   rcases strictHenselTreeBuildRawIR_refines_topology_root this hcfg
       mulProvider adjusted (hinvariant.adjustedCanonical adjusted hadjustCorrect)
       (hinvariant.adjustedNonempty adjusted hadjustCorrect)
+      (hinvariant.adjustedFits adjusted hadjustCorrect)
       (hadjustCorrect.monic_of_pos hinvariant.factorsMonic)
       (hinvariant.adjustedPairwise adjusted hadjustCorrect)
       (by rw [hadjustSize]; exact hfactorCount)

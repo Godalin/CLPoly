@@ -8,6 +8,19 @@ import CLPoly.Refinement.FactorZZ
 import CLPoly.Refinement.Recombine
 import CLPoly.Refinement.VanHoeijRetryTotal
 import CLPoly.Refinement.IntegerEntrySafety
+import CLPoly.Refinement.ProviderWitness
+
+#print axioms Refinement.StrictDDF.rawMulWorkspaceProvider_nonempty
+#print axioms Refinement.StrictDDF.strictMulIR_overflow
+#print axioms Refinement.StrictDDF.oversized_singleton
+#print axioms Refinement.StrictDDF.strictMulIR_refines_mul
+#print axioms Refinement.StrictHensel.range_dvd_product
+#print axioms Refinement.StrictFactorZZ.selectionAdjustedFactors_fit
+#print axioms Refinement.StrictEDF.exists_proper_sample
+#print axioms Refinement.StrictEDF.Fair.sample_hit
+#print axioms Refinement.StrictEDF.fair_retry_nonempty
+#print axioms Refinement.StrictEDF.edfTermination_nonempty
+#print axioms Refinement.StrictSelectPrime.candidateRuntimeProvider_nonempty
 
 #print axioms Refinement.StrictSquarefreeZp.extractPthRootLoop_run
 #print axioms Refinement.StrictSquarefreeZp.extractPthRootIR_refines

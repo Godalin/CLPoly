@@ -916,6 +916,7 @@ theorem strictHenselTreeBuildRecursiveRawIR_succeeds
     (hfactors : ∀ factor ∈ factors.toList,
       CLPoly.Math.SparsePolyZp.Canonical this._p.toNat factor)
     (hfactorsNonempty : ∀ factor ∈ factors.toList, 0 < factor.size)
+    (hprodFits : TreeProductFits this._p.toNat factors)
     (hfactorsMonicAfterZero : ∀ index (hindex : index < factors.size),
       0 < index → (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat
         (getElem factors index hindex)).Monic) :
@@ -951,10 +952,10 @@ theorem strictHenselTreeBuildRecursiveRawIR_succeeds
   have hmidStop : mid < stop :=
     Generated.StrictHensel.henselTreeMidpoint_lt_stop start stop hlength
   rcases strictHenselTreeProductRangeRawIR_refines this hcfg mulProvider
-      factors hfactors hfactorsNonempty start mid hstartMid (by omega) with
+      factors hfactors hfactorsNonempty hprodFits start mid hstartMid (by omega) with
     ⟨g, hgRun, hgCanonical, hgNonempty, hgPoly⟩
   rcases strictHenselTreeProductRangeRawIR_refines this hcfg mulProvider
-      factors hfactors hfactorsNonempty mid stop hmidStop hstop with
+      factors hfactors hfactorsNonempty hprodFits mid stop hmidStop hstop with
     ⟨h, hhRun, hhCanonical, hhNonempty, hhPoly⟩
   have hhMonic :
       (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat h).Monic := by
@@ -1035,7 +1036,7 @@ theorem strictHenselTreeBuildRecursiveRawIR_succeeds
       simp [child, pushed] at hleftReadySize ⊢
       omega
     rcases strictHenselTreeBuildRecursiveRawIR_succeeds this hcfg
-        mulProvider factors hfactors hfactorsNonempty hfactorsMonicAfterZero
+        mulProvider factors hfactors hfactorsNonempty hprodFits hfactorsMonicAfterZero
         leftReady start mid child
         hleft (by omega) hchildLeftReady (by
           simp [child, pushed] at hleftReadySize ⊢
@@ -1119,7 +1120,7 @@ theorem strictHenselTreeBuildRecursiveRawIR_succeeds
         simp [rightChild, rightPushed] at hrightReadySize ⊢
         omega
       rcases strictHenselTreeBuildRecursiveRawIR_succeeds this hcfg
-          mulProvider factors hfactors hfactorsNonempty hfactorsMonicAfterZero
+          mulProvider factors hfactors hfactorsNonempty hprodFits hfactorsMonicAfterZero
           rightReady mid stop
           rightChild hright hstop hrightChildReady (by
             simp [rightChild, rightPushed] at hrightReadySize ⊢
@@ -1373,7 +1374,7 @@ theorem strictHenselTreeBuildRecursiveRawIR_succeeds
         simp [child, pushed] at hrightReadySizeEq ⊢
         omega
       rcases strictHenselTreeBuildRecursiveRawIR_succeeds this hcfg
-          mulProvider factors hfactors hfactorsNonempty hfactorsMonicAfterZero
+          mulProvider factors hfactors hfactorsNonempty hprodFits hfactorsMonicAfterZero
           rightReady mid stop
           child hright hstop hchildReady (by
             simp [child, pushed] at hrightReadySizeEq ⊢
@@ -1530,6 +1531,7 @@ theorem strictHenselTreeBuildRawIR_succeeds
     (hfactors : ∀ factor ∈ factors.toList,
       CLPoly.Math.SparsePolyZp.Canonical this._p.toNat factor)
     (hfactorsNonempty : ∀ factor ∈ factors.toList, 0 < factor.size)
+    (hprodFits : TreeProductFits this._p.toNat factors)
     (hfactorsMonicAfterZero : ∀ index (hindex : index < factors.size),
       0 < index → (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat
         (getElem factors index hindex)).Monic)
@@ -1541,7 +1543,7 @@ theorem strictHenselTreeBuildRawIR_succeeds
       1 ≤ output.size := by
   norm_num at hfactorFits
   rcases strictHenselTreeBuildRecursiveRawIR_succeeds this hcfg
-      mulProvider factors hfactors hfactorsNonempty hfactorsMonicAfterZero
+      mulProvider factors hfactors hfactorsNonempty hprodFits hfactorsMonicAfterZero
       #[Generated.StrictHensel.henselTreeZeroNode] 0 factors.size
       0 (by simpa using htwo) (by simp) (by simp) (by simp)
       HenselArrayCanonical.singleton_source_node hfactorFits (by
@@ -1565,6 +1567,7 @@ theorem strictHenselTreeBuildRawIR_refines_gcd
     (hfactors : ∀ factor ∈ factors.toList,
       CLPoly.Math.SparsePolyZp.Canonical this._p.toNat factor)
     (hfactorsNonempty : ∀ factor ∈ factors.toList, 0 < factor.size)
+    (hprodFits : TreeProductFits this._p.toNat factors)
     (hfactorsMonicAfterZero : ∀ index (hindex : index < factors.size),
       0 < index → (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat
         (getElem factors index hindex)).Monic)
@@ -1578,7 +1581,7 @@ theorem strictHenselTreeBuildRawIR_refines_gcd
         (getElem output 0 hroot) := by
   norm_num at hfactorFits
   rcases strictHenselTreeBuildRecursiveRawIR_succeeds this hcfg
-      mulProvider factors hfactors hfactorsNonempty hfactorsMonicAfterZero
+      mulProvider factors hfactors hfactorsNonempty hprodFits hfactorsMonicAfterZero
       #[Generated.StrictHensel.henselTreeZeroNode] 0 factors.size
       0 (by simpa using htwo) (by simp) (by simp) (by simp)
       HenselArrayCanonical.singleton_source_node hfactorFits (by
@@ -1604,6 +1607,7 @@ theorem strictHenselTreeBuildRawIR_refines_topology_size
     (hfactors : ∀ factor ∈ factors.toList,
       CLPoly.Math.SparsePolyZp.Canonical this._p.toNat factor)
     (hfactorsNonempty : ∀ factor ∈ factors.toList, 0 < factor.size)
+    (hprodFits : TreeProductFits this._p.toNat factors)
     (hfactorsMonicAfterZero : ∀ index (hindex : index < factors.size),
       0 < index → (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat
         (getElem factors index hindex)).Monic)
@@ -1621,7 +1625,7 @@ theorem strictHenselTreeBuildRawIR_refines_topology_size
   dsimp only
   norm_num at hfactorFits
   rcases strictHenselTreeBuildRecursiveRawIR_succeeds this hcfg
-      mulProvider factors hfactors hfactorsNonempty hfactorsMonicAfterZero
+      mulProvider factors hfactors hfactorsNonempty hprodFits hfactorsMonicAfterZero
       #[Generated.StrictHensel.henselTreeZeroNode] 0 factors.size
       0 (by simpa using htwo) (by simp) (by simp) (by simp)
       HenselArrayCanonical.singleton_source_node hfactorFits (by
@@ -1651,6 +1655,7 @@ theorem strictHenselTreeBuildRawIR_refines_initial_root
     (hfactors : ∀ factor ∈ factors.toList,
       CLPoly.Math.SparsePolyZp.Canonical this._p.toNat factor)
     (hfactorsNonempty : ∀ factor ∈ factors.toList, 0 < factor.size)
+    (hprodFits : TreeProductFits this._p.toNat factors)
     (hfactorsMonicAfterZero : ∀ index (hindex : index < factors.size),
       0 < index → (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat
         (getElem factors index hindex)).Monic)
@@ -1668,7 +1673,7 @@ theorem strictHenselTreeBuildRawIR_refines_initial_root
       HenselTreeNodeInitialInvariant this._p.toNat factors 0 factors.size
         (getElem output 0 hroot) := by
   rcases strictHenselTreeBuildRawIR_refines_gcd this hcfg mulProvider
-      factors hfactors hfactorsNonempty hfactorsMonicAfterZero htwo
+      factors hfactors hfactorsNonempty hprodFits hfactorsMonicAfterZero htwo
       hfactorFits with
     ⟨output, hrun, hroot, hinvariant⟩
   exact ⟨output, hrun, hroot,
@@ -1685,6 +1690,7 @@ theorem strictHenselTreeBuildRawIR_refines_initial_root_of_pairwise
     (hfactors : ∀ factor ∈ factors.toList,
       CLPoly.Math.SparsePolyZp.Canonical this._p.toNat factor)
     (hfactorsNonempty : ∀ factor ∈ factors.toList, 0 < factor.size)
+    (hprodFits : TreeProductFits this._p.toNat factors)
     (hfactorsMonicAfterZero : ∀ index (hindex : index < factors.size),
       0 < index → (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat
         (getElem factors index hindex)).Monic)
@@ -1701,7 +1707,7 @@ theorem strictHenselTreeBuildRawIR_refines_initial_root_of_pairwise
       HenselTreeNodeInitialInvariant this._p.toNat factors 0 factors.size
         (getElem output 0 hroot) := by
   apply strictHenselTreeBuildRawIR_refines_initial_root this hcfg
-    mulProvider factors hfactors hfactorsNonempty hfactorsMonicAfterZero htwo
+    mulProvider factors hfactors hfactorsNonempty hprodFits hfactorsMonicAfterZero htwo
       hfactorFits
   exact henselFactorRangeProducts_isCoprime this._p.toNat factors hpairwise
     0 (factors.size / 2) factors.size (by omega) (by omega) (by simp)
@@ -1716,6 +1722,7 @@ theorem strictHenselTreeBuildRawIR_refines_topology_root
     (hfactors : ∀ factor ∈ factors.toList,
       CLPoly.Math.SparsePolyZp.Canonical this._p.toNat factor)
     (hfactorsNonempty : ∀ factor ∈ factors.toList, 0 < factor.size)
+    (hprodFits : TreeProductFits this._p.toNat factors)
     (hfactorsMonicAfterZero : ∀ index (hindex : index < factors.size),
       0 < index → (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat
         (getElem factors index hindex)).Monic)
@@ -1747,7 +1754,7 @@ theorem strictHenselTreeBuildRawIR_refines_topology_root
   dsimp only
   norm_num at hfactorFits
   rcases strictHenselTreeBuildRecursiveRawIR_succeeds this hcfg
-      mulProvider factors hfactors hfactorsNonempty hfactorsMonicAfterZero
+      mulProvider factors hfactors hfactorsNonempty hprodFits hfactorsMonicAfterZero
       #[Generated.StrictHensel.henselTreeZeroNode] 0 factors.size
       0 (by simpa using htwo) (by simp) (by simp) (by simp)
       HenselArrayCanonical.singleton_source_node hfactorFits (by

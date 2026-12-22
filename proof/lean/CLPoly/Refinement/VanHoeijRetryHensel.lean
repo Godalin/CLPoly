@@ -71,6 +71,7 @@ theorem concreteRetry_hensel_success
         adjustedCanonical := ?_
         adjustedNonempty := ?_
         factorsMonic := ?_
+        adjustedFits := ?_
         adjustedPairwise := ?_
         liftReady := hruntime.liftReady
         normalizeReady := hruntime.normalizeReady }
@@ -86,6 +87,11 @@ theorem concreteRetry_hensel_success
       change (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat selection.factors[index]).Monic
       rw [hprime]
       exact StrictFactorZZ.selectionFactors_monic hselection index hi
+    · intro adjusted hadjust
+      rw [hprime]
+      apply StrictFactorZZ.selectionAdjustedFactors_fit hphysical hleadingSemantic hselection
+        (by omega)
+      simpa only [hprime] using hadjust
     · intro adjusted hadjust
       have hadjust' : StrictHensel.HenselAdjustFirstFactorCorrect f selection.factors selection.prime adjusted := by
         simpa only [hprime] using hadjust
@@ -147,6 +153,7 @@ theorem concreteRetry_hensel_complete
         adjustedCanonical := ?_
         adjustedNonempty := ?_
         factorsMonic := ?_
+        adjustedFits := ?_
         adjustedPairwise := ?_
         liftReady := hruntime.liftReady
         normalizeReady := hruntime.normalizeReady }
@@ -162,6 +169,11 @@ theorem concreteRetry_hensel_complete
       change (CLPoly.Math.SparsePolyZp.toPoly this._p.toNat selection.factors[index]).Monic
       rw [hprime]
       exact StrictFactorZZ.selectionFactors_monic hselection index hi
+    · intro adjusted hadjust
+      rw [hprime]
+      apply StrictFactorZZ.selectionAdjustedFactors_fit hphysical hleadingSemantic hselection
+        (by omega)
+      simpa only [hprime] using hadjust
     · intro adjusted hadjust
       have hadjust' : StrictHensel.HenselAdjustFirstFactorCorrect f selection.factors selection.prime adjusted := by
         simpa only [hprime] using hadjust

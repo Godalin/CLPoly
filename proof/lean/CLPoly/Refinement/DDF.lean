@@ -335,36 +335,86 @@ theorem strictMulOrderedIR_refines_mul
   refine ⟨product, ?_, hcanonical, hproductSemantic⟩
   simp [strictMulOrderedIR, hleftRun, hrightRun, hmulRun, hproductRun]
 
-/-- A physical allocator for multiplication calls whose operands are known
-nonempty.  It cannot inspect or prescribe the semantic product. -/
+/-- The caller supplies the representability proof before allocation.
+The longer input is passed first. -/
 structure RawMulWorkspaceProvider (this : DenseUPolyZp) where
   workspace : ∀ (left right : SparsePolyZp), 0 < left.size →
-    0 < right.size → RawMulWorkspace this left right
+    0 < right.size → sparseDenseLength left < CLPoly.Impl.StrictWordArithmetic.limbBase →
+    RawMulWorkspace this left right
 
-/-- Total sparse multiplication boundary used by strict powmod.  The empty
-branches are the representation-level short circuit of sparse multiplication;
-every nonempty branch executes the generated dense `_mul`. -/
+/-- Four fresh regions in the model. Their contents carry no information
+about the product. The size proof is a caller obligation, not allocator data. -/
+def freshMulProvider (this : DenseUPolyZp) : RawMulWorkspaceProvider this where
+  workspace left right _ _ hword :=
+    { heap := ⟨#[Array.replicate (sparseDenseLength left) 0,
+                 Array.replicate (sparseDenseLength right) 0,
+                 Array.replicate (2 * sparseDenseLength left - 1) 0,
+                 Array.replicate (8 * sparseDenseLength left) 0]⟩
+      leftPtr := ⟨some 0, 0⟩
+      rightPtr := ⟨some 1, 0⟩
+      outputPtr := ⟨some 2, 0⟩
+      scratchPtr := ⟨some 3, 0⟩
+      leftValid := by simp [RawHeap.ValidU64Slice]
+      rightValid := by simp [RawHeap.ValidU64Slice]
+      outputValid := by simp [RawHeap.ValidU64Slice]; omega
+      scratchValid := by simp [RawHeap.ValidU64Slice]
+      inputsDisjoint := fun _ _ _ _ => Or.inl (by decide)
+      outputLeftDisjoint := fun _ _ _ _ => Or.inl (by decide)
+      outputRightDisjoint := fun _ _ _ _ => Or.inl (by decide)
+      outputScratchDisjoint := fun _ _ _ _ => Or.inl (by decide)
+      scratchLeftDisjoint := fun _ _ _ _ => Or.inl (by decide)
+      scratchRightDisjoint := fun _ _ _ _ => Or.inl (by decide)
+      leftLengthWord := hword }
+
+theorem rawMulWorkspaceProvider_nonempty (this : DenseUPolyZp) :
+    Nonempty (RawMulWorkspaceProvider this) := ⟨freshMulProvider this⟩
+
+def LengthFits (poly : SparsePolyZp) : Prop :=
+  sparseDenseLength poly < CLPoly.Impl.StrictWordArithmetic.limbBase
+
+instance (poly : SparsePolyZp) : Decidable (LengthFits poly) := by
+  unfold LengthFits
+  infer_instance
+
+/-- Short circuit zero products before checking the larger input length.
+An out-of-domain length never reaches the allocator. -/
 def strictMulIR (this : DenseUPolyZp) (left right : SparsePolyZp)
     (provider : RawMulWorkspaceProvider this) : RawExec SparsePolyZp :=
   if hleft : 0 < left.size then
     if hright : 0 < right.size then
       if sparseDenseLength right ≤ sparseDenseLength left then
-        strictMulOrderedIR this left right
-          (provider.workspace left right hleft hright)
+        if fits : LengthFits left then
+          strictMulOrderedIR this left right
+            (provider.workspace left right hleft hright fits)
+        else .error .arithmeticOverflow
       else
-        strictMulOrderedIR this right left
-          (provider.workspace right left hright hleft)
+        if fits : LengthFits right then
+          strictMulOrderedIR this right left
+            (provider.workspace right left hright hleft fits)
+        else .error .arithmeticOverflow
     else
       .ok #[]
   else
     .ok #[]
 
-/-- Total semantic refinement of the representation-level multiplication
-dispatcher. -/
+theorem strictMulIR_overflow (this : DenseUPolyZp)
+    (left right : SparsePolyZp) (provider : RawMulWorkspaceProvider this)
+    (hl : 0 < left.size) (hr : 0 < right.size)
+    (bad : ¬ LengthFits left ∨ ¬ LengthFits right) :
+    strictMulIR this left right provider = .error .arithmeticOverflow := by
+  unfold strictMulIR
+  rw [dif_pos hl, dif_pos hr]
+  unfold LengthFits at *
+  split
+  · rw [dif_neg (by omega)]
+  · rw [dif_neg (by omega)]
+
+/-- Semantic refinement on representable dense lengths. -/
 theorem strictMulIR_refines_mul
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
     (hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this)
     (left right : SparsePolyZp) (provider : RawMulWorkspaceProvider this)
+    (hl : LengthFits left) (hr : LengthFits right)
     (hleftCanonical : SparsePolyZp.Canonical this._p.toNat left)
     (hrightCanonical : SparsePolyZp.Canonical this._p.toNat right) :
     ∃ product,
@@ -377,18 +427,18 @@ theorem strictMulIR_refines_mul
   · by_cases hright : 0 < right.size
     · by_cases horder : sparseDenseLength right ≤ sparseDenseLength left
       · rcases strictMulOrderedIR_refines_mul this hcfg left right
-          (provider.workspace left right hleft hright) hleftCanonical
+          (provider.workspace left right hleft hright hl) hleftCanonical
           hrightCanonical hleft hright horder with
           ⟨product, hrun, hcanonical, hsemantic⟩
-        exact ⟨product, by simp [strictMulIR, hleft, hright, horder, hrun],
+        exact ⟨product, by simp [strictMulIR, hleft, hright, horder, hl, hrun],
           hcanonical, hsemantic⟩
       · have hreverse : sparseDenseLength left ≤ sparseDenseLength right :=
           Nat.le_of_not_ge horder
         rcases strictMulOrderedIR_refines_mul this hcfg right left
-            (provider.workspace right left hright hleft) hrightCanonical
+            (provider.workspace right left hright hleft hr) hrightCanonical
             hleftCanonical hright hleft hreverse with
           ⟨product, hrun, hcanonical, hsemantic⟩
-        refine ⟨product, by simp [strictMulIR, hleft, hright, horder, hrun],
+        refine ⟨product, by simp [strictMulIR, hleft, hright, horder, hr, hrun],
           hcanonical, ?_⟩
         simpa [mul_comm] using hsemantic
     · have hrightSize : right.size = 0 := Nat.eq_zero_of_not_pos hright
