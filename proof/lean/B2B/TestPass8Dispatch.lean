@@ -1,4 +1,5 @@
 import B2B.StrictRuntime
+import CLPoly.Refinement.Pass8GCD
 
 /-! Compare exact sparse representations, including coefficient moduli. -/
 open B2B.StrictRuntime Refinement
@@ -23,16 +24,29 @@ private unsafe def checkPrime (p : UInt64) : IO Unit := do
     let a : SparsePolyZp := #[(⟨2⟩, ⟨1, p⟩), (⟨0⟩, ⟨p-1, p⟩)]
     let b : SparsePolyZp := #[(⟨1⟩, ⟨1, p⟩), (⟨0⟩, ⟨p-1, p⟩)]
     let q : SparsePolyZp := #[(⟨1⟩, ⟨1, p⟩), (⟨0⟩, ⟨1, p⟩)]
-    for (left, right) in [(a, b), (b, a), (a, a), (b, q)] do
+    let scaled : SparsePolyZp := #[(⟨1⟩, ⟨p-1, p⟩), (⟨0⟩, ⟨1, p⟩)]
+    let x : SparsePolyZp := #[(⟨1⟩, ⟨1, p⟩)]
+    for (left, right) in [(a, b), (b, a), (a, a), (b, q), (a, scaled), (scaled, x),
+        (#[], #[]), (#[], a), (b, #[]), (scaled, #[]), (#[], scaled)] do
       let expected := polynomial_GCD left right
-      check "dense gcd" (StrictDDF.strictGCDIR ctx left right
-        (rawGCDWorkspace ctx left right)) expected
-      match StrictSquarefreeZp.yunRawGCDIR ctx hcfg left right
-          (yunRawGCDWorkspace ctx hcfg left right) with
-      | .ok final =>
-        let some result := final.output | throw (IO.userError "missing Yun output")
-        check "Yun gcd" (.ok result) expected
-      | .error fault => throw (IO.userError s!"Yun gcd: {repr fault}")
+      check "dense gcd" (Pass8Dispatch.publicGCD ctx left right fun _ _ =>
+        StrictDDF.strictGCDIR ctx left right (rawGCDWorkspace ctx left right)) expected
+      check "Yun gcd" (Pass8Dispatch.publicGCD ctx left right fun _ _ =>
+        Pass8Dispatch.yunOutput ctx left right hcfg
+          (yunRawGCDWorkspace ctx hcfg left right)) expected
+    if p == 5 then
+      -- len_b = 340 triggers HGCD. The first remainder is x^338 + 1.
+      -- Supply bounded test regions rather than the quadratic stress heap.
+      let heap : RawHeap := { regions := Array.replicate 24 (Array.replicate 32768 0) }
+      let left : SparsePolyZp := #[(⟨340⟩, ⟨1, p⟩), (⟨338⟩, ⟨1, p⟩),
+                                   (⟨1⟩, ⟨1, p⟩), (⟨0⟩, ⟨1, p⟩)]
+      let right : SparsePolyZp := #[(⟨339⟩, ⟨1, p⟩), (⟨0⟩, ⟨1, p⟩)]
+      let expected := polynomial_GCD left right
+      check "HGCD dispatch" (StrictDDF.strictGCDIR ctx left right
+        (rawGCDWorkspace ctx left right heap)) expected
+      check "Yun HGCD" (Pass8Dispatch.yunOutput ctx left right hcfg
+        (yunRawGCDWorkspace ctx hcfg left right heap)) expected
+    check "zero-left non-monic" (Pass8Dispatch.gcdEarly ctx scaled) b
     for (dividend, expected) in [(a, q), (#[], #[])] do
       check "Pass 8 quotient" (StrictDDF.strictExactDivIR dividend b) expected
       check "VHC quotient" (StrictSquarefreeZp.pairVecDivIR ctx dividend b) expected

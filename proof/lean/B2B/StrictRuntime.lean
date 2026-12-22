@@ -43,7 +43,8 @@ def workspaceMatrix : HgcdMat :=
     len := #[0, 0, 0, 0] }
 
 unsafe def rawGCDWorkspace (this : DenseUPolyZp)
-    [Fact (Nat.Prime this._p.toNat)] (left right : SparsePolyZp) :
+    [Fact (Nat.Prime this._p.toNat)] (left right : SparsePolyZp)
+    (heap : RawHeap := workspaceHeap left right) :
     Refinement.StrictDDF.RawGCDWorkspace this left right :=
   { M := workspaceMatrix
     hM := erasedValue
@@ -61,7 +62,7 @@ unsafe def rawGCDWorkspace (this : DenseUPolyZp)
     euclidQ := rawPtr 11
     euclidR := rawPtr 12
     euclidW3 := rawWord3Ptr 13
-    heap := workspaceHeap left right
+    heap := heap
     hcfg := erasedValue
     hp := erasedValue
     loopDecrease := erasedValue
@@ -76,7 +77,8 @@ unsafe def rawGCDWorkspace (this : DenseUPolyZp)
 unsafe def yunRawGCDWorkspace (this : DenseUPolyZp)
     [Fact (Nat.Prime this._p.toNat)]
     (hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this)
-    (left right : SparsePolyZp) :
+    (left right : SparsePolyZp)
+    (heap : RawHeap := workspaceHeap left right) :
     Refinement.StrictSquarefreeZp.YunRawGCDWorkspace this hcfg left right :=
   { M := workspaceMatrix
     hM := erasedValue
@@ -94,7 +96,7 @@ unsafe def yunRawGCDWorkspace (this : DenseUPolyZp)
     euclidQ := rawPtr 11
     euclidR := rawPtr 12
     euclidW3 := rawWord3Ptr 13
-    heap := workspaceHeap left right
+    heap := heap
     loopDecrease := erasedValue
     leftValid := erasedValue
     rightValid := erasedValue

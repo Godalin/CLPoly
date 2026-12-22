@@ -9,6 +9,7 @@ import CLPoly.Refinement.Recombine
 import CLPoly.Refinement.VanHoeijRetryTotal
 import CLPoly.Refinement.IntegerEntrySafety
 import CLPoly.Refinement.ProviderWitness
+import CLPoly.Refinement.Pass8GCD
 
 #print axioms Refinement.StrictDDF.rawMulWorkspaceProvider_nonempty
 #print axioms Refinement.StrictDDF.strictMulIR_overflow
@@ -34,6 +35,11 @@ import CLPoly.Refinement.ProviderWitness
 #print axioms Refinement.Pass8SparseDivision.gcd_refines
 #print axioms Refinement.Pass8Dispatch.gcd_eq_dense
 #print axioms Refinement.Pass8Dispatch.gcd_eq_yun
+#print axioms Refinement.Pass8Dispatch.gcdEarly_refines
+#print axioms Refinement.Pass8Dispatch.publicGCD_eq
+#print axioms Refinement.Pass8Dispatch.gcd_zero_left
+#print axioms Refinement.Pass8Dispatch.gcd_eq_dense_public
+#print axioms Refinement.Pass8Dispatch.gcd_eq_yun_public
 #print axioms Refinement.Pass8Dispatch.quotient_eq_pairVecDivIR
 #print axioms Refinement.StrictDDF.strictPowmodIR_refines
 #print axioms CheckedInt.narrow32_spec
