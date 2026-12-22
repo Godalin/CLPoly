@@ -20,6 +20,57 @@ NONE_RE = re.compile(r"'([^']+)' does not depend on any axioms")
 ERROR_RE = re.compile(r"(^|:\s?)error:", re.MULTILINE)
 
 
+# Keep critical bridges independently of both the audit file and its log.
+REQUIRED = {
+    "Refinement.Pass8Dispatch." + theorem for theorem in (
+        "gcd_eq_dense", "gcd_eq_yun", "gcdEarly_refines", "publicGCD_eq",
+        "gcd_zero_left", "gcd_eq_dense_public", "gcd_eq_yun_public",
+        "quotient_eq_pairVecDivIR",
+    )
+} | {
+    "Refinement.StrictDDF.sparseMod_refines_modByMonic",
+    "Refinement.StrictDDF.strictModIR_matches_sparseMod",
+    "Refinement.VanHoeijPass8Pipeline.concrete_lllFactorize_succeeds",
+}
+
+
+def lean_code(text: str) -> str:
+    """Mask nested comments and strings. Preserve lines and token boundaries."""
+    result = list(text)
+    depth = 0
+    i = 0
+    while i < len(text):
+        start = i
+        if text.startswith("/-", i):
+            depth += 1
+            i += 2
+        elif depth and text.startswith("-/", i):
+            depth -= 1
+            i += 2
+        elif depth:
+            i += 1
+        elif text.startswith("--", i):
+            i = text.find("\n", i)
+            if i < 0:
+                i = len(text)
+        elif text[i] == '"':
+            i += 1
+            while i < len(text) and text[i] != '"':
+                i += 2 if text[i] == "\\" else 1
+            if i >= len(text):
+                raise ValueError("unterminated string in Lean source")
+            i += 1
+        else:
+            i += 1
+            continue
+        for k in range(start, i):
+            if text[k] != "\n":
+                result[k] = " "
+    if depth:
+        raise ValueError("unterminated Lean comment")
+    return "".join(result)
+
+
 def normalize(name: str) -> str:
     return name.replace("«", "").replace("»", "")
 
@@ -30,14 +81,18 @@ def main() -> int:
         return 2
     audit_path, output_path = sys.argv[1], sys.argv[2]
     with open(audit_path, encoding="utf-8") as f:
-        audited = [normalize(n) for n in PRINT_RE.findall(f.read())]
+        audited = [normalize(n) for n in PRINT_RE.findall(lean_code(f.read()))]
     with open(output_path, encoding="utf-8") as f:
         output = f.read()
 
     problems = []
+    if len(audited) != len(set(audited)):
+        problems.append("重复的 #print axioms 声明")
     if Path(audit_path).name == "FinalAxiomAudit.lean":
         public_file = Path(audit_path).with_name("Generated.lean")
-        public = re.findall(r"^theorem\s+(\S+)", public_file.read_text(), re.MULTILINE)
+        for missing_name in sorted(REQUIRED - set(audited)):
+            problems.append(f"漏审关键精化定理 {missing_name}")
+        public = re.findall(r"\b(?:theorem|lemma)\s+([^\s({:\[]+)", lean_code(public_file.read_text()))
         if not public:
             problems.append(f"未找到公开精化定理 {public_file}")
         for theorem in public:
@@ -49,10 +104,12 @@ def main() -> int:
         problems.append("输出中有 error：\n" + "\n".join(error_lines)[:4000])
 
     reports = {}
-    for name, axioms in DEPENDS_RE.findall(output):
-        reports[normalize(name)] = {a.strip() for a in axioms.split(",") if a.strip()}
-    for name in NONE_RE.findall(output):
-        reports[normalize(name)] = set()
+    records = DEPENDS_RE.findall(output) + [(n, "") for n in NONE_RE.findall(output)]
+    for raw_name, axioms in records:
+        name = normalize(raw_name)
+        if name in reports:
+            problems.append(f"重复的公理报告 {name}")
+        reports.setdefault(name, set()).update(a.strip() for a in axioms.split(",") if a.strip())
 
     missing = [n for n in audited if n not in reports]
     if missing:
