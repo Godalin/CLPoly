@@ -70,8 +70,12 @@ operations. [Modular division](HenselPass8Divmod.lean) requires nonzero
 moduli, live cursors and signed degree bounds on the actual open CFG steps.
 [Prime selection](SelectPrime.lean) checks the negation before conversion to
 UInt64 and uses dependent array reads and writes.
-All 205 signed operation records now have a lowering. There are 21 open
-condition comments in Strict and Pass8. The `reference` lines record previously detached conditions
+All 205 signed operation records now have a lowering. The inventory gate
+rejects condition comments in generated Lean, even on a fixture refresh.
+DDF, EDF and pth-root extraction propagate failed checks through RawExec.
+[Word arithmetic](../Impl/StrictWordArithmetic.lean) requires nonzero moduli
+and divisors. [Long division](../Impl/StrictDivremRefinement.lean) checks the
+actual leading word, after the short-copy branch. The `reference` lines record previously detached conditions
 for comparison. Their multiplicity can differ from the checks at operations.
 [CI](../../../cpp2lean_v2/tests/check_ub_inventory.py) verifies the listing,
 including the HIR and post-SSA operands. Clang extraction, type mapping and

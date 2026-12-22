@@ -31,7 +31,7 @@ private theorem subtractOneLoop_eq (idx : Nat) (found : Bool)
       else (found, result) := by
   conv_lhs => rw [_loop___upoly_subtract_one_0_raw_ir, _loop___upoly_subtract_one_0_ir]
   by_cases hi : idx < input.size
-  · simp only [dif_pos hi, getElem!_pos input idx hi]
+  · simp only [dif_pos hi]
     by_cases hdegree : (input[idx].1.deg == (0 : Int64)) = true
     · simp only [hdegree, ↓reduceIte]
       split <;> simp_all only [_loop___upoly_subtract_one_0_raw_ir, ↓reduceIte] <;> rfl

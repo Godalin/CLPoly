@@ -190,14 +190,12 @@ def roots():
             yield f"vanhoeij/{name}", ast
 
 
-def generated_comments(directory):
-    for path in sorted(directory.glob("*.lean")):
-        owner = "<module>"
-        for line in path.read_text().splitlines():
-            if match := re.match(r"^(?:partial )?def (\S+)", line):
-                owner = match[1]
-            if re.search(r"--\s*require\b", line):
-                yield f"comment {path.name} {owner} {line.strip()}"
+def validate_generated(directory):
+    """No fixture update may authorize a pending condition in Lean output."""
+    for path in sorted(directory.rglob("*.lean")):
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            if re.search(r"--\s*(?:require\b|assert\s+side\s+effect\b)|@cpp2lean_", line):
+                raise ValueError(f"{path.name}:{number}: uncompiled condition: {line.strip()}")
 
 
 def collect():
@@ -209,7 +207,7 @@ def collect():
     for name in gcd.METHOD_ROOTS:
         yield from inventory(f"gcd/{name}", *gcd.method_stages(name))
     yield "[generated]"
-    yield from generated_comments(corpus.OUT.parent)
+    validate_generated(corpus.OUT.parent)
 
 
 def compare(expected, actual):

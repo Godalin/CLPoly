@@ -16,8 +16,8 @@ theorem pass8Derivative_eq_derivativeIR
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
     (f : SparsePolyZp) (hcfg : DensePreinvConfigured this)
     (hc : SparsePolyZp.Canonical this._p.toNat f) :
-    derivative f = derivativeIR this f := by
-  change SparsePolyZp.derivative f = derivativeIR this f
+    derivative f = derivativeIR this hcfg.1 f := by
+  change SparsePolyZp.derivative f = derivativeIR this hcfg.1 f
   rw [SparsePolyZp.derivative]
   split
   · rename_i hEmpty
@@ -38,7 +38,7 @@ theorem pass8Derivative_eq_derivativeIR
     have hwordPrime : c.prime = this._p := UInt64.toNat_inj.mp hpc
     have hpos := (Fact.out : Nat.Prime this._p.toNat).pos
     have hvalue : ((c.val.toNat * m.deg.toUInt64.toNat) % this._p.toNat).toUInt64 =
-        derivativeValueIR this (m, c) := by
+        derivativeValueIR this hcfg.1 (m, c) := by
       apply UInt64.toNat_inj.mp
       rw [Nat.toUInt64_eq, UInt64.toNat_ofNat_of_lt'
         ((Nat.mod_lt _ hpos).trans this._p.toNat_lt)]
@@ -125,16 +125,34 @@ theorem makeMonicRawIR_eq_of_monic
 
 /-- The generated derivative-zero transition is justified by the outputs of
 the actual p-th-root and make-monic executions. -/
+private theorem rootRun_eq (this : DenseUPolyZp) (f root : SparsePolyZp)
+    (hroot : extractPthRootIR f = .ok root)
+    (hmonic : makeMonicRawIR this root = .ok root) :
+    Generated.StrictSquarefreeZp.pass8RootRun f = .ok root := by
+  unfold extractPthRootIR at hroot
+  rw [Generated.StrictSquarefreeZp.pass8RootRun, hroot]
+  exact hmonic
+
+private theorem pass8RootMonic_eq (this : DenseUPolyZp) (f root : SparsePolyZp)
+    (ok : (Generated.StrictSquarefreeZp.pass8RootRun f).isOk = true)
+    (hroot : extractPthRootIR f = .ok root)
+    (hmonic : makeMonicRawIR this root = .ok root) :
+    Generated.StrictSquarefreeZp.pass8RootMonic f ok = root := by
+  unfold Generated.StrictSquarefreeZp.pass8RootMonic
+  generalize hx : Generated.StrictSquarefreeZp.pass8RootRun f = x at ok ⊢
+  rw [rootRun_eq this f root hroot hmonic] at hx
+  subst x
+  rfl
+
 theorem derivativeZeroStep
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
     (hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this)
-    (f root rootMonic : SparsePolyZp)
+    (f : SparsePolyZp)
     (hinvariant : EntryInvariant this f)
-    (hderivative : (derivativeIR this f).isEmpty = true)
-    (hroot : extractPthRootIR f = .ok root)
-    (hmonic : makeMonicRawIR this root = .ok rootMonic) :
-    EntryInvariant this rootMonic ∧
-      Generated.StrictSquarefreeZp.squarefreeMeasure rootMonic <
+    (hderivative : (derivativeIR this hcfg.1 f).isEmpty = true)
+    : ∃ ok : (Generated.StrictSquarefreeZp.pass8RootRun f).isOk = true,
+      EntryInvariant this (Generated.StrictSquarefreeZp.pass8RootMonic f ok) ∧
+      Generated.StrictSquarefreeZp.squarefreeMeasure (Generated.StrictSquarefreeZp.pass8RootMonic f ok) <
         Generated.StrictSquarefreeZp.squarefreeMeasure f := by
   have hdegreeWord : ∀ term ∈ f.toList, term.1.deg < UInt64.size := by
     intro term hterm
@@ -147,8 +165,8 @@ theorem derivativeZeroStep
     exact lt_trans (Nat.lt_of_lt_of_le
       (sparse_degree_lt_denseLength this._p.toNat f hinvariant.canonical
         index hi) hinvariant.denseBound) (by norm_num [UInt64.size])
-  have hderivativeEq : derivativeIR this f = #[] := by
-    have hsize : (derivativeIR this f).size = 0 := by
+  have hderivativeEq : derivativeIR this hcfg.1 f = #[] := by
+    have hsize : (derivativeIR this hcfg.1 f).size = 0 := by
       simpa [Array.isEmpty] using hderivative
     exact Array.size_eq_zero_iff.mp hsize
   have hderivativeSemantic : Polynomial.derivative
@@ -160,17 +178,16 @@ theorem derivativeZeroStep
       hinvariant.positive hinvariant.denseBound hderivativeSemantic with
     ⟨preparedRoot, hpreparedRun, hrootCanonical, hrootSemantic,
       hrootMonic, hpreparedMonic, hmeasure, hrootBound, _⟩
-  have hrootEq : root = preparedRoot :=
-    Except.ok.inj (hroot.symm.trans hpreparedRun)
-  subst root
   have hpreparedProjected : makeMonicRawIR this preparedRoot =
       .ok preparedRoot := by
     exact makeMonicRawIR_eq_of_monic this preparedRoot hrootCanonical
       (sparsePolyZp_size_pos_of_toPoly_ne_zero this._p.toNat preparedRoot hrootMonic.ne_zero)
       hrootMonic
-  have hrootMonicEq : rootMonic = preparedRoot :=
-    Except.ok.inj (hmonic.symm.trans hpreparedProjected)
-  subst rootMonic
+  have ok : (Generated.StrictSquarefreeZp.pass8RootRun f).isOk = true := by
+    rw [rootRun_eq this f preparedRoot hpreparedRun hpreparedProjected]
+    rfl
+  refine ⟨ok, ?_⟩
+  rw [pass8RootMonic_eq this f preparedRoot ok hpreparedRun hpreparedProjected]
   have hrootPositive :
       0 < (SparsePolyZp.toPoly this._p.toNat preparedRoot).natDegree := by
     have hp := (Fact.out : Nat.Prime this._p.toNat)
@@ -247,7 +264,7 @@ private theorem pass8SqfPreparesYun
     (hmonic : (SparsePolyZp.toPoly this._p.toNat source).Monic)
     (hnonempty : 0 < source.size)
     (hbound : sparseDenseLength source ≤ 2 ^ 63) :
-    let derivative := derivativeIR this source
+    let derivative := derivativeIR this hcfg.1 source
     ∃ c w,
       StrictDDF.strictDDFGCDIR source derivative = .ok c ∧
       StrictDDF.strictExactDivIR source c = .ok w ∧
@@ -279,7 +296,7 @@ private theorem pass8SqfPreparesYun
     exact lt_trans (lt_of_lt_of_le
       (sparse_degree_lt_denseLength this._p.toNat source hcanonical index hi) hbound)
       (by norm_num [UInt64.size])
-  let derivative := derivativeIR this source
+  let derivative := derivativeIR this hcfg.1 source
   have hderivativeSemantic : SparsePolyZp.toPoly this._p.toNat derivative =
       Polynomial.derivative (SparsePolyZp.toPoly this._p.toNat source) :=
     derivativeIR_toPoly this source hcfg hcanonical hdegreeWord
@@ -355,7 +372,7 @@ theorem yunInitial
     (hcfg : CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured this)
     (f derivativeOut c wRaw : SparsePolyZp)
     (hinvariant : EntryInvariant this f)
-    (hderivativeOut : derivativeOut = derivativeIR this f)
+    (hderivativeOut : derivativeOut = derivativeIR this hcfg.1 f)
     (hgcd : StrictDDF.strictDDFGCDIR f derivativeOut = .ok c)
     (hdiv : StrictDDF.strictExactDivIR f c = .ok wRaw) :
     YunInvariant this f 1 wRaw.normalization c #[] := by
@@ -691,16 +708,14 @@ theorem remainderRootStep
     (f _derivativeOut : SparsePolyZp)
     (multiplicity : UInt64) (w c : SparsePolyZp)
     (result : Array (SparsePolyZp × UInt64))
-    (root rootMonic : SparsePolyZp)
     (hentry : EntryInvariant this f)
-    (_hderivative : (derivativeIR this f).isEmpty = false)
+    (_hderivative : (derivativeIR this hcfg.1 f).isEmpty = false)
     (hinvariant : YunInvariant this f multiplicity w c result)
     (hdone : (!w.isEmpty && get_deg w > 0) = false)
     (hcGuard : (!c.isEmpty && get_deg c > 0) = true)
-    (hroot : extractPthRootIR c = .ok root)
-    (hmonic : makeMonicRawIR this root = .ok rootMonic) :
-    EntryInvariant this rootMonic ∧
-      Generated.StrictSquarefreeZp.squarefreeMeasure rootMonic <
+    : ∃ ok : (Generated.StrictSquarefreeZp.pass8RootRun c).isOk = true,
+      EntryInvariant this (Generated.StrictSquarefreeZp.pass8RootMonic c ok) ∧
+      Generated.StrictSquarefreeZp.squarefreeMeasure (Generated.StrictSquarefreeZp.pass8RootMonic c ok) <
         Generated.StrictSquarefreeZp.squarefreeMeasure f := by
   have hwSize := sparsePolyZp_size_pos_of_toPoly_ne_zero this._p.toNat w
     hinvariant.wMonic.ne_zero
@@ -746,17 +761,16 @@ theorem remainderRootStep
       hinvariant.cMonic hcPositive hinvariant.cBound hcDerivative hcDegree with
     ⟨preparedRoot, hpreparedRoot, hrootCanonical, hrootSemantic,
       hrootMonic, hpreparedMonic, hmeasure, hrootBound⟩
-  have hrootEq : root = preparedRoot :=
-    Except.ok.inj (hroot.symm.trans hpreparedRoot)
-  subst root
   have hprojectedMonic : makeMonicRawIR this preparedRoot =
       .ok preparedRoot := by
     exact makeMonicRawIR_eq_of_monic this preparedRoot hrootCanonical
       (sparsePolyZp_size_pos_of_toPoly_ne_zero this._p.toNat preparedRoot hrootMonic.ne_zero)
       hrootMonic
-  have hrootMonicEq : rootMonic = preparedRoot :=
-    Except.ok.inj (hmonic.symm.trans hprojectedMonic)
-  subst rootMonic
+  have ok : (Generated.StrictSquarefreeZp.pass8RootRun c).isOk = true := by
+    rw [rootRun_eq this c preparedRoot hpreparedRoot hprojectedMonic]
+    rfl
+  refine ⟨ok, ?_⟩
+  rw [pass8RootMonic_eq this c preparedRoot ok hpreparedRoot hprojectedMonic]
   refine ⟨⟨hrootCanonical, hrootMonic, ?_, ?_, hrootBound⟩, ?_⟩
   · exact sparsePolyZp_size_pos_of_toPoly_ne_zero this._p.toNat preparedRoot
       hrootMonic.ne_zero
@@ -815,70 +829,42 @@ private theorem pass8YunStep
       have hmake : makeMonicRawIR this zRaw.normalization = .ok zRaw := by
         rw [hzNorm]
         exact makeMonicRawIR_eq_of_monic this zRaw hzCanonical hzSize hzMonic
-      have hzMonicEq : (Generated.StrictDDF.__upoly_make_monic_ir zRaw.normalization).2 = zRaw := by
+      have hzMonicEq : (Generated.StrictDDF.__upoly_make_monic_ir zRaw.normalization (Generated.StrictDDF.positiveHead _ hzGuard)).2 = zRaw := by
         have hpos : 0 < zRaw.normalization.size := by simpa only [hzNorm] using hzSize
         have h := hmake
         change StrictDDF.strictMakeMonicIR zRaw.normalization = .ok zRaw at h
-        rw [StrictDDF.strictMakeMonicIR, if_pos hpos] at h
+        rw [StrictDDF.strictMakeMonicIR, dif_pos hpos] at h
         exact Except.ok.inj h
-      simp only [hzGuard, ↓reduceIte, hzMonicEq, hcEq, id_eq, Option.some.injEq] at hrun
+      simp only [dif_pos hzGuard, hzMonicEq, hcEq, id_eq, Option.some.injEq] at hrun
       subst next
       exact yunFactorStep this hcfg source multiplicity w c result
         y zRaw zRaw cRaw hinvariant hguard hyRun hzRun hzGuard hmake hcRun
     · have hzFalse := Bool.eq_false_of_not_eq_true hzGuard
-      simp only [hzFalse, Bool.false_eq_true, ↓reduceIte, hcEq, id_eq, Option.some.injEq] at hrun
+      simp only [dif_neg hzGuard, hcEq, id_eq, Option.some.injEq] at hrun
       subst next
       exact yunNoFactorStep this hcfg source multiplicity w c result
         y zRaw cRaw hinvariant hguard hyRun hzRun hzFalse hcRun
   · simp [Generated.StrictSquarefreeZp.pass8YunIteration, hguard] at hrun
 
-private theorem pass8RootCalls (this : DenseUPolyZp) (f : SparsePolyZp)
-    (hsize : 0 < f.size) :
-    extractPthRootIR f = .ok (Generated.StrictSquarefreeZp.__extract_pth_root_ir f) ∧
-      makeMonicRawIR this (Generated.StrictSquarefreeZp.__extract_pth_root_ir f) =
-        .ok (Generated.StrictSquarefreeZp.pass8RootMonic f) := by
-  refine ⟨by simp only [extractPthRootIR, if_pos hsize], ?_⟩
-  have hroot : 0 < (Generated.StrictSquarefreeZp.__extract_pth_root_ir f).size := by
-    change 0 < (extractPthRootLoop 0 #[] f f[0]!.2.prime).size
-    simpa only [extractPthRootLoop_size, Array.size_empty, Nat.sub_zero, Nat.zero_add]
-      using hsize
-  simp only [makeMonicRawIR, StrictDDF.strictMakeMonicIR, if_pos hroot,
-    Generated.StrictSquarefreeZp.pass8RootMonic]
-
-private theorem pass8RootMonic_eq (this : DenseUPolyZp) (f root : SparsePolyZp)
-    (hsize : 0 < f.size) (hroot : extractPthRootIR f = .ok root)
-    (hmonic : makeMonicRawIR this root = .ok root) :
-    Generated.StrictSquarefreeZp.pass8RootMonic f = root := by
-  obtain ⟨hextract, hmake⟩ := pass8RootCalls this f hsize
-  have hsame := Except.ok.inj (hextract.symm.trans hroot)
-  rw [hsame] at hmake
-  exact Except.ok.inj (hmake.symm.trans hmonic)
-
-/-- Algebraic laws for the calls already fixed by Pass 8. The entry does not
-receive executable arithmetic through this record. -/
 noncomputable def strictSQFRawOps
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
     (hcfg : DensePreinvConfigured this) :
     Generated.StrictSquarefreeZp.SQFRawOps where
   EntryInvariant := EntryInvariant this
+  entryLive := fun _ h => h.nonempty
   YunInvariant := YunInvariant this
   derivativeZeroStep := fun f hinvariant hderivative => by
-    obtain ⟨hroot, hmonic⟩ := pass8RootCalls this f hinvariant.nonempty
-    exact derivativeZeroStep this hcfg f _ _ hinvariant
+    exact derivativeZeroStep this hcfg f hinvariant
       (by rwa [pass8Derivative_eq_derivativeIR this f hcfg hinvariant.canonical] at hderivative)
-      hroot hmonic
   yunInitial := fun f hinvariant _ => by
     have hEq := pass8Derivative_eq_derivativeIR this f hcfg hinvariant.canonical
     exact yunInitial this hcfg f (derivative f) _ _ hinvariant
       hEq rfl rfl
   yunStep := pass8YunStep this hcfg
   remainderRootStep := fun f multiplicity w c result hentry hderivative hinvariant hdone hcGuard => by
-    have hcNonempty : 0 < c.size :=
-      sparsePolyZp_size_pos_of_toPoly_ne_zero this._p.toNat c hinvariant.cMonic.ne_zero
-    obtain ⟨hroot, hmonic⟩ := pass8RootCalls this c hcNonempty
-    exact remainderRootStep this hcfg f (derivative f) multiplicity w c result _ _
+    exact remainderRootStep this hcfg f (derivative f) multiplicity w c result
       hentry (by rwa [pass8Derivative_eq_derivativeIR this f hcfg hentry.canonical] at hderivative)
-      hinvariant hdone hcGuard hroot hmonic
+      hinvariant hdone hcGuard
 
 theorem generatedYunLoopState_executes
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
@@ -963,7 +949,7 @@ theorem generated_scaleMultiplicityLoop_eq
   split
   next hmore =>
     simp only [id_eq]
-    rw [set_read_back source index hmore, getElem!_pos source index hmore]
+    rw [Array.set_getElem_self hmore]
     exact generated_scaleMultiplicityLoop_eq (index + 1) source
       (output.push (source[index].1, source[index].2 * prime)) prime
   next _ => simp
@@ -983,7 +969,7 @@ theorem generated_scaleRemainderMultiplicityLoop_eq
   split
   next hmore =>
     simp only [id_eq]
-    rw [set_read_back source index hmore, getElem!_pos source index hmore]
+    rw [Array.set_getElem_self hmore]
     exact generated_scaleRemainderMultiplicityLoop_eq (index + 1) source
       (output.push (source[index].1, source[index].2 * prime)) prime
   next _ => simp
@@ -1061,10 +1047,10 @@ theorem generatedSQFDerivativeZero_refines
     exact lt_trans (Nat.lt_of_lt_of_le
       (sparse_degree_lt_denseLength this._p.toNat source hentry.canonical
         index hi) hentry.denseBound) (by norm_num [UInt64.size])
-  have hderivativeEq : derivativeIR this source = #[] :=
+  have hderivativeEq : derivativeIR this hcfg.1 source = #[] :=
     (derivativeIR_eq_empty_iff this source hcfg hentry.canonical
       hdegreeWord).mpr hderivative
-  have hderivativeEmpty : (derivativeIR this source).isEmpty = true := by
+  have hderivativeEmpty : (derivativeIR this hcfg.1 source).isEmpty = true := by
     simp [hderivativeEq]
   rcases sqfDerivativeZeroIR_prepares_recursive_call this hcfg source
       hentry.canonical hentry.monic hentry.nonempty hentry.positive
@@ -1079,9 +1065,9 @@ theorem generatedSQFDerivativeZero_refines
     simpa only [pass8Derivative_eq_derivativeIR this source hcfg hentry.canonical]
       using hderivativeEmpty
   have hstep := (strictSQFRawOps this hcfg).derivativeZeroStep source hentry hpass8Empty
-  rcases hrecursive (Generated.StrictSquarefreeZp.pass8RootMonic source) hstep.1 hstep.2 with
+  rcases hrecursive (Generated.StrictSquarefreeZp.pass8RootMonic source hstep.choose) hstep.choose_spec.1 hstep.choose_spec.2 with
     ⟨subfactors, hsubRun, hsubSemantic, hsubCanonical⟩
-  rw [pass8RootMonic_eq this source root hentry.nonempty hrootRun hmonicRun] at hsubSemantic
+  rw [pass8RootMonic_eq this source root hstep.choose hrootRun hmonicRun] at hsubSemantic
   let factors := Generated.StrictSquarefreeZp.scaleMultiplicityLoop 0
     subfactors #[] source[0]!.2.prime
   have hscaledDegree : (SparsePolyZp.toPoly this._p.toNat root).natDegree *
@@ -1105,10 +1091,9 @@ theorem generatedSQFDerivativeZero_refines
       (by norm_num [UInt64.size])
   refine ⟨factors, ?_, ?_, ?_⟩
   · unfold Generated.StrictSquarefreeZp.__squarefree_Zp_raw_ir_state at hsubRun ⊢
-    unfold Generated.StrictSquarefreeZp.pass8RootMonic at hsubRun
     rw [Generated.StrictSquarefreeZp.pass8SQFRun.eq_1]
     simp only [Generated.StrictSquarefreeZp.pass8SQFStep, hpass8Empty, ↓reduceDIte]
-    rw [Except.ok.inj hsubRun] <;> rfl
+    rw [Except.ok.inj hsubRun] <;> simp only [factors, getElem!_pos source 0 hentry.nonempty] <;> rfl
   · change toPolyList
       (Generated.StrictSquarefreeZp.scaleMultiplicityLoop 0 subfactors #[]
         source[0]!.2.prime) this._p.toNat = _
@@ -1177,8 +1162,8 @@ theorem generatedSQFNonzeroDerivative_refines
         index hi) hentry.denseBound) (by norm_num [UInt64.size])
   have hderivativeSemantic := derivativeIR_toPoly this source hcfg
     hentry.canonical hdegreeWord
-  have hderivativeNotEmpty : (derivativeIR this source).isEmpty = false := by
-    have hne : derivativeIR this source ≠ #[] := by
+  have hderivativeNotEmpty : (derivativeIR this hcfg.1 source).isEmpty = false := by
+    have hne : derivativeIR this hcfg.1 source ≠ #[] := by
       intro hempty
       apply hderivative
       rw [← hderivativeSemantic]
@@ -1254,10 +1239,10 @@ theorem generatedSQFNonzeroDerivative_refines
     have hstep := (strictSQFRawOps this hcfg).remainderRootStep source
       finalState.state.multiplicity finalState.state.w finalState.state.c finalState.state.result
       hentry hpass8NotEmpty finalState.state.valid finalState.done hcGuard
-    rcases hrecursive (Generated.StrictSquarefreeZp.pass8RootMonic finalState.state.c)
-        hstep.1 hstep.2 with
+    rcases hrecursive (Generated.StrictSquarefreeZp.pass8RootMonic finalState.state.c hstep.choose)
+        hstep.choose_spec.1 hstep.choose_spec.2 with
       ⟨subfactors, hsubRun, hsubSemantic, hsubCanonical⟩
-    rw [pass8RootMonic_eq this finalState.state.c root hcRemSize hrootRun hmonicRun] at hsubSemantic
+    rw [pass8RootMonic_eq this finalState.state.c root hstep.choose hrootRun hmonicRun] at hsubSemantic
     let factors := Generated.StrictSquarefreeZp.scaleRemainderMultiplicityLoop 0
       subfactors finalState.state.result source[0]!.2.prime
     have hscaledDegree :
@@ -1284,14 +1269,13 @@ theorem generatedSQFNonzeroDerivative_refines
         (by norm_num [UInt64.size])
     refine ⟨factors, ?_, ?_, ?_⟩
     · unfold Generated.StrictSquarefreeZp.__squarefree_Zp_raw_ir_state at hsubRun ⊢
-      unfold Generated.StrictSquarefreeZp.pass8RootMonic at hsubRun
       rw [Generated.StrictSquarefreeZp.pass8SQFRun.eq_1]
       simp only [Generated.StrictSquarefreeZp.pass8SQFStep, hpass8NotEmpty,
         Bool.false_eq_true, ↓reduceDIte]
       rw [show Generated.StrictSquarefreeZp.pass8YunLoop (strictSQFRawOps this hcfg)
         initialState = finalState from hfinal]
       simp only [hcGuard, ↓reduceDIte]
-      rw [Except.ok.inj hsubRun] <;> rfl
+      rw [Except.ok.inj hsubRun] <;> simp only [factors, getElem!_pos source 0 hentry.nonempty] <;> rfl
     · change toPolyList
         (Generated.StrictSquarefreeZp.scaleRemainderMultiplicityLoop 0 subfactors
           finalState.state.result source[0]!.2.prime) this._p.toNat = _

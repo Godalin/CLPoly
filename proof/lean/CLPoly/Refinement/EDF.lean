@@ -198,6 +198,7 @@ theorem candidateRun_odd_run
     {State : Type} (ops : Generated.StrictEDF.EDFRawOps State)
     (f : SparsePolyZp) (d : UInt64) (r hpow hminus factor : SparsePolyZp)
     (hbudget : 0 < d.toNat ∧ d.toNat < UInt64.size)
+    (hlive : 0 < f.size)
     (hodd : (f[0]!.2.prime == 2) = false)
     (hpowRun : ops.powmod r
       (((f[0]!.2.prime.toNat : Int) ^ d.toNat - 1) / 2) f = .ok hpow)
@@ -206,11 +207,26 @@ theorem candidateRun_odd_run
     (hgcdRun : ops.gcd hminus f = .ok factor) :
     Generated.StrictEDF.candidateRun ops f d r hbudget = .ok factor := by
   unfold Generated.StrictEDF.candidateRun
+  rw [dif_pos hlive]
+  rw [getElem!_pos f 0 hlive] at hodd hpowRun hminusRun
   simp only [hodd, Bool.false_eq_true, ↓reduceIte]
   rw [certifyRawExec_ok_eq _ _ hpowRun]
   simp only
   rw [certifyRawExec_ok_eq _ _ hminusRun]
   simp [hgcdRun]
+
+/-- The terminal candidate actually ran, so even an initial empty sample
+was drawn from a nonempty input polynomial. -/
+theorem retryTrace_nonempty {State : Type} {ops : Generated.StrictEDF.EDFRawOps State}
+    {f : SparsePolyZp} {d : UInt64} {rng : State}
+    (trace : Generated.StrictEDF.RetryTrace ops f d rng) : 0 < f.size := by
+  induction trace with
+  | empty _ _ _ _ _ _ ih => exact ih
+  | failed _ _ _ _ _ _ _ _ _ _ ih => exact ih
+  | success _ _ _ _ _ _ _ hcand _ _ =>
+    by_contra hn
+    rw [Generated.StrictEDF.candidateRun, dif_neg hn] at hcand
+    contradiction
 
 /-- Each trace constructor describes one execution of the lowered Pass 8
 retry body, including the branch taken and its advanced random state. -/
@@ -224,16 +240,18 @@ theorem retryTrace_matchesAttempt
       | .empty _ r next _ _ _ => .ok (.empty r next)
       | .failed _ r next candidate _ _ _ _ _ _ => .ok (.failed r candidate next)
       | .success _ r next candidate _ _ _ _ _ _ => .ok (.success r candidate next) := by
+  have hlive := retryTrace_nonempty trace
+  rw [Generated.StrictEDF.retryAttempt, dif_pos hlive, ← getElem!_pos f 0 hlive]
   cases trace with
   | empty rng r next hsample hempty _ =>
-      simp only [Generated.StrictEDF.retryAttempt, hsample, Bind.bind, Except.bind,
+      simp only [hsample, Bind.bind, Except.bind,
         hempty, ↓reduceIte, Pure.pure, Except.pure]
   | failed rng r next candidate _ hsample hnotempty hcand hfailed _ =>
-      simp only [Generated.StrictEDF.retryAttempt, hsample, Bind.bind, Except.bind,
+      simp only [hsample, Bind.bind, Except.bind,
         hnotempty, Bool.false_eq_true, ↓reduceIte, hcand, Bool.and_eq_true,
         decide_eq_true_eq, hfailed, Pure.pure, Except.pure]
   | success rng r next candidate _ hsample hnotempty hcand _ hproper =>
-      simp only [Generated.StrictEDF.retryAttempt, hsample, Bind.bind, Except.bind,
+      simp only [hsample, Bind.bind, Except.bind,
         hnotempty, Bool.false_eq_true, ↓reduceIte, hcand, Bool.and_eq_true,
         decide_eq_true_eq, hproper, true_and, Pure.pure, Except.pure]
 
@@ -537,6 +555,8 @@ theorem strictCandidateRun_charTwo_factor
     exact hinvariant.monic.ne_zero hgcdDivides
   refine ⟨factor, ?_, hfactorCanonical, ?_, ?_, ?_⟩
   · unfold Generated.StrictEDF.candidateRun
+    rw [dif_pos hfNonempty]
+    rw [getElem!_pos f 0 hfNonempty] at hcharTwo
     simp only [hcharTwo, ↓reduceIte]
     simpa [strictEDFRawOps, trace, g0] using hgcdRun
   · rw [hfactorSemantic]
@@ -604,7 +624,7 @@ theorem strictCandidateRun_odd_factor
             hfactorDivides, hsemantic⟩
           exact candidateRun_odd_run
             (strictEDFRawOps engine this) f d r hpow hminus factor
-            hbudget hodd hpowOps hminusRun hgcdOps
+            hbudget hfNonempty hodd hpowOps hminusRun hgcdOps
 
 /-- Uniform correctness of the exact generated candidate execution.  The
 proof follows the source characteristic test and delegates to the two strict

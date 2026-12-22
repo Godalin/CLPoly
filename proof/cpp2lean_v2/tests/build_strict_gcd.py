@@ -30,6 +30,7 @@ from pass5_operator_resolve import operator_resolve_pass
 from pass6_ssa_build import ssa_build_pass
 from pass7_loop_lower import loop_lower_pass
 from pass8_codegen import codegen_corpus
+from checked_words import guard_words, verify_assertions
 from ir_types import BinOp, Cast, IfStmt, UnaryOp, Var
 
 
@@ -185,9 +186,9 @@ def _specialize_divrem_nonalias(body):
 
 
 def generate_strict_gcd() -> str:
-    source = codegen_corpus(
-        [lower_method(name) for name in METHOD_ROOTS],
-        namespace="Generated.StrictGCD", template=True)
+    roots = [lower_method(name) for name in METHOD_ROOTS]
+    verify_assertions(roots)
+    source = guard_words(codegen_corpus(roots, namespace="Generated.StrictGCD", template=True))
     forbidden = (
         "sorry", "partial def", "unresolved call", "Array.get!", "Array.set!",
         "get!", "set!", " default", "fuel", "Safe", "oracle", "fallback",

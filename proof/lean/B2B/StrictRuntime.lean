@@ -127,7 +127,8 @@ unsafe def rawMulProvider (this : DenseUPolyZp) :
   { workspace := fun left right _ _ => rawMulWorkspace this left right }
 
 unsafe def sqfOps : Generated.StrictSquarefreeZp.SQFRawOps :=
-  { EntryInvariant := fun _ => True
+  { EntryInvariant := fun f => 0 < f.size
+    entryLive := fun _ h => h
     YunInvariant := fun _ _ _ _ _ => True
     derivativeZeroStep := erasedValue
     yunInitial := erasedValue
@@ -208,7 +209,10 @@ unsafe def factorZpRuntimeOps (this : DenseUPolyZp)
   { makeMonic := Generated.StrictSelectPrime.makeMonic
     squarefree := fun f =>
       Generated.StrictSquarefreeZp.__squarefree_Zp_raw_ir sqf f
-        (fun _ => trivial)
+        (fun h => by
+          change 0 < f.size
+          by_contra hn
+          exact h (Array.isEmpty_iff_size_eq_zero.mpr (Nat.eq_zero_of_not_pos hn)))
     ddf := Generated.StrictDDF.__ddf_Zp_raw_ir
     edf := fun result f d rng =>
       Generated.StrictEDF.__edf_Zp_raw_ir edf
@@ -216,28 +220,33 @@ unsafe def factorZpRuntimeOps (this : DenseUPolyZp)
         { retryTrace := fun f d rng _ => EDFRuntime.buildRetryTrace edf f d rng }
         result f d rng trivial }
 
-unsafe def denseContext (p : UInt64) : DenseUPolyZp :=
+def denseContext (p : UInt64) (hp : p ≠ 0) : DenseUPolyZp :=
   let norm := CLPoly.Impl.StrictWordArithmetic.denseNorm p
   { _coeffs := #[]
     _p := p
     _norm := norm
     _ninv := Generated.StrictGCD.dense_upoly_zp___preinvert_limb_ir
-      (p <<< norm) }
+      (p <<< norm) (CLPoly.Impl.StrictWordArithmetic.denseNormalizedModulus_spec p hp).2.2 }
+
+theorem denseContext_configured (p : UInt64) (hp : p ≠ 0) :
+    CLPoly.Impl.StrictWordArithmetic.DensePreinvConfigured (denseContext p hp) :=
+  ⟨hp, rfl, (CLPoly.Impl.StrictWordArithmetic.denseNormalizedModulus_spec p hp).2.2, rfl⟩
 
 /-- Execute the generated strict C++ entry with a finite EDF retry trace assembled from the executed retry body. -/
 unsafe def factorZpRuntime (f : SparsePolyZp) :
     RawExec (Zp × Array (SparsePolyZp × UInt64)) :=
   if hf : f.isEmpty then
     .error .assertionFailure
-  else
-    let ctx := denseContext f[0]!.2.prime
+  else if hp : f[0]!.2.prime ≠ 0 then
+    let ctx := denseContext f[0]!.2.prime hp
     letI : Fact (Nat.Prime ctx._p.toNat) := erasedValue
     Generated.StrictFactorZp.__factor_Zp_raw_ir
       (@factorZpRuntimeOps ctx inferInstance) (mtSeed 42) f
+  else .error .assertionFailure
 
-unsafe def selectPrimeCandidateOps (p : UInt64) :
+unsafe def selectPrimeCandidateOps (p : UInt64) (hp : p ≠ 0) :
     Generated.StrictSelectPrime.CandidateRawOps MT19937State :=
-  let ctx := denseContext p
+  let ctx := denseContext p hp
   letI : Fact (Nat.Prime ctx._p.toNat) := erasedValue
   let edf := edfOps ctx
   { lcMod := fun coefficient modulus =>
@@ -256,8 +265,10 @@ unsafe def selectPrimeCandidateOps (p : UInt64) :
 unsafe def trySelectPrimeCandidate (f : SparsePolyZZ) (degree : Int64)
     (leading : ZZ) (p : UInt64) (rng : MT19937State) :
     RawExec (Generated.StrictSelectPrime.CandidateResult MT19937State) :=
-  Generated.StrictSelectPrime.tryCandidateRaw (selectPrimeCandidateOps p)
-    f degree leading p rng
+  if hp : p ≠ 0 then
+    Generated.StrictSelectPrime.tryCandidateRaw (selectPrimeCandidateOps p hp)
+      f degree leading p rng
+  else .error .assertionFailure
 
 /-- Logarithmic modular exponentiation used by the executable deterministic
 Miller--Rabin implementation below.  `exponent` is the source loop variant,
@@ -343,7 +354,7 @@ unsafe def selectPrimeRuntime (f : SparsePolyZZ) (useLargePrime : Bool) :
 
 unsafe def retryRuntimeAtPrime (p : UInt64) (_hp : Nat.Prime p.toNat) :
     Generated.StrictVanHoeijRetry.RetryExecution :=
-  let ctx := denseContext p
+  let ctx := denseContext p (CLPoly.Impl.StrictWordArithmetic.word_ne_zero _hp.pos)
   Refinement.StrictRecombine.concreteVanHoeijRetryExecution ctx
     Refinement.StrictHensel.concreteDivmodTermination (rawMulProvider ctx)
 

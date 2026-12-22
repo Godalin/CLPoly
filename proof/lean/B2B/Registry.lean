@@ -31,7 +31,7 @@ unsafe def dispatch (fn : String) (args : Array Json) : Except String Json := do
       throw "invalid retry test input"
     let p := prime.toUInt64
     if hp : 2 ≤ p.toNat then
-      let ctx := StrictRuntime.denseContext p
+      let ctx := StrictRuntime.denseContext p (CLPoly.Impl.StrictWordArithmetic.word_ne_zero (by omega))
       let execution := Refinement.StrictRecombine.concreteVanHoeijRetryExecution ctx
         Refinement.StrictHensel.concreteDivmodTermination (StrictRuntime.rawMulProvider ctx)
       match Generated.Pass8VanHoeijPipeline.lllFactorize execution f factors p hp with

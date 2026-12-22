@@ -1,7 +1,7 @@
 """Generate the strict DDF C++ L1 entry and its proved L1→L2 contract.
 
 The entry and its arithmetic calls come from the same Pass 8 emission.
-The only adapter exposes the source nonempty requirement through RawExec.
+Proof arguments protect reads. Recursive failures propagate through RawExec.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ sys.path.insert(0, str(V2_ROOT / "tests"))
 import json
 from build_pass8_corpus import AST_CACHE, generate_corpus, lower_to_mir
 from pass8_codegen import codegen_corpus
+from checked_ddf import checked_ddf, verify_heads
 
 
 OUT = V2_ROOT.parent / "lean" / "CLPoly" / "Generated" / "StrictDDF.lean"
@@ -34,8 +35,8 @@ STRICT_DDF_ROOTS = {
 def _raw_ddf_adapter() -> str:
     return r'''
 def __ddf_Zp_raw_ir (f : SparsePolyZp) : RawExec (Array (SparsePolyZp × UInt64)) :=
-  if f.isEmpty then .error .assertionFailure
-  else .ok (__ddf_Zp_ir f)
+  if live : 0 < f.size then __ddf_Zp_ir f live
+  else .error .assertionFailure
 '''
 
 def generate_strict_ddf() -> str:
@@ -53,7 +54,8 @@ def generate_strict_ddf() -> str:
     marker = "end Generated.StrictDDF"
     if not source.endswith(marker):
         raise RuntimeError("strict DDF namespace footer changed")
-    source = source.removesuffix(marker) + _raw_ddf_adapter() + "\n" + marker
+    verify_heads(selected)
+    source = checked_ddf(source.removesuffix(marker)) + _raw_ddf_adapter() + "\n" + marker
     if "sorry" in source or "partial def" in source:
         raise RuntimeError("strict DDF output contains an opaque placeholder")
     check_dispatch(source)
@@ -68,14 +70,9 @@ def check_dispatch(source: str) -> None:
     # Only the exact call sites below are permitted. Additional occurrences,
     # including an extra occurrence on the same line, change the multiset.
     allowed = Counter([
-        'let __rangefor_cont_0_3 : SparsePolyZp := (Array.set! __rangefor_cont_0_2 __rangefor_idx_0_2 term_2)',
-        'let lc_1 : Zp := (SparsePolyZp.front! f).snd',
         'let __refret_0_1 : (SparsePolyZp × SparsePolyZp) := (pair_vec_div5 q_1 r_1 f g (SparsePolyZp.comp f))',
-        'let p_1 : UInt64 := (SparsePolyZp.front! modpoly).snd.prime',
-        'default',
         'let gd_1 : SparsePolyZp := (polynomial_GCD h_minus_x_1 f_star_2)',
         'let f_new_2 : SparsePolyZp := (pair_vec_div f_new_1 f_star_2 gd_2 (SparsePolyZp.comp f_star_2))',
-        'let p_1 : UInt64 := (SparsePolyZp.front! f).snd.prime',
     ])
     forbidden_dispatch = re.compile(
         r"\b(?:default|polynomial_GCD|pair_vec_div5?|HasPolyDivmod|SparsePolyZp\.divmod)\b"

@@ -14,6 +14,8 @@ from pathlib import Path
 
 from build_pass8_corpus import AST_CACHE, emit_total_auxiliary_loop, lower_to_mir
 from pass8_codegen import emit_template
+from checked_squarefree import verify_asserts, guard_root, checked_step
+from build_strict_factor_zp import checked_range_loop
 
 
 OUT = (
@@ -72,6 +74,7 @@ def add_entry_evidence(source: str) -> str:
 def generate_strict_squarefree() -> str:
     prefix = r'''-- Auto-generated strict raw C++ control flow for `__squarefree_Zp`.
 import CLPoly.Generated.StrictDDF
+import CLPoly.CheckedInt
 
 set_option autoImplicit false
 set_option maxErrors 2000
@@ -89,7 +92,8 @@ structure YunIteration where
 
 '''
     loops = "\n\n".join(
-        emit_total_auxiliary_loop("__squarefree_Zp", f"_loop___squarefree_Zp_{index}")
+        checked_range_loop(emit_total_auxiliary_loop("__squarefree_Zp", f"_loop___squarefree_Zp_{index}"),
+                           index // 2, "si_ei_1" if index == 0 else "sj_ej_1")
         for index in (0, 2)
     )
     root = lower_to_mir(json.loads((AST_CACHE / "__extract_pth_root.json").read_text()))
@@ -98,6 +102,8 @@ structure YunIteration where
         raise ValueError("expected the Pass 8 pth-root entry")
     root_loop = emit_total_auxiliary_loop("__extract_pth_root", "_loop___extract_pth_root_0")
     sqf = lower_to_mir(json.loads((AST_CACHE / "__squarefree_Zp.json").read_text()))
+    verify_asserts(root, sqf)
+    root_loop, root_entry = guard_root(root_loop, root_entry)
     (yun,) = (aux for aux in sqf.aux_defs if aux.base_name == "_loop___squarefree_Zp_1")
     iteration = emit_template(yun)
     header, body = iteration.split(" :=\n", 1)
@@ -110,7 +116,9 @@ structure YunIteration where
     for before, after in (
         ("_loop___squarefree_Zp_1_ir i_3 w_5 c_4 result_6", "some ⟨i_3, w_5, c_4, result_6⟩"),
         ("((0 : Int64), c_2, result_4)", "none"),
-        ("__upoly_make_monic_ir z_3", "Generated.StrictDDF.__upoly_make_monic_ir z_3"),
+        ("if ((! (Array.isEmpty z_3))", "if live : ((! (Array.isEmpty z_3))"),
+        ("__upoly_make_monic_ir z_3",
+         "Generated.StrictDDF.__upoly_make_monic_ir z_3 (Generated.StrictDDF.positiveHead z_3 live)"),
     ):
         if body.count(before) != 1:
             raise ValueError(f"Pass 8 Yun loop edge or binding changed: {before}")
@@ -140,18 +148,27 @@ theorem pass8YunIteration_done (multiplicity : UInt64) (w c : SparsePolyZp)
     split at h <;> contradiction
   · cases hguard : (!w.isEmpty && get_deg w > 0) <;> simp_all
 
-def pass8RootMonic (f : SparsePolyZp) : SparsePolyZp :=
-  (Generated.StrictDDF.__upoly_make_monic_ir (__extract_pth_root_ir f)).2
+def pass8RootRun (f : SparsePolyZp) : RawExec SparsePolyZp :=
+  match __extract_pth_root_ir f with
+  | .error fault => .error fault
+  | .ok root =>
+    if live : 0 < root.size then .ok (Generated.StrictDDF.__upoly_make_monic_ir root live).2
+    else .error .assertionFailure
+
+def pass8RootMonic (f : SparsePolyZp) (ok : (pass8RootRun f).isOk = true) : SparsePolyZp :=
+  CheckedInt.constant (pass8RootRun f) ok
 
 structure SQFRawOps where
   EntryInvariant : SparsePolyZp → Prop
+  entryLive : ∀ f, EntryInvariant f → 0 < f.size
   YunInvariant : SparsePolyZp → UInt64 → SparsePolyZp → SparsePolyZp →
     Array (SparsePolyZp × UInt64) → Prop
   derivativeZeroStep : ∀ (f : SparsePolyZp),
     EntryInvariant f →
     (derivative f).isEmpty = true →
-    EntryInvariant (pass8RootMonic f) ∧
-      squarefreeMeasure (pass8RootMonic f) < squarefreeMeasure f
+    ∃ ok : (pass8RootRun f).isOk = true,
+      EntryInvariant (pass8RootMonic f ok) ∧
+      squarefreeMeasure (pass8RootMonic f ok) < squarefreeMeasure f
   yunInitial : ∀ (f : SparsePolyZp),
     EntryInvariant f →
     (derivative f).isEmpty = false →
@@ -173,8 +190,9 @@ structure SQFRawOps where
     YunInvariant f multiplicity w c result →
     (!w.isEmpty && get_deg w > 0) = false →
     (!c.isEmpty && get_deg c > 0) = true →
-    EntryInvariant (pass8RootMonic c) ∧
-      squarefreeMeasure (pass8RootMonic c) < squarefreeMeasure f
+    ∃ ok : (pass8RootRun c).isOk = true,
+      EntryInvariant (pass8RootMonic c ok) ∧
+      squarefreeMeasure (pass8RootMonic c ok) < squarefreeMeasure f
 
 structure YunRawState (ops : SQFRawOps) (source : SparsePolyZp) where
   multiplicity : UInt64
@@ -233,7 +251,7 @@ inductive SQFStep (ops : SQFRawOps) (state : SQFRawState ops) where
   | descend (child : SQFRawState ops) (decreases : sqfStateMeasure child < sqfStateMeasure state)
       (finish : Array (SparsePolyZp × UInt64) → Array (SparsePolyZp × UInt64))
 
-''' + add_entry_evidence(emit_template(sqf)) + r'''
+''' + checked_step(add_entry_evidence(emit_template(sqf))) + r'''
 
 def pass8SQFRun (ops : SQFRawOps) (state : SQFRawState ops) : Array (SparsePolyZp × UInt64) :=
   match pass8SQFStep ops state with
