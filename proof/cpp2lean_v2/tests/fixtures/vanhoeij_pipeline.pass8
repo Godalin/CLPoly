@@ -1,5 +1,6 @@
 === __factor_squarefree_primitive_ZZ ===
 partial def __factor_squarefree_primitive_ZZ_upoly_ir (f : SparsePolyZZ) : Array SparsePolyZZ :=
+  @cpp2lean_assert ((! (Array.isEmpty f)) && ((get_deg f) >= (2 : Int64)))
   let sel_1 : PrimeSelectionResult := (__select_prime_upoly_ir f __g_use_large_prime)
   if (sel_1.irreducible || ((Array.size sel_1.factors) <= (1 : UInt64))) then
     #[f]
@@ -19,6 +20,7 @@ partial def _loop___lll_factorize_upoly_0_ir (precision_2 : Int32) (f : SparsePo
     _loop___lll_factorize_upoly_0_ir precision_3 f factors full_precision_1 p
 
 partial def __lll_factorize_upoly_ir (f : SparsePolyZZ) (factors : Array SparsePolyZp) (p : UInt64) : Array SparsePolyZZ :=
+  @cpp2lean_require (h_fits_int32): ((Array.size factors) <= (2147483647 : Nat))
   let r_1 : Int32 := (((Array.size factors)).toUInt32.toInt32)
   let __decomp_1_1 : (Int32 × Int32) := (__heuristic_starting_precision_upoly_ir f r_1 p)
   let precision_1 : Int32 := __decomp_1_1.fst
@@ -71,6 +73,8 @@ decreasing_by
 
 partial def _loop___vanhoeij_try_recombine_upoly_1_ir (target_2 : Int32) (answer_3 : VanHoeijResult) (cld_2 : Array SparsePolyZZ) (f : SparsePolyZZ) (lifted : Array SparsePolyZZ) (m : ZZ) (modulus_1 : ZZ) (r_1 : Int32) (residual_bound_1 : ZZ) (scale_1 : ZZ) (width_1 : Int32) : (Int64 × VanHoeijResult × VanHoeijResult) :=
   if (target_2 > (0 : Int32)) then
+    @cpp2lean_require (h_nonneg): (r_1 >= (0 : Int32))
+    @cpp2lean_require (h_nonneg): (r_1 >= (0 : Int32))
     let matrix_1 : LLLMatrix := (Array.replicate (((r_1).toInt64.toUInt64)).toNat (Array.replicate (((r_1).toInt64.toUInt64)).toNat (((0 : Int32)).toInt)))
     let i_1 : Int32 := (0 : Int32)
     let __loop_ret___vanhoeij_try_recombine_upoly_0_1 : (Int64 × LLLMatrix) := (_loop___vanhoeij_try_recombine_upoly_0_ir i_1 matrix_1 r_1 scale_1)
@@ -105,7 +109,9 @@ partial def _loop___vanhoeij_try_recombine_upoly_1_ir (target_2 : Int32) (answer
 partial def __vanhoeij_try_recombine_upoly_ir (f : SparsePolyZZ) (lifted : Array SparsePolyZZ) (m : ZZ) : VanHoeijResult :=
   let bb_11 := fun answer_7 =>
     answer_7
+  @cpp2lean_require (h_fits_int32): ((Array.size lifted) <= (2147483647 : Nat))
   let r_1 : Int32 := (((Array.size lifted)).toUInt32.toInt32)
+  @cpp2lean_assert ((r_1 >= (2 : Int32)) && (m > ((1 : Int32)).toInt))
   let scale_1 : ZZ := ((32 : Int32)).toInt
   let coefficient_bound_1 : ZZ := (__vanhoeij_cld_bound f)
   let answer_1 : VanHoeijResult := VanHoeijResult.empty
@@ -158,10 +164,12 @@ partial def __heuristic_starting_precision_upoly_ir (f : SparsePolyZZ) (r : Int3
     let a_mig_1 : Int32 := (__vanhoeij_full_precision p target_1)
     (((min a_mig_1 a_h_1), a_mig_1))
   let logp_1 : Float := (Float.log (Nat.toFloat (UInt64.toNat p)))
+  @cpp2lean_require (h_fits_int32): ((ZZ.sizeinbase ((p).toNat : Int) (2 : Int32)) <= (2147483647 : Nat))
   let min_b_1 : Int32 := (((ZZ.sizeinbase ((p).toNat : Int) (2 : Int32))).toUInt32.toInt32)
   let a_h_d_1 : Float := (Float.ceil ((((((2.5 : Float) * (Int.toFloat (r))) + (Int.toFloat (min_b_1))) * (Float.log (2.0 : Float))) / logp_1) + ((Float.log (Nat.toFloat (UInt64.toNat (SparsePolyZZ.size_u64 f)))) / ((2.0 : Float) * logp_1))))
   let a_h_1 : Int32 := (__vanhoeij_clamp_precision a_h_d_1)
   let B_mig_1 : ZZ := (__mignotte_bound_ir f)
+  @cpp2lean_require (h_nonempty): (! (Array.isEmpty f))
   let lc_f_1 : ZZ := (SparsePolyZZ.front! f).snd
   if (lc_f_1 < ((0 : Int32)).toInt) then
     let lc_f_2 : ZZ := (- lc_f_1)

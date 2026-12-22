@@ -41,7 +41,7 @@ def expect_in_order(source: str, fragments: tuple[str, ...]) -> None:
 
 def expect_statement_count(source: str, count: int) -> None:
     statements = [line for line in source.splitlines()
-                  if line.strip() and not line.lstrip().startswith("--")]
+                  if line.strip()]
     if len(statements) != count:
         raise ValueError("unexpected number of statements in generated EDF")
 
@@ -71,7 +71,7 @@ def generate_random(root=None) -> str:
     entry = checked_edits(emit_template(root), (
         ("partial def __upoly_random_ir", "def __upoly_random_raw_ir {State : Type} (engine : RandomEngine State)"),
         ("(rng : Rng) : (SparsePolyZp × Rng)", "(rng : State) : RawExec (SparsePolyZp × State)"),
-        ("  -- require (h_draw_positive): (p > (0 : UInt64))\n", "  if 0 < p then\n"),
+        ("  @cpp2lean_require (h_draw_positive): (p > (0 : UInt64))\n", "  if 0 < p then\n"),
         ("if (max_deg <= (0 : Int64)) then", "if hstop : max_deg ≤ (0 : Int64) then"),
         ("(result_1, rng)", ".ok (result_1, rng)"),
         ("(max_deg - (1 : Int64))", "(CheckedInt.decrement64 max_deg (by rw [Int64.le_iff_toInt_le] at hstop ⊢; omega)).val"),
@@ -145,7 +145,7 @@ def generate_candidate(retry_source: str) -> str:
     # in either width; the uint64 exponent converts to Nat without truncation.
     odd = checked_edits(odd, (
         ("HPow.hPow ((p_1).toNat : Int) d", "HPow.hPow ((p_1).toNat : Int) d.toNat"),
-        ("      -- require (h_nonzero): (((2 : Int32)).toInt != (0 : Int64))\n", ""),
+        ("      @cpp2lean_require (h_nonzero): (((2 : Int32)).toInt != (0 : Int64))\n", ""),
         ("- ((1 : Int32)).toInt) / ((2 : Int32)).toInt)",
          "- (1 : Int)) / (⟨2, by decide⟩ : {d : Int // d ≠ 0}).val)"),
     ))
@@ -162,7 +162,10 @@ def generate_retry_attempt(source: str) -> str:
     # Convert the Pass 8 self-tail calls into a continue decision. Pass 9
     # follows those edges via RetryTrace, whose finite length is evidence,
     # not a retry counter. The exit of `while true` is unreachable.
-    expect_statement_count(source, 26)
+    expect_statement_count(source, 27)
+    if source.count("      @cpp2lean_require (h_nonzero): (((2 : Int32)).toInt != (0 : Int64))\n"
+                    "      let exp_1 : ZZ :=") != 1:
+        raise ValueError("unexpected retry divisor obligation")
     sample = generated_call(source, "__refret_1_1", "__upoly_random_ir", 3)
     if sample != ["n_1", "p_1", "rng_1"]:
         raise ValueError("unexpected source sample binding")
@@ -199,7 +202,7 @@ def retryAttempt {{State : Type}} (ops : EDFRawOps State) (f : SparsePolyZp)
 def generate_entry(entry_source: str) -> str:
     # Substitute the values carried by the successful source calls into the
     # state record. The recursive targets and arguments come from Pass 8.
-    expect_statement_count(entry_source, 30)
+    expect_statement_count(entry_source, 32)
     left = generated_call(entry_source, "__refret_4_1", "__edf_Zp_ir", 4)
     right = generated_call(entry_source, "__refret_5_1", "__edf_Zp_ir", 4)
     values = {"result": "state.result", "g_9": "hgMonic.val", "d": "state.d",
@@ -216,11 +219,13 @@ def generate_entry(entry_source: str) -> str:
     # operations to the checked Strict implementations. Check their source
     # arguments and order before inserting the corresponding proof contexts.
     expect_in_order(entry_source, (
+        "    @cpp2lean_require (h_nonneg): ((get_deg f) >= (0 : Int64))\n"
         "    let f_copy_1 : SparsePolyZp := f\n",
         "let __refret_0_1 : (Zp × SparsePolyZp) := (__upoly_make_monic_ir f_copy_1)\n",
         "    let f_copy_2 : SparsePolyZp := __refret_0_1.snd\n",
         "    (result_1, rng)\n",
         "      (result, rng)\n",
+        "      @cpp2lean_require (h_nonempty): (! (Array.isEmpty f))\n"
         "      let p_1 : UInt64 := (SparsePolyZp.front! f).snd.prime\n",
         "      let n_1 : Int64 := (get_deg f)\n",
         "(_loop___edf_Zp_1_ir rng d f n_1 p_1)\n",

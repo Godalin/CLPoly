@@ -54,6 +54,8 @@ def _loop_polynomial_GCD_3_ir (__rangefor_idx_2_2 : Nat) (__rangefor_cont_2_2 : 
 termination_by Array.size __rangefor_cont_2_2 - __rangefor_idx_2_2
 
 def polynomial_GCD_ir (F : SparsePolyZp) (G : SparsePolyZp) (_s : SparsePolyZp) (_t : SparsePolyZp) : (SparsePolyZp × SparsePolyZp × SparsePolyZp) :=
+  @cpp2lean_assert ((! (Array.isEmpty F)) && (! (Array.isEmpty G)))
+  @cpp2lean_require (h_nonempty): (! (Array.isEmpty F))
   let p_1 : UInt64 := (SparsePolyZp.front! F).snd.prime
   let one_1 : Zp := (Zp.ofInt ((1 : Int32)).toInt p_1)
   let r0_1 : SparsePolyZp := F
@@ -69,6 +71,8 @@ def polynomial_GCD_ir (F : SparsePolyZp) (G : SparsePolyZp) (_s : SparsePolyZp) 
   let r0_2 : SparsePolyZp := __loop_ret_polynomial_GCD_0_1.2.1
   let s0_2 : SparsePolyZp := __loop_ret_polynomial_GCD_0_1.2.2.1
   let t0_2 : SparsePolyZp := __loop_ret_polynomial_GCD_0_1.2.2.2
+  @cpp2lean_assert (! (Array.isEmpty r0_2))
+  @cpp2lean_require (h_nonempty): (! (Array.isEmpty r0_2))
   let c_inv_1 : Zp := (Zp.inv ((SparsePolyZp.front! r0_2).snd))
   let __rangefor_cont_0_1 : SparsePolyZp := r0_2
   let __rangefor_idx_0_1 : Nat := (0 : Nat)
@@ -102,6 +106,8 @@ do
 === __hensel_tree_build_recursive ===
 partial def _loop___hensel_tree_build_recursive_0_ir (i_2 : Int32) (g_zp_2 : SparsePolyZp) (factors : Array SparsePolyZp) (mid_1 : Int32) : (Int64 × SparsePolyZp) :=
   if (i_2 < mid_1) then
+    @cpp2lean_require (h_nonneg): (i_2 >= (0 : Int32))
+    @cpp2lean_require (h_in_bounds): (((i_2).toInt64.toUInt64) < (Array.size factors))
     let g_zp_3 : SparsePolyZp := (g_zp_2 * (factors[((i_2).toInt64.toUInt64).toNat]!))
     let i_3 : Int32 := (i_2 + (1 : Int32))
     _loop___hensel_tree_build_recursive_0_ir i_3 g_zp_3 factors mid_1
@@ -110,6 +116,8 @@ partial def _loop___hensel_tree_build_recursive_0_ir (i_2 : Int32) (g_zp_2 : Spa
 
 partial def _loop___hensel_tree_build_recursive_1_ir (h_zp_2 : SparsePolyZp) (i_5 : Int32) («end» : Int32) (factors : Array SparsePolyZp) : (Int64 × SparsePolyZp) :=
   if (i_5 < «end») then
+    @cpp2lean_require (h_nonneg): (i_5 >= (0 : Int32))
+    @cpp2lean_require (h_in_bounds): (((i_5).toInt64.toUInt64) < (Array.size factors))
     let h_zp_3 : SparsePolyZp := (h_zp_2 * (factors[((i_5).toInt64.toUInt64).toNat]!))
     let i_6 : Int32 := (i_5 + (1 : Int32))
     _loop___hensel_tree_build_recursive_1_ir h_zp_3 i_6 «end» factors
@@ -121,19 +129,29 @@ partial def __hensel_tree_build_recursive_ir (nodes : Array HenselNode) (factors
     nodes_16
   let bb_11 := fun «end» mid_1 parent_idx factors p nodes_11 =>
     if ((«end» - mid_1) >= (2 : Int32)) then
+      @cpp2lean_require (h_fits_int32): ((Array.size nodes_11) <= (2147483647 : Nat))
       let right_idx_1 : Int32 := (((Array.size nodes_11)).toUInt32.toInt32)
       let nodes_12 : Array HenselNode := (Array.push nodes_11 (HenselNode.mk (0) (0) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (0) (0)))
+      @cpp2lean_require (h_nonneg): (parent_idx >= (0 : Int32))
+      @cpp2lean_require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes_12))
       let nodes_13 : Array HenselNode := (Array.set! nodes_12 (((parent_idx).toInt64.toUInt64)).toNat ({ (nodes_12[((parent_idx).toInt64.toUInt64).toNat]!) with right := right_idx_1 }))
       let nodes_14 : Array HenselNode := (__hensel_tree_build_recursive_ir nodes_13 factors p mid_1 «end» right_idx_1)
       bb_14 nodes_14
     else
+      @cpp2lean_require (h_nonneg): (parent_idx >= (0 : Int32))
+      @cpp2lean_require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes_11))
       let nodes_15 : Array HenselNode := (Array.set! nodes_11 (((parent_idx).toInt64.toUInt64)).toNat ({ (nodes_11[((parent_idx).toInt64.toUInt64).toNat]!) with right := (- (1 : Int32)) }))
       bb_14 nodes_15
+  @cpp2lean_assert ((((0 : Int32) <= start) && (start <= «end»)) && ((«end» - start) >= (2 : Int32)))
   let mid_1 : Int32 := (__hensel_midpoint start «end»)
+  @cpp2lean_require (h_nonneg): (start >= (0 : Int32))
+  @cpp2lean_require (h_in_bounds): (((start).toInt64.toUInt64) < (Array.size factors))
   let g_zp_1 : SparsePolyZp := (factors[((start).toInt64.toUInt64).toNat]!)
   let i_1 : Int32 := (start + (1 : Int32))
   let __loop_ret___hensel_tree_build_recursive_0_1 : (Int64 × SparsePolyZp) := (_loop___hensel_tree_build_recursive_0_ir i_1 g_zp_1 factors mid_1)
   let g_zp_2 : SparsePolyZp := __loop_ret___hensel_tree_build_recursive_0_1.snd
+  @cpp2lean_require (h_nonneg): (mid_1 >= (0 : Int32))
+  @cpp2lean_require (h_in_bounds): (((mid_1).toInt64.toUInt64) < (Array.size factors))
   let h_zp_1 : SparsePolyZp := (factors[((mid_1).toInt64.toUInt64).toNat]!)
   let i_4 : Int32 := (mid_1 + (1 : Int32))
   let __loop_ret___hensel_tree_build_recursive_1_1 : (Int64 × SparsePolyZp) := (_loop___hensel_tree_build_recursive_1_ir h_zp_1 i_4 «end» factors)
@@ -143,19 +161,44 @@ partial def __hensel_tree_build_recursive_ir (nodes : Array HenselNode) (factors
   let __refret_0_1 : (SparsePolyZp × SparsePolyZp × SparsePolyZp) := (polynomial_GCD_eea g_zp_2 h_zp_2 s_zp_1 t_zp_1)
   let s_zp_2 : SparsePolyZp := __refret_0_1.2.1
   let t_zp_2 : SparsePolyZp := __refret_0_1.2.2
+  @cpp2lean_require (h_nonneg): (parent_idx >= (0 : Int32))
+  @cpp2lean_require (h_nonneg): (parent_idx >= (0 : Int32))
+  @cpp2lean_require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes))
+  @cpp2lean_require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes))
   let nodes_1 : Array HenselNode := (Array.set! nodes (((parent_idx).toInt64.toUInt64)).toNat ({ (nodes[((parent_idx).toInt64.toUInt64).toNat]!) with g := (poly_convert g_zp_2 (nodes[((parent_idx).toInt64.toUInt64).toNat]!).g) }))
+  @cpp2lean_require (h_nonneg): (parent_idx >= (0 : Int32))
+  @cpp2lean_require (h_nonneg): (parent_idx >= (0 : Int32))
+  @cpp2lean_require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes_1))
+  @cpp2lean_require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes_1))
   let nodes_2 : Array HenselNode := (Array.set! nodes_1 (((parent_idx).toInt64.toUInt64)).toNat ({ (nodes_1[((parent_idx).toInt64.toUInt64).toNat]!) with h := (poly_convert h_zp_2 (nodes_1[((parent_idx).toInt64.toUInt64).toNat]!).h) }))
+  @cpp2lean_require (h_nonneg): (parent_idx >= (0 : Int32))
+  @cpp2lean_require (h_nonneg): (parent_idx >= (0 : Int32))
+  @cpp2lean_require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes_2))
+  @cpp2lean_require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes_2))
   let nodes_3 : Array HenselNode := (Array.set! nodes_2 (((parent_idx).toInt64.toUInt64)).toNat ({ (nodes_2[((parent_idx).toInt64.toUInt64).toNat]!) with s := (poly_convert s_zp_2 (nodes_2[((parent_idx).toInt64.toUInt64).toNat]!).s) }))
+  @cpp2lean_require (h_nonneg): (parent_idx >= (0 : Int32))
+  @cpp2lean_require (h_nonneg): (parent_idx >= (0 : Int32))
+  @cpp2lean_require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes_3))
+  @cpp2lean_require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes_3))
   let nodes_4 : Array HenselNode := (Array.set! nodes_3 (((parent_idx).toInt64.toUInt64)).toNat ({ (nodes_3[((parent_idx).toInt64.toUInt64).toNat]!) with t := (poly_convert t_zp_2 (nodes_3[((parent_idx).toInt64.toUInt64).toNat]!).t) }))
+  @cpp2lean_require (h_nonneg): (parent_idx >= (0 : Int32))
+  @cpp2lean_require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes_4))
   let nodes_5 : Array HenselNode := (Array.set! nodes_4 (((parent_idx).toInt64.toUInt64)).toNat ({ (nodes_4[((parent_idx).toInt64.toUInt64).toNat]!) with leaf_start := start }))
+  @cpp2lean_require (h_nonneg): (parent_idx >= (0 : Int32))
+  @cpp2lean_require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes_5))
   let nodes_6 : Array HenselNode := (Array.set! nodes_5 (((parent_idx).toInt64.toUInt64)).toNat ({ (nodes_5[((parent_idx).toInt64.toUInt64).toNat]!) with leaf_end := «end» }))
   if ((mid_1 - start) >= (2 : Int32)) then
+    @cpp2lean_require (h_fits_int32): ((Array.size nodes_6) <= (2147483647 : Nat))
     let left_idx_1 : Int32 := (((Array.size nodes_6)).toUInt32.toInt32)
     let nodes_7 : Array HenselNode := (Array.push nodes_6 (HenselNode.mk (0) (0) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (0) (0)))
+    @cpp2lean_require (h_nonneg): (parent_idx >= (0 : Int32))
+    @cpp2lean_require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes_7))
     let nodes_8 : Array HenselNode := (Array.set! nodes_7 (((parent_idx).toInt64.toUInt64)).toNat ({ (nodes_7[((parent_idx).toInt64.toUInt64).toNat]!) with left := left_idx_1 }))
     let nodes_9 : Array HenselNode := (__hensel_tree_build_recursive_ir nodes_8 factors p start mid_1 left_idx_1)
     bb_11 «end» mid_1 parent_idx factors p nodes_9
   else
+    @cpp2lean_require (h_nonneg): (parent_idx >= (0 : Int32))
+    @cpp2lean_require (h_in_bounds): (((parent_idx).toInt64.toUInt64) < (Array.size nodes_6))
     let nodes_10 : Array HenselNode := (Array.set! nodes_6 (((parent_idx).toInt64.toUInt64)).toNat ({ (nodes_6[((parent_idx).toInt64.toUInt64).toNat]!) with left := (- (1 : Int32)) }))
     bb_11 «end» mid_1 parent_idx factors p nodes_10
 
@@ -164,8 +207,10 @@ partial def __hensel_tree_build_ir (factors : Array SparsePolyZp) (p : UInt64) :
   let bb_3 := fun factors p =>
     let nodes_1 : Array HenselNode := (#[])
     let nodes_2 : Array HenselNode := (Array.push nodes_1 (HenselNode.mk (0) (0) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (SparsePolyZZ.empty) (0) (0)))
+    @cpp2lean_require (h_fits_int32): ((Array.size factors) <= (2147483647 : Nat))
     let nodes_3 : Array HenselNode := (__hensel_tree_build_recursive_ir nodes_2 factors p (0 : Int32) (((Array.size factors)).toUInt32.toInt32) (0 : Int32))
     nodes_3
+  @cpp2lean_assert ((Array.size factors) >= (2 : UInt64))
   if (! (__hensel_factor_count_fits (Array.size factors))) then
     let __sideeff_1_0_1 := sorry /- unknown expr: CXXThrowExpr -/
     bb_3 factors p
@@ -221,12 +266,14 @@ partial def __hensel_lift_upoly_ir (f : SparsePolyZZ) (factors : Array SparsePol
     (((id result_5), (id m_2)))
   let bb_6 := fun factors f p target_7 =>
     let factors_adj_1 : Array SparsePolyZp := factors
+    @cpp2lean_require (h_nonempty): (! (Array.isEmpty f))
     let lc_mod_p_1 : Zp := (Zp.ofInt ((SparsePolyZZ.front! f).snd).toInt p)
     let __rangefor_cont_0_1 : SparsePolyZp := (factors_adj_1[(0 : UInt64).toNat]!)
     let __rangefor_idx_0_1 : Nat := (0 : Nat)
     let __loop_ret___hensel_lift_upoly_1_1 : (Int64 × SparsePolyZp) := (_loop___hensel_lift_upoly_1_ir __rangefor_idx_0_1 __rangefor_cont_0_1 lc_mod_p_1)
     let __rangefor_cont_0_2 : SparsePolyZp := __loop_ret___hensel_lift_upoly_1_1.snd
     let factors_adj_2 : Array SparsePolyZp := (Array.set! factors_adj_1 (0 : Nat) __rangefor_cont_0_2)
+    @cpp2lean_require (h_in_bounds): ((0 : Nat) < (Array.size factors_adj_2))
     let factors_adj_3 : Array SparsePolyZp := (Array.set! factors_adj_2 (0 : Nat) (SparsePolyZp.normalization (factors_adj_2[(0 : UInt64).toNat]!)))
     let nodes_1 : Array HenselNode := (__hensel_tree_build_ir factors_adj_3 p)
     let m_1 : ZZ := ((p).toNat : Int)
@@ -235,16 +282,23 @@ partial def __hensel_lift_upoly_ir (f : SparsePolyZZ) (factors : Array SparsePol
     let nodes_2 : Array HenselNode := __loop_ret___hensel_lift_upoly_2_1.2.2
     let result_1 : Array SparsePolyZZ := (#[])
     let result_2 : Array SparsePolyZZ := (__hensel_extract_factors_upoly_ir nodes_2 (0 : Int32) result_1)
+    @cpp2lean_require (h_in_bounds): ((0 : Nat) < (Array.size result_2))
+    @cpp2lean_require (h_nonempty): (! (Array.isEmpty (result_2[(0 : UInt64).toNat]!)))
     if ((! (Array.isEmpty result_2)) && ((SparsePolyZZ.front! (result_2[(0 : UInt64).toNat]!)).snd != ((1 : Int32)).toInt)) then
       let lc_inv_1 : ZZ := ((0 : Int))
+      @cpp2lean_require (h_in_bounds): ((0 : Nat) < (Array.size result_2))
+      @cpp2lean_require (h_nonempty): (! (Array.isEmpty (result_2[(0 : UInt64).toNat]!)))
       let __refret_0_1 : (Bool × ZZ) := (ZZ.invert lc_inv_1 ((SparsePolyZZ.front! (result_2[(0 : UInt64).toNat]!)).snd) m_2)
       let lc_inv_2 : ZZ := __refret_0_1.snd
       let ok_1 : Bool := __refret_0_1.fst
+      @cpp2lean_assert ok_1
       let __rangefor_cont_1_1 : SparsePolyZZ := (result_2[(0 : UInt64).toNat]!)
       let __rangefor_idx_1_1 : Nat := (0 : Nat)
       let __loop_ret___hensel_lift_upoly_3_1 : (Int64 × SparsePolyZZ) := (_loop___hensel_lift_upoly_3_ir __rangefor_idx_1_1 __rangefor_cont_1_1 lc_inv_2)
       let __rangefor_cont_1_2 : SparsePolyZZ := __loop_ret___hensel_lift_upoly_3_1.snd
       let result_3 : Array SparsePolyZZ := (Array.set! result_2 (0 : Nat) __rangefor_cont_1_2)
+      @cpp2lean_require (h_in_bounds): ((0 : Nat) < (Array.size result_3))
+      @cpp2lean_require (h_in_bounds): ((0 : Nat) < (Array.size result_3))
       let result_4 : Array SparsePolyZZ := (Array.set! result_3 (0 : Nat) (__upoly_mod_coeff_upoly_ir (result_3[(0 : UInt64).toNat]!) m_2))
       bb_23 m_2 result_4
     else
@@ -256,6 +310,7 @@ partial def __hensel_lift_upoly_ir (f : SparsePolyZZ) (factors : Array SparsePol
     let _target_1 : ZZ := ((0 : Int))
     if (a_target == (0 : Int32)) then
       let B_1 : ZZ := (__mignotte_bound_upoly_ir f)
+      @cpp2lean_require (h_nonempty): (! (Array.isEmpty f))
       let lc_f_1 : ZZ := (SparsePolyZZ.front! f).snd
       if (lc_f_1 < ((0 : Int32)).toInt) then
         let lc_f_2 : ZZ := (- lc_f_1)
@@ -269,6 +324,8 @@ partial def __hensel_lift_upoly_ir (f : SparsePolyZZ) (factors : Array SparsePol
       let target_4 : ZZ := __loop_ret___hensel_lift_upoly_0_1.snd
       let target_6 : ZZ := (target_4 - ((1 : Int32)).toInt)
       bb_6 factors f p target_6
+  @cpp2lean_assert ((Array.size factors) >= (2 : UInt64))
+  @cpp2lean_assert (! (Array.isEmpty f))
   if (! (__hensel_factor_count_fits (Array.size factors))) then
     let __sideeff_1_0_1 := sorry /- unknown expr: CXXThrowExpr -/
     bb_3 a_target f factors p
@@ -277,10 +334,12 @@ partial def __hensel_lift_upoly_ir (f : SparsePolyZZ) (factors : Array SparsePol
 
 === __hensel_factor_count_fits ===
 partial def __hensel_factor_count_fits_ir (factor_count : Nat) : Bool :=
+  @cpp2lean_require (h_nonneg): ((2147483647 : Int32) >= (0 : Int32))
   (factor_count <= (((2147483647 : Int32)).toNatClampNeg))
 
 === __mignotte_bound ===
 partial def __mignotte_bound_upoly_ir (f : SparsePolyZZ) : ZZ :=
+  @cpp2lean_assert (! (Array.isEmpty f))
   let n_1 : Int64 := (get_deg f)
   let binom_1 : ZZ := (__binomial_ir n_1 (n_1 / (2 : Int64)))
   let norm_sq_1 : ZZ := (__upoly_norm_l2_sq_upoly_ir f)
@@ -291,6 +350,7 @@ partial def __mignotte_bound_upoly_ir (f : SparsePolyZZ) : ZZ :=
 partial def _loop___binomial_0_ir (i_2 : Int64) (result_2 : ZZ) (k_2 : Int64) (n : Int64) : (Int64 × ZZ) :=
   if (i_2 < k_2) then
     let result_3 : ZZ := (result_2 * ((n - i_2)).toInt)
+    @cpp2lean_require (h_nonzero): (((i_2 + (1 : Int64))).toInt != (0 : Int64))
     let result_4 : ZZ := (result_3 / ((i_2 + (1 : Int64))).toInt)
     let i_3 : Int64 := (i_2 + (1 : Int64))
     _loop___binomial_0_ir i_3 result_4 k_2 n
@@ -319,6 +379,8 @@ partial def __binomial_ir (n : Int64) (k : Int64) : ZZ :=
 === __isqrt_ceil ===
 partial def _loop___isqrt_ceil_0_ir (x_3 : ZZ) (n : ZZ) : (Int64 × ZZ) :=
   if true then
+    @cpp2lean_require (h_nonzero): (x_3 != (0 : Int64))
+    @cpp2lean_require (h_nonzero): (((2 : Int32)).toInt != (0 : Int64))
     let x1_1 : ZZ := ((x_3 + (n / x_3)) / ((2 : Int32)).toInt)
     if (x1_1 >= x_3) then
       ((1 : Int64), x_3)
@@ -342,6 +404,7 @@ partial def __isqrt_ceil_ir (n : ZZ) : ZZ :=
   else
     let bits_1 : Nat := (ZZ.sizeinbase n (2 : Int32))
     let x_1 : ZZ := ((1 : Int32)).toInt
+    @cpp2lean_require (h_nonzero): ((2 : Nat) != (0 : Nat))
     let x_2 : ZZ := (x_1 <<< ((bits_1 + (1 : Nat)) / (2 : Nat)))
     let __loop_ret___isqrt_ceil_0_1 : (Int64 × ZZ) := (_loop___isqrt_ceil_0_ir x_2 n)
     let x_3 : ZZ := __loop_ret___isqrt_ceil_0_1.snd

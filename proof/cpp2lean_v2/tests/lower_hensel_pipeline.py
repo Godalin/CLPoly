@@ -124,17 +124,12 @@ def source_cfgs() -> dict[str, str]:
         return dict(zip(SOURCE_NAMES, pool.map(emit_source, SOURCE_NAMES)))
 
 
-def code(source: str) -> str:
-    """Keep the executable CFG, not platform-specific synthesized assertions."""
+def check_cfg(source: str, expected: str, name: str) -> str:
+    """Match the entire annotated CFG before changing representations."""
+    if source != expected:
+        raise ValueError(f"{name}: Pass 8 control flow or conditions changed; recheck the Strict lowering")
     return "\n".join(line for line in source.splitlines()
-                     if not line.lstrip().startswith("-- "))
-
-
-def check_cfg(source: str, expected: str, name: str) -> None:
-    if name == "__hensel_midpoint" and source != expected:
-        raise ValueError("changed checked midpoint")
-    if code(source) != code(expected):
-        raise ValueError(f"{name}: Pass 8 control flow changed; recheck the Strict lowering")
+                     if not line.lstrip().startswith(("@cpp2lean_assert ", "@cpp2lean_require ")))
 
 
 def source_eea_update(source: str) -> str:
@@ -152,7 +147,7 @@ def source_eea_update(source: str) -> str:
         r"(?P<step>(?:    let .+\n)+)"
         r"    (?P=loop) (?P<backedge>[^\n]+)\n"
         r"  else\n    \(\(0 : Int64\), r0_2, s0_2, t0_2\)",
-        code(loop),
+        loop,
     )
     if match is None:
         raise ValueError("unexpected sparse Zp EEA loop")
@@ -195,7 +190,7 @@ def source_eea_update(source: str) -> str:
 def source_product_loops(tree: str) -> str:
     """Lower both emitted product loops with the same checked lookup binding."""
     loops = []
-    for block in code(tree).split("\n\n")[:2]:
+    for block in tree.split("\n\n")[:2]:
         guard = re.search(r"^  if \((\w+) < (\S+)\) then$", block, re.M)
         step = re.search(
             r"^    let \w+ : SparsePolyZp := \((\w+) \* "
@@ -238,7 +233,7 @@ decreasing_by omega""")
 
 
 def source_mignotte_helpers(cfgs: dict[str, str]) -> str:
-    binomial_loop, binomial_entry = code(cfgs["__binomial"]).split("\n\n")
+    binomial_loop, binomial_entry = cfgs["__binomial"].split("\n\n")
     def bind(text, old, new):
         if text.count(old) != 1:
             raise ValueError(f"unexpected binomial CFG at {old!r}")
@@ -279,8 +274,8 @@ decreasing_by
         ("bb_11 n k", "bb_11 k h.2"),
     ]:
         binomial_entry = bind(binomial_entry, old, new)
-    norm = code(cfgs["__upoly_norm_l2_sq"]).replace("partial def ", "def ", 1)
-    sqrt_loop, sqrt_entry = code(cfgs["__isqrt_ceil"]).split("\n\n")
+    norm = cfgs["__upoly_norm_l2_sq"].replace("partial def ", "def ", 1)
+    sqrt_loop, sqrt_entry = cfgs["__isqrt_ceil"].split("\n\n")
     sqrt_step = re.search(r"^    let x1_1 : ZZ := (.+)$", sqrt_loop, re.M)
     if not sqrt_step:
         raise ValueError("missing Pass 8 Newton update")
@@ -321,7 +316,7 @@ decreasing_by
                   ))
     if "_loop___isqrt_ceil" in sqrt_entry:
         raise ValueError("unexpected Newton return continuation")
-    source = code(cfgs["__mignotte_bound"])
+    source = cfgs["__mignotte_bound"]
     signature, body = source.split("\n", 1)
     signature = bind(signature, "partial def ", "def ")
     signature = bind(signature, " : ZZ :=", " : RawExec ZZ :=")
@@ -340,14 +335,14 @@ def generate_pipeline_cfg(cfgs: dict[str, str], tree_entry: str,
              if part.startswith("partial def _loop_polynomial_GCD_0_ir ")]
     # The original quotient/remainder out-parameters are overwritten by the
     # chosen five-argument kernel. Leave the SSA continuation itself intact.
-    lines = code(loop).splitlines()
+    lines = loop.splitlines()
     back = lines[-3].split()
     if len(back) != 9 or back[0] != "_loop_polynomial_GCD_0_ir":
         raise ValueError("unexpected Pass 8 EEA back edge")
     _, _, _, t1, t0, s1, s0, r1, r0 = back
     step = "\n".join(lines[3:-3])
     step = step.replace("__refret_0_1.fst", "qr.fst").replace("__refret_0_1.snd", "qr.snd")
-    _, entry = code(source).split("\ndef polynomial_GCD_ir ", 1)
+    _, entry = source.split("\ndef polynomial_GCD_ir ", 1)
     initialization = re.search(
         r"^  let p_1 : UInt64 := \(SparsePolyZp.front! F\).snd.prime\n"
         r"(?P<build>(?:  let .+\n)+?)  let q_1 : SparsePolyZp", entry, re.M,
@@ -364,7 +359,7 @@ def generate_pipeline_cfg(cfgs: dict[str, str], tree_entry: str,
     midpoint = re.search(
         r"^  let mid_1 : Int32 := (.+)$", cfgs["__hensel_tree_build_recursive"], re.M,
     )
-    count = code(cfgs["__hensel_factor_count_fits"]).splitlines()
+    count = cfgs["__hensel_factor_count_fits"].splitlines()
     if midpoint is None or len(count) != 2:
         raise ValueError("unexpected Hensel index primitives")
     comparison, square = source_precision_loop(cfgs["__hensel_lift"])
@@ -532,7 +527,7 @@ def source_precision_loop(source: str) -> tuple[str, str]:
         r"    let (?P<next>\w+) : ZZ := \((?P<product>m_2 \* m_2)\)\n"
         r"    (?P=loop) (?P=next) (?P=nodes) f target_7\n"
         r"  else\n    \(\(0 : Int64\), m_2, nodes_2\)",
-        code(loop),
+        loop,
     )
     if match is None:
         raise ValueError("unexpected quadratic Hensel loop")
@@ -541,7 +536,7 @@ def source_precision_loop(source: str) -> tuple[str, str]:
 
 def source_tree_writes(source: str) -> str:
     writes = re.findall(
-        r"^  let (nodes_\d+) .* with (\w+) := (.*) \}\)\)$", code(source), re.M,
+        r"^  let (nodes_\d+) .* with (\w+) := (.*) \}\)\)$", source, re.M,
     )
     values = {"g_zp_2": "g", "h_zp_2": "h", "s_zp_2": "s", "t_zp_2": "t"}
     indices = {"start": "start", "«end»": "stop"}
@@ -575,7 +570,7 @@ def source_tree_children(source: str) -> str:
         r"\(__hensel_tree_build_recursive_ir \4 factors p \2 \1 \3_idx_1\)\n"
         r" +(?:bb_\d+) .*\5\n +else\n"
         r" +let \w+ : Array HenselNode := .* with \3 := \(- \(1 : Int32\)\) .*",
-        code(source), re.M,
+        source, re.M,
     )
     if [child[2] for child in children] != ["right", "left"]:
         raise ValueError("unexpected Hensel tree child continuations")
@@ -599,7 +594,7 @@ else
 
 
 def source_tree_entry(source: str) -> str:
-    _, entry = code(source).split("\npartial def __hensel_tree_build_recursive_ir ", 1)
+    _, entry = source.split("\npartial def __hensel_tree_build_recursive_ir ", 1)
     if not re.search(r"^  let mid_1 : Int32 := \(__hensel_midpoint start «end»\)$",
                      entry, re.M):
         raise ValueError("unexpected signed Hensel midpoint")
@@ -645,7 +640,7 @@ def source_tree_root(source: str) -> str:
 def source_lift_entry(source: str) -> str:
     # The top entry's target and normalization continuations bracket this
     # straight-line chain; the full CFG check verifies their branch joins.
-    _, entry = code(source).split("\npartial def __hensel_lift_upoly_ir ", 1)
+    _, entry = source.split("\npartial def __hensel_lift_upoly_ir ", 1)
     calls = re.findall(
         r"^    let \w+ : (?:Array HenselNode|\(Int64 × ZZ × Array HenselNode\)|"
         r"Array SparsePolyZZ) := \((\w+) .+\)$", entry, re.M,
@@ -700,8 +695,10 @@ def generate_pipeline_extension() -> tuple[str, str]:
     # to Nat). Reject every non-accounted-for executable change to their CFG.
     fixtures = (FIXTURES / "hensel_pipeline.pass8").read_text()
     expected = dict(re.findall(r"^=== (\w+) ===\n(.*?)(?=^=== |\Z)", fixtures, re.M | re.S))
-    for name, source in cfgs.items():
-        check_cfg(source, expected[name].strip(), name)
+    if set(cfgs) != set(expected):
+        raise ValueError("incomplete Hensel CFG set")
+    cfgs = {name: check_cfg(source, expected[name].strip(), name)
+            for name, source in cfgs.items()}
 
     extension = (FIXTURES / "hensel_termination.lean.in").read_text()
     extension = extension.replace("@MIDPOINT_RUN@", indent(cfgs["__hensel_midpoint"], "  "))

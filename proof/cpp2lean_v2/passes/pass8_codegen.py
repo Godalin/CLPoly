@@ -288,8 +288,11 @@ def emit_expr(e: ExprIR, ctx: EmitCtx) -> str:
         result = checked_expr(e, ctx)
         if result is not None:
             return result
-    if isinstance(e, (BinOp, UnaryOp)) and e.site is not None and not ctx.template:
-        raise ValueError(f"checked operation in pure emitter: {e.site}")
+    if isinstance(e, (BinOp, UnaryOp)):
+        from pass5_operator_resolve import verify_operation
+        verify_operation(e)
+        if e.site is not None and not ctx.template:
+            raise ValueError(f"checked operation in pure emitter: {e.site}")
     if isinstance(e, Var):
         return emit_var_name(e, ctx)
 
@@ -468,9 +471,8 @@ def emit_call(e: Call, ctx: EmitCtx) -> str:
     }
     NOOP_FUNCS = {"reserve"}
 
-    # assert / unknown_func → ()
     if callee in ASSERT_FAIL_NAMES or callee == "unknown_func":
-        return "()"
+        raise ValueError(f"unlowered call: {callee}")
 
     # `__builtin_expect` is a compiler branch-prediction hint and has exactly
     # the operational value of its first argument.
@@ -696,17 +698,14 @@ def emit_stmt(s: MIRStmt, ctx: EmitCtx) -> str:
     pad = "  " * ctx.indent
 
     if isinstance(s, LetStmt):
-        # Clang lowers `assert(c)` to a dummy side-effect value containing an
-        # assert-failure call.  Pass 2 already records `c` as a RequireStmt;
-        # the dummy Unit/0 conditional is not part of the C++ result value and
-        # is ill-typed if emitted literally in Lean.
+        # An assert must already be an explicit RequireStmt by this point.
         if s.var.name.startswith("__sideeff") \
                 and isinstance(s.value, CondExpr):
             branches = (s.value.then_e, s.value.else_e)
             if any(isinstance(x, Call) and isinstance(x.callee, str)
                    and x.callee in {"__assert_fail", "__assert_rtn", "__assert"}
                    for x in branches):
-                return f"{pad}-- assert side effect represented by RequireStmt"
+                raise ValueError("unlowered assert side effect")
         from pass8_raw import result_type
         ty_str = result_type(s.ty) if ctx.raw else emit_type(s.ty)
         # 上下文对齐：RHS 是 Lit 且 ty 与 LetStmt.ty 不一致 → 重标 Lit 类型对齐
@@ -740,11 +739,11 @@ def emit_stmt(s: MIRStmt, ctx: EmitCtx) -> str:
             return f"{pad}if !({emit_expr(s.cond, ctx)}) then throw {faults[s.source]}"
         if not ctx.template:
             raise ValueError(f"obligation {s.source} requires RawExec or a proof emitter")
-        if s.source == "assert":
-            return f"{pad}-- assert side effect represented by RequireStmt"
-        # Legacy diagnostic only. check_ub_inventory.py tracks outstanding sites.
+        # Unconsumed template conditions must never form valid Lean.
         cond = emit_expr(s.cond, ctx)
-        return f"{pad}-- require ({s.name}): {cond}"
+        if s.source == "assert":
+            return f"{pad}@cpp2lean_assert {cond}"
+        return f"{pad}@cpp2lean_require ({s.name}): {cond}"
 
     if isinstance(s, PhiStmt):
         # PhiStmt 在 emit_cfg 中通过 merge BB lambda params 处理；
@@ -1262,7 +1261,7 @@ def emit_terminator(t, src_bb_id: int, ctx: EmitCtx) -> str:
 def _collect_used_names_in_cfg(cfg: 'CFG', raw=False) -> set[str]:
     """扫描 cfg 收集所有被读取的 Var 名称（含版本 lean_name）。
     阶段 G：emit_params 用这个判断 param 是否 unused。
-    跳过 RequireStmt（emit 为注释）。
+    RawExec 收集实际执行的 RequireStmt 操作数，模板中的派生条件复用原表达式。
     注：仅当 Var.version=0 时把 e.name 加入 used（param 是 version=0 形态）；
     Var.version>0 加 lean_name（"name_ver"）。这样区分 param `r` 与 SSA `r_1`。"""
     used: set[str] = set()
@@ -1410,6 +1409,8 @@ def emit_mirfunc(f: MIRFunc,
                   raw: bool = False, template: bool = False,
                   arities: dict[str, int] | None = None) -> str:
     """单个 MIRFunc → 顶层 `partial def` 或 `def ... termination_by`。"""
+    if f.requires:
+        raise ValueError(f"{f.lean_name}: detached function obligations")
     if f.base_name == HENSEL_COUNTER:
         from pass8_counters import emit_hensel
         return emit_hensel(f)
@@ -1422,7 +1423,7 @@ def emit_mirfunc(f: MIRFunc,
         raise ValueError(f"{f.lean_name}: use the checked full precision emitter")
     if f.checked_sites is not None:
         raise ValueError(f"{f.lean_name}: use the checked emitter")
-    if raw and (template or f.requires or not f.cfg):
+    if raw and (template or not f.cfg):
         raise ValueError(f"{f.lean_name}: invalid raw emission request")
     used_in_body = _collect_used_names_in_cfg(f.cfg, raw) if f.cfg is not None else set()
     optional_output = None
@@ -1802,6 +1803,9 @@ def codegen_corpus(top_funcs: list[MIRFunc],
         strict_order.get(pair[1].base_name, 100), pair[0]))
     ordered_total = [f for _, f in indexed_total]
 
+    from pass5_operator_resolve import verify_execution_sites
+    for root in top_funcs:
+        verify_execution_sites(root)
     if not template:
         # The diagnostic aggregate also contains loops with no checked
         # termination argument. Preserve the total strict dependency layers
@@ -1810,9 +1814,6 @@ def codegen_corpus(top_funcs: list[MIRFunc],
                  if f.base_name in strict_order or _is_strict_total_entry(f)
                  or f.base_name.startswith(("_loop___factor_Zp_", "_loop___select_prime_"))}
         from pass8_raw import arity_table, verify_fragment
-        from pass5_operator_resolve import verify_execution_sites
-        for root in top_funcs:
-            verify_execution_sites(root)
         arities = arity_table(funcs)
         fragments = {
             f.lean_name: emit_mirfunc(f, func_instances, lifted_caps, aggregate=True,

@@ -93,7 +93,7 @@ def guard_merge(text):
     for n in range(1, 10, 2):
         text = edit(text, f"(ZZ.fdiv_r c_{n} c_{n} m)",
                     f"(reduceCoeff c_{n} c_{n} m safe.modulus)")
-    text, consumed = re.subn(r"^ +-- require \(h_nonzero\): \(m != \(0 : Int64\)\)\n", "", text, flags=re.M)
+    text, consumed = re.subn(r"^ +@cpp2lean_require \(h_nonzero\): \(m != \(0 : Int64\)\)\n", "", text, flags=re.M)
     if consumed != 4:
         raise ValueError("expected two reductions on each divisor-only arm")
     return text
@@ -106,7 +106,7 @@ def guard_outer(text):
     text = edit(text, "let d_1 : Int64 := ((get_deg r_3) - deg_g_1)",
                 "have hr := activeHead r_3 deg_g_1 hactive\n"
                 "    let d_1 : Int64 := (CheckedInt.difference64 (get_deg r_3) deg_g_1 hg hr.2).val")
-    text = edit(text, "    -- require (h_nonempty): (! (Array.isEmpty r_3))\n", "")
+    text = edit(text, "    @cpp2lean_require (h_nonempty): (! (Array.isEmpty r_3))\n", "")
     text = edit(text, "(SparsePolyZZ.front! r_3)", "(liveHead r_3 hr.1)")
     text = edit(text, "(ZZ.fdiv_r coeff_1 coeff_1 m)", "(reduceCoeff coeff_1 coeff_1 m hm)")
     for letter in ("g", "r"):
@@ -120,8 +120,9 @@ def guard_entry(text, coeff):
     text = edit(text, "(f g : SparsePolyZZ) (m : ZZ) : α :=",
                 "(f g : SparsePolyZZ) (m : ZZ)\n    (hg : 0 < g.size) (hm : m ≠ 0)\n"
                 "    (_invert : (ZZ.invert 0 g[0]!.2 m).1 = true) : α :=")
-    text = edit(text, "  -- assert side effect represented by RequireStmt\n", "", 2)
-    text = edit(text, "  -- require (h_nonempty): (! (Array.isEmpty g))\n", "")
+    text = edit(text, "  @cpp2lean_assert (! (Array.isEmpty g))\n", "")
+    text = edit(text, "  @cpp2lean_assert ok_1\n", "")
+    text = edit(text, "  @cpp2lean_require (h_nonempty): (! (Array.isEmpty g))\n", "")
     text = edit(text, "(SparsePolyZZ.front! g)", "(liveHead g hg)")
     text = edit(text, "__upoly_mod_coeff_upoly_ir r_1 m)", "__upoly_mod_coeff_upoly_ir r_1 m hm)")
     coeff = edit(coeff, "(m : ZZ) (__x :", "(m : ZZ) (hm : m ≠ 0) (__x :")
@@ -136,6 +137,6 @@ def checked_bodies(merge, outer, entry, coeff):
     entry, coeff = guard_entry(entry, coeff)
     merge, outer = guard_merge(merge), guard_outer(outer)
     for body in (merge, outer, entry, coeff):
-        if "-- require" in body or "-- assert" in body:
+        if "@cpp2lean_require" in body or "@cpp2lean_assert" in body:
             raise ValueError("unconsumed division requirement")
     return guards.rstrip(), merge, outer, entry, coeff

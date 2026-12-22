@@ -86,7 +86,11 @@ for comparison. Their multiplicity can differ from the checks at operations.
 including the HIR and post-SSA operands. Clang extraction, type mapping and
 translation remain trusted.
 
-The Strict generators still consume intermediate templates independently.
+The Strict generators consume intermediate templates independently. These
+carry non-executable condition markers. Whole-CFG adapters compare them,
+including their operands and location, before any representation change.
+Other adapters consume the markers at the relevant expression. The final
+generated modules reject any leftover marker.
 The checks in the aggregate do not establish fault freedom of the public
 entries. The remaining adapter casts, divisors, array accesses and assertions
 need separate proofs, including conditions consumed before the final text is

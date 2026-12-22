@@ -961,15 +961,25 @@ def verify_arithmetic_sites(ast: dict, func: HIRFunc) -> None:
         raise ValueError(f"{func.lean_name}: Clang / Pass 5 arithmetic site mismatch")
 
 
-def execution_nodes(obj):
-    """Visit evaluated nodes. Derived predicates reference existing subtrees."""
-    if isinstance(obj, RequireStmt) and obj.source != "assert":
-        return
-    if isinstance(obj, (BinOp, UnaryOp)) and obj.site is not None:
+def verify_operation(obj: BinOp | UnaryOp) -> None:
+    if obj.site is None:
+        operations = ("-", "++", "--") if isinstance(obj, UnaryOp) else ("+", "-", "*", "/", "%")
+        if obj.op in operations and obj.ty in (BaseType.INT32, BaseType.INT64):
+            raise ValueError(f"untagged signed operation {obj}")
+    if obj.site is not None:
         site = obj.site
         op = "neg" if isinstance(obj, UnaryOp) and obj.op == "-" else obj.op
         if op != site.op or obj.ty != site.ty:
             raise ValueError(f"changed arithmetic site {site}")
+
+
+def execution_nodes(obj):
+    """Visit evaluated nodes. Derived predicates reference existing subtrees."""
+    if isinstance(obj, RequireStmt) and obj.source != "assert":
+        return
+    if isinstance(obj, (BinOp, UnaryOp)):
+        verify_operation(obj)
+    if isinstance(obj, (BinOp, UnaryOp)) and obj.site is not None:
         yield obj
     if isinstance(obj, (list, tuple)):
         for x in obj:

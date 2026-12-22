@@ -27,6 +27,64 @@ def cached(name):
 
 
 class ReviewTests(unittest.TestCase):
+    def test_obligation_only_drift(self):
+        for stem in ("hensel_pipeline", "vanhoeij_pipeline", "lift_recursive", "divmod"):
+            cfg = (vh.FIXTURE.parent / (stem + ".pass8")).read_text()
+            lines = cfg.splitlines(keepends=True)
+            guards = [i for i, line in enumerate(lines) if line.lstrip().startswith("@cpp2lean_")]
+            self.assertTrue(guards)
+            for i in guards:
+                guard = lines[i]
+                for bad in ("", guard + guard, guard[:guard.rindex(" ") + 1] + "false\n",
+                            guard.replace("@cpp2lean_", "-- ")):
+                    with self.subTest(stem=stem, line=i, bad=bad), self.assertRaises(ValueError):
+                        check_cfg("".join(lines[:i] + [bad] + lines[i+1:]), cfg, stem)
+                moved = lines[:i] + lines[i+1:] + [guard]
+                with self.subTest(stem=stem, line=i), self.assertRaises(ValueError):
+                    check_cfg("".join(moved), cfg, stem)
+
+    def test_removed_site_and_ledger(self):
+        from pass5_operator_resolve import execution_nodes, verify_execution_sites
+        root = lower_to_mir(vh.source_ast("__vanhoeij_cld_width"))
+        operation, = execution_nodes(root)
+        operation.site = None
+        root.arithmetic_sites = ()
+        with self.assertRaisesRegex(ValueError, "untagged signed"):
+            verify_execution_sites(root)
+        loop, = root.aux_defs
+        with self.assertRaisesRegex(ValueError, "untagged signed"):
+            emit_template(loop)
+        with self.assertRaisesRegex(ValueError, "requires RawExec"):
+            emit_mirfunc(loop)
+
+    def test_reject_detached_checks(self):
+        from ir_types import CondExpr, LetStmt, RequireStmt
+        from pass8_codegen import emit_stmt
+        root = lower_to_mir(cached("__edf_Zp"))
+        check = RequireStmt(Lit(False, BaseType.BOOL), "ha", "assert")
+        root.requires = [check]
+        for options in ({}, {"raw": True}, {"template": True}):
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, "detached"):
+                emit_mirfunc(root, **options)
+        self.assertEqual(emit_stmt(check, EmitCtx(template=True)).strip(), "@cpp2lean_assert false")
+        with self.assertRaises(ValueError):
+            emit_stmt(check, EmitCtx())
+        failure = Call("__assert_fail", [])
+        dummy = LetStmt(Var("__sideeff_1"), BaseType.INT32,
+                        CondExpr(check.cond, Lit(0, BaseType.INT32), failure))
+        for ctx in (EmitCtx(), EmitCtx(raw=True), EmitCtx(template=True)):
+            with self.assertRaises(ValueError):
+                emit_stmt(dummy, ctx)
+            with self.assertRaises(ValueError):
+                emit_call(failure, ctx)
+
+    def test_edf_conditions(self):
+        src = emit_template(edf.lower_edf_source("__edf_Zp"))
+        edf.generate_entry(src)
+        for marker in ("h_nonneg", "h_nonempty"):
+            with self.subTest(marker=marker), self.assertRaises(ValueError):
+                edf.generate_entry(src.replace(marker, "unrelated"))
+
     def test_recombine_helper_operand_drift(self):
         from checked_vanhoeij_sites import verify_helper
         from pass5_operator_resolve import execution_nodes
