@@ -16,8 +16,14 @@ it does not reconstruct the result from an L2 existence theorem.
 ## Arithmetic coverage and open entry assumptions
 
 [CheckedInt](../CheckedInt.lean) checks mathematical results before conversion
-to signed machine words. The production root registered for this lowering is
-`__vanhoeij_next_precision`. Its [Pass 8 specification](VanHoeijPass8Support.lean)
+to signed machine words. [All-input specifications](CheckedArithmetic.lean)
+cover Int32 and Int64 narrowing, addition, subtraction, multiplication,
+negation, division and remainder. Every successful result has the exact
+mathematical value. Division truncates toward zero. Both division and
+remainder reject a zero divisor and the minimum word paired with negative
+one. The scalar and general CFG emitters share these definitions.
+
+For `__vanhoeij_next_precision`, the [Pass 8 specification](VanHoeijPass8Support.lean)
 (`precisionStep_spec`) covers every pair of Int32 arguments, independently of
 RNG termination and workspace assumptions. For precision below -1073741824 or
 equal to 2147483647 it reports overflow. Otherwise it returns the exact maximum
@@ -98,10 +104,27 @@ carry non-executable condition markers. Whole-CFG adapters compare them,
 including their operands and location, before any representation change.
 Other adapters consume the markers at the relevant expression. The final
 generated modules reject any leftover marker.
-The checks in the aggregate do not establish fault freedom of the public
-entries. The remaining adapter casts, divisors, array accesses and assertions
-need separate proofs, including conditions consumed before the final text is
-emitted. The modular division theorem represents the source iterators by natural
+The inventory separates 68 diagnostic roots from 55 independent routes.
+Of those 55, 39 contribute 278 MIR conditions including the two powmod
+divisors. Each has a lowering index. For the twelve recombination helpers,
+the [complete templates](../../../cpp2lean_v2/tests/fixtures/recombine)
+include the nested lambda loops. The final section of the inventory tracks
+74 remaining defaulting access tokens, including proof terms, along with
+the declarations guarding the calls. For example, `lllStep` checks both
+norm indices before the swap and `validatePartitionLoop` rejects empty
+factors before the degree sort. These records detect changes. The kernel
+checks the resulting programs and theorems. It does not check the Clang
+frontend, template matching, or the correspondence of arbitrary C++ and
+Lean control flow.
+
+### Entry guarantees
+
+The finite-field entry produces an actual successful run under the public
+hypotheses. Its DDF and EDF calls use the generated operations directly.
+[Candidate execution](SelectPrime.lean) now proves a successful skip or
+factorization for **every** prime and RNG state on its domain, without
+assuming a successful candidate or selection. The modular division theorem
+represents the source iterators by natural
 positions, with evidence at every access and increment. It needs no Int64
 array length assumption. [Step calls](HenselPass8Calls.lean) and
 [visits](HenselPass8Visits.lean) give both finite division runs at every node
@@ -109,11 +132,26 @@ reached from the Hensel entry, under its existing runtime readiness
 hypothesis. This is the hypothesis supplied at each target by the integer
 entry. Establishing that hypothesis from algebraic input alone is separate.
 
+The public integer correctness statement assumes a successful return.
+The separate [integer outcome theorem](IntegerEntrySafety.lean)
+`concreteFactorSquarefree_outcome` does not. It requires a positive
+leading coefficient and the existing retry success conditions for eligible
+selections, including precision feasibility and Hensel runtime readiness.
+It derives the factor count bound from the input degree. Either the actual
+Pass 8 program succeeds, or a finite trace from the initial prime and RNG
+ends at an explicit C++ prime iterator exception. The trace records a
+successful candidate at every step, including the last. This distinguishes
+an iterator exception from a translated check with the same fault code.
+
 The EDF termination provider still requests retry traces for leaf inputs.
 The raw multiplication provider still quantifies over lengths outside the
 machine range. Until these hypotheses are corrected and witnessed, the
 affected public entry statements cannot support a claim of non-vacuous
-end-to-end safety. See the [review and reproducer](../../../../docs/fixes/cpp2lean-fix-ub-compensation.md).
+end-to-end safety. The primitive specifications are independent of both
+providers. The arithmetic scope covers the supported promoted Int32 and
+Int64 built-ins. General shift semantics, overloaded arithmetic, arbitrary
+pointer operations, and all native heap accesses remain outside this
+claim. See the [review and reproducer](../../../../docs/fixes/cpp2lean-fix-ub-compensation.md).
 
 ## Executed stages
 

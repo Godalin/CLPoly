@@ -739,6 +739,10 @@ def emit_stmt(s: MIRStmt, ctx: EmitCtx) -> str:
             return f"{pad}if !({emit_expr(s.cond, ctx)}) then throw {faults[s.source]}"
         if not ctx.template:
             raise ValueError(f"obligation {s.source} requires RawExec or a proof emitter")
+        if s.source not in {"UB-1 div_by_zero", "UB-2 array_oob", "UB-3 empty_container",
+                            "UB cast: nonneg", "UB cast: fits_int32", "UB cast: fits_int64",
+                            "assert", "uniform_int_distribution"}:
+            raise ValueError(f"unsupported template condition: {s.source}")
         # Unconsumed template conditions must never form valid Lean.
         cond = emit_expr(s.cond, ctx)
         if s.source == "assert":
@@ -846,7 +850,7 @@ def _emit_powmod_loop(f: MIRFunc, ctx: EmitCtx) -> str:
               and expr.site is None and expr.lhs == exponent and expr.rhs == two,
               f"{op} by two")
         check(req.source == "UB-1 div_by_zero" and req.name == "h_nonzero"
-              and req.cond == BinOp("!=", expr.rhs, Lit(0, BaseType.INT64), BaseType.BOOL),
+              and req.cond == BinOp("!=", expr.rhs, Lit(0, zz), BaseType.BOOL),
               f"{op} nonzero obligation")
         divisor = emit_expr(expr.rhs, ctx)
         proof = f"(⟨{divisor}, by decide⟩ : {{d : ZZ // d ≠ 0}}).val"
@@ -1005,7 +1009,23 @@ def emit_cfg(cfg: CFG, base_indent: int = 1,
     for ml in merge_lines:
         parts.append(ml)
     parts.append(entry_lines)
-    return "\n".join(parts)
+    body = "\n".join(parts)
+    if template:
+        check_template_conditions(cfg, ctx, body)
+    return body
+
+
+def check_template_conditions(cfg, ctx, body):
+    """Do not lose or duplicate requirements while hoisting join blocks."""
+    from collections import Counter
+
+    expected = Counter(emit_stmt(stmt, ctx).strip()
+                       for block in cfg.blocks.values() for stmt in block.stmts
+                       if isinstance(stmt, RequireStmt))
+    actual = Counter(line.strip() for line in body.splitlines()
+                     if line.lstrip().startswith("@cpp2lean_"))
+    if expected != actual:
+        raise ValueError(f"template conditions changed: missing {expected-actual}, extra {actual-expected}")
 
 
 def emit_merge_lambda(bb_id: int, ctx: EmitCtx) -> str:
@@ -1457,7 +1477,7 @@ def emit_mirfunc(f: MIRFunc,
     else:
         sig = f"partial def {f.lean_name}{sig_params_str} : {ret_ty} :="
     if f.cfg is None:
-        return f"{sig}\n  sorry /- no cfg -/"
+        raise ValueError(f"{f.lean_name}: no CFG to check")
     if raw:
         sig += " do"
     body = emit_cfg(f.cfg, base_indent=1, raw=raw, template=template, arities=arities,

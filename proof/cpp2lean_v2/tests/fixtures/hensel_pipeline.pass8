@@ -350,7 +350,7 @@ partial def __mignotte_bound_upoly_ir (f : SparsePolyZZ) : ZZ :=
 partial def _loop___binomial_0_ir (i_2 : Int64) (result_2 : ZZ) (k_2 : Int64) (n : Int64) : (Int64 × ZZ) :=
   if (i_2 < k_2) then
     let result_3 : ZZ := (result_2 * ((n - i_2)).toInt)
-    @cpp2lean_require (h_nonzero): (((i_2 + (1 : Int64))).toInt != (0 : Int64))
+    @cpp2lean_require (h_nonzero): (((i_2 + (1 : Int64))).toInt != 0)
     let result_4 : ZZ := (result_3 / ((i_2 + (1 : Int64))).toInt)
     let i_3 : Int64 := (i_2 + (1 : Int64))
     _loop___binomial_0_ir i_3 result_4 k_2 n
@@ -379,8 +379,8 @@ partial def __binomial_ir (n : Int64) (k : Int64) : ZZ :=
 === __isqrt_ceil ===
 partial def _loop___isqrt_ceil_0_ir (x_3 : ZZ) (n : ZZ) : (Int64 × ZZ) :=
   if true then
-    @cpp2lean_require (h_nonzero): (x_3 != (0 : Int64))
-    @cpp2lean_require (h_nonzero): (((2 : Int32)).toInt != (0 : Int64))
+    @cpp2lean_require (h_nonzero): (x_3 != 0)
+    @cpp2lean_require (h_nonzero): (((2 : Int32)).toInt != 0)
     let x1_1 : ZZ := ((x_3 + (n / x_3)) / ((2 : Int32)).toInt)
     if (x1_1 >= x_3) then
       ((1 : Int64), x_3)

@@ -28,11 +28,20 @@ def cached(name):
 
 class ReviewTests(unittest.TestCase):
     def test_obligation_only_drift(self):
-        for stem in ("hensel_pipeline", "vanhoeij_pipeline", "lift_recursive", "divmod"):
-            cfg = (vh.FIXTURE.parent / (stem + ".pass8")).read_text()
+        from checked_vanhoeij_sites import HELPERS
+        base = vh.FIXTURE.parent
+        main = ("hensel_pipeline", "vanhoeij_pipeline", "lift_recursive", "divmod")
+        helpers = sorted((base / "recombine").glob("*.pass8"))
+        self.assertEqual({p.stem for p in helpers}, set(HELPERS))
+        helper_count = 0
+        for path in [base / (s + ".pass8") for s in main] + helpers:
+            stem, cfg = path.stem, path.read_text()
             lines = cfg.splitlines(keepends=True)
             guards = [i for i, line in enumerate(lines) if line.lstrip().startswith("@cpp2lean_")]
-            self.assertTrue(guards)
+            if path in helpers:
+                helper_count += len(guards)
+            else:
+                self.assertTrue(guards)
             for i in guards:
                 guard = lines[i]
                 for bad in ("", guard + guard, guard[:guard.rindex(" ") + 1] + "false\n",
@@ -42,6 +51,19 @@ class ReviewTests(unittest.TestCase):
                 moved = lines[:i] + lines[i+1:] + [guard]
                 with self.subTest(stem=stem, line=i), self.assertRaises(ValueError):
                     check_cfg("".join(moved), cfg, stem)
+
+        self.assertEqual(helper_count, 140)
+
+    def test_template_conditions_before_fixture_comparison(self):
+        from pass8_codegen import check_template_conditions
+        root = edf.lower_edf_source("__edf_Zp")
+        body = emit_template(root)
+        ctx = EmitCtx(template=True)
+        check_template_conditions(root.cfg, ctx, body)
+        line = next(line for line in body.splitlines() if "@cpp2lean_require" in line)
+        for bad in ("", line + "\n" + line, line + " true"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "template conditions"):
+                check_template_conditions(root.cfg, ctx, body.replace(line, bad, 1))
 
     def test_removed_site_and_ledger(self):
         from pass5_operator_resolve import execution_nodes, verify_execution_sites

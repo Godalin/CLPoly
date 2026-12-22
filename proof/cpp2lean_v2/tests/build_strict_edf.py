@@ -145,7 +145,7 @@ def generate_candidate(retry_source: str) -> str:
     # in either width; the uint64 exponent converts to Nat without truncation.
     odd = checked_edits(odd, (
         ("HPow.hPow ((p_1).toNat : Int) d", "HPow.hPow ((p_1).toNat : Int) d.toNat"),
-        ("      @cpp2lean_require (h_nonzero): (((2 : Int32)).toInt != (0 : Int64))\n", ""),
+        ("      @cpp2lean_require (h_nonzero): (((2 : Int32)).toInt != 0)\n", ""),
         ("- ((1 : Int32)).toInt) / ((2 : Int32)).toInt)",
          "- (1 : Int)) / (⟨2, by decide⟩ : {d : Int // d ≠ 0}).val)"),
     ))
@@ -163,7 +163,7 @@ def generate_retry_attempt(source: str) -> str:
     # follows those edges via RetryTrace, whose finite length is evidence,
     # not a retry counter. The exit of `while true` is unreachable.
     expect_statement_count(source, 27)
-    if source.count("      @cpp2lean_require (h_nonzero): (((2 : Int32)).toInt != (0 : Int64))\n"
+    if source.count("      @cpp2lean_require (h_nonzero): (((2 : Int32)).toInt != 0)\n"
                     "      let exp_1 : ZZ :=") != 1:
         raise ValueError("unexpected retry divisor obligation")
     sample = generated_call(source, "__refret_1_1", "__upoly_random_ir", 3)

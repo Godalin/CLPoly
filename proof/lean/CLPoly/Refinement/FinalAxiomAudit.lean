@@ -1,12 +1,13 @@
 -- Kernel-axiom report for the public strict C++ L1 → Lean L2 contracts.
 import CLPoly.Refinement.Generated
+import CLPoly.Refinement.CheckedArithmetic
 import CLPoly.Refinement.HenselPass8Divmod
 import CLPoly.Refinement.HenselPass8Visits
 import CLPoly.Refinement.DDFMod
 import CLPoly.Refinement.FactorZZ
 import CLPoly.Refinement.Recombine
 import CLPoly.Refinement.VanHoeijRetryTotal
-import CLPoly.Refinement.VanHoeijPass8Total
+import CLPoly.Refinement.IntegerEntrySafety
 
 #print axioms Refinement.StrictSquarefreeZp.extractPthRootLoop_run
 #print axioms Refinement.StrictSquarefreeZp.extractPthRootIR_refines
@@ -22,6 +23,20 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.Pass8Dispatch.gcd_eq_yun
 #print axioms Refinement.Pass8Dispatch.quotient_eq_pairVecDivIR
 #print axioms Refinement.StrictDDF.strictPowmodIR_refines
+#print axioms CheckedInt.narrow32_spec
+#print axioms CheckedInt.add32_spec
+#print axioms CheckedInt.sub32_spec
+#print axioms CheckedInt.mul32_spec
+#print axioms CheckedInt.neg32_spec
+#print axioms CheckedInt.div32_spec
+#print axioms CheckedInt.rem32_spec
+#print axioms CheckedInt.narrow64_spec
+#print axioms CheckedInt.add64_spec
+#print axioms CheckedInt.sub64_spec
+#print axioms CheckedInt.mul64_spec
+#print axioms CheckedInt.neg64_spec
+#print axioms CheckedInt.div64_spec
+#print axioms CheckedInt.rem64_spec
 #print axioms CheckedInt.half64_exact
 #print axioms CheckedInt.difference64_exact
 #print axioms CheckedInt.increment64_exact
@@ -416,6 +431,11 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.StrictHensel.Pass8Divmod.Visit.invariant
 #print axioms Refinement.StrictHensel.Pass8Divmod.entryCalls
 #print axioms Refinement.StrictEDF.retryLoop_refines_source
+#print axioms Refinement.StrictSelectPrime.tryCandidateRaw_total
+#print axioms Refinement.StrictSelectPrime.concreteTryCandidate_succeeds
+#print axioms Refinement.StrictSelectPrime.loop_error_origin
+#print axioms Refinement.StrictSelectPrime.selected_count_le
+#print axioms Refinement.VanHoeijPass8Pipeline.concreteFactorSquarefree_outcome
 #print axioms Refinement.StrictSelectPrime.nextPrimeRaw_eq_corpus
 #print axioms Refinement.StrictFactorZp.pass8_makeMonic_eq
 #print axioms Refinement.StrictSelectPrime.pass8_makeMonic_eq

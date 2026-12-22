@@ -96,7 +96,7 @@ def guard_merge(text):
     for n in range(1, 10, 2):
         text = edit(text, f"(ZZ.fdiv_r c_{n} c_{n} m)",
                     f"(reduceCoeff c_{n} c_{n} m safe.modulus)")
-    text, consumed = re.subn(r"^ +@cpp2lean_require \(h_nonzero\): \(m != \(0 : Int64\)\)\n", "", text, flags=re.M)
+    text, consumed = re.subn(r"^ +@cpp2lean_require \(h_nonzero\): \(m != 0\)\n", "", text, flags=re.M)
     if consumed != 4:
         raise ValueError("expected two reductions on each divisor-only arm")
     return text

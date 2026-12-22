@@ -1103,10 +1103,10 @@ def _walk_expr(e: ExprIR, typectx: dict, gap: GapLog) -> ExprIR:
 # UB require 生成
 # ============================================================
 
-def _emit_div_require(rhs: ExprIR) -> RequireStmt:
+def _emit_div_require(rhs: ExprIR, domain: TypeIR) -> RequireStmt:
     """除零保护：require rhs ≠ 0"""
     return RequireStmt(
-        cond=BinOp(op="!=", lhs=rhs, rhs=Lit(value=0, ty=BaseType.INT64), ty=BaseType.BOOL),
+        cond=BinOp(op="!=", lhs=rhs, rhs=Lit(value=0, ty=domain), ty=BaseType.BOOL),
         name="h_nonzero",
         source="UB-1 div_by_zero",
     )
@@ -1159,7 +1159,7 @@ def _collect_ub_requires(expr: ExprIR, typectx: dict, gap: GapLog) -> list[Requi
                         "ZZ", "Zp", "QQ"))
                 )
                 if is_int_like:
-                    reqs.append(_emit_div_require(e.rhs))
+                    reqs.append(_emit_div_require(e.rhs, rhs_ty))
         elif isinstance(e, UnaryOp):
             walk(e.operand)
         elif isinstance(e, CondExpr):

@@ -116,7 +116,7 @@ def checked_expr(e, ctx):
 
 def verify_fragment(func, text):
     """Independently count emitted operations, including synthetic iterator steps."""
-    if re.search(r"--\s*require\b|panic!|\]!|\.(?:set|front|back|head|getLast)!|__checked_cast_", text):
+    if re.search(r"--\s*require\b|@cpp2lean_|\b(?:sorry|admit)\b|panic!|\]!|\.(?:set|front|back|head|getLast)!|__checked_cast_", text):
         raise ValueError(f"{func.lean_name}: unchecked output")
     expected = Counter()
     for site in execution_sites(func.cfg):

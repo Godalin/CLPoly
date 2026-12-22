@@ -35,8 +35,8 @@ partial def _loop___upoly_divmod_mod_upoly_0_ir (__iter_idx_g_it_3 : Int64) (__i
     else
       if (__iter_idx_r_it_3 >= (Array.size r_3)) then
         let deg_term_1 : Int64 := ((g[(__iter_idx_g_it_3).toNatClampNeg]!).fst.deg + d_1)
-        @cpp2lean_require (h_nonzero): (m != (0 : Int64))
-        @cpp2lean_require (h_nonzero): (m != (0 : Int64))
+        @cpp2lean_require (h_nonzero): (m != 0)
+        @cpp2lean_require (h_nonzero): (m != 0)
         let c_3 : ZZ := (m - (((coeff_2 * (g[(__iter_idx_g_it_3).toNatClampNeg]!).snd) % m) % m))
         let c_4 : ZZ := (ZZ.fdiv_r c_3 c_3 m)
         if (ZZ.toBool c_4) then
@@ -57,8 +57,8 @@ partial def _loop___upoly_divmod_mod_upoly_0_ir (__iter_idx_g_it_3 : Int64) (__i
             bb_28 __iter_idx_r_it_3 coeff_2 d_1 g m r_3 __iter_idx_g_it_3 new_r_2
         else
           if (deg_r_1 < deg_term_2) then
-            @cpp2lean_require (h_nonzero): (m != (0 : Int64))
-            @cpp2lean_require (h_nonzero): (m != (0 : Int64))
+            @cpp2lean_require (h_nonzero): (m != 0)
+            @cpp2lean_require (h_nonzero): (m != 0)
             let c_7 : ZZ := (m - (((coeff_2 * (g[(__iter_idx_g_it_3).toNatClampNeg]!).snd) % m) % m))
             let c_8 : ZZ := (ZZ.fdiv_r c_7 c_7 m)
             if (ZZ.toBool c_8) then

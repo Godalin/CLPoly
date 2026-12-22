@@ -108,6 +108,7 @@ jobs:
           lake env lean "$RUNNER_TEMP/CheckedProbe.lean"
           python3 ../cpp2lean_v2/tests/test_raw_cfg.py --lean > "$RUNNER_TEMP/RawProbe.lean"
           lake env lean "$RUNNER_TEMP/RawProbe.lean"
+          python3 ../cpp2lean_v2/tests/differential_arithmetic.py
           python3 ../b2b/generate_vanhoeij_precision_vectors.py --check
 
       - name: Lake build B2B targets

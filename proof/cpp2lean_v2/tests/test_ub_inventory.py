@@ -1,4 +1,4 @@
-"""Mutation checks for the outstanding UB inventory."""
+"""Mutation checks for the translation UB inventory."""
 from pathlib import Path
 import subprocess
 import sys
@@ -44,6 +44,25 @@ class InventoryTests(unittest.TestCase):
         pred = gap.pending_casts.pop().cond
         self.assertEqual((pred.op, pred.lhs.rhs, pred.rhs.rhs),
                          ("&&", Lit(-2**31, i64), Lit(2**31 - 1, i64)))
+
+    def test_divisor_zero_domain(self):
+        from ir_types import NamedType
+        from pass5_operator_resolve import _emit_div_require
+        for ty in (BaseType.INT32, BaseType.UINT64, NamedType("ZZ"), NamedType("QQ")):
+            x = Var("x", 0, ty)
+            pred = _emit_div_require(x, ty).cond
+            self.assertEqual((pred.lhs, pred.rhs), (x, Lit(0, ty)))
+
+    def test_missing_lowering_before_fixture_comparison(self):
+        src = ast("return a+b;")
+        hir = gate.corpus.lower_to_hir(src)
+        with self.assertRaisesRegex(ValueError, "missing signed lowering"):
+            list(gate.inventory("unmapped", src, hir, gate.corpus.hir_to_mir(hir)))
+        with self.assertRaisesRegex(ValueError, "no lowering"):
+            gate.handler("strict/new")
+        with patch.dict(gate.HANDLERS, {"strict/new": "StrictEDF.missing"}), \
+                self.assertRaisesRegex(ValueError, "missing generated definition"):
+            gate.handler("strict/new")
 
     def test_changed_calculation(self):
         def listing(source, ty="int"):
@@ -96,6 +115,22 @@ class InventoryTests(unittest.TestCase):
                         gate.validate_generated(root)
                 path.write_text("def f := 1\n")
                 gate.validate_generated(root)
+
+    def test_defaulting_access_and_caller(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(
+                gate, "EVIDENCE", {"StrictTest.read": "caller", "StrictTest.caller": "guard"}):
+            path = Path(folder) / "StrictTest.lean"
+            body = "def read (xs : Array Nat) := xs[0]!\ndef caller xs := if xs.isEmpty then 0 else read xs"
+            path.write_text(body)
+            original = "\n".join(gate.access_sites(path.parent))
+            for bad in (body.replace("0 else read xs", "read xs else 0"),
+                        body.replace("[0]", "[1]")):
+                path.write_text(bad)
+                with self.assertRaisesRegex(ValueError, "inventory changed"):
+                    gate.compare(original, "\n".join(gate.access_sites(path.parent)))
+            path.write_text(body + "\ndef more xs := xs[0]!")
+            with self.assertRaisesRegex(ValueError, "unreviewed access"):
+                list(gate.access_sites(path.parent))
 
     def test_factorize_extraction_rejects_partial_json(self):
         with patch("subprocess.run") as run:

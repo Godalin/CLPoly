@@ -70,7 +70,7 @@ def verify_bound(root):
     require(test.cond == BinOp("<", i, limit, BOOL)
             and mul.value == BinOp("*", Var("result", 2, ZZ), integer(op(3, "-", n, i)), ZZ)
             and check.source == "UB-1 div_by_zero"
-            and check.cond == BinOp("!=", divisor, zero, BOOL)
+            and check.cond == BinOp("!=", divisor, Lit(0, ZZ), BOOL)
             and div.value == BinOp("/", mul.var, divisor, ZZ)
             and step.value == op(2, "+", i, one)
             and latch.terminator == TailCallTerm(loop.base_name, [step.var, div.var, limit, n]),

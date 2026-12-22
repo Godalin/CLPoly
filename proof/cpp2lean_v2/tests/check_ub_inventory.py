@@ -1,4 +1,4 @@
-"""Lock the outstanding arithmetic and RequireStmt sites, not just their counts.
+"""Lock the translated arithmetic and RequireStmt sites, not just their counts.
 
 Print a candidate with --print. Review the unified diff before updating the
 fixture. A recorded site is not a proof that evaluating it is safe.
@@ -87,21 +87,82 @@ def site_paths(obj, path):
             yield from site_paths(getattr(obj, field.name), f"{path}.{field.name}")
 
 
-def mir_sites(mir):
-    status = "pending"
+# Definitions where the representation-changing path consumes each root.
+# Some roots spread checks across helpers. This table is a navigation index,
+# never a replacement for compiling the definitions and refinement proofs.
+HANDLERS = {
+    "strict/__ddf_Zp": "StrictDDF.__ddf_Zp_raw_ir",
+    "strict/__edf_Zp": "StrictEDF.__edf_Zp_raw_ir_state",
+    "strict/__extract_pth_root": "StrictSquarefreeZp.__extract_pth_root_ir",
+    "strict/__factor_Zp": "StrictFactorZp.__factor_Zp_raw_ir",
+    "strict/__select_prime": "StrictSelectPrime.__select_prime_raw_ir",
+    "strict/__squarefree_Zp": "StrictSquarefreeZp.__squarefree_Zp_raw_ir_state",
+    "strict/__upoly_make_monic": "StrictDDF.__upoly_make_monic_ir",
+    "strict/__upoly_powmod": "StrictDDF.__upoly_powmod_ir",
+    "strict/__upoly_random": "StrictEDF.__upoly_random_raw_ir",
+    "gcd/__preinvert_limb": "StrictGCD.dense_upoly_zp___preinvert_limb_ir",
+    "gcd/_lll_mod_preinv": "StrictGCD.dense_upoly_zp__lll_mod_preinv_ir",
+    "gcd/inv_prime": "StrictGCD.inv_prime_ir",
+    "gcd/nmod_mul": "StrictGCD.dense_upoly_zp_nmod_mul_ir",
+    "hensel/__binomial": "Pass8HenselPipeline.__binomial_ir",
+    "hensel/__hensel_extract_factors": "StrictHensel.extractFactorsAt",
+    "hensel/__hensel_factor_count_fits": "Pass8HenselPipeline.factorCountFits",
+    "hensel/__hensel_lift": "Pass8HenselPipeline.liftBody",
+    "hensel/__hensel_lift_recursive": "StrictHensel.liftRecursiveAt",
+    "hensel/__hensel_tree_build": "Pass8HenselPipeline.treeRoot",
+    "hensel/__hensel_tree_build_recursive": "Pass8HenselPipeline.treeBody",
+    "hensel/__isqrt_ceil": "Pass8HenselPipeline.__isqrt_ceil_ir",
+    "hensel/__mignotte_bound": "Pass8HenselPipeline.__mignotte_bound_upoly_ir",
+    "hensel/__upoly_divmod_mod": "Pass8HenselDivmod.entryBody",
+    "hensel/polynomial_GCD": "Pass8HenselPipeline.eeaBody",
+    "recombine/__build_cld_matrix": "StrictVanHoeij.buildCldMatrix",
+    "recombine/__cld_polys": "StrictRecombine.cldPolys",
+    "recombine/__extract_candidates": "StrictRecombine.extractCandidates",
+    "recombine/__lll_reduce": "StrictVanHoeij.lllReduceWithNorms",
+    "recombine/__vanhoeij_choose_parameters": "StrictVanHoeijParameters.selectParameters",
+    "recombine/__vanhoeij_cld_bound": "StrictVanHoeij.cldBound",
+    "recombine/__vanhoeij_cld_width": "StrictVanHoeijParameters.cldWidth",
+    "recombine/__vanhoeij_singleton_groups": "StrictVanHoeij.singletonGroups",
+    "recombine/__vanhoeij_truncate_cld": "StrictVanHoeij.truncateCld",
+    "recombine/__vanhoeij_validate_partition": "StrictVanHoeij.validatePartition",
+    "vanhoeij/__factor_squarefree_primitive_ZZ": "StrictVanHoeijFactorZZ.factorSquarefree",
+    "vanhoeij/__heuristic_starting_precision": "StrictVanHoeijHeuristic.startingPrecision",
+    "vanhoeij/__lll_factorize": "StrictVanHoeijRetry.lllFactorize",
+    "vanhoeij/__vanhoeij_full_precision": "StrictVanHoeijHeuristic.fullPrecision",
+    "vanhoeij/__vanhoeij_try_recombine": "StrictVanHoeijEntry.tryRecombine",
+}
+
+
+def handler(label):
+    if label.startswith("corpus/"):
+        return "pre-inline"
+    if label not in HANDLERS:
+        raise ValueError(f"{label}: no lowering for this condition")
+    target = HANDLERS[label]
+    module, name = target.split(".")
+    source = (corpus.OUT.parent / (module + ".lean")).read_text()
+    if not re.search(rf"^(?:def|abbrev) {re.escape(name)}\b", source, re.M):
+        raise ValueError(f"{label}: missing generated definition {target}")
+    return target
+
+
+def mir_sites(mir, label):
+    if mir.requires:
+        raise ValueError(f"{label}: detached conditions")
+    status = None
     if mir.base_name == "_loop___upoly_powmod_0":
         # Only classify these after Pass 8 validates both adjacent operands.
         body = emit_mirfunc(mir)
         if body.count("{d : ZZ // d ≠ 0}") != 2 or "-- require" in body:
             raise ValueError("powmod lost a divisor proof")
         status = "proved-divisor"
-    prefix = f"mir {status} {mir.lean_name}"
-    yield from obligations(mir.requires, prefix + ".requires")
     if mir.cfg is None:
         raise ValueError(f"{mir.lean_name}: missing CFG")
-    yield from obligations(mir.cfg.blocks, prefix + ".bb")
+    for condition in obligations(mir.cfg.blocks, mir.lean_name + ".bb"):
+        status = status or handler(label)
+        yield f"mir {status} {condition}"
     for aux in mir.aux_defs:
-        yield from mir_sites(aux)
+        yield from mir_sites(aux, label)
 
 
 def inventory(label, ast, hir, mir):
@@ -148,8 +209,11 @@ def inventory(label, ast, hir, mir):
     if label.startswith("recombine/"):
         verify_helper(mir)
         proved = True
-    yield from arithmetic(ast, checked, proved_step=counter is not None or random_step,
-                          raw=raw, proved=proved)
+    for line in arithmetic(ast, checked, proved_step=counter is not None or random_step,
+                           raw=raw, proved=proved):
+        if line.startswith("clang pending "):
+            raise ValueError(f"{label}: missing signed lowering: {line}")
+        yield line
     yield from site_paths(hir, "hir")
     yield from site_paths(mir, "ssa")
     if raw:
@@ -159,7 +223,7 @@ def inventory(label, ast, hir, mir):
         mir = corpus.hir_to_mir(hir)
     prefix = "reference " if raw else ""
     yield from obligations(hir, prefix + "pass5")
-    for line in mir_sites(mir):
+    for line in mir_sites(mir, label):
         yield prefix + line
 
 
@@ -204,6 +268,78 @@ def validate_generated(directory):
                 raise ValueError(f"{path.name}:{number}: uncompiled condition: {line.strip()}")
 
 
+# Port of the strict_accesses.tsv review at 20843469. Lock the callers as
+# well as the remaining defaulting expressions, including proof statements.
+ACCESS = re.compile(r"\]!|(?:front|back|set|get|pop)!(?!\w)")
+DECL = re.compile(r"(?m)^(?:(?:private|noncomputable|partial|unsafe|protected) )*"
+                  r"(?:def|abbrev|theorem|structure|inductive|instance) ([\w'.]+)")
+EVIDENCE = {
+    "Pass8HenselDivmod.MergeSafe": "specification: live iterator hypotheses",
+    "Pass8HenselDivmod.entryBody": "invert hypothesis only, liveHead reads with hg",
+    "Pass8HenselDivmod.liveHead_eq": "proof: positive length",
+    "Pass8HenselDivmod.safeRead_eq": "proof: in-bounds iterator",
+    "StrictEDF.EDFSplitLaw": "specification: EDF entry invariant",
+    "StrictEDF.RetryTrace": "specification: EDF entry invariant",
+    "StrictEDF.SplitState": "specification: EDF entry invariant",
+    "StrictEDF.candidateRun": "checked head on candidate branch",
+    "StrictEDF.retryAttempt": "checked head before retry",
+    "StrictEDF.edfMeasure": "nonempty arm",
+    "StrictHensel.DivmodTermination": "specification: nonempty divisor at entry",
+    "StrictHensel.DivmodTrace": "active constructor requires nonempty remainder",
+    "StrictHensel.__hensel_adjust_first_factor_raw_ir": "successful lookup before update",
+    "StrictHensel.__hensel_normalize_result_raw_ir": "successful lookup before update",
+    "StrictHensel.__upoly_divmod_mod_raw_ir": "empty divisor rejected",
+    "StrictHensel._loop___hensel_lift_upoly_1_ir": "range guard on current array",
+    "StrictHensel._loop___hensel_lift_upoly_3_ir": "range guard on current array",
+    "StrictHensel.divmodCoefficient": "active DivmodTrace, nonempty remainder",
+    "StrictHensel.divmodMergeLoop": "live cursor in each merge arm",
+    "StrictHensel.henselTreeSetNodeRawIR": "successful lookup before update",
+    "StrictHensel.liftRecursiveAt": "successful lookup before update",
+    "StrictHensel.pairVecAddLoop": "live cursor in each merge arm",
+    "StrictHensel.pairVecSubLoop": "live cursor in each merge arm",
+    "StrictRecombine.cldSpiralWidthLoop": "nonempty arm",
+    "StrictRecombine.lllStep": "both norm indices validated before swap",
+    "StrictRecombine.normsAfterLovaszSwap": "lllStep guards, first write preserves size",
+    "StrictRecombine.sortFactorsByDegree": "validatePartitionLoop appends only nonempty factors",
+    "StrictSquarefreeZp.squarefreeMeasure": "nonempty arm",
+    "StrictVanHoeij.cldBound": "empty input rejected",
+    "StrictVanHoeij.iotaLoop": "iotaLoop_spec preserves replicated length",
+    "StrictVanHoeij.shortSpanFromNorms": "allocates exactly retained elements",
+    "StrictVanHoeij.validatePartition": "initially empty factor list",
+    "StrictVanHoeij.validatePartitionLoop": "reject empty factor, size one before final read",
+    "StrictVanHoeijParameters.cldWidthLoop": "empty polynomial skipped",
+}
+
+
+def access_sites(directory):
+    from hashlib import sha256
+    from check_strict_refinement_boundary import strip_lean_comments
+
+    seen = set()
+    for path in sorted(directory.glob("*.lean")):
+        if not path.stem.startswith(("Strict", "Pass8")):
+            continue
+        source = strip_lean_comments(path.read_text())
+        decls = list(DECL.finditer(source))
+        if ACCESS.search(source[:decls[0].start()] if decls else source):
+            raise ValueError(f"{path.stem}: unowned access")
+        for i, decl in enumerate(decls):
+            key = path.stem + "." + decl[1]
+            stop = decls[i + 1].start() if i + 1 < len(decls) else len(source)
+            body = source[decl.start():stop].strip()
+            count = len(ACCESS.findall(body))
+            if key not in EVIDENCE:
+                if count:
+                    raise ValueError(f"{key}: unreviewed access")
+                continue
+            if key in seen:
+                raise ValueError(f"{key}: duplicate declaration")
+            seen.add(key)
+            yield f"{key} {count} {sha256(body.encode()).hexdigest()} {EVIDENCE[key]}"
+    if EVIDENCE.keys() - seen:
+        raise ValueError(f"missing access review targets: {sorted(EVIDENCE.keys() - seen)}")
+
+
 def collect():
     corpus.verify_aggregate_sources(corpus.TRANSLATION_SCOPE)
     for label, ast in roots():
@@ -214,6 +350,7 @@ def collect():
         yield from inventory(f"gcd/{name}", *gcd.method_stages(name))
     yield "[generated]"
     validate_generated(corpus.OUT.parent)
+    yield from access_sites(corpus.OUT.parent)
 
 
 def compare(expected, actual):
