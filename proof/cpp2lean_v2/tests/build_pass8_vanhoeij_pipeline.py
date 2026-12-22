@@ -103,7 +103,7 @@ mapping of the checked precision exception. -/
 def sourceStarting (f : SparsePolyZZ) (r : Int32) (p : UInt64) : RawExec (Int32 × Int32) :=
   if 2 ≤ p.toNat then do
 {indent(float_lines, "  ")}
-    let B_mig_1 := Pass8HenselPipeline.__mignotte_bound_upoly_ir f
+    let B_mig_1 ← Pass8HenselPipeline.__mignotte_bound_upoly_ir f
     match f[0]? with
     | none => .error .assertionFailure
     | some leading =>

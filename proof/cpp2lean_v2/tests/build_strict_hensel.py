@@ -565,7 +565,7 @@ def __upoly_divmod_mod_raw_ir (termination : DivmodTermination)
 
 def generate_strict_hensel() -> str:
     prefix = r'''-- Auto-generated strict raw C++ control flow for `__hensel_step`.
-import CLPoly.CheckedInt
+import CLPoly.CheckedBinomial
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000

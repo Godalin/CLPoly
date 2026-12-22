@@ -1,5 +1,5 @@
 -- Auto-generated strict raw C++ control flow for `__hensel_step`.
-import CLPoly.CheckedInt
+import CLPoly.CheckedBinomial
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
@@ -577,16 +577,18 @@ def __binomial_loop_raw_ir (n k : Nat) : Nat → ZZ → ZZ
   | i, result =>
       if i < k then
         __binomial_loop_raw_ir n k (i + 1)
-          (result * ((n : ZZ) - i) / ((i : ZZ) + 1))
+          (CheckedInt.positiveDiv (result * ((n : ZZ) - i)) ((i : Int) + 1) (by exact Int.add_pos_of_nonneg_of_pos (Int.ofNat_nonneg i) (by decide)))
       else result
 termination_by i _ => k - i
 decreasing_by simp_wf; omega
 
 def __binomial_raw_ir (n k : Int64) : ZZ :=
-  if k < 0 || k > n then 0
-  else if k = 0 || k = n then 1
+  if hbad : k < 0 ∨ k > n then 0
+  else if k = 0 ∨ k = n then 1
   else
-    let k := if k > n - k then n - k else k
+    have h := CheckedInt.binomialBounds n k hbad
+    let k := if k > (CheckedInt.difference64 n k h.1 h.2).val then
+      (CheckedInt.difference64 n k h.1 h.2).val else k
     __binomial_loop_raw_ir n.toNatClampNeg k.toNatClampNeg 0 1
 
 /-- One-to-one well-founded lowering of the source Newton loop.  Recursive
@@ -619,7 +621,7 @@ def __mignotte_bound_upoly_raw_ir (f : SparsePolyZZ) : RawExec ZZ :=
   | none => .error .assertionFailure
   | some leading =>
       let n : Int64 := Int64.ofInt leading.1.deg
-      let binomial := __binomial_raw_ir n (n / 2)
+      let binomial := __binomial_raw_ir n (CheckedInt.half64 n).val
       let normSquare := __upoly_norm_l2_sq_upoly_raw_ir f
       let norm := __isqrt_ceil_raw_ir normSquare
       .ok (binomial * norm)

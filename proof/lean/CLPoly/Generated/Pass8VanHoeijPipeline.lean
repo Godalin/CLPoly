@@ -104,7 +104,7 @@ def sourceStarting (f : SparsePolyZZ) (r : Int32) (p : UInt64) : RawExec (Int32 
     let min_b_1 : Int32 := (((ZZ.sizeinbase ((p).toNat : Int) (2 : Int32))).toUInt32.toInt32)
     let a_h_d_1 : Float := (Float.ceil ((((((2.5 : Float) * (Int.toFloat r.toInt)) + (Int.toFloat min_b_1.toInt)) * (Float.log (2.0 : Float))) / logp_1) + ((Float.log (Nat.toFloat (f.size))) / ((2.0 : Float) * logp_1))))
     let a_h_1 : Int32 := (sourceClamp a_h_d_1)
-    let B_mig_1 := Pass8HenselPipeline.__mignotte_bound_upoly_ir f
+    let B_mig_1 ← Pass8HenselPipeline.__mignotte_bound_upoly_ir f
     match f[0]? with
     | none => .error .assertionFailure
     | some leading =>

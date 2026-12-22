@@ -6,6 +6,7 @@ from unittest.mock import patch
 from build_pass8_corpus import AST_CACHE, lower_to_mir
 import build_pass8_vanhoeij_pipeline as vh
 from build_strict_edf import generate_random
+from pass8_binomial import verify_bound
 from ir_types import Lit, TailCallTerm
 from mutate_header import mutated_ast
 from pass8_codegen import emit_expr, EmitCtx, emit_mirfunc
@@ -26,6 +27,21 @@ def back_edge(loop):
 
 
 class CounterTests(unittest.TestCase):
+    def test_binomial_source(self):
+        for name, old, new in [
+            ("__binomial", "k > n)", "k >= n)"),
+            ("__binomial", "k = n - k;", "k = n - 1;"),
+            ("__binomial", "i < k;", "i <= k;"),
+            ("__binomial", "ZZ(n - i)", "ZZ(n - k)"),
+            ("__binomial", "ZZ(i + 1)", "ZZ(i + 0)"),
+            ("__binomial", "++i", "i += 2"),
+            ("__mignotte_bound", "n / 2", "n / 3"),
+        ]:
+            with self.subTest(old=old):
+                ast = mutated_ast("polynomial_factorize_univar.hh", name + "(", name, old, new)
+                with self.assertRaisesRegex(ValueError, "unsupported signed counter"):
+                    verify_bound(lower_to_mir(ast))
+
     def test_random_source(self):
         name = "__upoly_random"
         for old, new in [

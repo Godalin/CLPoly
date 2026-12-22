@@ -60,7 +60,11 @@ bound. The diagonal loop of `__vanhoeij_try_recombine` uses the source
 count's Int32 bound to justify each successor. In the EDF sampler,
 nonpositive degrees skip the loop without advancing the random engine.
 [CheckedIndex](../CheckedIndex.lean) requires nonnegativity at both Int64
-subtractions and proves their exact values. These generators have 26
+subtractions and proves their exact values. The Mignotte routine rejects
+an empty polynomial. Its [binomial arithmetic](../CheckedBinomial.lean)
+checks the symmetry difference, both successor uses, the multiplier and
+division by two. The integer divisor requires a proof of positivity.
+These generators have 20
 signed sites awaiting review. The 29 remaining comments in Strict and Pass8
 are still open. The `reference` lines record previously detached conditions
 for comparison. Their multiplicity can differ from the checks at operations.

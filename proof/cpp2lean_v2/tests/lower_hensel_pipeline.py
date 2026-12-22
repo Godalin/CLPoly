@@ -11,6 +11,7 @@ from textwrap import indent
 
 from build_pass8_corpus import V2_ROOT, lower_to_mir
 from pass8_codegen import emit_template
+from pass8_binomial import verify_bound
 
 sys.path.insert(0, str(V2_ROOT / "scripts"))
 from survey_ast import dump_ast_json
@@ -106,6 +107,8 @@ def emit_source(name: str) -> str:
                 throws[0][0]["type"]["qualType"] != "std::overflow_error"):
             raise ValueError(f"{name}: unexpected source exception")
     root = lower_to_mir(ast)
+    if name in ("__binomial", "__mignotte_bound"):
+        verify_bound(root)
     return "\n\n".join(emit_template(fn, func_instances=INSTANCES).strip()
                        for fn in (*root.aux_defs, root))
 
@@ -226,22 +229,46 @@ decreasing_by omega""")
 
 def source_mignotte_helpers(cfgs: dict[str, str]) -> str:
     binomial_loop, binomial_entry = code(cfgs["__binomial"]).split("\n\n")
-    binomial_loop = (
-        binomial_loop.replace("partial def ", "def ", 1)
-        .replace("if (i_2 < k_2) then", "if hmore : (i_2 < k_2) then")
-        + """
+    def bind(text, old, new):
+        if text.count(old) != 1:
+            raise ValueError(f"unexpected binomial CFG at {old!r}")
+        return text.replace(old, new)
+
+    for old, new in [
+        ("partial def ", "def "),
+        ("(n : Int64) :", "(n : Int64)\n    (hi : 0 ≤ i_2.toInt) (hk : k_2.toInt ≤ n.toInt) :"),
+        ("if (i_2 < k_2) then", "if hmore : (i_2 < k_2) then\n"
+         "    have hle : i_2.toInt ≤ n.toInt := Int.le_trans "
+         "(Int.le_of_lt (Int64.lt_iff_toInt_lt.mp hmore)) hk"),
+        ("((n - i_2)).toInt", "(CheckedInt.difference64 n i_2 hi hle).val.toInt"),
+        ("(result_3 / ((i_2 + (1 : Int64))).toInt)",
+         "CheckedInt.positiveDiv result_3 (CheckedInt.increment64 i_2 k_2 hi hmore).val.toInt\n"
+         "      (CheckedInt.increment64 i_2 k_2 hi hmore).property.2"),
+        ("(i_2 + (1 : Int64))", "(CheckedInt.increment64 i_2 k_2 hi hmore).val"),
+        ("i_3 result_4 k_2 n", "i_3 result_4 k_2 n\n"
+         "      (Int.le_of_lt (CheckedInt.increment64 i_2 k_2 hi hmore).property.2) hk"),
+    ]:
+        binomial_loop = bind(binomial_loop, old, new)
+    binomial_loop += """
 termination_by (k_2.toInt - i_2.toInt).toNat
 decreasing_by
   have hlt := Int64.lt_iff_toInt_lt.mp hmore
-  have hmax := k_2.toInt_lt
-  have hmin := i_2.le_toInt
-  have hnext : (i_2 + 1).toInt = i_2.toInt + 1 := by
-    rw [Int64.toInt_add]
-    change (i_2.toInt + 1).bmod (2 ^ 64) = i_2.toInt + 1
-    apply Int.bmod_eq_of_le <;> omega
-  simp only [i_3, hnext]
+  have hnext := (CheckedInt.increment64 i_2 k_2 hi hmore).property.1
   omega"""
-    )
+    for old, new in [
+        ("partial def ", "def "),
+        ("fun n k_2 =>", "fun (k_2 : Int64) (hk : k_2.toInt ≤ n.toInt) =>"),
+        ("i_1 result_1 k_2 n)", "i_1 result_1 k_2 n (by decide) hk)"),
+        ("if ((k < (0 : Int64)) || (k > n)) then", "if hbad : k < 0 ∨ k > n then"),
+        ("if (k > (n - k)) then", "have h := CheckedInt.binomialBounds n k hbad\n"
+         "      if k > (CheckedInt.difference64 n k h.1 h.2).val then"),
+        ("(n - k)", "(CheckedInt.difference64 n k h.1 h.2).val"),
+        ("bb_11 n k_1", "bb_11 k_1 (by\n"
+         "          have hd := (CheckedInt.difference64 n k h.1 h.2).property\n"
+         "          dsimp only [k_1]\n          omega)"),
+        ("bb_11 n k", "bb_11 k h.2"),
+    ]:
+        binomial_entry = bind(binomial_entry, old, new)
     norm = code(cfgs["__upoly_norm_l2_sq"]).replace("partial def ", "def ", 1)
     sqrt_loop, sqrt_entry = code(cfgs["__isqrt_ceil"]).split("\n\n")
     sqrt_step = re.search(r"^    let x1_1 : ZZ := (.+)$", sqrt_loop, re.M)
@@ -284,7 +311,14 @@ decreasing_by
                   ))
     if "_loop___isqrt_ceil" in sqrt_entry:
         raise ValueError("unexpected Newton return continuation")
-    bound = code(cfgs["__mignotte_bound"]).replace("partial def ", "def ", 1)
+    source = code(cfgs["__mignotte_bound"])
+    signature, body = source.split("\n", 1)
+    signature = bind(signature, "partial def ", "def ")
+    signature = bind(signature, " : ZZ :=", " : RawExec ZZ :=")
+    body = bind(body, "(n_1 / (2 : Int64))", "(CheckedInt.half64 n_1).val")
+    body = bind(body, "(binom_1 * norm_1)", ".ok (binom_1 * norm_1)")
+    bound = (signature + "\n  match f[0]? with\n  | none => .error .assertionFailure\n"
+             "  | some _ =>\n" + indent(body, "  "))
     return "\n\n".join((binomial_loop, binomial_entry.replace("partial def ", "def ", 1),
                          norm, sqrt_loop, sqrt_entry, bound))
 
@@ -451,7 +485,9 @@ def liftTarget (f : SparsePolyZZ) (p : UInt64) (aTarget : Int32) : RawExec ZZ :=
   if aTarget = 0 then do
     match f[0]? with
     | none => .error .assertionFailure
-    | some leading => .ok (2 * Int.natAbs leading.2 * __mignotte_bound_upoly_ir f)
+    | some leading => do
+      let bound ← __mignotte_bound_upoly_ir f
+      .ok (2 * Int.natAbs leading.2 * bound)
   else
     .ok ((_loop___hensel_lift_upoly_0_ir 0 1 aTarget p).2 - 1)
 
@@ -640,7 +676,7 @@ def source_bound_arithmetic(cfgs: dict[str, str]) -> dict[str, str]:
     newton = sqrt[1].replace("x_3", "current").replace("(n / current)", "n / current")
     return {
         "@NORM_FOLD@": f"f.foldl (fun sum term => {summand}) 0",
-        "@BINOMIAL_STEP@": "(result * ((n : ZZ) - i) / ((i : ZZ) + 1))",
+        "@BINOMIAL_STEP@": "(CheckedInt.positiveDiv (result * ((n : ZZ) - i)) ((i : Int) + 1) (by exact Int.add_pos_of_nonneg_of_pos (Int.ofNat_nonneg i) (by decide)))",
         "@SQRT_STEP@": f"{newton} / 2",
     }
 

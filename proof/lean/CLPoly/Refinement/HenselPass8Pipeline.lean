@@ -285,7 +285,7 @@ theorem strictLift_eq_source
     · subst aTarget
       obtain ⟨leading, hleading⟩ := hf
       simp [Generated.Pass8HenselPipeline.liftTarget, __hensel_lift_target_raw_ir,
-        hleading, bound_eq f leading hleading, bind, Except.bind]
+        hleading, ← bound_eq f, __mignotte_bound_upoly_raw_ir, bind, Except.bind]
     · have hne : aTarget ≠ 0 := by
         rintro rfl
         exact (by decide : ¬ (0 : Int32) > 0) hpositive

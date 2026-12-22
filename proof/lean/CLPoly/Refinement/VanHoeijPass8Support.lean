@@ -145,13 +145,17 @@ theorem sourceStarting_eq (f : SparsePolyZZ) (r : Int32) (p : UInt64) :
   simp only [sourceStarting, startingPrecision, sourceClamp_eq, sourceFull_eq]
   split
   next =>
-    cases hh : f[0]? with
-    | none => simp [StrictHensel.__mignotte_bound_upoly_raw_ir, hh]
-    | some leading =>
-      have htwo : (2 : Int32).toInt = (2 : Int) := by decide
-      simp only [HenselPass8Helpers.bound_eq f leading hh, bind, Except.bind, htwo]
-      cases fullPrecision p (2 * (if leading.2 < 0 then -leading.2 else leading.2) *
-          Pass8HenselPipeline.__mignotte_bound_upoly_ir f) <;> rfl
+    rw [HenselPass8Helpers.bound_eq]
+    cases hb : Pass8HenselPipeline.__mignotte_bound_upoly_ir f with
+    | error => rfl
+    | ok bound =>
+      cases hh : f[0]? with
+      | none => simp [bind, Except.bind]
+      | some leading =>
+        have htwo : (2 : Int32).toInt = (2 : Int) := by decide
+        simp only [bind, Except.bind, htwo]
+        cases fullPrecision p (2 * (if leading.2 < 0 then -leading.2 else leading.2) *
+            bound) <;> rfl
   next => rfl
 
 /-- A successful prefix supplies the head and a nonnegative precision even

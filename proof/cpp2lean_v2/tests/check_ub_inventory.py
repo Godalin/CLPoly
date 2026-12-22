@@ -20,6 +20,7 @@ import lower_hensel_pipeline as hensel
 from ir_types import BaseType, BinOp, UnaryOp, RequireStmt
 from pass5_operator_resolve import clang_arithmetic, verify_execution_sites
 from pass8_checked import CheckedEmitter
+from pass8_binomial import verify_bound
 from pass8_counters import DIAGONAL, FULL, HENSEL, emit_diagonal, emit_full, emit_hensel
 from pass8_codegen import EmitCtx, emit_expr, emit_mirfunc
 
@@ -39,14 +40,15 @@ def operands(node):
     return f"{tag}({','.join(args)})" if args else str(tag)
 
 
-def arithmetic(ast, checked, *, proved_step=False, raw=False):
+def arithmetic(ast, checked, *, proved_step=False, raw=False, proved=False):
     for node, op, domain in clang_arithmetic(ast):
         if domain in (BaseType.NAT, BaseType.UINT32, BaseType.UINT64,
                       BaseType.UINT128, BaseType.FLOAT):
             continue
         if domain not in (BaseType.INT32, BaseType.INT64):
             raise ValueError(f"{ast['name']}: unclassified {op} on {domain}")
-        status = "proved-step" if proved_step else "checked" if checked else "raw" if raw else "pending"
+        status = ("proved" if proved else "proved-step" if proved_step else
+                  "checked" if checked else "raw" if raw else "pending")
         yield f"clang {status} {domain.value} {op} {operands(node)}"
 
 
@@ -127,7 +129,11 @@ def inventory(label, ast, hir, mir):
     random_step = label == "strict/__upoly_random"
     if random_step and generate_random(mir).count("CheckedInt.decrement64 ") != 2:
         raise ValueError(f"{label}: missing or duplicated proved decrement")
-    yield from arithmetic(ast, checked, proved_step=counter is not None or random_step, raw=raw)
+    proved = label in {"hensel/__binomial", "hensel/__mignotte_bound"}
+    if proved:
+        verify_bound(mir)
+    yield from arithmetic(ast, checked, proved_step=counter is not None or random_step,
+                          raw=raw, proved=proved)
     yield from site_paths(hir, "hir")
     yield from site_paths(mir, "ssa")
     if raw:

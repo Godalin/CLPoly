@@ -17,6 +17,12 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.Pass8Dispatch.gcd_eq_yun
 #print axioms Refinement.Pass8Dispatch.quotient_eq_pairVecDivIR
 #print axioms Refinement.StrictDDF.strictPowmodIR_refines
+#print axioms CheckedInt.half64_exact
+#print axioms CheckedInt.difference64_exact
+#print axioms CheckedInt.increment64_exact
+#print axioms CheckedInt.binomialBounds
+#print axioms Refinement.HenselPass8Helpers.binomial_eq
+#print axioms Refinement.HenselPass8Helpers.bound_eq
 #print axioms CheckedInt.decrement64_exact
 #print axioms Refinement.StrictEDF.__upoly_random_raw_ir_nonpositive
 #print axioms Refinement.StrictEDF.__upoly_random_raw_ir_terminates

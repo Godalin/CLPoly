@@ -40,7 +40,25 @@ private def checkColumns : IO Unit := do
   | .error (.outOfBounds 0 2147483646) => pure ()
   | _ => throw (IO.userError "missing row guard")
 
+private def checkBinomial : IO Unit := do
+  for (n, k, expected) in ([
+      (Int64.minValue, 0, 0), (Int64.minValue, Int64.minValue, 0),
+      (Int64.maxValue, -1, 0), (Int64.maxValue, Int64.maxValue, 1),
+      (Int64.maxValue, 1, 9223372036854775807),
+      (Int64.maxValue, Int64.maxValue - 1, 9223372036854775807),
+      (10, 7, 120), (20, 10, 184756)] : List (Int64 × Int64 × ZZ)) do
+    for run in [Pass8HenselPipeline.__binomial_ir, StrictHensel.__binomial_raw_ir] do
+      unless run n k == expected do throw (IO.userError "wrong binomial result")
+  unless (CheckedInt.half64 Int64.minValue).val == -4611686018427387904 do
+    throw (IO.userError "wrong minimum degree quotient")
+  for run in [Pass8HenselPipeline.__mignotte_bound_upoly_ir,
+      StrictHensel.__mignotte_bound_upoly_raw_ir] do
+    match run #[] with
+    | .error .assertionFailure => pure ()
+    | _ => throw (IO.userError "accepted empty Mignotte input")
+
 def main : IO Unit := do
+  checkBinomial
   checkColumns
   checkPower 0 2147483647 (some 2147483647)
   checkPower 1 2147483647 none
