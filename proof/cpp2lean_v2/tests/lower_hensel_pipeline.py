@@ -11,6 +11,9 @@ from textwrap import indent
 
 from build_pass8_corpus import V2_ROOT, lower_to_mir
 from pass8_codegen import emit_template
+from pass8_binomial import verify_bound
+from pass8_checked import CheckedEmitter
+from pass8_counters import verify_tree
 
 sys.path.insert(0, str(V2_ROOT / "scripts"))
 from survey_ast import dump_ast_json
@@ -106,6 +109,12 @@ def emit_source(name: str) -> str:
                 throws[0][0]["type"]["qualType"] != "std::overflow_error"):
             raise ValueError(f"{name}: unexpected source exception")
     root = lower_to_mir(ast)
+    if name == "__hensel_midpoint":
+        return CheckedEmitter(root).emit()
+    if name == "__hensel_tree_build_recursive":
+        verify_tree(root)
+    if name in ("__binomial", "__mignotte_bound"):
+        verify_bound(root)
     return "\n\n".join(emit_template(fn, func_instances=INSTANCES).strip()
                        for fn in (*root.aux_defs, root))
 
@@ -122,6 +131,8 @@ def code(source: str) -> str:
 
 
 def check_cfg(source: str, expected: str, name: str) -> None:
+    if name == "__hensel_midpoint" and source != expected:
+        raise ValueError("changed checked midpoint")
     if code(source) != code(expected):
         raise ValueError(f"{name}: Pass 8 control flow changed; recheck the Strict lowering")
 
@@ -193,6 +204,8 @@ def source_product_loops(tree: str) -> str:
             r"^    let \w+ : Int32 := \((\w+) \+ \((\d+) : Int32\)\)$", block, re.M)
         if not guard or not step or not increment or not (guard[1] == step[2] == increment[1]):
             raise ValueError("unexpected Pass 8 product loop")
+        if increment[2] != "1":
+            raise ValueError("expected unit product step")
         loops.append(increment[2])
     declarations = []
     for side, increment in zip(("left", "right"), loops):
@@ -200,13 +213,13 @@ def source_product_loops(tree: str) -> str:
     (ops : HenselTreeBuildRawOps) (factors : Array SparsePolyZp)
     (again : Int32 → SparsePolyZp → RawExec SparsePolyZp)
     (stop index : Int32) (product : SparsePolyZp) : RawExec SparsePolyZp :=
-  if index < stop then
+  if hlt : index < stop then
     let offset := index.toInt64.toUInt64.toNat
     match factors[offset]? with
     | none => .error (.outOfBounds 1 offset)
     | some factor => do
         let next ← ops.mul product factor
-        again (index + ({increment} : Int32)) next
+        again (CheckedInt.increment32 index (CheckedInt.notMax_of_lt index stop hlt)).val next
   else .ok product
 
 def {side}ProductLoop (ops : HenselTreeBuildRawOps)
@@ -226,22 +239,46 @@ decreasing_by omega""")
 
 def source_mignotte_helpers(cfgs: dict[str, str]) -> str:
     binomial_loop, binomial_entry = code(cfgs["__binomial"]).split("\n\n")
-    binomial_loop = (
-        binomial_loop.replace("partial def ", "def ", 1)
-        .replace("if (i_2 < k_2) then", "if hmore : (i_2 < k_2) then")
-        + """
+    def bind(text, old, new):
+        if text.count(old) != 1:
+            raise ValueError(f"unexpected binomial CFG at {old!r}")
+        return text.replace(old, new)
+
+    for old, new in [
+        ("partial def ", "def "),
+        ("(n : Int64) :", "(n : Int64)\n    (hi : 0 ≤ i_2.toInt) (hk : k_2.toInt ≤ n.toInt) :"),
+        ("if (i_2 < k_2) then", "if hmore : (i_2 < k_2) then\n"
+         "    have hle : i_2.toInt ≤ n.toInt := Int.le_trans "
+         "(Int.le_of_lt (Int64.lt_iff_toInt_lt.mp hmore)) hk"),
+        ("((n - i_2)).toInt", "(CheckedInt.difference64 n i_2 hi hle).val.toInt"),
+        ("(result_3 / ((i_2 + (1 : Int64))).toInt)",
+         "CheckedInt.positiveDiv result_3 (CheckedInt.increment64 i_2 k_2 hi hmore).val.toInt\n"
+         "      (CheckedInt.increment64 i_2 k_2 hi hmore).property.2"),
+        ("(i_2 + (1 : Int64))", "(CheckedInt.increment64 i_2 k_2 hi hmore).val"),
+        ("i_3 result_4 k_2 n", "i_3 result_4 k_2 n\n"
+         "      (Int.le_of_lt (CheckedInt.increment64 i_2 k_2 hi hmore).property.2) hk"),
+    ]:
+        binomial_loop = bind(binomial_loop, old, new)
+    binomial_loop += """
 termination_by (k_2.toInt - i_2.toInt).toNat
 decreasing_by
   have hlt := Int64.lt_iff_toInt_lt.mp hmore
-  have hmax := k_2.toInt_lt
-  have hmin := i_2.le_toInt
-  have hnext : (i_2 + 1).toInt = i_2.toInt + 1 := by
-    rw [Int64.toInt_add]
-    change (i_2.toInt + 1).bmod (2 ^ 64) = i_2.toInt + 1
-    apply Int.bmod_eq_of_le <;> omega
-  simp only [i_3, hnext]
+  have hnext := (CheckedInt.increment64 i_2 k_2 hi hmore).property.1
   omega"""
-    )
+    for old, new in [
+        ("partial def ", "def "),
+        ("fun n k_2 =>", "fun (k_2 : Int64) (hk : k_2.toInt ≤ n.toInt) =>"),
+        ("i_1 result_1 k_2 n)", "i_1 result_1 k_2 n (by decide) hk)"),
+        ("if ((k < (0 : Int64)) || (k > n)) then", "if hbad : k < 0 ∨ k > n then"),
+        ("if (k > (n - k)) then", "have h := CheckedInt.binomialBounds n k hbad\n"
+         "      if k > (CheckedInt.difference64 n k h.1 h.2).val then"),
+        ("(n - k)", "(CheckedInt.difference64 n k h.1 h.2).val"),
+        ("bb_11 n k_1", "bb_11 k_1 (by\n"
+         "          have hd := (CheckedInt.difference64 n k h.1 h.2).property\n"
+         "          dsimp only [k_1]\n          omega)"),
+        ("bb_11 n k", "bb_11 k h.2"),
+    ]:
+        binomial_entry = bind(binomial_entry, old, new)
     norm = code(cfgs["__upoly_norm_l2_sq"]).replace("partial def ", "def ", 1)
     sqrt_loop, sqrt_entry = code(cfgs["__isqrt_ceil"]).split("\n\n")
     sqrt_step = re.search(r"^    let x1_1 : ZZ := (.+)$", sqrt_loop, re.M)
@@ -284,7 +321,14 @@ decreasing_by
                   ))
     if "_loop___isqrt_ceil" in sqrt_entry:
         raise ValueError("unexpected Newton return continuation")
-    bound = code(cfgs["__mignotte_bound"]).replace("partial def ", "def ", 1)
+    source = code(cfgs["__mignotte_bound"])
+    signature, body = source.split("\n", 1)
+    signature = bind(signature, "partial def ", "def ")
+    signature = bind(signature, " : ZZ :=", " : RawExec ZZ :=")
+    body = bind(body, "(n_1 / (2 : Int64))", "(CheckedInt.half64 n_1).val")
+    body = bind(body, "(binom_1 * norm_1)", ".ok (binom_1 * norm_1)")
+    bound = (signature + "\n  match f[0]? with\n  | none => .error .assertionFailure\n"
+             "  | some _ =>\n" + indent(body, "  "))
     return "\n\n".join((binomial_loop, binomial_entry.replace("partial def ", "def ", 1),
                          norm, sqrt_loop, sqrt_entry, bound))
 
@@ -385,8 +429,7 @@ def eeaBody {{α : Type}} (ops : HenselEEARawOps)
   else
     done r0_2 s0_2 t0_2
 
-def treeMidpoint (start «end» : Int32) : Int32 :=
-  {midpoint[1]}
+abbrev treeMidpoint := StrictHensel.treeMidpointRun
 
 def factorCountFits (factor_count : Nat) : Bool :=
 {count[1]}
@@ -408,21 +451,24 @@ def productRange
 def treeBody (ops : HenselTreeBuildRawOps) (factors : Array SparsePolyZp)
     (again : Array HenselNode → Nat → Nat → Nat → RawExec (Array HenselNode))
     (nodes : Array HenselNode) (start stop parent : Nat) : RawExec (Array HenselNode) :=
-      if hlength : 2 ≤ stop - start then do
-{tree_body}
+      if hlength : 2 ≤ stop - start then
+        if hfit : stop < 2 ^ 31 then do
+{indent(tree_body, "  ")}
+        else .error .arithmeticOverflow
       else .error .assertionFailure
 
 /-- Terminate the source tree block by the width of the active interval. -/
 def treeRun (ops : HenselTreeBuildRawOps) (factors : Array SparsePolyZp)
     (nodes : Array HenselNode) (start stop parent : Nat) : RawExec (Array HenselNode) :=
-      if hlength : 2 ≤ stop - start then do
-{source_tree_run}
+      if hlength : 2 ≤ stop - start then
+        if hfit : stop < 2 ^ 31 then do
+{indent(source_tree_run, "  ")}
+        else .error .arithmeticOverflow
       else .error .assertionFailure
 termination_by stop - start
 decreasing_by
-  · have := henselTreeMidpoint_lt_stop start stop hlength
-    omega
-  · have := henselTreeMidpoint_gt_start start stop hlength
+  all_goals
+    have := (treeMiddle start stop hlength hfit).property.inside
     omega
 
 /-- The source root allocation and explicit overflow exit. -/
@@ -451,7 +497,9 @@ def liftTarget (f : SparsePolyZZ) (p : UInt64) (aTarget : Int32) : RawExec ZZ :=
   if aTarget = 0 then do
     match f[0]? with
     | none => .error .assertionFailure
-    | some leading => .ok (2 * Int.natAbs leading.2 * __mignotte_bound_upoly_ir f)
+    | some leading => do
+      let bound ← __mignotte_bound_upoly_ir f
+      .ok (2 * Int.natAbs leading.2 * bound)
   else
     .ok ((_loop___hensel_lift_upoly_0_ir 0 1 aTarget p).2 - 1)
 
@@ -537,13 +585,14 @@ def source_tree_children(source: str) -> str:
         begin, end = indices[begin], indices[end]
         branches.append(f"""if h{field} : 2 ≤ {end} - {begin} then do
   let child := nodes.size
+  let childIndex ← treeChildIndex child
   let nodes := nodes.push henselTreeZeroNode
   let nodes ← henselTreeSetNodeRawIR nodes parent fun node =>
-    {{ node with {field} := child.toUInt32.toInt32 }}
+    {{ node with {field} := childIndex }}
   __hensel_tree_build_recursive_raw_ir ops factors nodes {begin} {end} child
 else
   henselTreeSetNodeRawIR nodes parent fun node =>
-    {{ node with {field} := -1 }}""")
+    {{ node with {field} := CheckedInt.constant (CheckedInt.neg32 1) (by decide) }}""")
     left, right = branches
     left = left.replace("start mid child", "start mid\n    child")
     return "        let nodes ←\n" + indent(left, " " * 10) + "\n" + indent(right, " " * 8)
@@ -551,7 +600,7 @@ else
 
 def source_tree_entry(source: str) -> str:
     _, entry = code(source).split("\npartial def __hensel_tree_build_recursive_ir ", 1)
-    if not re.search(r"^  let mid_1 : Int32 := \(start \+ \(\(«end» - start\) / \(2 : Int32\)\)\)$",
+    if not re.search(r"^  let mid_1 : Int32 := \(__hensel_midpoint start «end»\)$",
                      entry, re.M):
         raise ValueError("unexpected signed Hensel midpoint")
     halves = re.findall(
@@ -571,7 +620,7 @@ def source_tree_entry(source: str) -> str:
     )
     if "(polynomial_GCD_eea g_zp_2 h_zp_2 s_zp_1 t_zp_1)" not in entry:
         raise ValueError("unexpected sparse Zp EEA tree callee")
-    return f"""        let mid := (start + stop) / 2
+    return f"""        let mid := (treeMiddle start stop hlength hfit).val
 {products}
         let eea ← ops.eea g h
         let nodes ← henselTreeStoreNodeRawIR nodes parent g h eea.2.1
@@ -640,7 +689,7 @@ def source_bound_arithmetic(cfgs: dict[str, str]) -> dict[str, str]:
     newton = sqrt[1].replace("x_3", "current").replace("(n / current)", "n / current")
     return {
         "@NORM_FOLD@": f"f.foldl (fun sum term => {summand}) 0",
-        "@BINOMIAL_STEP@": "(result * ((n : ZZ) - i) / ((i : ZZ) + 1))",
+        "@BINOMIAL_STEP@": "(CheckedInt.positiveDiv (result * ((n : ZZ) - i)) ((i : Int) + 1) (by exact Int.add_pos_of_nonneg_of_pos (Int.ofNat_nonneg i) (by decide)))",
         "@SQRT_STEP@": f"{newton} / 2",
     }
 
@@ -654,15 +703,8 @@ def generate_pipeline_extension() -> tuple[str, str]:
     for name, source in cfgs.items():
         check_cfg(source, expected[name].strip(), name)
 
-    # Inline the checked two-argument helper before opening the recursive CFG.
-    midpoint_sig, midpoint_expr = code(cfgs["__hensel_midpoint"]).splitlines()
-    call = "(__hensel_midpoint start «end»)"
-    tree = cfgs["__hensel_tree_build_recursive"]
-    if tree.count(call) != 1 or "(start : Int32) («end» : Int32)" not in midpoint_sig:
-        raise ValueError("unexpected midpoint invocation")
-    cfgs["__hensel_tree_build_recursive"] = tree.replace(call, midpoint_expr.strip())
-
     extension = (FIXTURES / "hensel_termination.lean.in").read_text()
+    extension = extension.replace("@MIDPOINT_RUN@", indent(cfgs["__hensel_midpoint"], "  "))
     for token, arithmetic in source_bound_arithmetic(cfgs).items():
         extension = extension.replace(token, arithmetic)
     comparison, square = source_precision_loop(cfgs["__hensel_lift"])
@@ -680,9 +722,9 @@ def generate_pipeline_extension() -> tuple[str, str]:
             .replace("@PRECISION_GUARD@", f"m {comparison} target")
             .replace("@PRECISION_UPDATE@", f"({square})")
             .replace("@TREE_NODE_WRITES@", source_tree_writes(tree))
-            .replace("@TREE_ENTRY_BODY@", tree_entry)
+            .replace("@TREE_ENTRY_BODY@", indent(tree_entry, "  "))
             .replace(NODE_INIT, constructors[0])
-            .replace("@TREE_CHILDREN@", tree_children)
+            .replace("@TREE_CHILDREN@", indent(tree_children, "  "))
             .replace("@TREE_ROOT_BODY@", tree_root)
             .replace("@LIFT_ENTRY_BODY@", lift_entry))
     return strict, generate_pipeline_cfg(cfgs, tree_entry, tree_children, tree_root, lift_entry)

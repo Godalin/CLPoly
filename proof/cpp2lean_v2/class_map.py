@@ -1147,13 +1147,14 @@ REFINEMENT_MAP = {
 
 # Entrypoints migrated to expression-local checked arithmetic. They must
 # never fall back to the pure corpus emitter, even when invoked individually.
-CHECKED_SCALARS = frozenset({"__vanhoeij_next_precision"})
+CHECKED_SCALARS = frozenset({"__vanhoeij_next_precision", "__vanhoeij_next_target", "__hensel_midpoint"})
 
 # Each registered function has one signed operation, a guarded unit step.
 # The enclosing root is still a mixed-type program, not a checked scalar.
 CHECKED_COUNTERS = {
     "__hensel_lift": ("i", "_loop___hensel_lift_upoly_0"),
     "__vanhoeij_full_precision": ("exponent", "_loop___vanhoeij_full_precision_0"),
+    "__vanhoeij_try_recombine": ("i", "_loop___vanhoeij_try_recombine_upoly_0"),
 }
 
 TRANSLATION_SCOPE = {

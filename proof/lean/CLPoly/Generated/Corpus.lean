@@ -323,7 +323,7 @@ partial def __edf_Zp_ir (result : Array SparsePolyZp) (f : SparsePolyZp) (d : UI
       pure ((result_3, rng_4))
 
 partial def _loop___upoly_random_0_ir (rng_1 : Rng) (d_2 : Int64) (result_2 : SparsePolyZp) (dist_1 : UInt64) (p : UInt64) : RawExec ((Int64 × SparsePolyZp × Rng)) := do
-  let bb_7 := fun d_2 rng_2 dist_1 p result_4 => do
+  let bb_11 := fun d_2 rng_2 dist_1 p result_4 => do
     let d_3 : Int64 := (← CheckedInt.sub64 d_2 (1 : Int64))
     _loop___upoly_random_0_ir rng_2 d_3 result_4 dist_1 p
   if (d_2 >= (0 : Int64)) then
@@ -332,9 +332,9 @@ partial def _loop___upoly_random_0_ir (rng_1 : Rng) (d_2 : Int64) (result_2 : Sp
     let c_1 : UInt64 := __refret_0_1.fst
     if (c_1 != (0 : UInt64)) then
       let result_3 : SparsePolyZp := (Array.push result_2 (Prod.mk (UMonomial.mk d_2) (Zp.ofInt (c_1).toInt p)))
-      bb_7 d_2 rng_2 dist_1 p result_3
+      bb_11 d_2 rng_2 dist_1 p result_3
     else
-      bb_7 d_2 rng_2 dist_1 p result_2
+      bb_11 d_2 rng_2 dist_1 p result_2
   else
     pure (((0 : Int64), result_2, rng_1))
 
@@ -342,11 +342,14 @@ partial def __upoly_random_ir (max_deg : Int64) (p : UInt64) (rng : Rng) : RawEx
   if !((p > (0 : UInt64))) then throw RawFault.arithmeticDomain
   let dist_1 : UInt64 := p
   let result_1 : SparsePolyZp := (SparsePolyZp.empty)
-  let d_1 : Int64 := (← CheckedInt.sub64 max_deg (1 : Int64))
-  let __loop_ret___upoly_random_0_1 : (Int64 × SparsePolyZp × Rng) := (← (_loop___upoly_random_0_ir rng d_1 result_1 dist_1 p))
-  let result_2 : SparsePolyZp := __loop_ret___upoly_random_0_1.2.1
-  let rng_1 : Rng := __loop_ret___upoly_random_0_1.2.2
-  pure ((result_2, rng_1))
+  if (max_deg <= (0 : Int64)) then
+    pure ((result_1, rng))
+  else
+    let d_1 : Int64 := (← CheckedInt.sub64 max_deg (1 : Int64))
+    let __loop_ret___upoly_random_0_1 : (Int64 × SparsePolyZp × Rng) := (← (_loop___upoly_random_0_ir rng d_1 result_1 dist_1 p))
+    let result_2 : SparsePolyZp := __loop_ret___upoly_random_0_1.2.1
+    let rng_1 : Rng := __loop_ret___upoly_random_0_1.2.2
+    pure ((result_2, rng_1))
 
 partial def _loop___upoly_subtract_one_0_ir (__rangefor_idx_0_2 : Nat) (found_2 : Bool) (result_2 : SparsePolyZp) (__rangefor_cont_0_1 : SparsePolyZp) (p : UInt64) : RawExec ((Int64 × Bool × SparsePolyZp)) := do
   let bb_7 := fun __rangefor_idx_0_2 __rangefor_cont_0_1 p found_4 result_6 => do
@@ -1587,7 +1590,7 @@ partial def __hensel_tree_build_recursive_ir (nodes : Array HenselNode) (factors
       let nodes_15 : Array HenselNode := (← CheckedOps.set nodes_11 (← CheckedOps.asNat (((parent_idx).toInt64.toUInt64)).toNat) ({ (← CheckedOps.get nodes_11 (← CheckedOps.asNat ((parent_idx).toInt64.toUInt64))) with right := (← CheckedInt.neg32 (1 : Int32)) })).val
       bb_14 nodes_15
   if !((← if (← if ((0 : Int32) <= start) then (do pure (((start <= «end») : Bool))) else (do pure (false))) then (do pure ((((← CheckedInt.sub32 «end» start) >= (2 : Int32)) : Bool))) else (do pure (false)))) then throw RawFault.assertionFailure
-  let mid_1 : Int32 := (__hensel_midpoint start «end»)
+  let mid_1 : Int32 := (← (__hensel_midpoint start «end»))
   let g_zp_1 : SparsePolyZp := (← CheckedOps.get factors (← CheckedOps.asNat ((start).toInt64.toUInt64)))
   let i_1 : Int32 := (← CheckedInt.add32 start (1 : Int32))
   let __loop_ret___hensel_tree_build_recursive_0_1 : (Int64 × SparsePolyZp) := (← (_loop___hensel_tree_build_recursive_0_ir i_1 g_zp_1 factors mid_1))

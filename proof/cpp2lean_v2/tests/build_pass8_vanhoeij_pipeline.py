@@ -45,6 +45,15 @@ def source_ast(name):
     return ast
 
 
+def checked_target(ast):
+    root = lower_to_mir(ast)
+    if (root.ret_ty != BaseType.INT32 or root.base_name != "__vanhoeij_next_target" or
+            [(p.name, p.ty) for p in root.params] !=
+            [("target", BaseType.INT32), ("width", BaseType.INT32)]):
+        raise ValueError("changed next-target signature")
+    return CheckedEmitter(root).emit()
+
+
 def full_precision(definition):
     return emit_full(lower_to_mir(source_ast("__vanhoeij_full_precision")), definition)
 
@@ -53,6 +62,8 @@ def emit(name):
     if name == "__vanhoeij_full_precision":
         return full_precision("sourceFull")
     ast = source_ast(name)
+    if name == "__vanhoeij_next_target":
+        return checked_target(ast)
     if name == "__vanhoeij_next_precision":
         root = lower_to_mir(ast)
         if (root.ret_ty != BaseType.INT32 or
@@ -92,7 +103,7 @@ mapping of the checked precision exception. -/
 def sourceStarting (f : SparsePolyZZ) (r : Int32) (p : UInt64) : RawExec (Int32 × Int32) :=
   if 2 ≤ p.toNat then do
 {indent(float_lines, "  ")}
-    let B_mig_1 := Pass8HenselPipeline.__mignotte_bound_upoly_ir f
+    let B_mig_1 ← Pass8HenselPipeline.__mignotte_bound_upoly_ir f
     match f[0]? with
     | none => .error .assertionFailure
     | some leading =>
@@ -110,13 +121,13 @@ def generate(cfgs):
     if set(cfgs) != set(snapshot) or set(cfgs) != set(NAMES):
         raise ValueError("incomplete van Hoeij CFG set")
     for name, cfg in cfgs.items():
-        if name in ("__vanhoeij_next_precision", "__vanhoeij_full_precision"):
+        if name in ("__vanhoeij_next_precision", "__vanhoeij_full_precision", "__vanhoeij_next_target"):
             if cfg != snapshot[name].strip() or "--" in cfg or "/-" in cfg:
                 raise ValueError("changed or commented checked precision body")
         else:
             check_cfg(cfg, snapshot[name].strip(), name)
 
-    next_target = re.search(r"^  \(if .*", cfgs["__vanhoeij_next_target"], re.M)[0]
+    next_target = cfgs["__vanhoeij_next_target"]
     precision = cfgs["__vanhoeij_next_precision"]
     outer_guard, singleton = re.search(
         r"^(  if \(sel_1\.irreducible .+ then)\n    (.+)\n  else$",
@@ -124,7 +135,9 @@ def generate(cfgs):
     ).groups()
     retry = cfgs["__lll_factorize"].splitlines()
     recombine = cfgs["__vanhoeij_try_recombine"]
-    scale = re.search(r"let scale_1 : ZZ := (.+)", recombine)[1]
+    diagonal, remaining = recombine.split("partial def _loop___vanhoeij_try_recombine_upoly_1_ir", 1)
+    diagonal = diagonal.strip()
+    scale = re.search(r"let scale_1 : ZZ := (.+)", remaining)[1]
     bound = re.search(r"let bound_1 : ZZ := (.+)", recombine)[1]
     guard = re.search(r"  if (\(target_2 > \(0 : Int32\)\)) then", recombine)[1]
     width_done = re.search(r"if (\(target_2 == width_1\)) then", recombine)[1]
@@ -142,36 +155,29 @@ namespace Generated.Pass8VanHoeijPipeline
 open StrictRecombine StrictVanHoeij StrictVanHoeijParameters StrictVanHoeijController
 open StrictVanHoeijEntry StrictVanHoeijRetry StrictVanHoeijHeuristic StrictHensel
 
-def targetStep (target width : Int32) : Int32 :=
-{next_target}
+def targetStepRun (target width : Int32) : RawExec Int32 :=
+{indent(next_target, "  ")}
+
+def targetStep (target width : Int32) (ht : 0 < target)
+    (hb : target.toInt ≤ width.toInt) : Int32 :=
+  CheckedInt.constant (targetStepRun target width) (nextCldTargetRun_ok target width ht hb)
 
 def precisionStep (precision full_precision : Int32) : RawExec Int32 :=
 {indent(precision, "  ")}
 
-/-- The first emitted loop writes only the diagonal of the zero matrix.
-Indices are lowered to Nat and invalid accesses become raw bounds faults. -/
-def diagonalRun (scale : ZZ) (stop index : Nat) (matrix : StrictRecombine.LLLMatrix) :
-    RawExec StrictRecombine.LLLMatrix :=
-  if index < stop then
-    if hr : index < matrix.size then
-      if hc : index < matrix[index].size then
-        diagonalRun scale stop (index + 1)
-          (matrix.set! index (matrix[index].set! index scale))
-      else .error (.outOfBounds 1 index)
-    else .error (.outOfBounds 0 index)
-  else .ok matrix
-termination_by stop - index
-decreasing_by omega
+{diagonal}
 
-def sourceMatrix (size : Nat) (scale : ZZ) : RawExec StrictRecombine.LLLMatrix :=
+def sourceMatrix (count : Int32) (scale : ZZ) : RawExec StrictRecombine.LLLMatrix :=
+  let size := count.toInt.toNat
   diagonalRun scale size 0 (Array.replicate size (Array.replicate size 0))
+    (by have := count.toInt_lt; omega)
 
 {heuristic_lowering(cfgs)}
 
 /-- Erased obligations for the emitted calls. The closed instance is proved
 in Refinement.VanHoeijPass8Support, independently of the caller. -/
 class Evidence : Prop where
-  matrix : ∀ size scale, sourceMatrix size scale = makeInitialMatrix size scale
+  matrix : ∀ count scale, sourceMatrix count scale = makeInitialMatrix count.toInt.toNat scale
   count : ∀ n : Nat, n < 2 ^ 31 → (Int32.ofNat n).toInt.toNat = n
   start : ∀ f r p result, sourceStarting f r p = .ok result →
     (∃ leading, f[0]? = some leading) ∧ 0 ≤ result.1
@@ -192,7 +198,7 @@ def roundBody (execution : ControllerExecution)
     (countSize : r_1.toInt.toNat = cld_2.size)
     (scaleNonzero : scale_1 ≠ 0) (modulusNonzero : modulus_1 ≠ 0)
     (answer_3 : VanHoeijResult) : RawExec (Bool × VanHoeijResult) := do
-  match hi : sourceMatrix r_1.toInt.toNat scale_1 with
+  match hi : sourceMatrix r_1 scale_1 with
   | .error fault => .error fault
   | .ok matrix_2 =>
     match hb : buildCldMatrix matrix_2 cld_2 0 target_2.toInt.toNat modulus_1 with
@@ -227,9 +233,10 @@ def columns (execution : ControllerExecution)
       if result.1 then .ok result.2
       else if he : {width_done.replace("width_1", "width").replace("==", "=")} then .ok result.2
       else
-        have hnext : targetStep target_2 width = nextCldTarget target_2 width := rfl
+        have hnext : targetStep target_2 width ht targetBound =
+            nextCldTarget target_2 width ht targetBound := rfl
         columns execution f lifted cld m modulus scale residual count width
-          (targetStep target_2 width) countSize scaleNonzero modulusNonzero
+          (targetStep target_2 width ht targetBound) countSize scaleNonzero modulusNonzero
           (hnext ▸ execution.targetBound target_2 width ht he targetBound) result.2
   else .ok answer
 termination_by (width.toInt - target_2.toInt).toNat

@@ -60,7 +60,7 @@ theorem columns_eq (execution : ControllerExecution)
         · simp [hd, hw]
         · simp only [hd, hw, ↓reduceIte, ↓reduceDIte]
           exact columns_eq execution f lifted cld m modulus scale residual count width
-            (nextCldTarget target width) hcount hs hm
+            (nextCldTarget target width ht hb) hcount hs hm
             (execution.targetBound target width ht hw hb) out.2
   next => rfl
 termination_by (width.toInt - target.toInt).toNat

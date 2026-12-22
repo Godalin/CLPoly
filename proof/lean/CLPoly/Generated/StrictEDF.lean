@@ -1,5 +1,6 @@
 -- Auto-generated strict raw C++ control flow for `__edf_Zp`.
 import CLPoly.Generated.StrictDDF
+import CLPoly.CheckedIndex
 
 set_option autoImplicit false
 set_option maxErrors 2000
@@ -81,8 +82,8 @@ def __upoly_subtract_one_raw_ir (h : SparsePolyZp) (p : UInt64) :
   .ok (__upoly_subtract_one_ir h p)
 
 def _loop___upoly_random_0_ir {State : Type} (engine : RandomEngine State) (rng_1 : State) (d_2 : Int64) (result_2 : SparsePolyZp) (dist_1 : UInt64) (p : UInt64) : (Int64 × SparsePolyZp × State) :=
-  let bb_7 := fun (_ : d_2 >= (0 : Int64)) rng_2 dist_1 p result_4 =>
-    let d_3 : Int64 := (d_2 - (1 : Int64))
+  let bb_11 := fun (hd : d_2 >= (0 : Int64)) rng_2 dist_1 p result_4 =>
+    let d_3 : Int64 := (CheckedInt.decrement64 d_2 hd).val
     _loop___upoly_random_0_ir engine rng_2 d_3 result_4 dist_1 p
   if hmore : (d_2 >= (0 : Int64)) then
     let __refret_0_1 : (UInt64 × State) := (engine.nextAdvance rng_1 dist_1)
@@ -90,33 +91,26 @@ def _loop___upoly_random_0_ir {State : Type} (engine : RandomEngine State) (rng_
     let c_1 : UInt64 := __refret_0_1.fst
     if (c_1 != (0 : UInt64)) then
       let result_3 : SparsePolyZp := (Array.push result_2 (Prod.mk (UMonomial.mk d_2) (Zp.ofInt (c_1).toInt p)))
-      bb_7 hmore rng_2 dist_1 p result_3
+      bb_11 hmore rng_2 dist_1 p result_3
     else
-      bb_7 hmore rng_2 dist_1 p result_2
+      bb_11 hmore rng_2 dist_1 p result_2
   else
     ((0 : Int64), result_2, rng_1)
 termination_by (d_2.toInt + 1).toNat
 decreasing_by exact int64_sub_one_measure_lt _ ‹_›
 
-private def __upoly_random_ir {State : Type} (engine : RandomEngine State) (max_deg : Int64) (p : UInt64) (rng : State) : (SparsePolyZp × State) :=
-  let dist_1 : UInt64 := p
-  let result_1 : SparsePolyZp := (SparsePolyZp.empty)
-  let d_1 : Int64 := (max_deg - (1 : Int64))
-  let __loop_ret___upoly_random_0_1 : (Int64 × SparsePolyZp × State) := (_loop___upoly_random_0_ir engine rng d_1 result_1 dist_1 p)
-  let result_2 : SparsePolyZp := __loop_ret___upoly_random_0_1.2.1
-  let rng_1 : State := __loop_ret___upoly_random_0_1.2.2
-  (result_2, rng_1)
-
-/-- Discharge h_draw_positive before constructing the distribution, even
-when the loop has no iterations. Invalid bounds never reach the engine. -/
-def __upoly_random_raw_ir {State : Type} (engine : RandomEngine State)
-    (maxDegree : Int64) (p : UInt64) (rng : State) :
-    RawExec (SparsePolyZp × State) :=
+def __upoly_random_raw_ir {State : Type} (engine : RandomEngine State) (max_deg : Int64) (p : UInt64) (rng : State) : RawExec (SparsePolyZp × State) :=
   if 0 < p then
-    if 0 < maxDegree then
-      .ok (__upoly_random_ir engine maxDegree p rng)
+    let dist_1 : UInt64 := p
+    let result_1 : SparsePolyZp := (SparsePolyZp.empty)
+    if hstop : max_deg ≤ (0 : Int64) then
+      .ok (result_1, rng)
     else
-      .ok (#[], rng)
+      let d_1 : Int64 := (CheckedInt.decrement64 max_deg (by rw [Int64.le_iff_toInt_le] at hstop ⊢; omega)).val
+      let __loop_ret___upoly_random_0_1 : (Int64 × SparsePolyZp × State) := (_loop___upoly_random_0_ir engine rng d_1 result_1 dist_1 p)
+      let result_2 : SparsePolyZp := __loop_ret___upoly_random_0_1.2.1
+      let rng_1 : State := __loop_ret___upoly_random_0_1.2.2
+      .ok (result_2, rng_1)
   else
     .error .arithmeticDomain
 

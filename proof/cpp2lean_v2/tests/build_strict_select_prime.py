@@ -11,13 +11,39 @@ from pathlib import Path
 from build_pass8_corpus import AST_CACHE, verify_aggregate_sources, lower_to_mir
 from build_strict_factor_zp import edit, lift_call
 from pass8_codegen import emit_template
+from ir_types import ArithmeticSite, BaseType, BinOp, Call, Lit, NamedType, RequireStmt, UnaryOp, Var
+from pass5_operator_resolve import execution_nodes, verify_execution_sites
 
 
 OUT = Path(__file__).resolve().parents[2] / "lean/CLPoly/Generated/StrictSelectPrime.lean"
 
 
+def verify_selection(root):
+    verify_execution_sites(root)
+    i32, i64, boolean = BaseType.INT32, BaseType.INT64, BaseType.BOOL
+    site = ArithmeticSite(root.lean_name, 0, "neg", i32)
+    if list(execution_nodes(root)) != [UnaryOp("-", Lit(1, i32), i32, site)]:
+        raise ValueError("unexpected select-prime negation")
+    f = Var("f", 0, NamedType("SparsePolyZZ"))
+    checks = [(i, s.cond) for i, s in enumerate(root.cfg.blocks[0].stmts)
+              if isinstance(s, RequireStmt) and s.source == "assert"]
+    guard = BinOp("&&", UnaryOp("!", Call("Array.isEmpty", [f], None), boolean),
+                  BinOp(">=", Call("get_deg", [f], i64), Lit(2, i64), boolean), boolean)
+    if checks != [(0, guard)]:
+        raise ValueError("unexpected select-prime assertion")
+
+
+def checked_range_loop(body, n, item):
+    arr, idx = f"__rangefor_cont_{n}_2", f"__rangefor_idx_{n}_2"
+    guard = f"({idx} < (Array.size {arr}))"
+    body = edit(body, f"if {guard} then", f"if live : {guard} then")
+    body = edit(body, f"{arr}[({idx})]!", f"{arr}[{idx}]'live")
+    return edit(body, f"Array.set! {arr} {idx} {item}", f"Array.set {arr} {idx} {item} live")
+
+
 def pass8_parts(ast):
     root = lower_to_mir(ast)
+    verify_selection(root)
     parts = {f.base_name: emit_template(f) for f in (*root.aux_defs, root)}
     if set(parts) != {"__select_prime", "_lambda___select_prime_upoly_1",
                       "_loop___select_prime_upoly_0", "_loop___select_prime_upoly_1",
@@ -39,7 +65,7 @@ def component_loop(source: str) -> str:
     (__rangefor_cont_0_2 : Array (SparsePolyZp × UInt64)) (__rangefor_idx_0_2 : Nat)
     (rng_4 : State) (irr_factors_2 : Array SparsePolyZp) :
     RawExec (Array SparsePolyZp × State) :=
-""" + body + "\ndecreasing_by simp only [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]; omega"
+""" + body + "\ndecreasing_by simp only [Array.size_set]; omega"
 
 
 ADVANCE = "bb_3 p_2 deg_f_1 f lc_f_1 max_tries_1 next_p_1 tried_2 rng_2 best_count_2 best_4"
@@ -160,8 +186,7 @@ def search_parts(loop: str, entry: str, step_prime: str):
 
 
 def entry_body(source: str) -> str:
-    # Project the state consumed by the emitted head. Normalize the exact
-    # uint64_t(-1) bit pattern and abstract only the already-approved RNG seed.
+    # Retain the signed operation and the modular conversion as separate steps.
     _, found, body = source.partition("  -- assert side effect represented by RequireStmt\n")
     if not found:
         raise ValueError("expected the select-prime input assertion")
@@ -169,12 +194,18 @@ def entry_body(source: str) -> str:
     body = edit(body, "  let next_p_1 : UInt64 → UInt64 := (_lambda___select_prime_upoly_1_ir use_large_prime)\n", "")
     body = edit(body, "let rng_1 : Rng := (Rng.mk (42 : Int32))", "let rng_1 : State := initialRng")
     body = edit(body, "((((- (1 : Int32))).toInt64.toUInt64) - (58 : UInt64))",
-                "((18446744073709551615 : UInt64) - 58)")
+                "((CheckedInt.constant (CheckedInt.neg32 1) (by decide)).toInt64.toUInt64 - 58)")
+    body = edit(body, "  -- require (h_nonempty): (! (Array.isEmpty f))\n", "")
+    body = edit(body, "(SparsePolyZZ.front! f)", "(f[0]'live)")
     return """def __select_prime_raw_ir {State : Type} (ops : SelectPrimeRawOps State)
     (termination : PrimeEnumerationTermination ops) (initialRng : State)
     (use_large_prime : Bool) (f : SparsePolyZZ) : RawExec PrimeSelectionResult :=
-  if f.isEmpty || get_deg f < 2 then .error .assertionFailure
+  if invalid : f.isEmpty || get_deg f < 2 then .error .assertionFailure
   else
+    have live : 0 < f.size := by
+      by_contra h
+      have he := Array.eq_empty_of_size_eq_zero (Nat.eq_zero_of_not_pos h)
+      simp [he] at invalid
 """ + indent(body, "  ") + """
     selectPrimeLoop ops termination f deg_f_1 lc_f_1 use_large_prime max_tries_1
       { tried := tried_1, p := p_1, rng := rng_1, bestCount := best_count_1, best := best_3 }
@@ -186,6 +217,7 @@ def generate(parts: dict[str, str]) -> str:
         parts["__select_prime"], parts["_lambda___select_prime_upoly_1"])
     return r'''-- Auto-generated strict raw C++ control flow for `__select_prime`.
 import CLPoly.Generated.StrictFactorZp
+import CLPoly.CheckedInt
 
 set_option autoImplicit false
 
@@ -212,14 +244,14 @@ def makeMonic (input : SparsePolyZp) : RawExec (Zp × SparsePolyZp) :=
   if input.isEmpty then .error .assertionFailure
   else .ok (Generated.StrictDDF.__upoly_make_monic_ir input)
 
-''' + parts["_loop___select_prime_upoly_0"] + r'''
+''' + checked_range_loop(parts["_loop___select_prime_upoly_0"], 1, "hi_1") + r'''
 
 /-- The source range-for returns the buffer and the appended factors. -/
 def appendFactorsLoop (source : Array SparsePolyZp) (index : Nat)
     (result : Array SparsePolyZp) : Array SparsePolyZp :=
   (_loop___select_prime_upoly_0_ir index source result).2.2
 
-''' + component_loop(parts["_loop___select_prime_upoly_1"]) + "\n\n" + candidate_body(
+''' + checked_range_loop(component_loop(parts["_loop___select_prime_upoly_1"]), 0, "__decomp_2") + "\n\n" + candidate_body(
         parts["_loop___select_prime_upoly_2"]) + r'''
 
 /-- Raw C++ boundaries used by prime enumeration.  `tryCandidate` is refined

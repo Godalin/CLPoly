@@ -65,8 +65,7 @@ def eeaBody {α : Type} (ops : HenselEEARawOps)
   else
     done r0_2 s0_2 t0_2
 
-def treeMidpoint (start «end» : Int32) : Int32 :=
-  (start + ((«end» - start) / (2 : Int32)))
+abbrev treeMidpoint := StrictHensel.treeMidpointRun
 
 def factorCountFits (factor_count : Nat) : Bool :=
   (factor_count <= (((2147483647 : Int32)).toNatClampNeg))
@@ -75,13 +74,13 @@ def leftProductWordBody
     (ops : HenselTreeBuildRawOps) (factors : Array SparsePolyZp)
     (again : Int32 → SparsePolyZp → RawExec SparsePolyZp)
     (stop index : Int32) (product : SparsePolyZp) : RawExec SparsePolyZp :=
-  if index < stop then
+  if hlt : index < stop then
     let offset := index.toInt64.toUInt64.toNat
     match factors[offset]? with
     | none => .error (.outOfBounds 1 offset)
     | some factor => do
         let next ← ops.mul product factor
-        again (index + (1 : Int32)) next
+        again (CheckedInt.increment32 index (CheckedInt.notMax_of_lt index stop hlt)).val next
   else .ok product
 
 def leftProductLoop (ops : HenselTreeBuildRawOps)
@@ -101,13 +100,13 @@ def rightProductWordBody
     (ops : HenselTreeBuildRawOps) (factors : Array SparsePolyZp)
     (again : Int32 → SparsePolyZp → RawExec SparsePolyZp)
     (stop index : Int32) (product : SparsePolyZp) : RawExec SparsePolyZp :=
-  if index < stop then
+  if hlt : index < stop then
     let offset := index.toInt64.toUInt64.toNat
     match factors[offset]? with
     | none => .error (.outOfBounds 1 offset)
     | some factor => do
         let next ← ops.mul product factor
-        again (index + (1 : Int32)) next
+        again (CheckedInt.increment32 index (CheckedInt.notMax_of_lt index stop hlt)).val next
   else .ok product
 
 def rightProductLoop (ops : HenselTreeBuildRawOps)
@@ -138,71 +137,78 @@ def productRange
 def treeBody (ops : HenselTreeBuildRawOps) (factors : Array SparsePolyZp)
     (again : Array HenselNode → Nat → Nat → Nat → RawExec (Array HenselNode))
     (nodes : Array HenselNode) (start stop parent : Nat) : RawExec (Array HenselNode) :=
-      if hlength : 2 ≤ stop - start then do
-        let mid := (start + stop) / 2
-        let g ← productRange leftProductLoop ops factors start mid
-        let h ← productRange rightProductLoop ops factors mid stop
-        let eea ← ops.eea g h
-        let nodes ← henselTreeStoreNodeRawIR nodes parent g h eea.2.1
-          eea.2.2 start stop
-        let nodes ←
-          if hleft : 2 ≤ mid - start then do
+      if hlength : 2 ≤ stop - start then
+        if hfit : stop < 2 ^ 31 then do
+          let mid := (treeMiddle start stop hlength hfit).val
+          let g ← productRange leftProductLoop ops factors start mid
+          let h ← productRange rightProductLoop ops factors mid stop
+          let eea ← ops.eea g h
+          let nodes ← henselTreeStoreNodeRawIR nodes parent g h eea.2.1
+            eea.2.2 start stop
+          let nodes ←
+            if hleft : 2 ≤ mid - start then do
+              let child := nodes.size
+              let childIndex ← treeChildIndex child
+              let nodes := nodes.push henselTreeZeroNode
+              let nodes ← henselTreeSetNodeRawIR nodes parent fun node =>
+                { node with left := childIndex }
+              again nodes start mid
+                child
+            else
+              henselTreeSetNodeRawIR nodes parent fun node =>
+                { node with left := CheckedInt.constant (CheckedInt.neg32 1) (by decide) }
+          if hright : 2 ≤ stop - mid then do
             let child := nodes.size
+            let childIndex ← treeChildIndex child
             let nodes := nodes.push henselTreeZeroNode
             let nodes ← henselTreeSetNodeRawIR nodes parent fun node =>
-              { node with left := child.toUInt32.toInt32 }
-            again nodes start mid
-              child
+              { node with right := childIndex }
+            again nodes mid stop child
           else
             henselTreeSetNodeRawIR nodes parent fun node =>
-              { node with left := -1 }
-        if hright : 2 ≤ stop - mid then do
-          let child := nodes.size
-          let nodes := nodes.push henselTreeZeroNode
-          let nodes ← henselTreeSetNodeRawIR nodes parent fun node =>
-            { node with right := child.toUInt32.toInt32 }
-          again nodes mid stop child
-        else
-          henselTreeSetNodeRawIR nodes parent fun node =>
-            { node with right := -1 }
+              { node with right := CheckedInt.constant (CheckedInt.neg32 1) (by decide) }
+        else .error .arithmeticOverflow
       else .error .assertionFailure
 
 /-- Terminate the source tree block by the width of the active interval. -/
 def treeRun (ops : HenselTreeBuildRawOps) (factors : Array SparsePolyZp)
     (nodes : Array HenselNode) (start stop parent : Nat) : RawExec (Array HenselNode) :=
-      if hlength : 2 ≤ stop - start then do
-        let mid := (start + stop) / 2
-        let g ← productRange leftProductLoop ops factors start mid
-        let h ← productRange rightProductLoop ops factors mid stop
-        let eea ← ops.eea g h
-        let nodes ← henselTreeStoreNodeRawIR nodes parent g h eea.2.1
-          eea.2.2 start stop
-        let nodes ←
-          if hleft : 2 ≤ mid - start then do
+      if hlength : 2 ≤ stop - start then
+        if hfit : stop < 2 ^ 31 then do
+          let mid := (treeMiddle start stop hlength hfit).val
+          let g ← productRange leftProductLoop ops factors start mid
+          let h ← productRange rightProductLoop ops factors mid stop
+          let eea ← ops.eea g h
+          let nodes ← henselTreeStoreNodeRawIR nodes parent g h eea.2.1
+            eea.2.2 start stop
+          let nodes ←
+            if hleft : 2 ≤ mid - start then do
+              let child := nodes.size
+              let childIndex ← treeChildIndex child
+              let nodes := nodes.push henselTreeZeroNode
+              let nodes ← henselTreeSetNodeRawIR nodes parent fun node =>
+                { node with left := childIndex }
+              treeRun ops factors nodes start mid
+                child
+            else
+              henselTreeSetNodeRawIR nodes parent fun node =>
+                { node with left := CheckedInt.constant (CheckedInt.neg32 1) (by decide) }
+          if hright : 2 ≤ stop - mid then do
             let child := nodes.size
+            let childIndex ← treeChildIndex child
             let nodes := nodes.push henselTreeZeroNode
             let nodes ← henselTreeSetNodeRawIR nodes parent fun node =>
-              { node with left := child.toUInt32.toInt32 }
-            treeRun ops factors nodes start mid
-              child
+              { node with right := childIndex }
+            treeRun ops factors nodes mid stop child
           else
             henselTreeSetNodeRawIR nodes parent fun node =>
-              { node with left := -1 }
-        if hright : 2 ≤ stop - mid then do
-          let child := nodes.size
-          let nodes := nodes.push henselTreeZeroNode
-          let nodes ← henselTreeSetNodeRawIR nodes parent fun node =>
-            { node with right := child.toUInt32.toInt32 }
-          treeRun ops factors nodes mid stop child
-        else
-          henselTreeSetNodeRawIR nodes parent fun node =>
-            { node with right := -1 }
+              { node with right := CheckedInt.constant (CheckedInt.neg32 1) (by decide) }
+        else .error .arithmeticOverflow
       else .error .assertionFailure
 termination_by stop - start
 decreasing_by
-  · have := henselTreeMidpoint_lt_stop start stop hlength
-    omega
-  · have := henselTreeMidpoint_gt_start start stop hlength
+  all_goals
+    have := (treeMiddle start stop hlength hfit).property.inside
     omega
 
 /-- The source root allocation and explicit overflow exit. -/
@@ -229,44 +235,46 @@ def precisionBody {α : Type}
   else
     done m nodes
 
-def _loop___binomial_0_ir (i_2 : Int64) (result_2 : ZZ) (k_2 : Int64) (n : Int64) : (Int64 × ZZ) :=
+def _loop___binomial_0_ir (i_2 : Int64) (result_2 : ZZ) (k_2 : Int64) (n : Int64)
+    (hi : 0 ≤ i_2.toInt) (hk : k_2.toInt ≤ n.toInt) : (Int64 × ZZ) :=
   if hmore : (i_2 < k_2) then
-    let result_3 : ZZ := (result_2 * ((n - i_2)).toInt)
-    let result_4 : ZZ := (result_3 / ((i_2 + (1 : Int64))).toInt)
-    let i_3 : Int64 := (i_2 + (1 : Int64))
+    have hle : i_2.toInt ≤ n.toInt := Int.le_trans (Int.le_of_lt (Int64.lt_iff_toInt_lt.mp hmore)) hk
+    let result_3 : ZZ := (result_2 * (CheckedInt.difference64 n i_2 hi hle).val.toInt)
+    let result_4 : ZZ := CheckedInt.positiveDiv result_3 (CheckedInt.increment64 i_2 k_2 hi hmore).val.toInt
+      (CheckedInt.increment64 i_2 k_2 hi hmore).property.2
+    let i_3 : Int64 := (CheckedInt.increment64 i_2 k_2 hi hmore).val
     _loop___binomial_0_ir i_3 result_4 k_2 n
+      (Int.le_of_lt (CheckedInt.increment64 i_2 k_2 hi hmore).property.2) hk
   else
     ((0 : Int64), result_2)
 termination_by (k_2.toInt - i_2.toInt).toNat
 decreasing_by
   have hlt := Int64.lt_iff_toInt_lt.mp hmore
-  have hmax := k_2.toInt_lt
-  have hmin := i_2.le_toInt
-  have hnext : (i_2 + 1).toInt = i_2.toInt + 1 := by
-    rw [Int64.toInt_add]
-    change (i_2.toInt + 1).bmod (2 ^ 64) = i_2.toInt + 1
-    apply Int.bmod_eq_of_le <;> omega
-  simp only [i_3, hnext]
+  have hnext := (CheckedInt.increment64 i_2 k_2 hi hmore).property.1
   omega
 
 def __binomial_ir (n : Int64) (k : Int64) : ZZ :=
-  let bb_11 := fun n k_2 =>
+  let bb_11 := fun (k_2 : Int64) (hk : k_2.toInt ≤ n.toInt) =>
     let result_1 : ZZ := ((1 : Int32)).toInt
     let i_1 : Int64 := (0 : Int64)
-    let __loop_ret___binomial_0_1 : (Int64 × ZZ) := (_loop___binomial_0_ir i_1 result_1 k_2 n)
+    let __loop_ret___binomial_0_1 : (Int64 × ZZ) := (_loop___binomial_0_ir i_1 result_1 k_2 n (by decide) hk)
     let result_2 : ZZ := __loop_ret___binomial_0_1.snd
     result_2
-  if ((k < (0 : Int64)) || (k > n)) then
+  if hbad : k < 0 ∨ k > n then
     ((0 : Int32)).toInt
   else
     if ((k == (0 : Int64)) || (k == n)) then
       ((1 : Int32)).toInt
     else
-      if (k > (n - k)) then
-        let k_1 : Int64 := (n - k)
-        bb_11 n k_1
+      have h := CheckedInt.binomialBounds n k hbad
+      if k > (CheckedInt.difference64 n k h.1 h.2).val then
+        let k_1 : Int64 := (CheckedInt.difference64 n k h.1 h.2).val
+        bb_11 k_1 (by
+          have hd := (CheckedInt.difference64 n k h.1 h.2).property
+          dsimp only [k_1]
+          omega)
       else
-        bb_11 n k
+        bb_11 k h.2
 
 def _loop___upoly_norm_l2_sq_upoly_0_ir (__rangefor_idx_0_2 : Nat) (s_2 : ZZ) (__rangefor_cont_0_1 : SparsePolyZZ) : (Int64 × ZZ) :=
   if (__rangefor_idx_0_2 < (Array.size __rangefor_cont_0_1)) then
@@ -322,19 +330,24 @@ def __isqrt_ceil_ir (n : ZZ) : ZZ :=
     let x_3 := sourceNewton n (Int.le_of_lt (Int.lt_of_not_ge hzero)) x_2.toNat
     bb_7 x_3 n
 
-def __mignotte_bound_upoly_ir (f : SparsePolyZZ) : ZZ :=
-  let n_1 : Int64 := (get_deg f)
-  let binom_1 : ZZ := (__binomial_ir n_1 (n_1 / (2 : Int64)))
-  let norm_sq_1 : ZZ := (__upoly_norm_l2_sq_upoly_ir f)
-  let norm_1 : ZZ := (__isqrt_ceil_ir norm_sq_1)
-  (binom_1 * norm_1)
+def __mignotte_bound_upoly_ir (f : SparsePolyZZ) : RawExec ZZ :=
+  match f[0]? with
+  | none => .error .assertionFailure
+  | some _ =>
+    let n_1 : Int64 := (get_deg f)
+    let binom_1 : ZZ := (__binomial_ir n_1 (CheckedInt.half64 n_1).val)
+    let norm_sq_1 : ZZ := (__upoly_norm_l2_sq_upoly_ir f)
+    let norm_1 : ZZ := (__isqrt_ceil_ir norm_sq_1)
+    .ok (binom_1 * norm_1)
 
 /-- The source exponent loop starts at zero, even for negative exponents. -/
 def liftTarget (f : SparsePolyZZ) (p : UInt64) (aTarget : Int32) : RawExec ZZ :=
   if aTarget = 0 then do
     match f[0]? with
     | none => .error .assertionFailure
-    | some leading => .ok (2 * Int.natAbs leading.2 * __mignotte_bound_upoly_ir f)
+    | some leading => do
+      let bound ← __mignotte_bound_upoly_ir f
+      .ok (2 * Int.natAbs leading.2 * bound)
   else
     .ok ((_loop___hensel_lift_upoly_0_ir 0 1 aTarget p).2 - 1)
 

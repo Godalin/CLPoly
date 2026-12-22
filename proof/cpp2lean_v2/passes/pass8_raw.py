@@ -13,7 +13,7 @@ from pass8_codegen import HENSEL_COUNTER, _paren, emit_type, emit_expr
 
 # These definitions compute only pure terms or have proof-carrying emitters.
 PURE = {HENSEL_COUNTER, "_loop___upoly_powmod_0", "__upoly_mod"}
-EXTERNAL = {"__vanhoeij_full_precision": 2, "__vanhoeij_next_precision": 2,
+EXTERNAL = {"__hensel_midpoint": 2, "__vanhoeij_full_precision": 2, "__vanhoeij_next_precision": 2,
             "__vanhoeij_try_recombine": 3}
 
 

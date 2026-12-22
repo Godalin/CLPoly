@@ -190,7 +190,7 @@ class ReviewTests(unittest.TestCase):
     def test_hensel_and_retry_drift(self):
         tree = (vh.FIXTURE.parent / "hensel_pipeline.pass8").read_text()
         with self.assertRaises(ValueError):
-            check_cfg(tree.replace("«end» - start", "«end» + start"), tree, "midpoint")
+            check_cfg(tree.replace("CheckedInt.sub32 «end» start", "CheckedInt.add32 «end» start"), tree, "midpoint")
         cfgs = {k: v.strip() for k, v in re.findall(
             r"^=== (\w+) ===\n(.*?)(?=^=== |\Z)", vh.FIXTURE.read_text(), re.M | re.S)}
         generated = vh.generate(cfgs)
@@ -204,6 +204,8 @@ class ReviewTests(unittest.TestCase):
                                ("__vanhoeij_next_precision", "CheckedInt.mul32", "CheckedInt.add32"),
                                ("__vanhoeij_next_precision", "← CheckedInt.mul32", "← pure"),
                                ("__vanhoeij_next_precision", "if ((precision", "-- require x\nif ((precision"),
+                               ("__vanhoeij_next_target", "CheckedInt.div32", "CheckedInt.sub32"),
+                               ("__vanhoeij_try_recombine", "diagonalNext index", "diagonalNext stop"),
                                ("__vanhoeij_try_recombine", "norms_2", "norms_1"),
                                ("__factor_squarefree_primitive_ZZ", "#[f]", "#[]")):
             with self.subTest(name=name), self.assertRaises(ValueError):

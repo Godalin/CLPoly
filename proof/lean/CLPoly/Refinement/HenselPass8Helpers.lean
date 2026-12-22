@@ -29,8 +29,12 @@ theorem productWordBody_eq (ops : HenselTreeBuildRawOps)
   have hoffset : (Int32.ofNat index).toInt64.toUInt64.toNat = index := by
     rw [Int64.toNat_toUInt64_of_le hnonneg, Int32.toNatClampNeg_toInt64,
       Int32.toNatClampNeg_ofNat_of_lt hindex]
-  simp only [leftProductWordBody, Int32.ofNat_lt_iff_lt hindex hstop, hoffset, Int32.ofNat_add]
-  rfl
+  by_cases h : index < stop
+  · have hword := (Int32.ofNat_lt_iff_lt hindex hstop).mpr h
+    simp only [leftProductWordBody, dif_pos hword, if_pos h, hoffset, Int32.ofNat_add]
+    rfl
+  · have hword := mt (Int32.ofNat_lt_iff_lt hindex hstop).mp h
+    simp only [leftProductWordBody, dif_neg hword, if_neg h]
 
 theorem rightProductWordBody_eq (ops : HenselTreeBuildRawOps)
     (factors : Array SparsePolyZp)
@@ -129,7 +133,7 @@ theorem rightProductRange_eq (ops : HenselTreeBuildRawOps)
 
 private theorem binomialLoop_eq (n k i : Int64) (result : ZZ)
     (hi : 0 ≤ i.toInt) (hk : k.toInt ≤ n.toInt) (hn : 0 ≤ n.toInt) :
-    (_loop___binomial_0_ir i result k n).2 =
+    (_loop___binomial_0_ir i result k n hi hk).2 =
       __binomial_loop_raw_ir n.toNatClampNeg k.toNatClampNeg i.toNatClampNeg result := by
   rw [_loop___binomial_0_ir, __binomial_loop_raw_ir]
   by_cases hmore : i < k
@@ -151,7 +155,8 @@ private theorem binomialLoop_eq (n k i : Int64) (result : ZZ)
     have hnat : i.toNatClampNeg < k.toNatClampNeg := by
       change i.toInt.toNat < k.toInt.toNat
       omega
-    simp only [hmore, hnat, dif_pos, if_pos, hiCast, hnCast, hsub, hnext]
+    simp only [hmore, hnat, dif_pos, if_pos, hiCast, hnCast, hsub, hnext,
+      CheckedInt.difference64, CheckedInt.increment64, CheckedInt.positiveDiv]
     rw [binomialLoop_eq n k (i + 1) _ (by omega) hk hn, hstep]
   · have hnat : ¬ i.toNatClampNeg < k.toNatClampNeg := by
       rw [Int64.lt_iff_toInt_lt] at hmore
@@ -164,22 +169,11 @@ decreasing_by omega
 theorem binomial_eq (n k : Int64) : __binomial_ir n k = __binomial_raw_ir n k := by
   unfold __binomial_ir __binomial_raw_ir
   by_cases hbad : k < 0 ∨ k > n
-  · simp [hbad, Bool.or_eq_true]
-  · have hk := not_or.mp hbad
-    have hkpos : 0 ≤ k.toInt := by
-      rw [Int64.lt_iff_toInt_lt, Int64.toInt_zero] at hk
-      omega
-    have hkn : k.toInt ≤ n.toInt := by
-      have h := hk.2
-      change ¬ n < k at h
-      rw [Int64.lt_iff_toInt_lt] at h
-      omega
+  · simp [hbad]
+  · obtain ⟨hkpos, hkn⟩ := CheckedInt.binomialBounds n k hbad
     have hnpos : 0 ≤ n.toInt := by omega
-    have hsub : (n - k).toInt = n.toInt - k.toInt := by
-      have hmax := n.toInt_lt
-      rw [Int64.toInt_sub]
-      apply Int.bmod_eq_of_le <;> omega
-    simp only [Bool.or_eq_true, decide_eq_true_eq, hbad, if_false, beq_iff_eq]
+    have hsub := CheckedInt.difference64_exact n k hkpos hkn
+    simp only [dif_neg hbad, Bool.or_eq_true, beq_iff_eq, CheckedInt.difference64]
     split
     · rfl
     · split
@@ -252,21 +246,23 @@ theorem sqrt_eq (n : ZZ) : __isqrt_ceil_ir n = __isqrt_ceil_raw_ir n := by
     change (if _ then _ else _) = _
     simp only [Int.shiftLeft_eq', Int32.toInt_one, one_mul, Int.toNat_natCast, newton_eq]
 
-theorem bound_eq (f : SparsePolyZZ) (leading : UMonomial × ZZ)
-    (hhead : f[0]? = some leading) :
-    __mignotte_bound_upoly_raw_ir f = .ok (__mignotte_bound_upoly_ir f) := by
-  have hi : 0 < f.size := by
-    by_contra h
-    have he : f = #[] := Array.eq_empty_of_size_eq_zero (by omega)
-    simp [he] at hhead
-  have hg : f[0] = leading := by simpa [getElem?_pos f 0 hi] using hhead
-  have hdegree : get_deg f = Int64.ofInt leading.1.deg := by
-    have hnonempty : f.isEmpty = false := by
-      rw [Array.isEmpty_eq_false_iff]
-      rintro rfl
-      simp at hi
-    simp [get_deg, hnonempty, getElem!_pos f 0 hi, hg, Int64.ofInt_eq_ofNat]
-  simp [__mignotte_bound_upoly_raw_ir, __mignotte_bound_upoly_ir, hhead, hdegree,
-    binomial_eq, norm_eq, sqrt_eq]
+theorem bound_eq (f : SparsePolyZZ) :
+    __mignotte_bound_upoly_raw_ir f = __mignotte_bound_upoly_ir f := by
+  cases hhead : f[0]? with
+  | none => simp [__mignotte_bound_upoly_raw_ir, __mignotte_bound_upoly_ir, hhead]
+  | some leading =>
+    have hi : 0 < f.size := by
+      by_contra h
+      have he : f = #[] := Array.eq_empty_of_size_eq_zero (by omega)
+      simp [he] at hhead
+    have hg : f[0] = leading := by simpa [getElem?_pos f 0 hi] using hhead
+    have hdegree : get_deg f = Int64.ofInt leading.1.deg := by
+      have hnonempty : f.isEmpty = false := by
+        rw [Array.isEmpty_eq_false_iff]
+        rintro rfl
+        simp at hi
+      simp [get_deg, hnonempty, getElem!_pos f 0 hi, hg, Int64.ofInt_eq_ofNat]
+    simp [__mignotte_bound_upoly_raw_ir, __mignotte_bound_upoly_ir, hhead, hdegree,
+      CheckedInt.half64, binomial_eq, norm_eq, sqrt_eq]
 
 end Refinement.HenselPass8Helpers

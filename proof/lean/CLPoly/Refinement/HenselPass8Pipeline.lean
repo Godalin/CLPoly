@@ -15,23 +15,9 @@ open HenselPass8Helpers
 agrees with the midpoint used by the Strict interval measure. -/
 theorem treeMidpoint_toInt (start stop : Int32)
     (hnonneg : 0 ≤ start.toInt) (horder : start.toInt ≤ stop.toInt) :
-    (Generated.Pass8HenselPipeline.treeMidpoint start stop).toInt =
-      (start.toInt + stop.toInt) / 2 := by
-  unfold Generated.Pass8HenselPipeline.treeMidpoint
-  have hmax := stop.toInt_lt
-  have hsub : (stop - start).toInt = stop.toInt - start.toInt := by
-    rw [Int32.toInt_sub]
-    apply Int.bmod_eq_of_le <;> omega
-  have hhalf : ((stop - start) / (2 : Int32)).toInt =
-      (stop.toInt - start.toInt) / 2 := by
-    rw [Int32.toInt_div_of_ne_right _ _ (by decide), hsub]
-    change (stop.toInt - start.toInt).tdiv 2 = _
-    rw [Int.tdiv_eq_ediv_of_nonneg (by omega)]
-  rw [Int32.toInt_add, hhalf]
-  have hbound :
-      start.toInt + (stop.toInt - start.toInt) / 2 < 2147483648 := by omega
-  rw [Int.bmod_eq_of_le (by omega) (by exact hbound)]
-  omega
+    ∃ v, Generated.Pass8HenselPipeline.treeMidpoint start stop = .ok v ∧
+      v.toInt = (start.toInt + stop.toInt) / 2 :=
+  treeMidpointRun_exact start stop hnonneg horder
 
 theorem factorCountFits_eq (count : Nat) :
     Generated.Pass8HenselPipeline.factorCountFits count =
@@ -84,6 +70,9 @@ theorem treeRun_eq (ops : HenselTreeBuildRawOps) (factors : Array SparsePolyZp)
   simp only [leftProductRange_eq, rightProductRange_eq]
   split
   next h =>
+    split
+    case isFalse => rfl
+    simp only [treeMiddle]
     have hl (next : Array HenselNode) (child : Nat) :=
       treeRun_eq ops factors next start ((start + stop) / 2) child
     have hr (next : Array HenselNode) (child : Nat) :=
@@ -285,7 +274,7 @@ theorem strictLift_eq_source
     · subst aTarget
       obtain ⟨leading, hleading⟩ := hf
       simp [Generated.Pass8HenselPipeline.liftTarget, __hensel_lift_target_raw_ir,
-        hleading, bound_eq f leading hleading, bind, Except.bind]
+        hleading, ← bound_eq f, __mignotte_bound_upoly_raw_ir, bind, Except.bind]
     · have hne : aTarget ≠ 0 := by
         rintro rfl
         exact (by decide : ¬ (0 : Int32) > 0) hpositive

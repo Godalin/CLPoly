@@ -155,10 +155,12 @@ termination_by i _ => k - i
 decreasing_by simp_wf; omega
 
 def __binomial_raw_ir (n k : Int64) : ZZ :=
-  if k < 0 || k > n then 0
-  else if k = 0 || k = n then 1
+  if hbad : k < 0 ∨ k > n then 0
+  else if k = 0 ∨ k = n then 1
   else
-    let k := if k > n - k then n - k else k
+    have h := CheckedInt.binomialBounds n k hbad
+    let k := if k > (CheckedInt.difference64 n k h.1 h.2).val then
+      (CheckedInt.difference64 n k h.1 h.2).val else k
     __binomial_loop_raw_ir n.toNatClampNeg k.toNatClampNeg 0 1
 
 /-- One-to-one well-founded lowering of the source Newton loop.  Recursive
@@ -191,7 +193,7 @@ def __mignotte_bound_upoly_raw_ir (f : SparsePolyZZ) : RawExec ZZ :=
   | none => .error .assertionFailure
   | some leading =>
       let n : Int64 := Int64.ofInt leading.1.deg
-      let binomial := __binomial_raw_ir n (n / 2)
+      let binomial := __binomial_raw_ir n (CheckedInt.half64 n).val
       let normSquare := __upoly_norm_l2_sq_upoly_raw_ir f
       let norm := __isqrt_ceil_raw_ir normSquare
       .ok (binomial * norm)
@@ -329,6 +331,71 @@ theorem henselTreeMidpoint_lt_stop (start stop : Nat)
     (hlength : 2 ≤ stop - start) :
     (start + stop) / 2 < stop := by omega
 
+/-- The checked C++ midpoint routine. -/
+def treeMidpointRun (start «end» : Int32) : RawExec Int32 :=
+@MIDPOINT_RUN@
+
+theorem treeMidpointRun_exact (start stop : Int32)
+    (ha : 0 ≤ start.toInt) (hb : start.toInt ≤ stop.toInt) :
+    ∃ v, treeMidpointRun start stop = .ok v ∧
+      v.toInt = (start.toInt + stop.toInt) / 2 := by
+  have hmax := stop.toInt_lt
+  obtain ⟨d, hd, hde⟩ := CheckedInt.narrow32_exact (stop.toInt - start.toInt) (by omega)
+  have hdiv : d.toInt.tdiv 2 = (stop.toInt - start.toInt) / 2 := by
+    rw [hde, Int.tdiv_eq_ediv_of_nonneg (by omega)]
+  obtain ⟨q, hq, hqe⟩ := CheckedInt.narrow32_exact (d.toInt.tdiv 2) (by omega)
+  obtain ⟨v, hv, hve⟩ := CheckedInt.narrow32_exact (start.toInt + q.toInt) (by omega)
+  have hrun : CheckedInt.div32 d 2 = .ok q := by
+    simp only [CheckedInt.div32, show (2 : Int32) ≠ 0 by decide,
+      show (2 : Int32).toInt = 2 by decide, ↓reduceIte]
+    simpa using hq
+  refine ⟨v, ?_, by omega⟩
+  simp only [treeMidpointRun, CheckedInt.sub32, hd, hrun, CheckedInt.add32,
+    hv, bind, Except.bind]
+
+/-- The interval justifies the assertion difference, both child differences,
+the two first successors and every subsequent product-loop successor. -/
+structure TreeIntervalSafe (a b m : Nat) : Prop where
+  run : treeMidpointRun (Int32.ofNat a) (Int32.ofNat b) = .ok (Int32.ofNat m)
+  width : (Int32.ofNat b - Int32.ofNat a).toInt = (b : Int) - a
+  left : (Int32.ofNat m - Int32.ofNat a).toInt = (m : Int) - a
+  right : (Int32.ofNat b - Int32.ofNat m).toInt = (b : Int) - m
+  inside : a < m ∧ m < b
+  successor : ∀ i : Nat, i < b → (Int32.ofNat i + 1).toInt = (i : Int) + 1
+
+theorem treeIntervalSafe (a b : Nat) (hlen : 2 ≤ b - a) (hfit : b < 2 ^ 31) :
+    TreeIntervalSafe a b ((a + b) / 2) := by
+  let m := (a + b) / 2
+  have ha := Int32.toInt_ofNat_of_lt (show a < 2 ^ 31 by omega)
+  have hb := Int32.toInt_ofNat_of_lt hfit
+  have hm := Int32.toInt_ofNat_of_lt (show m < 2 ^ 31 by omega)
+  obtain ⟨v, hrun, hv⟩ := treeMidpointRun_exact (Int32.ofNat a) (Int32.ofNat b)
+    (by omega) (by omega)
+  have heq : v = Int32.ofNat m := by
+    apply Int32.toInt.inj
+    rw [hm, hv, ha, hb]
+    dsimp [m]
+  change TreeIntervalSafe a b m
+  refine ⟨hrun.trans (congrArg Except.ok heq), ?_, ?_, ?_, by omega, ?_⟩
+  · rw [Int32.toInt_sub, ha, hb, Int.bmod_eq_of_le] <;> omega
+  · rw [Int32.toInt_sub, ha, hm, Int.bmod_eq_of_le] <;> omega
+  · rw [Int32.toInt_sub, hm, hb, Int.bmod_eq_of_le] <;> omega
+  · intro i hi
+    have h := Int32.toInt_ofNat_of_lt (show i < 2 ^ 31 by omega)
+    rw [Int32.toInt_add, h, show (1 : Int32).toInt = 1 by decide,
+      Int.bmod_eq_of_le] <;> omega
+
+def treeMiddle (a b : Nat) (hlen : 2 ≤ b - a) (hfit : b < 2 ^ 31) :
+    { m : Nat // TreeIntervalSafe a b m } :=
+  ⟨(a + b) / 2, treeIntervalSafe a b hlen hfit⟩
+
+def treeChildIndex (i : Nat) : RawExec Int32 :=
+  if i < 2 ^ 31 then .ok i.toUInt32.toInt32 else .error .arithmeticOverflow
+
+theorem treeChildIndex_exact (i : Nat) (h : i < 2 ^ 31) :
+    treeChildIndex i = .ok i.toUInt32.toInt32 ∧ i.toUInt32.toInt32.toInt = (i : Int) :=
+  ⟨if_pos h, Int32.toInt_ofNat_of_lt h⟩
+
 /-- Strict well-founded lowering of `__hensel_tree_build_recursive`.  Every
 recursive call operates on a proper subinterval.  Child nodes are appended
 and visited left before right exactly as in the source. -/
@@ -337,15 +404,16 @@ def __hensel_tree_build_recursive_raw_ir (ops : HenselTreeBuildRawOps)
     (nodes : Array HenselNode) → (start stop parent : Nat) →
       RawExec (Array HenselNode)
   | nodes, start, stop, parent =>
-      if hlength : 2 ≤ stop - start then do
+      if hlength : 2 ≤ stop - start then
+        if hfit : stop < 2 ^ 31 then do
 @TREE_ENTRY_BODY@
 @TREE_CHILDREN@
+        else .error .arithmeticOverflow
       else .error .assertionFailure
 termination_by _ start stop _ => stop - start
 decreasing_by
-  · have := henselTreeMidpoint_lt_stop start stop hlength
-    omega
-  · have := henselTreeMidpoint_gt_start start stop hlength
+  all_goals
+    have := (treeMiddle start stop hlength hfit).property.inside
     omega
 
 /-- Exact lowering of the source guard protecting every `size_t` to `int`

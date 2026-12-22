@@ -122,7 +122,8 @@ theorem henselLiftRecursive_run_of_parts
   change Generated.StrictHensel.liftRecursiveAt ops (.node index left right)
     nodes index target m = .ok output
   rw [Generated.StrictHensel.liftRecursiveAt.eq_def]
-  simp only [hnode, hstep, bind, Except.bind, hstored]
+  have hleaf : CheckedInt.constant (CheckedInt.neg32 1) (by decide) = (-1 : Int32) := by decide
+  simp only [hnode, hstep, bind, Except.bind, hstored, hleaf]
   have hleftRun := (henselLiftRecursive_branch_of_match ops (nodes.set! index lifted)
     lifted.g m lifted.left left hleftMatches).trans hleft
   have hrightRun := (henselLiftRecursive_branch_of_match ops nodesAfterLeft

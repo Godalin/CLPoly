@@ -71,7 +71,13 @@ theorem concreteSelectPrime_irreducible_size {State : Type}
   split at hrun
   · contradiction
   next hguard =>
-    exact StrictSelectPrime.selectPrimeLoop_irreducible_size
+    have live : 0 < f.size := by
+      by_contra hn
+      have he := Array.eq_empty_of_size_eq_zero (Nat.eq_zero_of_not_pos hn)
+      simp [he] at hguard
+    have hstart : (CheckedInt.constant (CheckedInt.neg32 1) (by decide)).toInt64.toUInt64 =
+        (18446744073709551615 : UInt64) := by decide
+    apply StrictSelectPrime.selectPrimeLoop_irreducible_size
       (StrictSelectPrime.concreteTryCandidate engine provider)
       f (get_deg f) (SparsePolyZZ.front! f).2 useLargePrime 3
       { tried := 0
@@ -80,7 +86,8 @@ theorem concreteSelectPrime_irreducible_size {State : Type}
         rng := initialRng
         bestCount := 18446744073709551615
         best := default }
-      selection hrun
+      selection
+    simpa only [SparsePolyZZ.front!, getElem!_pos f 0 live, hstart] using hrun
 
 /-- Actual generated Hensel entry selected at the runtime prime returned by
 `__select_prime`.  The dense arithmetic object and multiplication workspace

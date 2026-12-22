@@ -7,12 +7,44 @@ import unittest
 from unittest.mock import patch
 
 import check_ub_inventory as gate
-from ir_types import BaseType, Lit, RequireStmt
+from ir_types import BaseType, Call, Lit, RequireStmt, UnaryOp, Var
+from pass5_operator_resolve import GapLog, _emit_cast_ub_require
+from build_strict_select_prime import verify_selection
+from mutate_header import mutated_ast
 from scripts import survey_ast
 from test_checked_arithmetic import ast
 
 
 class InventoryTests(unittest.TestCase):
+    def test_selection_guard(self):
+        for before, after in [
+            ("uint64_t(-1) - 58", "uint64_t(-2) - 58"),
+            ("get_deg(f) >= 2", "get_deg(f) >= 1"),
+        ]:
+            with self.subTest(before=before):
+                root = mutated_ast("polynomial_factorize_univar.hh", "__select_prime(",
+                                   "__select_prime", before, after)
+                with self.assertRaisesRegex(ValueError, "unexpected select-prime"):
+                    verify_selection(gate.corpus.lower_to_mir(root))
+
+    def test_cast_domain(self):
+        u64, i64, i32 = BaseType.UINT64, BaseType.INT64, BaseType.INT32
+        gap = GapLog()
+        negative = UnaryOp("-", Lit(1, i32), i32)
+        _emit_cast_ub_require(negative, "nonneg", i32, u64, gap)
+        self.assertEqual(gap.pending_casts, [])
+        _emit_cast_ub_require(negative, "nonneg", i32, BaseType.NAT, gap)
+        self.assertEqual(gap.pending_casts.pop().cond.rhs, Lit(0, i32))
+        for expr, ty in [(Var("x", 0, u64), u64),
+                         (Call("Array.size", [], u64), BaseType.NAT)]:
+            _emit_cast_ub_require(expr, "fits_int64", u64, i64, gap)
+            pred = gap.pending_casts.pop().cond
+            self.assertEqual((pred.op, pred.lhs, pred.rhs), ("<=", expr, Lit(2**63 - 1, ty)))
+        _emit_cast_ub_require(Var("x", 0, i64), "fits_int32", i64, i32, gap)
+        pred = gap.pending_casts.pop().cond
+        self.assertEqual((pred.op, pred.lhs.rhs, pred.rhs.rhs),
+                         ("&&", Lit(-2**31, i64), Lit(2**31 - 1, i64)))
+
     def test_changed_calculation(self):
         def listing(source, ty="int"):
             return "\n".join(gate.arithmetic(ast(source, ty), checked=False))

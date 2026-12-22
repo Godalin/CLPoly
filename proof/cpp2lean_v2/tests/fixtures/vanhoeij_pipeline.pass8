@@ -41,13 +41,33 @@ else
       .ok (max full_precision (max (1 : Int32) __checked_0))
 
 === __vanhoeij_try_recombine ===
-partial def _loop___vanhoeij_try_recombine_upoly_0_ir (i_2 : Int32) (matrix_2 : LLLMatrix) (r_1 : Int32) (scale_1 : ZZ) : (Int64 × LLLMatrix) :=
-  if (i_2 < r_1) then
-    let matrix_3 : LLLMatrix := (Array.set! matrix_2 (((i_2).toInt64.toUInt64)).toNat (Array.set! (matrix_2[((i_2).toInt64.toUInt64).toNat]!) (((i_2).toInt64.toUInt64)).toNat scale_1))
-    let i_3 : Int32 := (i_2 + (1 : Int32))
-    _loop___vanhoeij_try_recombine_upoly_0_ir i_3 matrix_3 r_1 scale_1
-  else
-    ((0 : Int64), matrix_2)
+def diagonalNext (index : Nat) (h : index + 1 < 2 ^ 31) :
+    {j : Nat // j = index + 1 ∧ j < 2 ^ 31} :=
+  let i := Int32.ofNat index
+  have he : i.toInt = index := Int32.toInt_ofNat_of_lt (by omega)
+  have hm : i ≠ 2147483647 := by
+    intro hmax
+    rw [hmax] at he
+    change (2147483647 : Int) = index at he
+    omega
+  let j := CheckedInt.increment32 i hm
+  have hj := j.property
+  ⟨j.val.toInt.toNat, by omega⟩
+
+def diagonalRun (scale : ZZ) (stop index : Nat) (matrix : StrictRecombine.LLLMatrix)
+    (limit : stop < 2 ^ 31) : RawExec StrictRecombine.LLLMatrix :=
+  if hindex : index < stop then
+    if hr : index < matrix.size then
+      if hc : index < matrix[index].size then
+        diagonalRun scale stop (diagonalNext index (by omega)).val
+          (matrix.set index (matrix[index].set index scale)) limit
+      else .error (.outOfBounds 1 index)
+    else .error (.outOfBounds 0 index)
+  else .ok matrix
+termination_by stop - index
+decreasing_by
+  rw [(diagonalNext index (by omega)).property.1]
+  omega
 
 partial def _loop___vanhoeij_try_recombine_upoly_1_ir (target_2 : Int32) (answer_3 : VanHoeijResult) (cld_2 : Array SparsePolyZZ) (f : SparsePolyZZ) (lifted : Array SparsePolyZZ) (m : ZZ) (modulus_1 : ZZ) (r_1 : Int32) (residual_bound_1 : ZZ) (scale_1 : ZZ) (width_1 : Int32) : (Int64 × VanHoeijResult × VanHoeijResult) :=
   if (target_2 > (0 : Int32)) then
@@ -121,8 +141,15 @@ partial def __vanhoeij_try_recombine_upoly_ir (f : SparsePolyZZ) (lifted : Array
           bb_11 answer_6
 
 === __vanhoeij_next_target ===
-partial def __vanhoeij_next_target_ir (target : Int32) (width : Int32) : Int32 :=
-  (if (target > (width / (2 : Int32))) then width else ((2 : Int32) * target))
+do
+  let __checked_0 ← CheckedInt.div32 width (2 : Int32)
+  let __checked_2 ← if (decide (target > __checked_0)) then
+    pure width
+  else
+    do
+      let __checked_1 ← CheckedInt.mul32 (2 : Int32) target
+      pure __checked_1
+  .ok __checked_2
 
 === __heuristic_starting_precision ===
 partial def __heuristic_starting_precision_upoly_ir (f : SparsePolyZZ) (r : Int32) (p : UInt64) : (Int32 × Int32) :=

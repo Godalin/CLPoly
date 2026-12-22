@@ -14,12 +14,16 @@ import sys
 import build_pass8_corpus as corpus
 import build_pass8_vanhoeij_pipeline as vh
 import build_strict_gcd as gcd
+from build_strict_edf import generate_random
 from build_strict_ddf import STRICT_DDF_ROOTS
 import lower_hensel_pipeline as hensel
 from ir_types import BaseType, BinOp, UnaryOp, RequireStmt
 from pass5_operator_resolve import clang_arithmetic, verify_execution_sites
 from pass8_checked import CheckedEmitter
-from pass8_counters import FULL, HENSEL, emit_full, emit_hensel
+from pass8_binomial import verify_bound
+from checked_division import verify_division
+from build_strict_select_prime import verify_selection
+from pass8_counters import verify_tree, DIAGONAL, FULL, HENSEL, emit_diagonal, emit_full, emit_hensel
 from pass8_codegen import EmitCtx, emit_expr, emit_mirfunc
 
 
@@ -38,14 +42,15 @@ def operands(node):
     return f"{tag}({','.join(args)})" if args else str(tag)
 
 
-def arithmetic(ast, checked, *, proved_step=False, raw=False):
+def arithmetic(ast, checked, *, proved_step=False, raw=False, proved=False):
     for node, op, domain in clang_arithmetic(ast):
         if domain in (BaseType.NAT, BaseType.UINT32, BaseType.UINT64,
                       BaseType.UINT128, BaseType.FLOAT):
             continue
         if domain not in (BaseType.INT32, BaseType.INT64):
             raise ValueError(f"{ast['name']}: unclassified {op} on {domain}")
-        status = "proved-step" if proved_step else "checked" if checked else "raw" if raw else "pending"
+        status = ("proved" if proved else "proved-step" if proved_step else
+                  "checked" if checked else "raw" if raw else "pending")
         yield f"clang {status} {domain.value} {op} {operands(node)}"
 
 
@@ -111,6 +116,9 @@ def inventory(label, ast, hir, mir):
         if name == HENSEL:
             loop, = (aux for aux in mir.aux_defs if aux.base_name == name)
             body = emit_hensel(loop)
+        elif name == DIAGONAL:
+            loop, = (aux for aux in mir.aux_defs if aux.base_name == name)
+            body = emit_diagonal(loop)
         elif name == FULL:
             body = emit_full(mir, "sourceFull")
         else:
@@ -120,7 +128,24 @@ def inventory(label, ast, hir, mir):
     raw = label.startswith("corpus/")
     verify_execution_sites(hir)
     verify_execution_sites(mir)
-    yield from arithmetic(ast, checked, proved_step=counter is not None, raw=raw)
+    random_step = label == "strict/__upoly_random"
+    if random_step and generate_random(mir).count("CheckedInt.decrement64 ") != 2:
+        raise ValueError(f"{label}: missing or duplicated proved decrement")
+    proved = label in {"hensel/__binomial", "hensel/__mignotte_bound"}
+    if proved:
+        verify_bound(mir)
+    if label in {"hensel/__hensel_tree_build_recursive", "hensel/__hensel_extract_factors",
+                  "hensel/__hensel_lift_recursive"}:
+        verify_tree(mir)
+        proved = True
+    if label == "strict/__select_prime":
+        verify_selection(mir)
+        proved = True
+    if label == "hensel/__upoly_divmod_mod":
+        verify_division(mir)
+        proved = True
+    yield from arithmetic(ast, checked, proved_step=counter is not None or random_step,
+                          raw=raw, proved=proved)
     yield from site_paths(hir, "hir")
     yield from site_paths(mir, "ssa")
     if raw:

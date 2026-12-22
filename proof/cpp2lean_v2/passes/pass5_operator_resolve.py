@@ -303,7 +303,7 @@ def _resolve_cast(cast: Cast, typectx: dict, gap: GapLog) -> ExprIR:
                     return Call(callee="__checked_cast_" + resolution.ub_kind,
                                 args=[inner], ty=cast.target_ty)
             else:
-                _emit_cast_ub_require(inner, resolution.ub_kind, gap)
+                _emit_cast_ub_require(inner, resolution.ub_kind, cast.source_ty, cast.target_ty, gap)
         return Call(
             callee=f"__cast__{resolution.template}",
             args=[inner],
@@ -318,34 +318,39 @@ def _resolve_cast(cast: Cast, typectx: dict, gap: GapLog) -> ExprIR:
     return new_cast
 
 
-def _emit_cast_ub_require(inner: ExprIR, ub_kind: str, gap: GapLog) -> None:
-    """根据 cast 的 ub_kind 生成 RequireStmt 挂到 pending list。"""
+def _emit_cast_ub_require(inner: ExprIR, ub_kind: str,
+                          source: TypeIR, target: TypeIR, gap: GapLog) -> None:
+    """Keep range predicates in the operand's domain, before conversion."""
     cond: ExprIR | None = None
     name = "h_cast"
     if ub_kind == "nonneg":
+        # Conversion of a negative integer constant to a machine unsigned
+        # word is modular (e.g. uint64_t(-1)). Do not assert a false bound.
+        # Keep value-preservation obligations for indices and Nat clamping.
+        if target in (BaseType.UINT32, BaseType.UINT64) and (
+                (isinstance(inner, UnaryOp) and inner.op == "-"
+                 and isinstance(inner.operand, Lit) and isinstance(inner.operand.value, int)
+                 and inner.operand.value > 0)
+                or (isinstance(inner, Lit) and isinstance(inner.value, int) and inner.value < 0)):
+            return
         cond = BinOp(op=">=", lhs=inner,
-                     rhs=Lit(value=0, ty=BaseType.INT64), ty=BaseType.BOOL)
+                     rhs=Lit(value=0, ty=source), ty=BaseType.BOOL)
         name = "h_nonneg"
-    elif ub_kind == "fits_int32":
-        cond = BinOp(
-            op="&&",
-            lhs=BinOp(op=">=", lhs=inner,
-                      rhs=Lit(value=-(2**31), ty=BaseType.INT64), ty=BaseType.BOOL),
-            rhs=BinOp(op="<=", lhs=inner,
-                      rhs=Lit(value=2**31 - 1, ty=BaseType.INT64), ty=BaseType.BOOL),
-            ty=BaseType.BOOL,
-        )
-        name = "h_fits_int32"
-    elif ub_kind == "fits_int64":
-        cond = BinOp(
-            op="&&",
-            lhs=BinOp(op=">=", lhs=inner,
-                      rhs=Lit(value=-(2**63), ty=BaseType.INT64), ty=BaseType.BOOL),
-            rhs=BinOp(op="<=", lhs=inner,
-                      rhs=Lit(value=2**63 - 1, ty=BaseType.INT64), ty=BaseType.BOOL),
-            ty=BaseType.BOOL,
-        )
-        name = "h_fits_int64"
+    elif ub_kind in ("fits_int32", "fits_int64"):
+        limit = 2**(31 if ub_kind == "fits_int32" else 63)
+        domain = canonicalize_type(source)
+        # std::vector::size_type is unsigned in C++, but Array.size
+        # returns a Lean Nat. Compare before any machine-word narrowing.
+        if isinstance(inner, Call) and inner.callee == "Array.size":
+            domain = "nat"
+        operand_ty = BaseType.NAT if domain == "nat" else source
+        cond = BinOp(op="<=", lhs=inner, rhs=Lit(limit - 1, operand_ty),
+                     ty=BaseType.BOOL)
+        if domain not in ("nat", "uint32", "uint64", "uint128"):
+            lower = BinOp(op=">=", lhs=inner, rhs=Lit(-limit, operand_ty),
+                          ty=BaseType.BOOL)
+            cond = BinOp(op="&&", lhs=lower, rhs=cond, ty=BaseType.BOOL)
+        name = "h_" + ub_kind
     if cond is not None:
         gap.pending_casts.append(
             RequireStmt(cond=cond, name=name, source=f"UB cast: {ub_kind}")
@@ -956,7 +961,7 @@ def verify_arithmetic_sites(ast: dict, func: HIRFunc) -> None:
         raise ValueError(f"{func.lean_name}: Clang / Pass 5 arithmetic site mismatch")
 
 
-def execution_sites(obj):
+def execution_nodes(obj):
     """Visit evaluated nodes. Derived predicates reference existing subtrees."""
     if isinstance(obj, RequireStmt) and obj.source != "assert":
         return
@@ -965,17 +970,21 @@ def execution_sites(obj):
         op = "neg" if isinstance(obj, UnaryOp) and obj.op == "-" else obj.op
         if op != site.op or obj.ty != site.ty:
             raise ValueError(f"changed arithmetic site {site}")
-        yield site
+        yield obj
     if isinstance(obj, (list, tuple)):
         for x in obj:
-            yield from execution_sites(x)
+            yield from execution_nodes(x)
     elif isinstance(obj, dict):
         for x in obj.values():
-            yield from execution_sites(x)
+            yield from execution_nodes(x)
     elif is_dataclass(obj):
         for f in fields(obj):
             if f.name not in ("site", "arithmetic_sites", "checked_sites"):
-                yield from execution_sites(getattr(obj, f.name))
+                yield from execution_nodes(getattr(obj, f.name))
+
+
+def execution_sites(obj):
+    return (node.site for node in execution_nodes(obj))
 
 
 def verify_execution_sites(func):

@@ -1094,7 +1094,9 @@ def parse_stmt(node: Any) -> StmtIR | list[StmtIR]:
         body_node = inner[4] if len(inner) > 4 else None
         init = _parse_stmts(init_node) if init_node else []
         cond = parse_expr(cond_node) if cond_node else Lit(True, BaseType.BOOL)
-        step = [ExprStmt(parse_expr(step_node))] if step_node else []
+        # The discarded value can be an assignment, including a compound
+        # update with a Clang computation type distinct from the target.
+        step = _parse_stmts(step_node) if step_node else []
         body = _parse_stmts(body_node) if body_node else []
         return ForStmt(init=init, cond=cond, step=step, body=body)
 

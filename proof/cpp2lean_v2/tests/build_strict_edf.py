@@ -14,6 +14,7 @@ import re
 from pathlib import Path
 from build_pass8_corpus import AST_CACHE, verify_aggregate_sources, emit_total_auxiliary_loop, lower_to_mir
 from pass8_codegen import emit_template
+from pass8_counters import verify_random
 from pass9_refine_gen import LoopTermination
 
 
@@ -49,31 +50,42 @@ def lower_edf_source(name: str):
     return lower_to_mir(json.loads((AST_CACHE / f"{name}.json").read_text()))
 
 
-def generate_random() -> str:
-    root = lower_edf_source("__upoly_random")
-    (loop,) = (aux for aux in root.aux_defs if aux.base_name == "_loop___upoly_random_0")
+def generate_random(root=None) -> str:
+    if root is None:
+        root = lower_edf_source("__upoly_random")
+    loop, join = verify_random(root)
     loop_source = checked_edits(emit_template(loop), (
         ("partial def _loop___upoly_random_0_ir (rng_1 : Rng)",
          "def _loop___upoly_random_0_ir {State : Type} (engine : RandomEngine State) (rng_1 : State)"),
         (": (Int64 × SparsePolyZp × Rng) :=", ": (Int64 × SparsePolyZp × State) :="),
-        ("fun d_2 rng_2 dist_1 p result_4 =>", "fun (_ : d_2 >= (0 : Int64)) rng_2 dist_1 p result_4 =>"),
+        ("fun d_2 rng_2 dist_1 p result_4 =>", "fun (hd : d_2 >= (0 : Int64)) rng_2 dist_1 p result_4 =>"),
+        ("(d_2 - (1 : Int64))", "(CheckedInt.decrement64 d_2 hd).val"),
         ("_loop___upoly_random_0_ir rng_2 d_3", "_loop___upoly_random_0_ir engine rng_2 d_3"),
         ("if (d_2 >= (0 : Int64)) then", "if hmore : (d_2 >= (0 : Int64)) then"),
         ("(UInt64 × Rng) := (edfDrawBelow rng_1 dist_1)",
          "(UInt64 × State) := (engine.nextAdvance rng_1 dist_1)"),
         ("let rng_2 : Rng", "let rng_2 : State"),
-        ("bb_7 d_2 rng_2 dist_1 p result_3", "bb_7 hmore rng_2 dist_1 p result_3"),
-        ("bb_7 d_2 rng_2 dist_1 p result_2", "bb_7 hmore rng_2 dist_1 p result_2"),
+        (f"{join} d_2 rng_2 dist_1 p result_3", f"{join} hmore rng_2 dist_1 p result_3"),
+        (f"{join} d_2 rng_2 dist_1 p result_2", f"{join} hmore rng_2 dist_1 p result_2"),
     )) + "\ntermination_by (d_2.toInt + 1).toNat\ndecreasing_by exact int64_sub_one_measure_lt _ ‹_›"
     entry = checked_edits(emit_template(root), (
-        ("partial def __upoly_random_ir", "private def __upoly_random_ir {State : Type} (engine : RandomEngine State)"),
-        ("  -- require (h_draw_positive): (p > (0 : UInt64))\n", ""),
-        ("(rng : Rng) : (SparsePolyZp × Rng)", "(rng : State) : (SparsePolyZp × State)"),
+        ("partial def __upoly_random_ir", "def __upoly_random_raw_ir {State : Type} (engine : RandomEngine State)"),
+        ("(rng : Rng) : (SparsePolyZp × Rng)", "(rng : State) : RawExec (SparsePolyZp × State)"),
+        ("  -- require (h_draw_positive): (p > (0 : UInt64))\n", "  if 0 < p then\n"),
+        ("if (max_deg <= (0 : Int64)) then", "if hstop : max_deg ≤ (0 : Int64) then"),
+        ("(result_1, rng)", ".ok (result_1, rng)"),
+        ("(max_deg - (1 : Int64))", "(CheckedInt.decrement64 max_deg (by rw [Int64.le_iff_toInt_le] at hstop ⊢; omega)).val"),
         ("(Int64 × SparsePolyZp × Rng)", "(Int64 × SparsePolyZp × State)"),
         ("_loop___upoly_random_0_ir rng d_1", "_loop___upoly_random_0_ir engine rng d_1"),
         ("let rng_1 : Rng", "let rng_1 : State"),
+        ("(result_2, rng_1)", ".ok (result_2, rng_1)"),
     ))
-    return loop_source + "\n\n" + entry
+    signature, guard, *body = entry.splitlines()
+    if guard != "  if 0 < p then":
+        raise ValueError("unexpected draw guard order")
+    guarded = [signature, guard, *("  " + line for line in body),
+               "  else", "    .error .arithmeticDomain"]
+    return loop_source + "\n\n" + "\n".join(guarded)
 
 
 def generate_trace_loop() -> str:
@@ -298,6 +310,7 @@ def generate_strict_edf() -> str:
     subtract_one_loop += "\ndecreasing_by omega"
     prefix = r'''-- Auto-generated strict raw C++ control flow for `__edf_Zp`.
 import CLPoly.Generated.StrictDDF
+import CLPoly.CheckedIndex
 
 set_option autoImplicit false
 set_option maxErrors 2000
@@ -340,19 +353,6 @@ def __upoly_subtract_one_raw_ir (h : SparsePolyZp) (p : UInt64) :
   .ok (__upoly_subtract_one_ir h p)
 
 ''' + generate_random() + r'''
-
-/-- Discharge h_draw_positive before constructing the distribution, even
-when the loop has no iterations. Invalid bounds never reach the engine. -/
-def __upoly_random_raw_ir {State : Type} (engine : RandomEngine State)
-    (maxDegree : Int64) (p : UInt64) (rng : State) :
-    RawExec (SparsePolyZp × State) :=
-  if 0 < p then
-    if 0 < maxDegree then
-      .ok (__upoly_random_ir engine maxDegree p rng)
-    else
-      .ok (#[], rng)
-  else
-    .error .arithmeticDomain
 
 structure EDFRawOps (State : Type) where
   random : Int64 → UInt64 → State → RawExec (SparsePolyZp × State)

@@ -17,6 +17,14 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.Pass8Dispatch.gcd_eq_yun
 #print axioms Refinement.Pass8Dispatch.quotient_eq_pairVecDivIR
 #print axioms Refinement.StrictDDF.strictPowmodIR_refines
+#print axioms CheckedInt.half64_exact
+#print axioms CheckedInt.difference64_exact
+#print axioms CheckedInt.increment64_exact
+#print axioms CheckedInt.binomialBounds
+#print axioms Refinement.HenselPass8Helpers.binomial_eq
+#print axioms Refinement.HenselPass8Helpers.bound_eq
+#print axioms CheckedInt.decrement64_exact
+#print axioms Refinement.StrictEDF.__upoly_random_raw_ir_nonpositive
 #print axioms Refinement.StrictEDF.__upoly_random_raw_ir_terminates
 #print axioms Refinement.StrictEDF.__upoly_random_raw_ir_canonical
 #print axioms Refinement.StrictEDF.strictCandidateRun_charTwo_factor
@@ -29,6 +37,9 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.__hensel_tree_build_raw_ir_refines
 #print axioms Refinement.__hensel_lift_upoly_raw_ir_refines
 #print axioms Refinement.HenselPass8Pipeline.eeaInverse_eq_source
+#print axioms Generated.StrictHensel.treeMidpointRun_exact
+#print axioms Generated.StrictHensel.treeIntervalSafe
+#print axioms Generated.StrictHensel.treeChildIndex_exact
 #print axioms Refinement.HenselPass8Pipeline.treeMidpoint_toInt
 #print axioms Refinement.HenselPass8Pipeline.treeMul_eq_source
 #print axioms Refinement.HenselPass8Pipeline.strictTree_unfolds_source
@@ -399,6 +410,10 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.StrictFactorZp.pass8_makeMonic_eq
 #print axioms Refinement.StrictSelectPrime.pass8_makeMonic_eq
 
+#print axioms Generated.StrictVanHoeij.nextCldTargetRun_exact
+#print axioms Generated.StrictVanHoeij.nextCldTarget_toInt
+#print axioms Refinement.VanHoeijPass8Pipeline.diagonalNext_exact
+#print axioms Refinement.VanHoeijPass8Pipeline.targetStepRun_exact
 #print axioms Refinement.VanHoeijPass8Pipeline.sourceMatrix_eq
 #print axioms Refinement.VanHoeijPass8Pipeline.starting_ready
 #print axioms Refinement.VanHoeijPass8Pipeline.lift_eq

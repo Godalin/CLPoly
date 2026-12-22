@@ -1,5 +1,6 @@
 #include <clpoly/clpoly.hh>
 #include "clpoly_test.hh"
+#include <limits>
 #include <random>
 
 using namespace clpoly;
@@ -57,6 +58,26 @@ upolynomial_<ZZ> product_mod(const std::vector<upolynomial_<ZZ>>& factors, const
 }
 
 int main() {
+    CLPOLY_TEST("EDF random polynomial degree and engine state");
+    {
+        std::mt19937 rng(42);
+        auto expected = rng;
+        for (int64_t degree : {std::numeric_limits<int64_t>::min(), int64_t(-1), int64_t(0)}) {
+            auto sample = __upoly_random(degree, 7, rng);
+            CLPOLY_ASSERT_EQ(sample.empty(), true);
+            CLPOLY_ASSERT_EQ(rng == expected, true);
+        }
+        std::uniform_int_distribution<uint64_t> dist(0, 6);
+        const uint64_t coefficient = dist(expected);
+        auto sample = __upoly_random(1, 7, rng);
+        CLPOLY_ASSERT_EQ(rng == expected, true);
+        CLPOLY_ASSERT_EQ(sample.size(), size_t(coefficient != 0));
+        if (!sample.empty()) {
+            CLPOLY_ASSERT_EQ(sample.front().first.deg(), 0);
+            CLPOLY_ASSERT_EQ(sample.front().second.number(), coefficient);
+        }
+    }
+
     CLPOLY_TEST("Hensel and van Hoeij signed index limits");
     {
         static_assert(__hensel_midpoint(INT_MAX - 2, INT_MAX) == INT_MAX - 1);

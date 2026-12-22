@@ -33,7 +33,9 @@ theorem extract_factors_success_size (tree : HenselLiftTree) (index : Nat)
   | h measure ih =>
     cases tree with
     | node root left right =>
+        have hleaf : CheckedInt.constant (CheckedInt.neg32 1) (by decide) = (-1 : Int32) := by decide
         rw [extractFactorsAt.eq_def] at hrun
+        simp only [hleaf] at hrun
         cases hnode : nodes[index]? with
         | none => simp [hnode] at hrun
         | some node =>

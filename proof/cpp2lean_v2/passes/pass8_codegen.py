@@ -1413,6 +1413,9 @@ def emit_mirfunc(f: MIRFunc,
     if f.base_name == HENSEL_COUNTER:
         from pass8_counters import emit_hensel
         return emit_hensel(f)
+    if f.base_name == CHECKED_COUNTERS["__vanhoeij_try_recombine"][1]:
+        from pass8_counters import emit_diagonal
+        return emit_diagonal(f)
     if f.inline_checks and not raw and f.base_name != "__upoly_mod":
         raise ValueError(f"{f.lean_name}: pure emitter would drop inline checks")
     if f.base_name in ("__vanhoeij_full_precision", FULL_COUNTER):
