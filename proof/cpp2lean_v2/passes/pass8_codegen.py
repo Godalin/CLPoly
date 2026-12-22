@@ -142,6 +142,9 @@ class EmitCtx:
     used_vars: set[tuple[str, int]] = field(default_factory=set)
     aggregate: bool = False
     optional_output: Optional[str] = None
+    raw: bool = False
+    template: bool = False
+    arities: dict[str, int] = field(default_factory=dict)
 
 
 # ============================================================
@@ -280,7 +283,12 @@ def emit_lit(l: Lit) -> str:
 
 def emit_expr(e: ExprIR, ctx: EmitCtx) -> str:
     """ExprIR → Lean 表达式字符串。"""
-    if isinstance(e, (BinOp, UnaryOp)) and e.site is not None:
+    if ctx.raw:
+        from pass8_raw import checked_expr
+        result = checked_expr(e, ctx)
+        if result is not None:
+            return result
+    if isinstance(e, (BinOp, UnaryOp)) and e.site is not None and not ctx.template:
         raise ValueError(f"checked operation in pure emitter: {e.site}")
     if isinstance(e, Var):
         return emit_var_name(e, ctx)
@@ -404,21 +412,30 @@ def emit_call(e: Call, ctx: EmitCtx) -> str:
     """Call → Lean 调用表达式。callee 解析顺序：FUNC_MAP / LEAN_BUILTINS /
     LEAN_STDLIB / NOOP_FUNCS / TRANSLATION_SCOPE（加 _ir）/ 显式带 . 方法 /
     _lambda_/_loop_/已 _ir 后缀 / 兜底 sorry。"""
+    def apply(name, args):
+        call = f"({name} {args})" if args else name
+        if ctx.raw:
+            from pass8_raw import bind_call
+            return bind_call(e, ctx, name, call)
+        return call
+
     callee = e.callee
     if isinstance(callee, UnresolvedOp):
         return _sorry(f"unresolved call: {callee.op_name}")
     # 阶段 G-A：callee 是 Var（local var lambda 调用）→ 直 emit `(var args...)`
     if isinstance(callee, Var):
         callee_str = emit_var_name(callee, ctx)
-        if not e.args:
-            return callee_str
         args_str = " ".join(_paren(emit_expr(a, ctx)) for a in e.args)
-        return f"({callee_str} {args_str})"
+        return apply(callee_str, args_str)
     if not isinstance(callee, str):
         return _sorry(f"non-str callee: {type(callee).__name__}")
 
     args_str = " ".join(_paren(emit_expr(a, ctx)) for a in e.args)
-    no_args = not args_str.strip()
+
+    if callee == "__iterator_succ":
+        if not ctx.template or len(e.args) != 1:
+            raise ValueError("iterator step requires checked emission")
+        return f"({args_str} + (1 : Int64))"
 
     if callee == "Array.sort" and len(e.args) == 2:
         array, cmp = (emit_expr(a, ctx) for a in e.args)
@@ -562,7 +579,7 @@ def emit_call(e: Call, ctx: EmitCtx) -> str:
         return f"{{ {obj} with {field} := {val} }}"
 
     if callee in LEAN_BUILTINS:
-        return callee if no_args else f"({callee} {args_str})"
+        return apply(callee, args_str)
     if callee in FUNC_MAP:
         lean_name = FUNC_MAP[callee][0]
         # 阶段 G7：poly_convert 3-arg overload 派生（Pass 2b 仅处理顶层 Call，
@@ -575,13 +592,13 @@ def emit_call(e: Call, ctx: EmitCtx) -> str:
         # degree 2-arg: poly + main_var (vs 1-arg: poly only)
         if callee == "degree" and len(e.args) == 2:
             lean_name = "degree2"
-        return lean_name if no_args else f"({lean_name} {args_str})"
+        return apply(lean_name, args_str)
     _func_map_targets = {v[0] for v in FUNC_MAP.values()}
     if callee in _func_map_targets:
-        return callee if no_args else f"({callee} {args_str})"
+        return apply(callee, args_str)
     if callee in LEAN_STDLIB:
         lean_name = LEAN_STDLIB[callee]
-        return lean_name if no_args else f"({lean_name} {args_str})"
+        return apply(lean_name, args_str)
     if callee in NOOP_FUNCS:
         return args_str.split()[0] if args_str else "()"
     if callee in TRANSLATION_SCOPE:
@@ -609,21 +626,21 @@ def emit_call(e: Call, ctx: EmitCtx) -> str:
             ir_name = f"{callee}_{picked}_ir"
         else:
             ir_name = f"{callee}_ir"
-        return ir_name if no_args else f"({ir_name} {args_str})"
+        return apply(ir_name, args_str)
     # 已带 _ir 后缀（loop / lifted lambda）
     if callee.endswith("_ir"):
-        return callee if no_args else f"({callee} {args_str})"
+        return apply(callee, args_str)
     # _lambda_<host>_N / _loop_<host>_<id> — Call.callee 来自 base_name（无 _ir），
     # MIRFunc.lean_name 给它加了 _ir，所以这里也要加。
     if callee.startswith(("_lambda_", "_loop_")):
         ir_name = f"{callee}_ir"
-        return ir_name if no_args else f"({ir_name} {args_str})"
+        return apply(ir_name, args_str)
     # 含 "." 的方法名（CLASS_MAP 已映射）
     if "." in callee:
-        return callee if no_args else f"({callee} {args_str})"
+        return apply(callee, args_str)
     # 普通 ident
     if callee.isidentifier():
-        return callee if no_args else f"({callee} {args_str})"
+        return apply(callee, args_str)
     return _sorry(f"unknown callee: {raw}")
 
 
@@ -690,7 +707,8 @@ def emit_stmt(s: MIRStmt, ctx: EmitCtx) -> str:
                    and x.callee in {"__assert_fail", "__assert_rtn", "__assert"}
                    for x in branches):
                 return f"{pad}-- assert side effect represented by RequireStmt"
-        ty_str = emit_type(s.ty)
+        from pass8_raw import result_type
+        ty_str = result_type(s.ty) if ctx.raw else emit_type(s.ty)
         # 上下文对齐：RHS 是 Lit 且 ty 与 LetStmt.ty 不一致 → 重标 Lit 类型对齐
         # （修上游 Pass 5 cast 缺失的 silent bug，如 RangeFor i 索引 Nat 但
         # Lit 标 Int32）
@@ -714,6 +732,14 @@ def emit_stmt(s: MIRStmt, ctx: EmitCtx) -> str:
         return f"{pad}let {var_str} : {ty_str} := {val_str}"
 
     if isinstance(s, RequireStmt):
+        if ctx.raw:
+            faults = {"assert": "RawFault.assertionFailure", "uniform_int_distribution": "RawFault.arithmeticDomain",
+                      "UB-3 empty_container": "(RawFault.outOfBounds 0 0)"}
+            if s.source not in faults:
+                raise ValueError(f"unexpected detached obligation {s.source}")
+            return f"{pad}if !({emit_expr(s.cond, ctx)}) then throw {faults[s.source]}"
+        if not ctx.template:
+            raise ValueError(f"obligation {s.source} requires RawExec or a proof emitter")
         if s.source == "assert":
             return f"{pad}-- assert side effect represented by RequireStmt"
         # Legacy diagnostic only. check_ub_inventory.py tracks outstanding sites.
@@ -744,7 +770,7 @@ def emit_param(p: HIRParam) -> str:
     return f"({_safe_ident(name)} : {emit_type(p.ty)})"
 
 
-def emit_params(params: list[HIRParam], used_names: Optional[set[str]] = None) -> str:
+def emit_params(params: list[HIRParam], used_names: Optional[set[str]] = None, *, raw=False) -> str:
     """params → Lean 参数列表（空格分隔）。
     阶段 G 收尾：若提供 used_names（函数体中读到的 Var.name 集合），未读 param 加 `_` 前缀。"""
     if not params:
@@ -757,7 +783,8 @@ def emit_params(params: list[HIRParam], used_names: Optional[set[str]] = None) -
         if used_names is not None and name and name not in used_names \
                 and not name.startswith("_"):
             name = f"_{name}"
-        parts.append(f"({_safe_ident(name)} : {emit_type(p.ty)})")
+        from pass8_raw import result_type
+        parts.append(f"({_safe_ident(name)} : {result_type(p.ty) if raw else emit_type(p.ty)})")
     return " ".join(parts)
 
 
@@ -868,7 +895,8 @@ def emit_cfg(cfg: CFG, base_indent: int = 1,
               func_instances: Optional[dict[str, set[str]]] = None,
               lifted_caps: Optional[dict[str, list[str]]] = None,
               aggregate: bool = False, optional_output: Optional[str] = None,
-              powmod_loop: MIRFunc | None = None) -> str:
+              powmod_loop: MIRFunc | None = None, raw: bool = False,
+              template: bool = False, arities: dict[str, int] | None = None) -> str:
     """MIRFunc.cfg → Lean 函数体表达式（不含 def 头/尾）。
 
     算法（见 pass8_codegen 文档 S2）：
@@ -949,7 +977,8 @@ def emit_cfg(cfg: CFG, base_indent: int = 1,
                    caller_instance=caller_instance,
                    func_instances=func_instances or {},
                    lifted_caps=lifted_caps or {},
-                   used_vars=used, aggregate=aggregate, optional_output=optional_output)
+                   used_vars=used, aggregate=aggregate, optional_output=optional_output,
+                   raw=raw, template=template, arities=arities or {})
     # 把 lean_name 形式（"name_ver"）也追加到 used_vars 集中（key=("name_ver", 0)
     # 与 (name, ver) 二选一匹配 emit_stmt 的 lookup 即可）
     for lname in used_lean_names:
@@ -1007,14 +1036,9 @@ def emit_merge_lambda(bb_id: int, ctx: EmitCtx) -> str:
         header = f"{pad}let bb_{bb_id} := fun {params_str} =>"
     else:
         header = f"{pad}let bb_{bb_id} := (fun _ : Unit =>"
-    inner_ctx = EmitCtx(indent=ctx.indent + 1, cfg=ctx.cfg,
-                          merge_bbs=ctx.merge_bbs,
-                          caller_instance=ctx.caller_instance,
-                          func_instances=ctx.func_instances,
-                          merge_free_vars=ctx.merge_free_vars,
-                          lifted_caps=ctx.lifted_caps,
-                          used_vars=ctx.used_vars, aggregate=ctx.aggregate,
-                          optional_output=ctx.optional_output)
+    inner_ctx = replace(ctx, indent=ctx.indent + 1)
+    if ctx.raw:
+        header += " do"
     body = emit_bb_inline(bb_id, inner_ctx)
     if not all_params:
         return f"{header}\n{body}\n{pad}) ()"
@@ -1158,17 +1182,15 @@ def emit_bb_inline(bb_id: int, ctx: EmitCtx) -> str:
             continue  # phi 在 merge lambda params 中处理
         seen_non_phi = True
         if isinstance(s, RequireStmt):
-            if ctx.aggregate and s.source == "uniform_int_distribution":
-                lines.append(f'{pad}if !{emit_expr(s.cond, ctx)} then panic! "empty EDF distribution" else')
-                continue
-            # Only some of these sites have a separate strict adapter.
             lines.append(emit_stmt(s, ctx))
             continue
         if isinstance(s, LetStmt):
             if ctx.aggregate and isinstance(s.value, UnknownExpr) and s.value.kind == "CXXThrowExpr":
+                if ctx.raw:
+                    lines.append(f"{pad}throw .arithmeticOverflow")
+                    return "\n".join(lines)
                 # A throw exits this block. The strict caller maps it to RawFault.
-                lines.append(f'{pad}panic! "C++ exception in Pass 8 aggregate"')
-                return "\n".join(lines)
+                raise ValueError("C++ throw requires RawExec")
             lines.append(emit_stmt(s, ctx))
             continue
         # 不应到这（PhiStmt 在 phi 段后已 break；其它 MIRStmt 不允许）
@@ -1205,17 +1227,12 @@ def emit_terminator(t, src_bb_id: int, ctx: EmitCtx) -> str:
                 raise ValueError("optional output changes the continuation")
             flag = emit_var_name(t.cond.expr)
             value = emit_expr(write.args[1], ctx)
+            if ctx.raw:
+                return f"{pad}pure ((← {when_set}), if {flag} then some {value} else none)"
             return f"{pad}({when_set}, if {flag} then some {value} else none)"
         cond_str = emit_expr(t.cond, ctx)
         # 子分支缩进 +1
-        inner_ctx = EmitCtx(indent=ctx.indent + 1, cfg=ctx.cfg,
-                              merge_bbs=ctx.merge_bbs,
-                              caller_instance=ctx.caller_instance,
-                              func_instances=ctx.func_instances,
-                              merge_free_vars=ctx.merge_free_vars,
-                          lifted_caps=ctx.lifted_caps,
-                          used_vars=ctx.used_vars, aggregate=ctx.aggregate,
-                          optional_output=ctx.optional_output)
+        inner_ctx = replace(ctx, indent=ctx.indent + 1)
         then_str = emit_jump_to(t.then_bb, src_bb_id, inner_ctx)
         else_str = emit_jump_to(t.else_bb, src_bb_id, inner_ctx)
         return (f"{pad}if {cond_str} then\n"
@@ -1223,6 +1240,8 @@ def emit_terminator(t, src_bb_id: int, ctx: EmitCtx) -> str:
                 f"{pad}else\n"
                 f"{else_str}")
     if isinstance(t, ReturnTerm):
+        if ctx.raw:
+            return f"{pad}pure ({emit_expr(t.value, ctx) if t.value is not None else '()'})"
         if t.value is None:
             return f"{pad}()"
         return f"{pad}{emit_expr(t.value, ctx)}"
@@ -1240,7 +1259,7 @@ def emit_terminator(t, src_bb_id: int, ctx: EmitCtx) -> str:
 # S3: MIRFunc / 文件级 emit
 # ============================================================
 
-def _collect_used_names_in_cfg(cfg: 'CFG') -> set[str]:
+def _collect_used_names_in_cfg(cfg: 'CFG', raw=False) -> set[str]:
     """扫描 cfg 收集所有被读取的 Var 名称（含版本 lean_name）。
     阶段 G：emit_params 用这个判断 param 是否 unused。
     跳过 RequireStmt（emit 为注释）。
@@ -1277,6 +1296,8 @@ def _collect_used_names_in_cfg(cfg: 'CFG') -> set[str]:
         for s in bb.stmts:
             if isinstance(s, LetStmt):
                 _scan(s.value)
+            elif raw and isinstance(s, RequireStmt):
+                _scan(s.cond)
             elif isinstance(s, PhiStmt):
                 for src in s.sources.values(): _scan(src)
         t = bb.terminator
@@ -1385,16 +1406,22 @@ def _is_strict_total_entry(f: MIRFunc) -> bool:
 def emit_mirfunc(f: MIRFunc,
                   func_instances: Optional[dict[str, set[str]]] = None,
                   lifted_caps: Optional[dict[str, list[str]]] = None,
-                  *, aggregate: bool = False, partial: bool = False) -> str:
+                  *, aggregate: bool = False, partial: bool = False,
+                  raw: bool = False, template: bool = False,
+                  arities: dict[str, int] | None = None) -> str:
     """单个 MIRFunc → 顶层 `partial def` 或 `def ... termination_by`。"""
     if f.base_name == HENSEL_COUNTER:
         from pass8_counters import emit_hensel
         return emit_hensel(f)
+    if f.inline_checks and not raw and f.base_name != "__upoly_mod":
+        raise ValueError(f"{f.lean_name}: pure emitter would drop inline checks")
     if f.base_name in ("__vanhoeij_full_precision", FULL_COUNTER):
         raise ValueError(f"{f.lean_name}: use the checked full precision emitter")
     if f.checked_sites is not None:
         raise ValueError(f"{f.lean_name}: use the checked emitter")
-    used_in_body = _collect_used_names_in_cfg(f.cfg) if f.cfg is not None else set()
+    if raw and (template or f.requires or not f.cfg):
+        raise ValueError(f"{f.lean_name}: invalid raw emission request")
+    used_in_body = _collect_used_names_in_cfg(f.cfg, raw) if f.cfg is not None else set()
     optional_output = None
     if aggregate:
         from class_map import OPTIONAL_OUTPUT_POINTERS
@@ -1408,7 +1435,7 @@ def emit_mirfunc(f: MIRFunc,
             optional_output = pointer.name
             params[index] = replace(pointer, ty=BaseType.BOOL)
             f = replace(f, params=params, ret_ty=PairType(f.ret_ty, OptionType(pointer.ty.elem)))
-    sig_params = emit_params(f.params, used_names=used_in_body)
+    sig_params = emit_params(f.params, used_names=used_in_body, raw=raw)
     sig_params_str = f" {sig_params}" if sig_params else ""
     if f.base_name in ("_loop_divrem_1", "_loop_divrem_2"):
         sig_params_str += (
@@ -1418,6 +1445,8 @@ def emit_mirfunc(f: MIRFunc,
             " (h_d_lt_max : (dense_upoly_zp_deg_ir B).toInt < "
             "9223372036854775807)")
     ret_ty = emit_type(f.ret_ty)
+    if raw:
+        ret_ty = f"RawExec ({ret_ty})"
     term = None if partial else _get_loop_termination_measure(f)
     if term is not None or _is_strict_total_entry(f):
         sig = f"def {f.lean_name}{sig_params_str} : {ret_ty} :="
@@ -1425,7 +1454,9 @@ def emit_mirfunc(f: MIRFunc,
         sig = f"partial def {f.lean_name}{sig_params_str} : {ret_ty} :="
     if f.cfg is None:
         return f"{sig}\n  sorry /- no cfg -/"
-    body = emit_cfg(f.cfg, base_indent=1,
+    if raw:
+        sig += " do"
+    body = emit_cfg(f.cfg, base_indent=1, raw=raw, template=template, arities=arities,
                      caller_instance=f.instance_suffix,
                      func_instances=func_instances or {},
                      lifted_caps=lifted_caps or {}, aggregate=aggregate,
@@ -1445,6 +1476,8 @@ def emit_mirfunc(f: MIRFunc,
             f"      {recursive_name} d_next f_star_next h_next result_next p_next\n"
             "    else\n"
             "      default\n")
+        if raw:
+            recur = recur.replace("      default", "      throw .assertionFailure")
         body = recur + body
     elif f.base_name == "_loop___upoly_subtract_x_0":
         # Keep the CFG continuations (and hence the generated induction
@@ -1488,6 +1521,10 @@ def emit_mirfunc(f: MIRFunc,
             "(hdec : Array.size cont_next - idx_next < "
             "Array.size __rangefor_cont_0_1 - __rangefor_idx_0_2) =>\n"
             f"    {recursive_name} idx_next inserted_next result_next cont_next p_next\n")
+        if raw:
+            recur += "  let bound := Array.size __rangefor_cont_0_1 - __rangefor_idx_0_2\n"
+            body = body.replace(" hdec => do", " (hdec : Array.size __rangefor_cont_0_1 - (__rangefor_idx_0_2 + 1) < bound) => do")
+            body = body.replace("(by omega)", "(by unfold bound; omega)")
         body = recur + body
     elif f.base_name == "_loop_to_upoly_0":
         # Inline the MIR continuation beneath the loop guard.  Leaving the
@@ -1633,45 +1670,25 @@ def emit_mirfunc(f: MIRFunc,
                 "  exact int64_add_one_gap_lt i_8 d_1 h_lt")
         else:
             decreasing = ""
+        if raw and "CheckedOps.set " in body and not decreasing:
+            decreasing = "\ndecreasing_by\n  rename_i updated\n  have := updated.property\n  omega"
         return f"{sig}\n{body}\ntermination_by {term}{decreasing}"
     return f"{sig}\n{body}"
 
 
-def codegen_pass(top: MIRFunc) -> str:
-    """完整 mir 树 → Lean 4 .lean 源码（单 top）。
+def emit_template(f: MIRFunc, **kwargs) -> str:
+    """Intermediate input for the remaining Strict adapters, never the aggregate."""
+    return emit_mirfunc(f, template=True, **kwargs)
 
-    布局：
-      import CLPoly.Model
-      namespace Generated
-      <def 循环> 前置（可 unfold）
-      <partial def aux + top> 主 def
-      end Generated
-    """
-    out: list[str] = []
-    out.append("-- Auto-generated by cpp2lean v2 Pass 8")
-    out.append("import CLPoly.Model")
-    out.append("")
-    out.append("namespace Generated")
-    out.append("")
-    all_funcs = _topo_collect_funcs([top])
-    if any(f.base_name == HENSEL_COUNTER for f in all_funcs):
-        out.insert(2, "import CLPoly.CheckedInt")
-    if any(f.base_name == "_loop___ddf_Zp_0" for f in all_funcs):
-        out.append("def ddfWellFoundedMeasure (fStar : SparsePolyZp) (d : UInt64) : Nat :=")
-        out.append("  if fStar.isEmpty then 0 else (get_deg fStar).toNat + 1 - 2 * d.toNat")
-        out.append("")
-    if any(f.base_name == "_loop___upoly_powmod_0" for f in all_funcs):
-        out.append("def upolyPowmodWellFoundedMeasure (e : ZZ) : Nat := e.natAbs")
-        out.append("")
-    for f in all_funcs:
-        out.append(emit_mirfunc(f))
-        out.append("")
-    out.append("end Generated")
-    return "\n".join(out)
+
+def codegen_pass(top: MIRFunc) -> str:
+    """Single-root checked source. Use codegen_corpus for mutual dependencies."""
+    return codegen_corpus([top])
 
 
 def codegen_corpus(top_funcs: list[MIRFunc],
-                   namespace: str = "Generated", *, aggregate_header: Optional[str] = None) -> str:
+                   namespace: str = "Generated", *, aggregate_header: Optional[str] = None,
+                   template: bool = False) -> str:
     """全 corpus → 单一 .lean 源码（aggregate）。
 
     布局：
@@ -1688,11 +1705,13 @@ def codegen_corpus(top_funcs: list[MIRFunc],
     out.append(f"namespace {namespace}")
     out.append("")
     if aggregate_header is not None:
-        if namespace != "Generated":
+        if template or namespace != "Generated":
             raise ValueError("diagnostic prelude requires the Generated namespace")
         out = [out[0], aggregate_header.rstrip(), ""]
     funcs = _topo_collect_funcs(top_funcs)
-    if aggregate_header is None and any(f.base_name == HENSEL_COUNTER for f in funcs):
+    if not template and aggregate_header is None:
+        out.insert(2, "import CLPoly.CheckedOps")
+    elif aggregate_header is None and any(f.base_name == HENSEL_COUNTER for f in funcs):
         out.insert(2, "import CLPoly.CheckedInt")
     if any(f.base_name == "_loop___ddf_Zp_0" for f in funcs):
         out.append("def ddfWellFoundedMeasure (fStar : SparsePolyZp) (d : UInt64) : Nat :=")
@@ -1780,18 +1799,26 @@ def codegen_corpus(top_funcs: list[MIRFunc],
         strict_order.get(pair[1].base_name, 100), pair[0]))
     ordered_total = [f for _, f in indexed_total]
 
-    if aggregate_header is not None:
+    if not template:
         # The diagnostic aggregate also contains loops with no checked
         # termination argument. Preserve the total strict dependency layers
         # and the exact fragments consumed by FactorZp and SelectPrime.
         total = {f.lean_name for f in ordered_total
                  if f.base_name in strict_order or _is_strict_total_entry(f)
                  or f.base_name.startswith(("_loop___factor_Zp_", "_loop___select_prime_"))}
+        from pass8_raw import arity_table, verify_fragment
+        from pass5_operator_resolve import verify_execution_sites
+        for root in top_funcs:
+            verify_execution_sites(root)
+        arities = arity_table(funcs)
         fragments = {
             f.lean_name: emit_mirfunc(f, func_instances, lifted_caps, aggregate=True,
+                                      raw=f.lean_name in arities, arities=arities,
                                       partial=f.lean_name not in total)
             for f in funcs
         }
+        for f in funcs:
+            verify_fragment(f, fragments[f.lean_name])
         if len(fragments) != len(funcs):
             raise ValueError("duplicate declaration in Pass 8 aggregate")
         _emit_aggregate_layers(out, fragments, [f.lean_name for f in ordered_total
@@ -1802,14 +1829,14 @@ def codegen_corpus(top_funcs: list[MIRFunc],
     # Output total definitions outside the partial mutual block so Lean emits
     # transparent equations and function induction principles.
     for f in ordered_total:
-        out.append(emit_mirfunc(f, func_instances=func_instances,
+        out.append(emit_mirfunc(f, func_instances=func_instances, template=template,
                                  lifted_caps=lifted_caps))
         out.append("")
     # 再输出 partial def 函数（mutual 块内）
     if partial_funcs:
         out.append("mutual")
         for f in partial_funcs:
-            out.append(emit_mirfunc(f, func_instances=func_instances,
+            out.append(emit_mirfunc(f, func_instances=func_instances, template=template,
                                       lifted_caps=lifted_caps))
             out.append("")
         out.append("end")

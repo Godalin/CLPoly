@@ -1,3 +1,4 @@
+import CLPoly.CheckedOps
 import CLPoly.Generated.Pass8VanHoeijPipeline
 
 /-! Pass 8 diagnostic aggregate. This module includes partial C++ routines.
@@ -12,18 +13,13 @@ open StrictVanHoeij (VanHoeijResult)
 
 private instance : Inhabited VanHoeijResult := ⟨{}⟩
 
-private def checkedValue {α : Type} [Inhabited α] (result : RawExec α) : α :=
-  match result with
-  | .ok x => x
-  | .error fault => panic! s!"Pass 8 call failed: {repr fault}"
-
 private abbrev __hensel_factor_count_fits := Pass8HenselPipeline.factorCountFits
 private abbrev __hensel_midpoint := Pass8HenselPipeline.treeMidpoint
 private abbrev __vanhoeij_clamp_precision := Pass8VanHoeijPipeline.sourceClamp
-private def __vanhoeij_full_precision (p : UInt64) (target : ZZ) : Int32 :=
-  checkedValue (Pass8VanHoeijPipeline.sourceFull p target)
-private def __vanhoeij_next_precision (precision full : Int32) : Int32 :=
-  checkedValue (Pass8VanHoeijPipeline.precisionStep precision full)
+private def __vanhoeij_full_precision (p : UInt64) (target : ZZ) : RawExec Int32 :=
+  Pass8VanHoeijPipeline.sourceFull p target
+private def __vanhoeij_next_precision (precision full : Int32) : RawExec Int32 :=
+  Pass8VanHoeijPipeline.precisionStep precision full
 
 class CorpusRuntime where
   entry : StrictVanHoeijEntry.EntryExecution
@@ -31,7 +27,7 @@ class CorpusRuntime where
 variable [CorpusRuntime] [Pass8VanHoeijPipeline.Evidence]
 
 private def __vanhoeij_try_recombine (f : SparsePolyZZ) (lifted : Array SparsePolyZZ)
-    (m : ZZ) : VanHoeijResult :=
+    (m : ZZ) : RawExec VanHoeijResult :=
   if h : lifted.size < 2 ^ 31 then
-    checkedValue (Pass8VanHoeijPipeline.recombine CorpusRuntime.entry f lifted m h)
-  else panic! "factor count exceeds int range"
+    Pass8VanHoeijPipeline.recombine CorpusRuntime.entry f lifted m h
+  else .error .arithmeticOverflow

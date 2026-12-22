@@ -263,6 +263,8 @@ let coeff_new := nmod_mul_ir (poly[i]!.coeff) lc_inv p ninv norm h_ub...
 
 对已登记的单位自增，检验计算位宽、归属、控制流和回边。自增结果携带精确整数等式，必须提供非最大值证明。守卫与递归状态的联系见[两个计数器的修正方案](../../fixes/cpp2lean-fix-ub-compensation.md)。
 
+诊断聚合现走 [RawExec 生成器](../../../proof/cpp2lean_v2/passes/pass8_raw.py)。Pass 5 在检查处保留运算及类型，数组访问、除数和转换在表达式求值处检查。三元和短路的分支各有独立的 `do` 作用域。函数、循环、汇合点和 lambda 对错误使用相同的绑定语义。无参 lambda 在调用处强制求值。数组写入返回长度等式，供原有的终止性证明使用。Strict 的模板输入须显式选择，不能对要求内联检查的函数改走旧模板。剩余条件见[修正方案第七节](../../fixes/cpp2lean-fix-ub-compensation.md)。
+
 ### 4.1 分类
 
 | 类型 | C++ 触发 | Lean 处理 | 义务 |

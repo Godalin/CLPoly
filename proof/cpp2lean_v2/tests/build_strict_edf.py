@@ -12,8 +12,8 @@ import argparse
 import json
 import re
 from pathlib import Path
-from build_pass8_corpus import AST_CACHE, OUT as CORPUS, emit_total_auxiliary_loop, lower_to_mir
-from pass8_codegen import emit_mirfunc
+from build_pass8_corpus import AST_CACHE, verify_aggregate_sources, emit_total_auxiliary_loop, lower_to_mir
+from pass8_codegen import emit_template
 from pass9_refine_gen import LoopTermination
 
 
@@ -52,7 +52,7 @@ def lower_edf_source(name: str):
 def generate_random() -> str:
     root = lower_edf_source("__upoly_random")
     (loop,) = (aux for aux in root.aux_defs if aux.base_name == "_loop___upoly_random_0")
-    loop_source = checked_edits(emit_mirfunc(loop), (
+    loop_source = checked_edits(emit_template(loop), (
         ("partial def _loop___upoly_random_0_ir (rng_1 : Rng)",
          "def _loop___upoly_random_0_ir {State : Type} (engine : RandomEngine State) (rng_1 : State)"),
         (": (Int64 × SparsePolyZp × Rng) :=", ": (Int64 × SparsePolyZp × State) :="),
@@ -65,7 +65,7 @@ def generate_random() -> str:
         ("bb_7 d_2 rng_2 dist_1 p result_3", "bb_7 hmore rng_2 dist_1 p result_3"),
         ("bb_7 d_2 rng_2 dist_1 p result_2", "bb_7 hmore rng_2 dist_1 p result_2"),
     )) + "\ntermination_by (d_2.toInt + 1).toNat\ndecreasing_by exact int64_sub_one_measure_lt _ ‹_›"
-    entry = checked_edits(emit_mirfunc(root), (
+    entry = checked_edits(emit_template(root), (
         ("partial def __upoly_random_ir", "private def __upoly_random_ir {State : Type} (engine : RandomEngine State)"),
         ("  -- require (h_draw_positive): (p > (0 : UInt64))\n", ""),
         ("(rng : Rng) : (SparsePolyZp × Rng)", "(rng : State) : (SparsePolyZp × State)"),
@@ -271,11 +271,11 @@ decreasing_by
 
 def generate_strict_edf() -> str:
     root = lower_edf_source("__edf_Zp")
-    entry_source = emit_mirfunc(root)
+    entry_source = emit_template(root)
     (retry,) = (aux for aux in root.aux_defs if aux.base_name == "_loop___edf_Zp_1")
-    retry_source = emit_mirfunc(retry)
+    retry_source = emit_template(retry)
     subtract_one = lower_to_mir(json.loads((AST_CACHE / "__upoly_subtract_one.json").read_text()))
-    subtract_one_entry = emit_mirfunc(subtract_one)
+    subtract_one_entry = emit_template(subtract_one)
     if not subtract_one_entry.startswith("partial def __upoly_subtract_one_ir "):
         raise ValueError("expected the Pass 8 subtract-one entry")
     subtract_one_loop = emit_total_auxiliary_loop("__upoly_subtract_one", "_loop___upoly_subtract_one_0")
@@ -486,13 +486,8 @@ def main() -> int:
     if args.check:
         if not args.output.exists() or args.output.read_text() != source:
             raise RuntimeError(f"{args.output} is not reproducible")
-        corpus = CORPUS.read_text()
-        for name in ("__upoly_random", "__edf_Zp"):
-            root = lower_edf_source(name)
-            for func in (*root.aux_defs, root):
-                if emit_mirfunc(func, aggregate=True) not in corpus:
-                    raise RuntimeError(f"committed Pass 8 EDF fragment changed: {func.lean_name}")
-        print(f"PASS: {args.output} is reproducible, placeholder-free, and uses the committed Pass 8 EDF fragments")
+        verify_aggregate_sources(["__upoly_random", "__edf_Zp"])
+        print("PASS: Strict and RawExec EDF outputs are reproducible from the same ASTs")
         return 0
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(source)

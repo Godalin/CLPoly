@@ -8,7 +8,7 @@ import re
 from textwrap import indent
 
 from lower_hensel_pipeline import (
-    ast_nodes, check_cfg, code, dump_ast_json, emit_mirfunc, lower_to_mir,
+    ast_nodes, check_cfg, code, dump_ast_json, emit_template, lower_to_mir,
     verify_source_assertions,
 )
 
@@ -63,7 +63,7 @@ def emit(name):
     root = lower_to_mir(ast)
     suffixes = {n: {"upoly"} for n in (*NAMES, "__hensel_lift", "__select_prime",
                                       "__heuristic_starting_precision")}
-    return code("\n\n".join(emit_mirfunc(f, func_instances=suffixes).strip()
+    return code("\n\n".join(emit_template(f, func_instances=suffixes).strip()
                            for f in (*root.aux_defs, root)))
 
 

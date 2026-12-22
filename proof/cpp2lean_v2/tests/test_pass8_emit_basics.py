@@ -220,9 +220,12 @@ def test_emit_stmt_require():
     s = RequireStmt(cond=BinOp("!=", Var("p"), Lit(0, BaseType.UINT64),
                                  ty=BaseType.BOOL),
                      name="hp", source="div_by_zero")
-    out = emit_stmt(s, ctx)
-    assert out.startswith("-- require")
-    assert "hp" in out
+    try:
+        emit_stmt(s, ctx)
+    except ValueError as error:
+        assert "requires RawExec" in str(error)
+    else:
+        raise AssertionError("detached obligation escaped into pure output")
     print("PASS test_emit_stmt_require")
 
 

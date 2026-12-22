@@ -739,9 +739,9 @@ def rename_variables(cfg: CFG, idom: dict[int, int],
             new_callee = e.callee
             if isinstance(new_callee, Var):
                 new_callee = rename_reads(new_callee)
-                # 0-arg local var 调用：lambda 已 partial-app 完毕（无 lambda
-                # 参数），调用点等价于直接读 Var 的值；脱去多余 Call 包装。
-                if len(e.args) == 0:
+                # random_device is an abstract seed in Model. A nullary
+                # lambda, in contrast, must retain its application.
+                if not e.args and new_callee.ty == NamedType("Rng"):
                     return new_callee
             return Call(callee=new_callee,
                         args=[rename_reads(a) for a in e.args], ty=e.ty)
@@ -1125,10 +1125,8 @@ def _rewrite_seq_iter_in_expr(e: ExprIR,
             inner = e.args[0]
             if isinstance(inner, Var) and inner.name in seq_origins:
                 _, idx_name = seq_origins[inner.name]
-                return BinOp(op="+",
-                             lhs=Var(name=idx_name, ty=BaseType.INT64),
-                             rhs=Lit(value=1, ty=BaseType.INT64),
-                             ty=BaseType.INT64)
+                return Call(callee="__iterator_succ",
+                            args=[Var(name=idx_name, ty=BaseType.INT64)], ty=BaseType.INT64)
         # CF-2 补：`__ctor__Iterator.fromList(<X>.toList(c))` 是 begin 位置的字面值
         # → 整数 0（用于 Array.erase 单实参场景如 `r.data().erase(r.data().begin())`）
         # callee 可能带模板参数标注（如 `__ctor__Iterator.fromList {a0}`），用 startswith
@@ -1338,6 +1336,8 @@ def ssa_build_pass(func: HIRFunc) -> MIRFunc:
         params=list(func.params),
         ret_ty=func.ret_ty,
         requires=list(func.requires),
+        inline_checks=func.inline_checks,
+        arithmetic_sites=func.arithmetic_sites,
         checked_sites=func.checked_sites,
         cfg=cfg,
         aux_defs=aux_defs,

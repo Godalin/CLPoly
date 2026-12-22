@@ -42,21 +42,31 @@ is needed at the maximum. The previous feasibility requirement for success
 still applies. The two full-precision definitions share a MIR lowering,
 so equality alone cannot establish faithfulness to the C++ source.
 
-The [inventory](../../../cpp2lean_v2/tests/fixtures/ub-sites.txt) lists signed
-operations per translation route, Pass 5 and MIR conditions, and generated
-`-- require` comments. “Pending” means that the inventory has no verified
-discharge for the site. Some strict adapters enforce additional conditions.
-[CI](../../../cpp2lean_v2/tests/check_ub_inventory.py) checks for changes
-to the inventory. The lists can overlap and do not establish correspondence
-between source operations and generated code.
+Pass 5 tags signed arithmetic before SSA and verifies the operation inventory
+against Clang. The [RawExec emitter](../../../cpp2lean_v2/passes/pass8_raw.py)
+binds the results of these operations, calls and lifted lambdas in the
+diagnostic aggregate. Short-circuit operands have their own binding scopes.
+[CheckedOps](../CheckedOps.lean) checks array reads, updates and nonempty
+accesses at evaluation time. An update returns a proof of unchanged length.
+The diagnostic fault offset is the array index. Region zero is a diagnostic
+identifier and does not describe the physical heap.
 
-The scalar emitter accepts a restricted, acyclic CFG. The separate counter
-lowering checks two specific loop shapes, including the back edges. Clang
-extraction, type mapping and translation remain trusted. Unmigrated paths can
-still contain unchecked signed operations, assertion or bounds comments,
-and partial array operations. The aggregate corpus is diagnostic. A matching
-snapshot, a successful run or an axiom audit cannot establish coverage of
-those operations.
+The [inventory](../../../cpp2lean_v2/tests/fixtures/ub-sites.txt) records each
+translation route separately. The same source can therefore appear under
+both `corpus` and `strict`. The 167 signed operations in Corpus include 166
+runtime checks and a proved successor. The separate generators have 31
+signed sites awaiting review. The 29 remaining comments in Strict and Pass8
+are still open. The `reference` lines record previously detached conditions
+for comparison. Their multiplicity can differ from the checks at operations.
+[CI](../../../cpp2lean_v2/tests/check_ub_inventory.py) verifies the listing,
+including the HIR and post-SSA operands. Clang extraction, type mapping and
+translation remain trusted.
+
+The Strict generators still consume intermediate templates independently.
+An example is the unguarded midpoint in the Hensel pipeline, which Corpus
+also imports. The checks in the aggregate do not establish fault freedom of
+the public entries. In particular, the remaining adapter arithmetic, array
+accesses and assertion conditions require separate proofs.
 
 The EDF termination provider still requests retry traces for leaf inputs.
 The raw multiplication provider still quantifies over lengths outside the
@@ -183,10 +193,10 @@ right input hypothesis follows the same assertion as the left input in
 [polynomial_gcd.hh](../../../../clpoly/polynomial_gcd.hh#L719).
 
 [Corpus.lean](../Generated/Corpus.lean) is the diagnostic aggregate for all
-68 translation roots. Linux and Darwin regenerate the same file byte for
-byte. Lean compiles it separately. The [prelude](../../../cpp2lean_v2/tests/fixtures/corpus_prelude.lean.in)
+68 translation roots. CI checks byte-for-byte regeneration. Lean compiles
+it separately. The [prelude](../../../cpp2lean_v2/tests/fixtures/corpus_prelude.lean.in)
 connects it to the Hensel and van Hoeij runtime interfaces. The aggregate
-contains partial recursion and represents exceptional exits with `panic!`.
+contains partial recursion and propagates translated failures through `RawExec`.
 Its compilation does not establish termination or C++ equivalence. The
 checked Strict modules have separate regeneration checks and do not import it.
 The Strict EDF entry rejects a zero distribution bound with

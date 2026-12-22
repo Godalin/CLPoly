@@ -9,7 +9,7 @@ from textwrap import indent
 
 from build_pass8_corpus import lower_to_mir
 from lower_hensel_pipeline import current_ast, generate_pipeline_extension
-from pass8_codegen import emit_mirfunc
+from pass8_codegen import emit_template
 from pass9_refine_gen import strictify_loop
 
 
@@ -57,13 +57,13 @@ def validate_cpp_source() -> None:
 def emit_total_auxiliary_loop(name, loop_name, termination=None):
     root = lower_to_mir(current_ast(name))
     (loop,) = (aux for aux in root.aux_defs if aux.base_name == loop_name)
-    return strictify_loop(emit_mirfunc(loop), termination)
+    return strictify_loop(emit_template(loop), termination)
 
 
 def emit_hensel_parts(name: str) -> dict[str, str]:
     root = lower_to_mir(current_ast(name))
     callees = {"__upoly_mod_coeff": {"upoly"}, "__upoly_divmod_mod": {"upoly"}}
-    return {fn.base_name: emit_mirfunc(fn, func_instances=callees).strip()
+    return {fn.base_name: emit_template(fn, func_instances=callees).strip()
             for fn in (*root.aux_defs, root)}
 
 
@@ -726,7 +726,7 @@ def generate_extract_factors() -> str:
     root = lower_to_mir(current_ast(name))
     if root.aux_defs:
         raise ValueError("unexpected Pass 8 auxiliaries for Hensel extraction")
-    entry = emit_mirfunc(root, func_instances={name: {root.instance_suffix}})
+    entry = emit_template(root, func_instances={name: {root.instance_suffix}})
     # Inline the two emitted CFG continuations in their execution order.
     flow = re.fullmatch(
         rf"partial def {name}_upoly_ir \(nodes : Array HenselNode\) "
@@ -796,7 +796,7 @@ def generate_recursive_lift() -> str:
     root = lower_to_mir(current_ast(name))
     if root.aux_defs:
         raise ValueError("unexpected Pass 8 auxiliaries for recursive Hensel lifting")
-    emitted = emit_mirfunc(
+    emitted = emit_template(
         root, func_instances={name: {root.instance_suffix}, "__hensel_step": {"upoly"}},
     )
     statements = "\n".join(

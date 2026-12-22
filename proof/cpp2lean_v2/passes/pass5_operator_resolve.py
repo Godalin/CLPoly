@@ -12,7 +12,7 @@ Pass 5: operator_resolve — HIR₃ → HIR₄
      - `operator[]` / `operator()`：转 ArrayAccess / lambda apply（含 UB require）
      - `construct_X` / `default_init_X`：查 CONSTRUCTOR_MAP
   3. 展开 `CompoundAssignStmt(t, op, v)` → `AssignStmt(t, BinOp(op, t, v))`
-  4. 生成除零/空容器/越界等 require，受检标量路径另在原运算节点记录 signed 检查
+  4. 生成除零/空容器/越界等 require，在所有内建有符号运算节点记录检查
   5. 维护本地 typectx（params + LetStmt + RangeFor binding）以推断 receiver
      类型和表达式类型
   6. 失败策略 B：未识别的节点保留原样并记入 gap 清单（Pass 8 codegen 输出 sorry）
@@ -26,6 +26,7 @@ HIR₄ 不变量：
 
 from __future__ import annotations
 import sys
+from collections import Counter
 from dataclasses import replace, dataclass, field, fields, is_dataclass
 from pathlib import Path
 
@@ -62,9 +63,11 @@ class GapLog:
     method_miss:   list[tuple[str, str]] = field(default_factory=list)  # (T, method)
     op_miss:       list[tuple[str, str]] = field(default_factory=list)
     constructor_miss: list[tuple[str, int]] = field(default_factory=list)
+    owner: str = ''
     checked_owner: str | None = None
     counter: tuple[str, str] | None = None
     sites: list[ArithmeticSite] = field(default_factory=list)
+    inline_checks: bool = False
     pending_casts: list[RequireStmt] = field(default_factory=list)
 
 
@@ -271,6 +274,9 @@ def _resolve_cast(cast: Cast, typectx: dict, gap: GapLog) -> ExprIR:
         return Call(callee="RawPtr.reinterpret", args=[inner],
                     ty=cast.target_ty)
 
+    if cast.cast_kind == "IntegralToBoolean":
+        return UnaryOp(op="bool", operand=inner, ty=BaseType.BOOL)
+
     if disposition == "strip":
         return inner
 
@@ -290,7 +296,14 @@ def _resolve_cast(cast: Cast, typectx: dict, gap: GapLog) -> ExprIR:
         if resolution.ub_kind:
             if gap.checked_owner:
                 raise ValueError(f"{gap.checked_owner}: unsupported checked cast {resolution.ub_kind}")
-            _emit_cast_ub_require(inner, resolution.ub_kind, gap)
+            if gap.inline_checks:
+                # Signed → unsigned machine words convert modulo 2^n. A Nat
+                # projection, unlike a word, must prove it does not clamp.
+                if cast.target_ty not in (BaseType.UINT32, BaseType.UINT64):
+                    return Call(callee="__checked_cast_" + resolution.ub_kind,
+                                args=[inner], ty=cast.target_ty)
+            else:
+                _emit_cast_ub_require(inner, resolution.ub_kind, gap)
         return Call(
             callee=f"__cast__{resolution.template}",
             args=[inner],
@@ -473,8 +486,8 @@ def _resolve_operator_call(call: Call, op_sym: str, typectx: dict, gap: GapLog
                                 ty=BaseType.UINT64)
         # 阶段 G-A：local var lambda 调用 → Call(callee=Var)，保留 SSA 命名信息
         if callee_var is not None:
-            return Call(callee=callee_var, args=args[1:], ty=None)
-        return Call(callee=callee_str, args=args[1:], ty=None)
+            return Call(callee=callee_var, args=args[1:], ty=call.ty)
+        return Call(callee=callee_str, args=args[1:], ty=call.ty)
 
     # operator->: 解引用
     if op_sym == "->" and len(args) == 1:
@@ -665,7 +678,8 @@ def _resolve_method_call(call: Call, method: str, typectx: dict, gap: GapLog,
 
     if disposition == "field":
         # FieldAccess
-        return FieldAccess(obj=recv, field_name=target or method, ty=None)
+        return FieldAccess(obj=recv, field_name=target or method,
+                           ty=call.ty if T == 'UMonomial' and method == 'deg' else None)
 
     if disposition == "method":
         # Call(target, [recv, *extra_args])
@@ -877,10 +891,19 @@ def clang_arithmetic(ast: dict):
     """Yield built-in calculations in evaluation-tree postorder, before lowering."""
     from pass1_parse import parse_type
 
-    def visit(node):
-        for child in node.get("inner", []):
-            yield from visit(child)
+    def visit(node, omit_body=None):
         kind = node.get("kind")
+        if omit_body and kind == "CompoundStmt" and node.get("id") == omit_body:
+            return
+        children = node.get("inner", [])
+        for child in children:
+            # LambdaExpr contains operator()'s body again as its last child.
+            # Skip only that exact CompoundStmt under the closure declaration.
+            omit = omit_body
+            if (kind == "LambdaExpr" and child.get("kind") == "CXXRecordDecl"
+                    and children[-1].get("kind") == "CompoundStmt"):
+                omit = children[-1].get("id")
+            yield from visit(child, omit)
         op = node.get("opcode")
         ty = node.get("type", {})
         if kind == "CompoundAssignOperator":
@@ -918,33 +941,71 @@ def verify_arithmetic_sites(ast: dict, func: HIRFunc) -> None:
     """Cross-check the Pass 5 inventory against Clang, before SSA or emission."""
     expected = []
     for _, op, domain in clang_arithmetic(ast):
-        if domain in (BaseType.UINT32, BaseType.UINT64):
+        if domain in (BaseType.UINT32, BaseType.UINT64, BaseType.UINT128,
+                      BaseType.FLOAT, BaseType.NAT):
             continue
         if domain not in (BaseType.INT32, BaseType.INT64):
             raise ValueError(f"{func.lean_name}: unknown Clang calculation type {domain}")
         expected.append(ArithmeticSite(func.lean_name, len(expected), op, domain))
 
-    if tuple(expected) != func.checked_sites:
+    # Lambda lifting and do/while traversal can change visitation order.
+    def signature(sites):
+        return Counter((s.op, s.ty) for s in sites)
+    if (signature(expected) != signature(func.arithmetic_sites)
+            or func.checked_sites is not None and tuple(expected) != func.checked_sites):
         raise ValueError(f"{func.lean_name}: Clang / Pass 5 arithmetic site mismatch")
+
+
+def execution_sites(obj):
+    """Visit evaluated nodes. Derived predicates reference existing subtrees."""
+    if isinstance(obj, RequireStmt) and obj.source != "assert":
+        return
+    if isinstance(obj, (BinOp, UnaryOp)) and obj.site is not None:
+        site = obj.site
+        op = "neg" if isinstance(obj, UnaryOp) and obj.op == "-" else obj.op
+        if op != site.op or obj.ty != site.ty:
+            raise ValueError(f"changed arithmetic site {site}")
+        yield site
+    if isinstance(obj, (list, tuple)):
+        for x in obj:
+            yield from execution_sites(x)
+    elif isinstance(obj, dict):
+        for x in obj.values():
+            yield from execution_sites(x)
+    elif is_dataclass(obj):
+        for f in fields(obj):
+            if f.name not in ("site", "arithmetic_sites", "checked_sites"):
+                yield from execution_sites(getattr(obj, f.name))
+
+
+def verify_execution_sites(func):
+    expected = func.arithmetic_sites
+    actual = tuple(execution_sites(func))
+    if len(set(expected)) != len(expected) or Counter(expected) != Counter(actual):
+        raise ValueError(f"{func.lean_name}: missing or duplicated arithmetic site")
 
 
 def _arithmetic(e: BinOp | UnaryOp, gap: GapLog):
     """Keep the check on the operation itself, including in lazy expressions."""
-    if gap.checked_owner is None:
-        return e
+    if e.site is not None:
+        raise ValueError("unexpected pre-tagged arithmetic operation")
     unary = isinstance(e, UnaryOp)
+    if unary and e.op in ("++", "--") and e.ty in (BaseType.INT32, BaseType.INT64):
+        raise ValueError(f"{gap.owner}: increment with consumed value requires sequencing")
     ops = ("-",) if unary else ("+", "-", "*", "/", "%")
     if e.op not in ops:
         return e
     if e.ty in (BaseType.UINT32, BaseType.UINT64):
         return e  # unsigned +, -, * and negation wrap by definition
     if e.ty not in (BaseType.INT32, BaseType.INT64):
-        raise ValueError(f"{gap.checked_owner}: unsupported arithmetic type {e.ty} for {e.op}")
+        if gap.checked_owner:
+            raise ValueError(f"{gap.owner}: unsupported arithmetic type {e.ty} for {e.op}")
+        return e  # non-machine domains are checked independently against Clang
     args = [e.operand] if unary else [e.lhs, e.rhs]
     if any(getattr(a, "ty", None) != e.ty for a in args):
-        raise ValueError(f"{gap.checked_owner}: ambiguous promoted operands for {e.op}")
+        raise ValueError(f"{gap.owner}: ambiguous promoted operands for {e.op}")
     op = "neg" if unary else e.op
-    site = ArithmeticSite(gap.checked_owner, len(gap.sites), op, e.ty)
+    site = ArithmeticSite(gap.counter[1] if gap.counter else gap.owner, len(gap.sites), op, e.ty)
     gap.sites.append(site)
     return replace(e, site=site)
 
@@ -985,8 +1046,11 @@ def _walk_expr(e: ExprIR, typectx: dict, gap: GapLog) -> ExprIR:
                         then_e=_walk_expr(e.then_e, typectx, gap),
                         else_e=_walk_expr(e.else_e, typectx, gap), ty=e.ty)
     if isinstance(e, FieldAccess):
-        return FieldAccess(obj=_walk_expr(e.obj, typectx, gap),
-                           field_name=e.field_name, ty=e.ty)
+        obj = _walk_expr(e.obj, typectx, gap)
+        ty = e.ty
+        if ty is None and e.field_name == "deg" and _expr_ty(obj, typectx) == NamedType("UMonomial"):
+            ty = BaseType.INT64
+        return FieldAccess(obj=obj, field_name=e.field_name, ty=ty)
     if isinstance(e, ArrayAccess):
         return ArrayAccess(arr=_walk_expr(e.arr, typectx, gap),
                            idx=_walk_expr(e.idx, typectx, gap), ty=e.ty)
@@ -1046,6 +1110,12 @@ def _emit_nonempty_require(container: ExprIR) -> RequireStmt:
 
 def _collect_ub_requires(expr: ExprIR, typectx: dict, gap: GapLog) -> list[RequireStmt]:
     """Consume legacy cast requirements only inside their own translation."""
+    if gap.inline_checks:
+        # These operators are intrinsically checked by the RawExec emitter,
+        # including under &&, ||, ?: and on every visit to a loop header.
+        if gap.pending_casts:
+            raise ValueError("detached cast in checked IR")
+        return []
     reqs, gap.pending_casts = gap.pending_casts, []
 
     def walk(e):
@@ -1135,7 +1205,7 @@ def _walk_stmt(s: StmtIR, typectx: dict, gap: GapLog) -> list[StmtIR]:
         new_assign = AssignStmt(
             target=new_tgt,
             value=_arithmetic(BinOp(op=s.op, lhs=new_tgt, rhs=new_val,
-                                   ty=s.compute_ty if gap.checked_owner else None), gap),
+                                   ty=s.compute_ty), gap),
         )
         reqs = _collect_ub_requires(new_val, typectx, gap)
         return reqs + [new_assign]
@@ -1224,18 +1294,15 @@ def _walk_stmt(s: StmtIR, typectx: dict, gap: GapLog) -> list[StmtIR]:
             if isinstance(target, (Var, FieldAccess, ArrayAccess)):
                 target_ty = _strip_ref(_expr_ty(target, typectx))
                 op_sym = "+" if e.op == "++" else "-"
-                site = None
                 if gap.counter and target_ty == BaseType.INT32:
                     name, owner = gap.counter
                     if not isinstance(target, Var) or target.name != name or op_sym != "+":
                         raise ValueError(f"{owner}: unexpected signed update")
-                    site = ArithmeticSite(owner, len(gap.sites), op_sym, target_ty)
-                    gap.sites.append(site)
-                one_ty = target_ty if gap.checked_owner or site else BaseType.INT64
+                one_ty = target_ty if target_ty in (BaseType.INT32, BaseType.INT64) or gap.checked_owner else BaseType.INT64
                 new_assign = AssignStmt(
                     target=target,
                     value=_arithmetic(BinOp(op=op_sym, lhs=target,
-                        rhs=Lit(value=1, ty=one_ty), ty=target_ty, site=site), gap),
+                        rhs=Lit(value=1, ty=one_ty), ty=target_ty), gap),
                 )
                 return _collect_ub_requires(new_assign.value, typectx, gap) + [new_assign]
         if isinstance(e, Call) and isinstance(e.callee, UnresolvedOp):
@@ -1431,7 +1498,7 @@ def _lower_edf_draw(func: HIRFunc) -> HIRFunc:
     return replace(func, body=body)
 
 
-def operator_resolve_pass(func: HIRFunc, *, checked: bool = False) -> tuple[HIRFunc, GapLog]:
+def operator_resolve_pass(func: HIRFunc, *, checked: bool = False, inline_checks: bool = False) -> tuple[HIRFunc, GapLog]:
     """Pass 5：HIR₃ → HIR₄。返回 (新 HIRFunc, gap_log)。"""
     func = _lower_edf_draw(func)
     typectx: dict[str, TypeIR] = {}
@@ -1439,7 +1506,7 @@ def operator_resolve_pass(func: HIRFunc, *, checked: bool = False) -> tuple[HIRF
         if not _is_unresolved(p.ty):
             typectx[p.name] = p.ty
     checked = checked or func.base_name in CHECKED_SCALARS
-    gap = GapLog(checked_owner=func.lean_name if checked else None,
+    gap = GapLog(owner=func.lean_name, inline_checks=inline_checks, checked_owner=func.lean_name if checked else None,
                  counter=CHECKED_COUNTERS.get(func.base_name))
     new_body = _walk_stmts(list(func.body), typectx, gap)
     new_aux = []
@@ -1448,11 +1515,15 @@ def operator_resolve_pass(func: HIRFunc, *, checked: bool = False) -> tuple[HIRF
         for p in aux.params:
             if not _is_unresolved(p.ty):
                 aux_typectx[p.name] = p.ty
-        new_aux.append(replace(aux, body=_walk_stmts(list(aux.body), aux_typectx, gap)))
+        new_aux.append(replace(aux, inline_checks=inline_checks,
+                               body=_walk_stmts(list(aux.body), aux_typectx, gap)))
     if gap.counter and len(gap.sites) != 1:
         raise ValueError(f"{func.lean_name}: expected one signed counter step")
-    return replace(func, body=new_body, aux_lambdas=new_aux,
-                   checked_sites=tuple(gap.sites) if checked else None), gap
+    result = replace(func, body=new_body, aux_lambdas=new_aux, inline_checks=inline_checks,
+                     arithmetic_sites=tuple(gap.sites),
+                     checked_sites=tuple(gap.sites) if checked else None)
+    verify_execution_sites(result)
+    return result, gap
 
 
 # ============================================================

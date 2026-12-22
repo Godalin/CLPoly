@@ -19,7 +19,7 @@ from class_map import REFINEMENT_MAP
 from pass9_refine_gen import LoopTermination, strictify_loop, _emit_verified_contracts_file
 from scripts.survey_ast import _is_degraded
 from pass2b_callsite_ref_elim import _call_outputs
-from pass8_codegen import emit_mirfunc, emit_call, EmitCtx
+from pass8_codegen import emit_mirfunc, emit_template, emit_call, EmitCtx
 
 
 def cached(name):
@@ -114,21 +114,21 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(skipped[0][0], "factorize")
 
     def test_corpus_optional_write_drift(self):
-        root = lower_to_mir(cached("__lll_reduce"))
-        self.assertIn("if final_gs_norms then some", emit_mirfunc(root, aggregate=True))
+        root = lower_to_mir(cached("__lll_reduce"), inline_checks=True)
+        self.assertIn("if final_gs_norms then some", emit_mirfunc(root, raw=True, aggregate=True))
         block, = (bb for bb in root.cfg.blocks.values()
                   if any(getattr(getattr(s, "value", None), "callee", None) == "__write__"
                          for s in bb.stmts))
         block.stmts.clear()
         with self.assertRaisesRegex(ValueError, "pointer output"):
-            emit_mirfunc(root, aggregate=True)
+            emit_mirfunc(root, raw=True, aggregate=True)
 
     def test_edf_draw_guard_drift(self):
-        root = edf.lower_edf_source("__upoly_random")
-        self.assertIn('panic! "empty EDF distribution"', emit_mirfunc(root, aggregate=True))
+        root = lower_to_mir(cached("__upoly_random"), inline_checks=True)
+        self.assertIn("throw RawFault.arithmeticDomain", emit_mirfunc(root, raw=True, aggregate=True))
         def altered(func):
-            return emit_mirfunc(func).replace("p > (0 : UInt64)", "p >= (0 : UInt64)")
-        with patch.object(edf, "emit_mirfunc", side_effect=altered), self.assertRaises(ValueError):
+            return emit_template(func).replace("p > (0 : UInt64)", "p >= (0 : UInt64)")
+        with patch.object(edf, "emit_template", side_effect=altered), self.assertRaises(ValueError):
             edf.generate_random()
 
     def test_pointer_output(self):
@@ -156,14 +156,14 @@ class ReviewTests(unittest.TestCase):
                 ddf.check_dispatch(src.replace("polynomial_GCD", bad, 1))
 
     def test_sqf_drift(self):
-        src = emit_mirfunc(lower_to_mir(cached("__squarefree_Zp")))
+        src = emit_template(lower_to_mir(cached("__squarefree_Zp")))
         sqf.add_entry_evidence(src)
         with self.assertRaises(ValueError):
             sqf.add_entry_evidence(src.replace("Array.isEmpty f_deriv_1", "Array.isEmpty f"))
 
     def test_edf_state_drift(self):
         root = edf.lower_edf_source("__edf_Zp")
-        retry = emit_mirfunc(next(a for a in root.aux_defs if a.base_name == "_loop___edf_Zp_1"))
+        retry = emit_template(next(a for a in root.aux_defs if a.base_name == "_loop___edf_Zp_1"))
         edf.generate_retry_attempt(retry)
         with self.assertRaises(ValueError):
             edf.generate_retry_attempt(retry.replace("rng_2 d f n_1 p_1", "rng_1 d f n_1 p_1"))
