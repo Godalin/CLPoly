@@ -9,7 +9,7 @@ from textwrap import dedent, indent
 from pathlib import Path
 
 from build_pass8_corpus import AST_CACHE, verify_aggregate_sources, lower_to_mir
-from build_strict_factor_zp import edit, lift_call
+from build_strict_factor_zp import edit, lift_call, checked_range_loop
 from pass8_codegen import emit_template
 from ir_types import ArithmeticSite, BaseType, BinOp, Call, Lit, NamedType, RequireStmt, UnaryOp, Var
 from pass5_operator_resolve import execution_nodes, verify_execution_sites
@@ -31,14 +31,6 @@ def verify_selection(root):
                   BinOp(">=", Call("get_deg", [f], i64), Lit(2, i64), boolean), boolean)
     if checks != [(0, guard)]:
         raise ValueError("unexpected select-prime assertion")
-
-
-def checked_range_loop(body, n, item):
-    arr, idx = f"__rangefor_cont_{n}_2", f"__rangefor_idx_{n}_2"
-    guard = f"({idx} < (Array.size {arr}))"
-    body = edit(body, f"if {guard} then", f"if live : {guard} then")
-    body = edit(body, f"{arr}[({idx})]!", f"{arr}[{idx}]'live")
-    return edit(body, f"Array.set! {arr} {idx} {item}", f"Array.set {arr} {idx} {item} live")
 
 
 def pass8_parts(ast):
@@ -241,8 +233,8 @@ structure CandidateRawOps (State : Type) where
 
 /-- Bind the source call to the generated make-monic entry. -/
 def makeMonic (input : SparsePolyZp) : RawExec (Zp × SparsePolyZp) :=
-  if input.isEmpty then .error .assertionFailure
-  else .ok (Generated.StrictDDF.__upoly_make_monic_ir input)
+  if live : 0 < input.size then .ok (Generated.StrictDDF.__upoly_make_monic_ir input live)
+  else .error .assertionFailure
 
 ''' + checked_range_loop(parts["_loop___select_prime_upoly_0"], 1, "hi_1") + r'''
 

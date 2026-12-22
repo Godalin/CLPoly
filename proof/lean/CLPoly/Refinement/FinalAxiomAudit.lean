@@ -7,6 +7,10 @@ import CLPoly.Refinement.Recombine
 import CLPoly.Refinement.VanHoeijRetryTotal
 import CLPoly.Refinement.VanHoeijPass8Total
 
+#print axioms Refinement.StrictSquarefreeZp.extractPthRootLoop_run
+#print axioms Refinement.StrictSquarefreeZp.extractPthRootIR_refines
+#print axioms Refinement.StrictEDF.retryTrace_nonempty
+#print axioms Refinement.StrictEDF.retryTrace_matchesAttempt
 #print axioms Refinement.__squarefree_Zp_raw_ir_refines_sqfZp
 #print axioms Refinement.StrictSquarefreeEntry.pass8Derivative_eq_derivativeIR
 #print axioms Refinement.__ddf_Zp_raw_ir_refines_ddf

@@ -698,7 +698,7 @@ theorem tryCandidateRaw_factored_refines {State : Type}
     split at hrun
     · simp_all
     next hvalidRaw =>
-      let derivative := StrictSquarefreeZp.derivativeIR physical.dense rawMod
+      let derivative := StrictSquarefreeZp.derivativeIR physical.dense physical.configured.1 rawMod
       split at hrun
       · simp_all
       next hderivativeNonempty =>

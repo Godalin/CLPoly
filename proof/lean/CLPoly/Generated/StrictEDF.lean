@@ -38,7 +38,7 @@ def _loop___upoly_subtract_one_0_ir (__rangefor_idx_0_2 : Nat) (found_2 : Bool) 
     let found_3 : Bool := true
     bb_7 hmore found_3 result_4
   if hmore : (__rangefor_idx_0_2 < (Array.size __rangefor_cont_0_1)) then
-    let term_1 : (UMonomial × Zp) /- ref residual -/ := (__rangefor_cont_0_1[(__rangefor_idx_0_2)]!)
+    let term_1 : (UMonomial × Zp) /- ref residual -/ := (__rangefor_cont_0_1[__rangefor_idx_0_2]'hmore)
     if (term_1.fst.deg == (0 : Int64)) then
       let new_c_1 : Zp := (term_1.snd - (__make_zp_ir (1 : Int64) p))
       if (new_c_1.val != (0 : UInt64)) then
@@ -144,22 +144,23 @@ decreasing_by exact traceIndexDecreases hmore
 def candidateRun {State : Type} (ops : EDFRawOps State) (f : SparsePolyZp) (d : UInt64)
     (r : SparsePolyZp) (_hbudget : 0 < d.toNat ∧ d.toNat < UInt64.size) :
     RawExec SparsePolyZp :=
-  if (f[0]!.2.prime == (2 : UInt64)) then
-    let g_2 : SparsePolyZp := (__upoly_mod_ir r f)
-    let i_1 : UInt64 := (1 : UInt64)
-    let __loop_ret___edf_Zp_0_1 : (Int64 × SparsePolyZp) := (_loop___edf_Zp_0_ir i_1 g_2 d f r)
-    let g_3 : SparsePolyZp := __loop_ret___edf_Zp_0_1.snd
-    ops.gcd g_3 f
-  else
-    -- require (h_nonzero): (((2 : Int32)).toInt != (0 : Int64))
-    let exp_1 : ZZ := (((HPow.hPow ((f[0]!.2.prime).toNat : Int) d.toNat) - (1 : Int)) / (2 : Int))
-    match certifyRawExec (ops.powmod r exp_1 f) with
-    | .error fault => .error fault
-    | .ok hpow =>
-      match certifyRawExec (__upoly_subtract_one_raw_ir hpow.val f[0]!.2.prime) with
+  if live : 0 < f.size then
+    if ((f[0]'live).2.prime == (2 : UInt64)) then
+      let g_2 : SparsePolyZp := (__upoly_mod_ir r f)
+      let i_1 : UInt64 := (1 : UInt64)
+      let __loop_ret___edf_Zp_0_1 : (Int64 × SparsePolyZp) := (_loop___edf_Zp_0_ir i_1 g_2 d f r)
+      let g_3 : SparsePolyZp := __loop_ret___edf_Zp_0_1.snd
+      ops.gcd g_3 f
+    else
+      let exp_1 : ZZ := (((HPow.hPow (((f[0]'live).2.prime).toNat : Int) d.toNat) - (1 : Int)) / (⟨2, by decide⟩ : {d : Int // d ≠ 0}).val)
+      match certifyRawExec (ops.powmod r exp_1 f) with
       | .error fault => .error fault
-      | .ok hminus =>
-        ops.gcd hminus.val f
+      | .ok hpow =>
+        match certifyRawExec (__upoly_subtract_one_raw_ir hpow.val (f[0]'live).2.prime) with
+        | .error fault => .error fault
+        | .ok hminus =>
+          ops.gcd hminus.val f
+  else .error .assertionFailure
 
 inductive RetryDecision (State : Type) where
   | empty (sample : SparsePolyZp) (rngNext : State)
@@ -169,14 +170,16 @@ inductive RetryDecision (State : Type) where
 /-- One iteration of the Pass 8 retry body, without its recursive edge. -/
 def retryAttempt {State : Type} (ops : EDFRawOps State) (f : SparsePolyZp)
     (d : UInt64) (rng : State) (hbudget : 0 < d.toNat ∧ d.toNat < UInt64.size) :
-    RawExec (RetryDecision State) := do
-  let (r, rngNext) ← ops.random (get_deg f) f[0]!.2.prime rng
-  if (Array.isEmpty r) then
-    return .empty r rngNext
-  let candidate ← candidateRun ops f d r hbudget
-  if (((get_deg candidate) > (0 : Int64)) && ((get_deg candidate) < (get_deg f))) then
-    return .success r candidate rngNext
-  return .failed r candidate rngNext
+    RawExec (RetryDecision State) :=
+  if live : 0 < f.size then do
+    let (r, rngNext) ← ops.random (get_deg f) (f[0]'live).2.prime rng
+    if (Array.isEmpty r) then
+      return .empty r rngNext
+    let candidate ← candidateRun ops f d r hbudget
+    if (((get_deg candidate) > (0 : Int64)) && ((get_deg candidate) < (get_deg f))) then
+      return .success r candidate rngNext
+    return .failed r candidate rngNext
+  else .error .assertionFailure
 
 /-- Proof layer for a successful concrete candidate execution and the raw
 division/monic calls that create the two recursive inputs. -/

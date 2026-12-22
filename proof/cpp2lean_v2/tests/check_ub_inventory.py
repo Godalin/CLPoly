@@ -22,6 +22,7 @@ from pass5_operator_resolve import clang_arithmetic, verify_execution_sites
 from pass8_checked import CheckedEmitter
 from pass8_binomial import verify_bound
 from checked_division import verify_division
+from checked_vanhoeij_sites import HELPERS, verify_helper
 from build_strict_select_prime import verify_selection
 from pass8_counters import verify_tree, DIAGONAL, FULL, HENSEL, emit_diagonal, emit_full, emit_hensel
 from pass8_codegen import EmitCtx, emit_expr, emit_mirfunc
@@ -144,6 +145,9 @@ def inventory(label, ast, hir, mir):
     if label == "hensel/__upoly_divmod_mod":
         verify_division(mir)
         proved = True
+    if label.startswith("recombine/"):
+        verify_helper(mir)
+        proved = True
     yield from arithmetic(ast, checked, proved_step=counter is not None or random_step,
                           raw=raw, proved=proved)
     yield from site_paths(hir, "hir")
@@ -188,16 +192,16 @@ def roots():
             yield f"hensel/{name}", ast
         for name, ast in zip(vh.NAMES, pool.map(vh.source_ast, vh.NAMES)):
             yield f"vanhoeij/{name}", ast
+        for name, ast in zip(HELPERS, pool.map(vh.source_ast, HELPERS)):
+            yield f"recombine/{name}", ast
 
 
-def generated_comments(directory):
-    for path in sorted(directory.glob("*.lean")):
-        owner = "<module>"
-        for line in path.read_text().splitlines():
-            if match := re.match(r"^(?:partial )?def (\S+)", line):
-                owner = match[1]
-            if re.search(r"--\s*require\b", line):
-                yield f"comment {path.name} {owner} {line.strip()}"
+def validate_generated(directory):
+    """No fixture update may authorize a pending condition in Lean output."""
+    for path in sorted(directory.rglob("*.lean")):
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            if re.search(r"--\s*(?:require\b|assert\s+side\s+effect\b)|@cpp2lean_", line):
+                raise ValueError(f"{path.name}:{number}: uncompiled condition: {line.strip()}")
 
 
 def collect():
@@ -209,7 +213,7 @@ def collect():
     for name in gcd.METHOD_ROOTS:
         yield from inventory(f"gcd/{name}", *gcd.method_stages(name))
     yield "[generated]"
-    yield from generated_comments(corpus.OUT.parent)
+    validate_generated(corpus.OUT.parent)
 
 
 def compare(expected, actual):

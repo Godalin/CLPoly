@@ -27,6 +27,47 @@ def cached(name):
 
 
 class ReviewTests(unittest.TestCase):
+    def test_recombine_helper_operand_drift(self):
+        from checked_vanhoeij_sites import verify_helper
+        from pass5_operator_resolve import execution_nodes
+
+        for name in ("__vanhoeij_validate_partition", "__vanhoeij_cld_width",
+                     "__build_cld_matrix", "__extract_candidates"):
+            mir = lower_to_mir(vh.source_ast(name))
+            verify_helper(mir)
+            for expr in execution_nodes(mir):
+                if not hasattr(expr, "rhs"):
+                    continue
+                old = expr.rhs
+                expr.rhs = Lit(3, expr.ty)
+                with self.subTest(name=name, site=expr.site.index), self.assertRaises(ValueError):
+                    verify_helper(mir)
+                expr.rhs = old
+
+    def test_word_assertions_and_divisors(self):
+        import build_strict_gcd as gcd
+        from checked_words import verify_assertions, guard_words
+        from ir_types import RequireStmt
+
+        roots = [gcd.lower_method(name) for name in gcd.METHOD_ROOTS]
+        verify_assertions(roots)
+        for root in roots:
+            for check in root.cfg.blocks[0].stmts:
+                if not isinstance(check, RequireStmt) or check.source != "assert":
+                    continue
+                original = check.cond
+                check.cond = Lit(True, BaseType.BOOL)
+                with self.subTest(root=root.base_name), self.assertRaises(ValueError):
+                    verify_assertions(roots)
+                check.cond = original
+
+        source = gcd.codegen_corpus(roots, namespace="Generated.StrictGCD", template=True)
+        guard_words(source)
+        for op in ("a_2 / b_2", "a_3 % b_3", "a_1 % b_1", "num_1 / (uint128_of_uint64 pn)"):
+            self.assertIn(op, source)
+            with self.subTest(op=op), self.assertRaises(ValueError):
+                guard_words(source.replace(op, op + "_mutated"))
+
     def test_initializers_and_vanhoeij(self):
         values = [{"kind": "IntegerLiteral", "type": {"qualType": "int"},
                    "value": str(i)} for i in (1, 2)]
@@ -147,6 +188,27 @@ class ReviewTests(unittest.TestCase):
         loc["file"] = "other.hh"
         with self.assertRaisesRegex(ValueError, "origin"):
             verify_source_assertions("__lll_factorize", ast, ("!f.empty()",))
+
+    def test_head_and_pth_root_assertions(self):
+        from checked_ddf import verify_heads
+        from checked_squarefree import verify_asserts
+        for name in ("__ddf_Zp", "__upoly_make_monic", "__upoly_powmod", "__factor_Zp"):
+            with self.subTest(name=name):
+                root = lower_to_mir(cached(name))
+                verify_heads([root])
+                check = root.cfg.blocks[0].stmts[0]
+                check.cond = Lit(True, BaseType.BOOL)
+                with self.assertRaisesRegex(ValueError, "head assertion"):
+                    verify_heads([root])
+        root = lower_to_mir(cached("__extract_pth_root"))
+        main = lower_to_mir(cached("__squarefree_Zp"))
+        verify_asserts(root, main)
+        for bb in root.aux_defs[0].cfg.blocks.values():
+            for stmt in bb.stmts:
+                if getattr(stmt, "source", None) == "assert":
+                    stmt.cond.lhs.rhs = Lit(1, BaseType.UINT64)
+        with self.assertRaisesRegex(ValueError, "pth-root assertion"):
+            verify_asserts(root, main)
 
     def test_ddf_full_scan(self):
         src = ddf.OUT.read_text()

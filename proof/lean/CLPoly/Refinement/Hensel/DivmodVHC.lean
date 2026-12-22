@@ -312,16 +312,16 @@ so only monomials not divisible by the divisor monomial are appended to the
 polynomial remainder. -/
 def henselDivmodVHCSingleLoopIR (this : DenseUPolyZp) (index : Nat)
     (quotient remainder dividend : SparsePolyZp)
-    (divisor : UMonomial × Zp) : SparsePolyZp × SparsePolyZp :=
+    (divisor : UMonomial × Zp) (valid : this._p ≠ 0 ∧ divisor.2.val ≠ 0) : SparsePolyZp × SparsePolyZp :=
   if h : index < dividend.size then
-    match StrictSquarefreeZp.pairVecDivSingleTermIR this divisor
+    match StrictSquarefreeZp.pairVecDivSingleTermIR this divisor valid
         dividend[index] with
     | some term =>
         henselDivmodVHCSingleLoopIR this (index + 1)
-          (quotient.push term) remainder dividend divisor
+          (quotient.push term) remainder dividend divisor valid
     | none =>
         henselDivmodVHCSingleLoopIR this (index + 1) quotient
-          (remainder.push dividend[index]) dividend divisor
+          (remainder.push dividend[index]) dividend divisor valid
   else
     (quotient, remainder)
 termination_by dividend.size - index
@@ -332,50 +332,51 @@ single-output source loop. -/
 theorem henselDivmodVHCSingleLoopIR_fst
     (this : DenseUPolyZp) (index : Nat)
     (quotient remainder dividend : SparsePolyZp)
-    (divisor : UMonomial × Zp) :
+    (divisor : UMonomial × Zp) (valid : this._p ≠ 0 ∧ divisor.2.val ≠ 0) :
     (henselDivmodVHCSingleLoopIR this index quotient remainder dividend
-      divisor).1 =
+      divisor valid).1 =
       StrictSquarefreeZp.pairVecDivSingleLoopIR this index quotient dividend
-        divisor := by
+        divisor valid := by
   rw [henselDivmodVHCSingleLoopIR,
     StrictSquarefreeZp.pairVecDivSingleLoopIR]
   split
   next hmore =>
-    cases hterm : StrictSquarefreeZp.pairVecDivSingleTermIR this divisor
+    cases hterm : StrictSquarefreeZp.pairVecDivSingleTermIR this divisor valid
         dividend[index] with
     | none =>
         simp only [hterm]
         exact henselDivmodVHCSingleLoopIR_fst this (index + 1) quotient
-          (remainder.push dividend[index]) dividend divisor
+          (remainder.push dividend[index]) dividend divisor valid
     | some term =>
         simp only [hterm]
         exact henselDivmodVHCSingleLoopIR_fst this (index + 1)
-          (quotient.push term) remainder dividend divisor
+          (quotient.push term) remainder dividend divisor valid
   next hdone => rfl
 termination_by dividend.size - index
 decreasing_by all_goals omega
 
 def henselDivmodVHCSingleRemainderTermIR (this : DenseUPolyZp)
-    (divisor term : UMonomial × Zp) : Option (UMonomial × Zp) :=
-  match StrictSquarefreeZp.pairVecDivSingleTermIR this divisor term with
+    (divisor : UMonomial × Zp) (valid : this._p ≠ 0 ∧ divisor.2.val ≠ 0)
+    (term : UMonomial × Zp) : Option (UMonomial × Zp) :=
+  match StrictSquarefreeZp.pairVecDivSingleTermIR this divisor valid term with
   | some _ => none
   | none => some term
 
 theorem henselDivmodVHCSingleLoopIR_snd_toList
     (this : DenseUPolyZp) (index : Nat)
     (quotient remainder dividend : SparsePolyZp)
-    (divisor : UMonomial × Zp) :
+    (divisor : UMonomial × Zp) (valid : this._p ≠ 0 ∧ divisor.2.val ≠ 0) :
     (henselDivmodVHCSingleLoopIR this index quotient remainder dividend
-      divisor).2.toList =
+      divisor valid).2.toList =
       remainder.toList ++ (dividend.toList.drop index).filterMap
-        (henselDivmodVHCSingleRemainderTermIR this divisor) := by
+        (henselDivmodVHCSingleRemainderTermIR this divisor valid) := by
   rw [henselDivmodVHCSingleLoopIR]
   split
   next hmore =>
     have hdrop := List.drop_eq_getElem_cons
       (l := dividend.toList) (i := index) (by simpa using hmore)
     rw [hdrop, List.filterMap_cons, Array.getElem_toList hmore]
-    cases hterm : StrictSquarefreeZp.pairVecDivSingleTermIR this divisor
+    cases hterm : StrictSquarefreeZp.pairVecDivSingleTermIR this divisor valid
         dividend[index] with
     | none =>
         simp only [hterm, henselDivmodVHCSingleRemainderTermIR]
@@ -384,7 +385,7 @@ theorem henselDivmodVHCSingleLoopIR_snd_toList
     | some term =>
         simp only [hterm, henselDivmodVHCSingleRemainderTermIR]
         exact henselDivmodVHCSingleLoopIR_snd_toList this (index + 1)
-          (quotient.push term) remainder dividend divisor
+          (quotient.push term) remainder dividend divisor valid
   next hdone =>
     have hindex : dividend.toList.length ≤ index := by simpa using hdone
     rw [List.drop_eq_nil_iff.mpr hindex]
@@ -394,11 +395,12 @@ decreasing_by all_goals omega
 
 theorem henselDivmodVHCSingleRemainderTermIR_some_degree_lt
     (this : DenseUPolyZp) (divisor term output : UMonomial × Zp)
-    (hrun : henselDivmodVHCSingleRemainderTermIR this divisor term =
+    (valid : this._p ≠ 0 ∧ divisor.2.val ≠ 0)
+    (hrun : henselDivmodVHCSingleRemainderTermIR this divisor valid term =
       some output) :
     output = term ∧ term.1.deg < divisor.1.deg := by
   unfold henselDivmodVHCSingleRemainderTermIR at hrun
-  cases hquotient : StrictSquarefreeZp.pairVecDivSingleTermIR this divisor term
+  cases hquotient : StrictSquarefreeZp.pairVecDivSingleTermIR this divisor valid term
       with
   | some quotient => simp [hquotient] at hrun
   | none =>
@@ -421,12 +423,12 @@ theorem listSum_henselDivmodVHCSingleTerms
       (∀ term ∈ terms, term.2.val ≠ 0) →
       CLPoly.Math.listSum this._p.toNat
             (terms.filterMap
-              (StrictSquarefreeZp.pairVecDivSingleTermIR this divisor)) *
+              (StrictSquarefreeZp.pairVecDivSingleTermIR this divisor ⟨hcfg.1, hdivisorNonzero⟩)) *
           Polynomial.monomial divisor.1.deg
             (CLPoly.Math.Zp.toZMod this._p.toNat divisor.2) +
         CLPoly.Math.listSum this._p.toNat
           (terms.filterMap
-            (henselDivmodVHCSingleRemainderTermIR this divisor)) =
+            (henselDivmodVHCSingleRemainderTermIR this divisor ⟨hcfg.1, hdivisorNonzero⟩)) =
         CLPoly.Math.listSum this._p.toNat terms := by
   intro terms hreduced hnonzero
   induction terms with
@@ -443,7 +445,7 @@ theorem listSum_henselDivmodVHCSingleTerms
         exact hnonzero item (List.mem_cons_of_mem term hitem)
       have ih' := ih hrestReduced hrestNonzero
       unfold henselDivmodVHCSingleRemainderTermIR at ih' ⊢
-      cases hrun : StrictSquarefreeZp.pairVecDivSingleTermIR this divisor term
+      cases hrun : StrictSquarefreeZp.pairVecDivSingleTermIR this divisor ⟨hcfg.1, hdivisorNonzero⟩ term
           with
       | none =>
           simp only [List.filterMap_cons, hrun, CLPoly.Math.listSum_cons,
@@ -470,7 +472,7 @@ theorem henselDivmodVHCSingleLoopIR_equation
     (hdivisorNonzero : divisor.2.val ≠ 0)
     (hdividendCanonical : CLPoly.Math.SparsePolyZp.Canonical this._p.toNat
       dividend) :
-    let output := henselDivmodVHCSingleLoopIR this 0 #[] #[] dividend divisor
+    let output := henselDivmodVHCSingleLoopIR this 0 #[] #[] dividend divisor ⟨hcfg.1, hdivisorNonzero⟩
     CLPoly.Math.SparsePolyZp.toPoly this._p.toNat output.1 *
           Polynomial.monomial divisor.1.deg
             (CLPoly.Math.Zp.toZMod this._p.toNat divisor.2) +
@@ -489,10 +491,11 @@ theorem henselDivmodVHCSingleLoopIR_equation
 theorem henselDivmodVHCSingleLoopIR_remainderCanonical
     (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)]
     (dividend : SparsePolyZp) (divisor : UMonomial × Zp)
+    (valid : this._p ≠ 0 ∧ divisor.2.val ≠ 0)
     (hdividendCanonical : CLPoly.Math.SparsePolyZp.Canonical this._p.toNat
       dividend) :
     CLPoly.Math.SparsePolyZp.Canonical this._p.toNat
-      (henselDivmodVHCSingleLoopIR this 0 #[] #[] dividend divisor).2 := by
+      (henselDivmodVHCSingleLoopIR this 0 #[] #[] dividend divisor valid).2 := by
   rw [CLPoly.Math.SparsePolyZp.Canonical,
     CLPoly.Math.SparsePolyZp.WellFormed_arr,
     henselDivmodVHCSingleLoopIR_snd_toList]
@@ -503,19 +506,19 @@ theorem henselDivmodVHCSingleLoopIR_remainderCanonical
     rcases houtput with ⟨term, hterm, hrun⟩
     have houtputEq :=
       (henselDivmodVHCSingleRemainderTermIR_some_degree_lt this divisor
-        term output hrun).1
+        term output valid hrun).1
     rw [houtputEq]
     exact hdividendCanonical.1 term hterm
   · rw [List.isChain_iff_pairwise]
     apply List.Pairwise.filterMap
       (R := fun left right : UMonomial × Zp => left.1.deg > right.1.deg)
       (S := fun left right : UMonomial × Zp => left.1.deg > right.1.deg)
-      (henselDivmodVHCSingleRemainderTermIR this divisor)
+      (henselDivmodVHCSingleRemainderTermIR this divisor valid)
     · intro left right horder leftOut hleft rightOut hright
       rcases henselDivmodVHCSingleRemainderTermIR_some_degree_lt this divisor
-          left leftOut hleft with ⟨rfl, hleftDegree⟩
+          left leftOut valid hleft with ⟨rfl, hleftDegree⟩
       rcases henselDivmodVHCSingleRemainderTermIR_some_degree_lt this divisor
-          right rightOut hright with ⟨rfl, hrightDegree⟩
+          right rightOut valid hright with ⟨rfl, hrightDegree⟩
       exact horder
     · exact List.isChain_iff_pairwise.mp hdividendCanonical.2.1
   · intro output houtput
@@ -523,7 +526,7 @@ theorem henselDivmodVHCSingleLoopIR_remainderCanonical
     rcases houtput with ⟨term, hterm, hrun⟩
     have houtputEq :=
       (henselDivmodVHCSingleRemainderTermIR_some_degree_lt this divisor
-        term output hrun).1
+        term output valid hrun).1
     rw [houtputEq]
     exact hdividendCanonical.2.2 term hterm
 
@@ -531,7 +534,9 @@ def henselDivmodVHCSingleBranchIR (this : DenseUPolyZp)
     (dividend divisor : SparsePolyZp) :
     RawExec (SparsePolyZp × SparsePolyZp) :=
   if hone : divisor.size = 1 then
-    .ok (henselDivmodVHCSingleLoopIR this 0 #[] #[] dividend divisor[0])
+    if valid : this._p ≠ 0 ∧ divisor[0].2.val ≠ 0 then
+      .ok (henselDivmodVHCSingleLoopIR this 0 #[] #[] dividend divisor[0] valid)
+    else .error .assertionFailure
   else
     .error .assertionFailure
 
@@ -566,10 +571,11 @@ theorem henselDivmodVHCIR_succeeds
   · exact ⟨(#[], #[]), by
       simp [henselDivmodVHCIR, Nat.ne_of_gt hdivisor, hdividend]⟩
   · by_cases hsingle : divisor.size = 1
-    · exact ⟨henselDivmodVHCSingleLoopIR this 0 #[] #[] dividend
-          divisor[0], by
+    · have hlead := hdivisorCanonical.2.2 divisor[0] (Array.getElem_mem_toList hdivisor)
+      exact ⟨henselDivmodVHCSingleLoopIR this 0 #[] #[] dividend
+          divisor[0] ⟨hcfg.1, hlead⟩, by
         simp [henselDivmodVHCIR, Nat.ne_of_gt hdivisor, hdividend, hsingle,
-          henselDivmodVHCSingleBranchIR]⟩
+          henselDivmodVHCSingleBranchIR, hcfg.1, hlead]⟩
     · have hgeneral : 1 < divisor.size := by omega
       rcases henselDivmodVHCGeneralBranchIR_succeeds this dividend divisor hcfg
           hdividendCanonical hdivisorCanonical (Nat.pos_of_ne_zero hdividend)
@@ -578,24 +584,28 @@ theorem henselDivmodVHCIR_succeeds
         simpa [henselDivmodVHCIR, Nat.ne_of_gt hdivisor, hdividend, hsingle]
           using houtput⟩
 
-def strictHenselEEAMulCoefficientIR (this : DenseUPolyZp)
+def strictHenselEEAMulCoefficientIR (this : DenseUPolyZp) (hmod : this._p ≠ 0)
     (left right : Zp) : Zp :=
   { val := Generated.StrictGCD.dense_upoly_zp_nmod_mul_ir this
-      left.val right.val,
+      left.val right.val hmod,
     prime := this._p }
 
 def strictHenselEEAScaleNormalizeIR (this : DenseUPolyZp)
     (coefficient : Zp) (f : SparsePolyZp) : RawExec SparsePolyZp :=
-  .ok (SparsePolyZp.normalization (f.map fun term =>
-    (term.1, strictHenselEEAMulCoefficientIR this term.2 coefficient)))
+  if hmod : this._p ≠ 0 then
+    .ok (SparsePolyZp.normalization (f.map fun term =>
+      (term.1, strictHenselEEAMulCoefficientIR this hmod term.2 coefficient)))
+  else .error .assertionFailure
 
 def strictHenselEEARawOps (this : DenseUPolyZp) :
     Generated.StrictHensel.HenselEEARawOps where
   divmod := henselDivmodVHCIR this
-  inverse := fun coefficient => .ok
+  inverse := fun coefficient =>
+    if valid : this._p ≠ 0 ∧ coefficient.val ≠ 0 then .ok
       { val := Generated.StrictGCD.dense_upoly_zp_nmod_inv_ir this
-          coefficient.val,
+          coefficient.val valid.1 valid.2,
         prime := this._p }
+    else .error .assertionFailure
   scaleNormalize := strictHenselEEAScaleNormalizeIR this
 
 /-- The terminal EEA inverse call is the generated C++ `inv_prime` path, and
@@ -611,9 +621,10 @@ theorem strictHenselEEARawOps_inverse_refines
       CLPoly.Math.Zp.Reduced this._p.toNat inverse ∧
       CLPoly.Math.Zp.toZMod this._p.toNat inverse *
           CLPoly.Math.Zp.toZMod this._p.toNat coefficient = 1 := by
+  have hmod := CLPoly.Impl.StrictWordArithmetic.word_ne_zero (Fact.out : Nat.Prime this._p.toNat).pos
   let inverse : Zp :=
     { val := Generated.StrictGCD.dense_upoly_zp_nmod_inv_ir this
-        coefficient.val,
+        coefficient.val hmod hnonzero,
       prime := this._p }
   have hpositive : 0 < coefficient.val.toNat := by
     exact Nat.pos_of_ne_zero (fun hzero => hnonzero
@@ -623,7 +634,7 @@ theorem strictHenselEEARawOps_inverse_refines
       coefficient.val (Fact.out : Nat.Prime this._p.toNat) hpositive
       hreduced.2
   dsimp only at hcorrect
-  refine ⟨inverse, rfl, ⟨rfl, hcorrect.1⟩, ?_⟩
+  refine ⟨inverse, by simp [strictHenselEEARawOps, hmod, hnonzero, inverse], ⟨rfl, hcorrect.1⟩, ?_⟩
   simpa [inverse, CLPoly.Math.Zp.toZMod, hreduced.1] using hcorrect.2
 
 /-- The remainder component of a successful iteration is exactly the source
@@ -853,15 +864,15 @@ theorem HenselDivmodVHCRemainderBelow.empty (leadDegree : Nat) :
 
 theorem henselDivmodVHCSingleLoopIR_remainderBelow
     (this : DenseUPolyZp) (dividend : SparsePolyZp)
-    (divisor : UMonomial × Zp) :
+    (divisor : UMonomial × Zp) (valid : this._p ≠ 0 ∧ divisor.2.val ≠ 0) :
     HenselDivmodVHCRemainderBelow divisor.1.deg
-      (henselDivmodVHCSingleLoopIR this 0 #[] #[] dividend divisor).2 := by
+      (henselDivmodVHCSingleLoopIR this 0 #[] #[] dividend divisor valid).2 := by
   intro term hterm
   rw [henselDivmodVHCSingleLoopIR_snd_toList] at hterm
   simp only [List.drop_zero, List.nil_append, List.mem_filterMap] at hterm
   rcases hterm with ⟨source, hsource, hrun⟩
   rcases henselDivmodVHCSingleRemainderTermIR_some_degree_lt this divisor
-      source term hrun with ⟨rfl, hdegree⟩
+      source term valid hrun with ⟨rfl, hdegree⟩
   exact hdegree
 
 /-- Full semantic contract of the concrete one-term-divisor source branch. -/
@@ -889,8 +900,8 @@ theorem henselDivmodVHCSingleBranchIR_refines
   have hdivisorReduced := hdivisorCanonical.1 divisorTerm hdivisorMem
   have hdivisorNonzero := hdivisorCanonical.2.2 divisorTerm hdivisorMem
   let output := henselDivmodVHCSingleLoopIR this 0 #[] #[] dividend
-    divisorTerm
-  refine ⟨output, by simp [henselDivmodVHCSingleBranchIR, output], ?_, ?_,
+    divisorTerm ⟨hcfg.1, hdivisorNonzero⟩
+  refine ⟨output, by simp [henselDivmodVHCSingleBranchIR, hcfg.1, hdivisorNonzero, output], ?_, ?_,
     ?_, ?_⟩
   · dsimp only [output]
     rw [henselDivmodVHCSingleLoopIR_fst]
@@ -898,9 +909,9 @@ theorem henselDivmodVHCSingleBranchIR_refines
       dividend divisorTerm hcfg hdividendCanonical hdivisorReduced
       hdivisorNonzero
   · exact henselDivmodVHCSingleLoopIR_remainderCanonical this dividend
-      divisorTerm hdividendCanonical
+      divisorTerm ⟨hcfg.1, hdivisorNonzero⟩ hdividendCanonical
   · exact henselDivmodVHCSingleLoopIR_remainderBelow this dividend
-      divisorTerm
+      divisorTerm ⟨hcfg.1, hdivisorNonzero⟩
   · have hequation := henselDivmodVHCSingleLoopIR_equation this dividend
       divisorTerm hcfg hdivisorReduced hdivisorNonzero hdividendCanonical
     simpa [output, CLPoly.Math.SparsePolyZp.toPoly, CLPoly.Math.listSum]
@@ -2045,9 +2056,12 @@ theorem henselDivmodVHCIR_remainderBelow_of_success
   · by_cases hsingle : divisor.size = 1
     · simp only [henselDivmodVHCIR, Nat.ne_of_gt hdivisor, hdividend,
         hsingle, henselDivmodVHCSingleBranchIR, ↓reduceDIte] at hrun
+      repeat
+        split at hrun <;> try contradiction
+      rename_i valid
       have houtput := Except.ok.inj hrun
       have hbelow := henselDivmodVHCSingleLoopIR_remainderBelow this dividend
-        divisor[0]
+        divisor[0] valid
       rw [houtput] at hbelow
       exact hbelow
     · have hgeneral : 1 < divisor.size := by omega

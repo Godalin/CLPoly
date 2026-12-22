@@ -130,6 +130,7 @@ theorem lllFactorize_eq (execution : RetryExecution) (f : SparsePolyZZ)
     Pass8VanHoeijPipeline.lllFactorize execution f factors p hp =
       StrictVanHoeijRetry.lllFactorize execution f factors p hp := by
   unfold Pass8VanHoeijPipeline.lllFactorize StrictVanHoeijRetry.lllFactorize
+  split <;> try rfl
   simp only [← sourceStarting_eq, bind, Except.bind]
   split
   next fault h =>

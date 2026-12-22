@@ -145,14 +145,17 @@ def generate_candidate(retry_source: str) -> str:
     # in either width; the uint64 exponent converts to Nat without truncation.
     odd = checked_edits(odd, (
         ("HPow.hPow ((p_1).toNat : Int) d", "HPow.hPow ((p_1).toNat : Int) d.toNat"),
-        ("- ((1 : Int32)).toInt) / ((2 : Int32)).toInt)", "- (1 : Int)) / (2 : Int))"),
+        ("      -- require (h_nonzero): (((2 : Int32)).toInt != (0 : Int64))\n", ""),
+        ("- ((1 : Int32)).toInt) / ((2 : Int32)).toInt)",
+         "- (1 : Int)) / (⟨2, by decide⟩ : {d : Int // d ≠ 0}).val)"),
     ))
-    body = re.sub(r"\bp_1\b", "f[0]!.2.prime", char2_test + even + "    else\n" + odd)
+    body = re.sub(r"\bp_1\b", "(f[0]'live).2.prime", char2_test + even + "    else\n" + odd)
     body = re.sub(r"\br_1\b", "r", body)
     return """def candidateRun {State : Type} (ops : EDFRawOps State) (f : SparsePolyZp) (d : UInt64)
     (r : SparsePolyZp) (_hbudget : 0 < d.toNat ∧ d.toNat < UInt64.size) :
     RawExec SparsePolyZp :=
-""" + "\n".join(line[2:] for line in body.splitlines())
+  if live : 0 < f.size then
+""" + body.rstrip() + "\n  else .error .assertionFailure"
 
 
 def generate_retry_attempt(source: str) -> str:
@@ -181,14 +184,16 @@ def generate_retry_attempt(source: str) -> str:
 /-- One iteration of the Pass 8 retry body, without its recursive edge. -/
 def retryAttempt {{State : Type}} (ops : EDFRawOps State) (f : SparsePolyZp)
     (d : UInt64) (rng : State) (hbudget : 0 < d.toNat ∧ d.toNat < UInt64.size) :
-    RawExec (RetryDecision State) := do
-  let (r, rngNext) ← ops.random (get_deg f) f[0]!.2.prime rng
-  if {empty} then
-    return .empty r rngNext
-  let candidate ← candidateRun ops f d r hbudget
-  if {proper} then
-    return .success r candidate rngNext
-  return .failed r candidate rngNext"""
+    RawExec (RetryDecision State) :=
+  if live : 0 < f.size then do
+    let (r, rngNext) ← ops.random (get_deg f) (f[0]'live).2.prime rng
+    if {empty} then
+      return .empty r rngNext
+    let candidate ← candidateRun ops f d r hbudget
+    if {proper} then
+      return .success r candidate rngNext
+    return .failed r candidate rngNext
+  else .error .assertionFailure"""
 
 
 def generate_entry(entry_source: str) -> str:
@@ -295,6 +300,7 @@ def generate_strict_edf() -> str:
     # prime. Capture these arguments and thread the existing bounds guard
     # through the let-bound continuation to justify its recursive edge.
     loop_edits = (
+        ("__rangefor_cont_0_1[(__rangefor_idx_0_2)]!", "__rangefor_cont_0_1[__rangefor_idx_0_2]'hmore"),
         ("fun __rangefor_idx_0_2 __rangefor_cont_0_1 p found_4 result_6 =>",
          "fun (_ : __rangefor_idx_0_2 < Array.size __rangefor_cont_0_1) found_4 result_6 =>"),
         ("fun __rangefor_idx_0_2 __rangefor_cont_0_1 p result_4 =>",

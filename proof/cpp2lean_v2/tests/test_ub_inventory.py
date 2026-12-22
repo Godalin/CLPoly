@@ -82,13 +82,20 @@ class InventoryTests(unittest.TestCase):
             with self.subTest(items=items), self.assertRaisesRegex(ValueError, "UB inventory"):
                 gate.compare(expected, "\n".join(gate.obligations(items, "body")))
 
-    def test_comment_owner(self):
+    def test_comments_cannot_be_blessed_by_inventory_refresh(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "StrictTest.lean"
-            for owner in ("f", "g"):
-                path.write_text(f"def {owner} :=\n  -- require (h): false\n  1\n")
-                lines = list(gate.generated_comments(path.parent))
-                self.assertEqual(lines, [f"comment StrictTest.lean {owner} -- require (h): false"])
+            root = Path(folder)
+            for name in ("StrictTest", "Pass8Test", "Corpus"):
+                path = root / (name + ".lean")
+                for token in ("-- require (h): false", "--require (h): true",
+                              "-- assert side effect represented by RequireStmt",
+                              "@cpp2lean_require", "@cpp2lean_assert"):
+                    path.write_text(f"def f :=\n  {token}\n  1\n")
+                    with self.subTest(name=name, token=token), self.assertRaisesRegex(
+                            ValueError, "uncompiled condition"):
+                        gate.validate_generated(root)
+                path.write_text("def f := 1\n")
+                gate.validate_generated(root)
 
     def test_factorize_extraction_rejects_partial_json(self):
         with patch("subprocess.run") as run:

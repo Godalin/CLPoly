@@ -199,6 +199,7 @@ theorem upolyMakeMonicIR_refines
   have hlcReduced : Zp.Reduced this._p.toNat lc :=
     hcanonical.1 f[0] hheadMem
   have hlcNonzero : lc.val ≠ 0 := hcanonical.2.2 f[0] hheadMem
+  have hmod := CLPoly.Impl.StrictWordArithmetic.word_ne_zero (Fact.out : Nat.Prime this._p.toNat).pos
   have hlcPos : 0 < lc.val.toNat := Nat.pos_of_ne_zero (by
     intro hzero
     exact hlcNonzero (UInt64.toNat_inj.mp (by simpa using hzero)))
@@ -223,7 +224,7 @@ theorem upolyMakeMonicIR_refines
     refine ⟨lc, f, hrun, hcanonical, hleading, ?_, rfl, rfl⟩
     simp [hleadField]
   · let inverse := CLPoly.Impl.StrictPolynomialGCDRefinement.generatedZpInvIR
-        this lc
+        this lc hmod hlcNonzero
     have hinverse := CLPoly.Impl.StrictWordArithmetic.dense_upoly_zp_nmod_inv_ir_correct
       this lc.val (Fact.out : Nat.Prime this._p.toNat) hlcPos hlcReduced.2
     change inverse.val.toNat < this._p.toNat ∧
@@ -244,7 +245,7 @@ theorem upolyMakeMonicIR_refines
     have hrun : StrictSquarefreeZp.upolyMakeMonicIR this f =
         .ok (lc, monic) := by
       simp [StrictSquarefreeZp.upolyMakeMonicIR, hnonempty, lc, hone,
-        inverse, monic]
+        inverse, monic, hmod, hlcNonzero]
     have hcanonicalMonic : SparsePolyZp.Canonical this._p.toNat monic :=
       CLPoly.Impl.StrictPolynomialGCDRefinement.sparseMonicLoop_canonical
         this._p.toNat f inverse hcanonical hinverseReduced hinverseNonzero
@@ -482,8 +483,7 @@ private theorem factorLoop0_step (factors : Array SparsePolyZp)
   split
   next hi =>
     simp only [id_eq]
-    rw [StrictSquarefreeEntry.set_read_back factors index hi,
-      getElem!_pos factors index hi]
+    rw [Array.set_getElem_self hi]
     rfl
   next hi => simp [hi]
 
@@ -566,8 +566,7 @@ theorem factorLoop1_preserves {State : Type}
         rcases hstep index hindex rng result hresult with
           ⟨factors, rng', hedf, hnext⟩
         dsimp only
-        rw [StrictSquarefreeEntry.set_read_back components index hindex,
-          getElem!_pos components index hindex, hedf]
+        rw [Array.set_getElem_self hindex, hedf]
         exact ih (components.size - (index + 1)) (by omega)
           (index + 1) rng'
           (Generated.StrictFactorZp._loop___factor_Zp_0_raw_ir
@@ -605,8 +604,7 @@ theorem factorLoop2_preserves {State : Type}
         rcases hstep index hindex rng result hresult with
           ⟨components, output, rng', hddf, hedf, houtput⟩
         dsimp only
-        rw [StrictSquarefreeEntry.set_read_back squarefreeFactors index hindex,
-          getElem!_pos squarefreeFactors index hindex, hddf]
+        rw [Array.set_getElem_self hindex, hddf]
         simp only [hedf]
         exact ih (squarefreeFactors.size - (index + 1)) (by omega)
           (index + 1) rng' output houtput rfl
@@ -688,8 +686,7 @@ theorem factorLoop1_refines {State : Type}
       split
       next hindex =>
         dsimp only
-        rw [StrictSquarefreeEntry.set_read_back components index hindex,
-          getElem!_pos components index hindex]
+        rw [Array.set_getElem_self hindex]
         let component := components[index]
         have hcomponentMem : component ∈ components.toList := by
           exact List.getElem_mem (by simpa using hindex)
@@ -814,8 +811,7 @@ theorem factorLoop2_refines {State : Type}
       split
       next hindex =>
         dsimp only
-        rw [StrictSquarefreeEntry.set_read_back squarefreeFactors index hindex,
-          getElem!_pos squarefreeFactors index hindex]
+        rw [Array.set_getElem_self hindex]
         let sqfItem := squarefreeFactors[index]
         have hsqfMem : sqfItem ∈ squarefreeFactors.toList := by
           exact List.getElem_mem (by simpa using hindex)
@@ -932,6 +928,7 @@ theorem pass8_makeMonic_eq (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)
   let lc := source[0].2
   have hmem : source[0] ∈ source.toList := Array.getElem_mem_toList hsize
   have hred : Zp.Reduced this._p.toNat lc := hcanonical.1 _ hmem
+  have hmod := CLPoly.Impl.StrictWordArithmetic.word_ne_zero (Fact.out : Nat.Prime this._p.toNat).pos
   have hnz : lc.val ≠ 0 := hcanonical.2.2 _ hmem
   have hnonempty : source ≠ #[] := fun he => by simp [he] at hsize
   by_cases hone : lc.val = 1
@@ -940,7 +937,7 @@ theorem pass8_makeMonic_eq (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)
       hsize, hnonempty, ← show lc = source[0].2 from rfl, hone]
   · obtain ⟨hmodelRed, hmodelInv⟩ := Pass8SparseDivision.inv_val_toZMod_mul this._p lc
       (UInt64.toNat_inj.mp hred.1) hred.2 hnz
-    let inv := CLPoly.Impl.StrictPolynomialGCDRefinement.generatedZpInvIR this lc
+    let inv := CLPoly.Impl.StrictPolynomialGCDRefinement.generatedZpInvIR this lc hmod hnz
     have hpos : 0 < lc.val.toNat := Nat.pos_of_ne_zero (fun h => hnz (UInt64.toNat_inj.mp h))
     obtain ⟨hinvBound, hinv⟩ := CLPoly.Impl.StrictWordArithmetic.dense_upoly_zp_nmod_inv_ir_correct
       this lc.val (Fact.out : Nat.Prime this._p.toNat) hpos hred.2
@@ -949,7 +946,7 @@ theorem pass8_makeMonic_eq (this : DenseUPolyZp) [Fact (Nat.Prime this._p.toNat)
       exact (eq_inv_of_mul_eq_one_left hmodelInv).trans (eq_inv_of_mul_eq_one_left hinv).symm)
     simp [Generated.StrictSelectPrime.makeMonic, Generated.StrictDDF.__upoly_make_monic_ir,
       StrictSquarefreeZp.upolyMakeMonicIR, SparsePolyZp.front!, getElem!_pos source 0 hsize,
-      hsize, hnonempty, ← show lc = source[0].2 from rfl, hone, pass8_monic_loop_eq, hsame, inv]
+      hsize, hnonempty, ← show lc = source[0].2 from rfl, hone, hmod, hnz, pass8_monic_loop_eq, hsame, inv]
 
 /-- End-to-end refinement of the exact generated C++ `__factor_Zp` control
 flow, including the sorted-permutation abstraction of the source sort. -/
@@ -1005,7 +1002,7 @@ theorem __factor_Zp_raw_ir_refines_FactorZpCorrect
         Zp.toZMod this._p.toNat f[0]!.2 := by
       simpa [Polynomial.leadingCoeff, hzero] using hlead
     refine ⟨f[0]!.2, #[], ?_, ?_, by simp, by simp [FactorDegreeOrdered]⟩
-    · simp [Generated.StrictFactorZp.__factor_Zp_raw_ir, hempty, hconstant, SparsePolyZp.front!]
+    · simp [Generated.StrictFactorZp.__factor_Zp_raw_ir, hnonempty, hconstant, getElem!_pos f 0 hnonempty]
     · simpa [FactorZpCorrect, factorResultToL2, hcoeff] using
         (Polynomial.eq_C_of_natDegree_eq_zero hzero)
   have hgetDeg : get_deg f > 0 := hpositivity.mpr hdegreePositive
@@ -1086,8 +1083,7 @@ theorem __factor_Zp_raw_ir_refines_FactorZpCorrect
     · exact hquality
   refine ⟨lc, sorted, ?_,
     factorZpCorrect_perm hcorrectUnsorted hpermDecoded, hsortedCanonical, hsorted⟩
-  simp only [Generated.StrictFactorZp.__factor_Zp_raw_ir, hempty,
-    Bool.false_eq_true, ↓reduceIte]
+  simp only [Generated.StrictFactorZp.__factor_Zp_raw_ir, dif_pos hnonempty]
   have hnotConstant : ¬get_deg f ≤ 0 := by
     intro hle
     have hltInt : (0 : Int) < (get_deg f).toInt := by

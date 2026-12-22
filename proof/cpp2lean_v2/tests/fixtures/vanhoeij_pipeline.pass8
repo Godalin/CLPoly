@@ -87,7 +87,7 @@ partial def _loop___vanhoeij_try_recombine_upoly_1_ir (target_2 : Int32) (answer
     let norms_2 : Array QQ := __refret_3_1.2.2.2
     let retained_1 : Array Nat := (__lll_short_span_from_norms norms_2 bound_1)
     let answer_4 : VanHoeijResult := { answer_3 with cld_columns := added_1 }
-    let answer_5 : VanHoeijResult := { answer_4 with retained_rows := (((Array.size retained_1)).toUInt32.toInt32) }
+    let answer_5 : VanHoeijResult := { answer_4 with retained_rows := (Array.size retained_1) }
     let groups_1 : Array (Array Int32) := (__extract_candidates_ir retained_1 transform_2 r_1)
     let __refret_4_1 : (Bool × VanHoeijResult) := (__vanhoeij_validate_partition f lifted m groups_1 answer_5)
     let answer_6 : VanHoeijResult := __refret_4_1.snd

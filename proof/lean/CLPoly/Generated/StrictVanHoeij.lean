@@ -22,10 +22,20 @@ def normL1 (f : SparsePolyZZ) : ZZ := normL1Loop f 0 0
 
 /-- Preserve the source int cast, assertion and integer left shift. -/
 def cldBound (f : SparsePolyZZ) : RawExec ZZ :=
-  let n : Int32 := (get_deg f).toInt32
-  if 0 < n then
-    .ok (n.toInt * ((1 : ZZ) <<< (n - 1).toInt.toNat) * normL1 f)
-  else .error .assertionFailure
+  if f.isEmpty then .error .assertionFailure
+  else if f[0]!.1.deg < 2 ^ 31 then
+    let n : Int32 := (get_deg f).toInt32
+    if hn : 0 < n then
+      have safe : (CheckedInt.sub32 n 1).isOk = true := by
+        have hp := Int32.lt_iff_toInt_lt.mp hn
+        rw [Int32.toInt_zero] at hp
+        have hu := n.toInt_lt
+        have hs : -2147483648 ≤ n.toInt - 1 ∧ n.toInt - 1 ≤ 2147483647 := by omega
+        simp [CheckedInt.sub32, CheckedInt.narrow32, hs] <;> rfl
+      let shift := CheckedInt.constant (CheckedInt.sub32 n 1) safe
+      .ok (n.toInt * ((1 : ZZ) <<< shift.toInt.toNat) * normL1 f)
+    else .error .assertionFailure
+  else .error .arithmeticOverflow
 
 /-- The source loop cannot overflow its signed index while index < count. -/
 theorem int32_increment_toInt_of_lt (index count : Int32) (hlt : index < count) :
@@ -122,7 +132,7 @@ structure VanHoeijResult where
   factors : Array SparsePolyZZ := #[]
   complete : Bool := false
   cldColumns : Int32 := 0
-  retainedRows : Int32 := 0
+  retainedRows : Nat := 0
 
 /-- Both mutations in the source group loop: modular product then degree sum. -/
 def partitionProductLoop (group : Array Int32) (lifted : Array SparsePolyZZ)
@@ -135,8 +145,8 @@ def partitionProductLoop (group : Array Int32) (lifted : Array SparsePolyZZ)
       let position := source.toInt64.toNat
       if hp : position < lifted.size then
         let product' ← multiplyNormalizeModRaw product lifted[position] modulus
-        partitionProductLoop group lifted modulus (index + 1) product'
-          (degree + get_deg lifted[position])
+        let next ← CheckedInt.add64 degree (get_deg lifted[position])
+        partitionProductLoop group lifted modulus (index + 1) product' next
       else .error (.outOfBounds 8 position)
   else .ok (product, degree)
 termination_by group.size - index

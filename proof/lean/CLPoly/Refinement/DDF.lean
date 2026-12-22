@@ -152,7 +152,7 @@ def strictExactDivIR (dividend divisor : SparsePolyZp) : RawExec SparsePolyZp :=
 
 /-- Execute the generated entry on its source nonempty domain. -/
 def strictMakeMonicIR (f : SparsePolyZp) : RawExec SparsePolyZp :=
-  if 0 < f.size then .ok (Generated.StrictDDF.__upoly_make_monic_ir f).2
+  if live : 0 < f.size then .ok (Generated.StrictDDF.__upoly_make_monic_ir f live).2
   else .error .assertionFailure
 
 /-- A canonical monic input takes the generated early-return branch. -/
@@ -166,7 +166,7 @@ theorem strictMakeMonicIR_eq_of_monic
   have hlead := sparse_leading_val_eq_one_of_monic this._p.toNat f hcanonical
     hnonempty hmonic
   simp [strictMakeMonicIR, hnonempty, Generated.StrictDDF.__upoly_make_monic_ir,
-    SparsePolyZp.front!, getElem!_pos f 0 hnonempty, hlead]
+    hlead]
 
 /-- Execute the same typeclass binding as `polynomial_GCD` in Pass 8. -/
 def strictDDFGCDIR (left right : SparsePolyZp) : RawExec SparsePolyZp :=
@@ -412,8 +412,8 @@ theorem strictMulIR_refines_mul
 
 def strictPowmodIR (base : SparsePolyZp) (exponent : Int)
     (modulus : SparsePolyZp) : RawExec SparsePolyZp :=
-  if 0 < modulus.size then
-    .ok (Generated.StrictDDF.__upoly_powmod_ir base exponent modulus)
+  if live : 0 < modulus.size then
+    .ok (Generated.StrictDDF.__upoly_powmod_ir base exponent modulus live)
   else
     .error .assertionFailure
 
@@ -1281,11 +1281,10 @@ private theorem pass8Powmod_refines
     (hm : SparsePolyZp.Canonical p.toNat modulus)
     (hs : 0 < modulus.size) (hmonic : (SparsePolyZp.toPoly p.toNat modulus).Monic)
     (hdegree : 0 < (SparsePolyZp.toPoly p.toNat modulus).natDegree) :
-    SparsePolyZp.Canonical p.toNat (__upoly_powmod_ir base (e : Int) modulus) ∧
-      SparsePolyZp.toPoly p.toNat (__upoly_powmod_ir base (e : Int) modulus) =
+    SparsePolyZp.Canonical p.toNat (__upoly_powmod_ir base (e : Int) modulus hs) ∧
+      SparsePolyZp.toPoly p.toNat (__upoly_powmod_ir base (e : Int) modulus hs) =
         SparsePolyZp.toPoly p.toNat base ^ e %ₘ SparsePolyZp.toPoly p.toNat modulus := by
-  have hprime : (SparsePolyZp.front! modulus).2.prime = p := by
-    rw [SparsePolyZp.front!, getElem!_pos modulus 0 hs]
+  have hprime : modulus[0].2.prime = p := by
     exact UInt64.toNat_inj.mp (hm.1 _ (Array.getElem_mem_toList hs)).1
   let one : SparsePolyZp := #[(UMonomial.mk 0, Generated.StrictDDF.__make_zp_ir 1 p)]
   have hone : SparsePolyZp.Canonical p.toNat one ∧ SparsePolyZp.toPoly p.toNat one = 1 :=
@@ -1322,7 +1321,7 @@ theorem strictPowmodIR_refines
       SparsePolyZp.Canonical p.toNat output ∧
       SparsePolyZp.toPoly p.toNat output =
         SparsePolyZp.toPoly p.toNat base ^ e %ₘ SparsePolyZp.toPoly p.toNat modulus := by
-  exact ⟨_, by simp only [strictPowmodIR, if_pos hs],
+  exact ⟨_, by simp only [strictPowmodIR, dif_pos hs],
     pass8Powmod_refines p base e modulus hbase hm hs hmonic hdegree⟩
 
 /-- Execute and refine the common powmod/subtract-X/public-GCD prefix of one
@@ -1617,7 +1616,7 @@ private theorem pass8Loop_refines
     ∀ state : DDFProofState this original,
       ∃ finalState : DDFProofState this original,
         _loop___ddf_Zp_0_ir state.d state.fStar state.h state.result this._p =
-          (1, finalState.fStar, finalState.result) ∧
+          .ok (1, finalState.fStar, finalState.result) ∧
         get_deg finalState.fStar < (2 * finalState.d).toInt64 ∧
         ddfLoop (SparsePolyZp.toPoly this._p.toNat state.h)
             (SparsePolyZp.toPoly this._p.toNat state.fStar) state.d.toNat
@@ -1627,7 +1626,7 @@ private theorem pass8Loop_refines
       ddfProofStateMeasure state = n →
       ∃ finalState : DDFProofState this original,
         _loop___ddf_Zp_0_ir state.d state.fStar state.h state.result this._p =
-          (1, finalState.fStar, finalState.result) ∧
+          .ok (1, finalState.fStar, finalState.result) ∧
         get_deg finalState.fStar < (2 * finalState.d).toInt64 ∧
         ddfLoop (SparsePolyZp.toPoly this._p.toNat state.h)
             (SparsePolyZp.toPoly this._p.toNat state.fStar) state.d.toNat
@@ -1649,6 +1648,12 @@ private theorem pass8Loop_refines
           2 ^ 62 := canonical_natDegree_lt_of_terms_lt this._p.toNat fStar
             hinvariant.fStar_canonical hfNonzero (2 ^ 62)
             hinvariant.fStar_degree_bound
+      have hfit : (2 : UInt64) * d ≤ 9223372036854775807 := by
+        rw [UInt64.le_iff_toNat_le, UInt64.toNat_mul]
+        apply Nat.le_trans (Nat.mod_le _ _)
+        have bound := hinvariant.d_bound
+        change 2 * d.toNat ≤ 9223372036854775807
+        omega
       by_cases hterm : get_deg fStar < (2 * d).toInt64
       · have htermNat := strict_ddf_term_degree_lt this._p.toNat d fStar
           hinvariant.d_bound (lt_of_lt_of_le hinvariant.p0 (Nat.le_refl _))
@@ -1656,7 +1661,7 @@ private theorem pass8Loop_refines
           (lt_trans hfDegree (by norm_num)) hterm
         refine ⟨⟨d, fStar, h, result, hinvariant⟩, ?_, hterm, ?_⟩
         · rw [_loop___ddf_Zp_0_ir]
-          simp only [if_true, if_pos hterm]
+          simp only [if_pos hfit, if_pos hterm]
         · rw [ddfLoop]
           simp only [dif_pos htermNat]
           by_cases hpositive :
@@ -1672,8 +1677,8 @@ private theorem pass8Loop_refines
             this._p hinvariant hterm with
           ⟨hPow, gdRaw, hpowRun, hgcdRun, hPowCanonical, hPowSemantic,
             hgdCanonical, hgdSemantic⟩
-        have hPowPass8 : Generated.StrictDDF.__upoly_powmod_ir h (this._p.toNat : Int) fStar = hPow := by
-          simpa only [strictPowmodIR, if_pos hfNonempty, Except.ok.injEq] using hpowRun
+        have hPowPass8 : Generated.StrictDDF.__upoly_powmod_ir h (this._p.toNat : Int) fStar hfNonempty = hPow := by
+          simpa only [strictPowmodIR, dif_pos hfNonempty, Except.ok.injEq] using hpowRun
         have hGCDPass8 : polynomial_GCD
             (Generated.StrictDDF.__upoly_subtract_x_ir hPow this._p) fStar = gdRaw := by
           simpa only [strictDDFGCDIR, Except.ok.injEq] using hgcdRun
@@ -1714,8 +1719,8 @@ private theorem pass8Loop_refines
               have hparts : gdRaw.isEmpty = false ∧ get_deg gdRaw > 0 := by simpa using hsplit
               by_contra hn
               simpa [Array.isEmpty_iff_size_eq_zero.mpr (Nat.eq_zero_of_not_pos hn)] using hparts.1
-            have hMonicPass8 : (Generated.StrictDDF.__upoly_make_monic_ir gdRaw).2 = gdRaw := by
-              simpa only [strictMakeMonicIR, if_pos hGdNotEmpty, Except.ok.injEq] using hmonicRun
+            have hMonicPass8 : (Generated.StrictDDF.__upoly_make_monic_ir gdRaw hGdNotEmpty).2 = gdRaw := by
+              simpa only [strictMakeMonicIR, dif_pos hGdNotEmpty, Except.ok.injEq] using hmonicRun
             have hQuotPass8 : pair_vec_div SparsePolyZp.empty fStar gdRaw
                 (SparsePolyZp.comp fStar) = quotient := by
               simpa only [strictExactDivIR, Except.ok.injEq] using hdivRun
@@ -1724,7 +1729,7 @@ private theorem pass8Loop_refines
             have hDecPass8 : ddfWellFoundedMeasure quotient (d+1) <
                 ddfWellFoundedMeasure fStar d := hdecrease
             rw [_loop___ddf_Zp_0_ir]
-            simp only [if_true, if_neg hterm, hPowPass8, hGCDPass8, hsplit, if_true,
+            simp only [if_pos hfit, if_neg hterm, dif_pos hfNonempty, hPowPass8, hGCDPass8, dif_pos hsplit,
               hMonicPass8, hQuotPass8, hnormalization, hModPass8, id_eq, dif_pos hDecPass8]
             exact hrecursiveRun
           · rw [ddfLoop]
@@ -1763,8 +1768,8 @@ private theorem pass8Loop_refines
           · have hDecPass8 : ddfWellFoundedMeasure fStar (d+1) <
                 ddfWellFoundedMeasure fStar d := hstep.2
             rw [_loop___ddf_Zp_0_ir]
-            simp only [if_true, if_neg hterm, hPowPass8, hGCDPass8, hnoSplit, Bool.false_eq_true,
-              if_false, dif_pos hDecPass8]
+            simp only [if_pos hfit, if_neg hterm, dif_pos hfNonempty, hPowPass8, hGCDPass8, hnoSplit, Bool.false_eq_true,
+              ↓reduceDIte, dif_pos hDecPass8]
             exact hrecursiveRun
           · rw [ddfLoop]
             simp only [dif_neg (not_lt_of_ge hactiveNat)]
@@ -1854,16 +1859,19 @@ theorem strictDDFEntryIR_refines_ddf
     refine ⟨finalState.result.push
         (finalState.fStar, (get_deg finalState.fStar).toUInt64), ?_, ?_,
           ?_, ?_, ?_⟩
-    · have hmonicPass8 : (Generated.StrictDDF.__upoly_make_monic_ir finalState.fStar).2 =
+    · have hmonicPass8 : (Generated.StrictDDF.__upoly_make_monic_ir finalState.fStar hfinalNonempty).2 =
             finalState.fStar := by
-        simpa only [strictMakeMonicIR, if_pos hfinalNonempty, Except.ok.injEq] using hmonicRun
-      rw [Generated.StrictDDF.__ddf_Zp_raw_ir, if_neg (by simp [hfNotEmpty]), __ddf_Zp_ir]
-      simp only [SparsePolyZp.front!, hfPrime]
+        simpa only [strictMakeMonicIR, dif_pos hfinalNonempty, Except.ok.injEq] using hmonicRun
+      rw [Generated.StrictDDF.__ddf_Zp_raw_ir, dif_pos hfNonempty, __ddf_Zp_ir]
+      rw [getElem!_pos f 0 hfNonempty] at hfPrime
+      simp only [hfPrime]
       have hloop : _loop___ddf_Zp_0_ir 1 f initialH #[] this._p =
-          (1, finalState.fStar, finalState.result) := hloopRun
+          .ok (1, finalState.fStar, finalState.result) := hloopRun
       dsimp only [initialH] at hloop
       rw [hloop]
       simp [hguard, hmonicPass8]
+      exact Int64.le_iff_toInt_le.mpr
+        (Int.le_of_lt (Int64.lt_iff_toInt_lt.mp (hpositiveIff.mpr hpositive)))
     · rw [ddfResultToL2_push, hdegreeWord, hddfSemantic]
       simp [ddfRawFinishToL2, hpositive]
     · intro item hitem
@@ -1893,10 +1901,11 @@ theorem strictDDFEntryIR_refines_ddf
     refine ⟨finalState.result, ?_, ?_, finalState.valid.result_canonical,
       finalState.valid.result_degree_positive,
       finalState.valid.result_index_positive⟩
-    · rw [Generated.StrictDDF.__ddf_Zp_raw_ir, if_neg (by simp [hfNotEmpty]), __ddf_Zp_ir]
-      simp only [SparsePolyZp.front!, hfPrime]
+    · rw [Generated.StrictDDF.__ddf_Zp_raw_ir, dif_pos hfNonempty, __ddf_Zp_ir]
+      rw [getElem!_pos f 0 hfNonempty] at hfPrime
+      simp only [hfPrime]
       have hloop : _loop___ddf_Zp_0_ir 1 f initialH #[] this._p =
-          (1, finalState.fStar, finalState.result) := hloopRun
+          .ok (1, finalState.fStar, finalState.result) := hloopRun
       dsimp only [initialH] at hloop
       rw [hloop]
       simp [hguard]

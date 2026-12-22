@@ -232,28 +232,35 @@ def strictHenselEEAExecutionInvariant
     exact ⟨state.r0[0]'hstate.r0Nonempty,
       Array.getElem?_eq_getElem hstate.r0Nonempty⟩
   inverseReady := by
-    intro state leading _ _ _
+    intro state leading hprefix _ hread
+    have hstate := strictHenselEEAPrefix_stateInvariant this hcfg initial
+      hinitial state hprefix
+    have hlead : leading.2.val ≠ 0 := by
+      rw [Array.getElem?_eq_getElem hstate.r0Nonempty] at hread
+      rw [← Option.some.inj hread]
+      exact hstate.r0Canonical.2.2 _ (Array.getElem_mem_toList hstate.r0Nonempty)
     let inverse : Zp :=
       { val := Generated.StrictGCD.dense_upoly_zp_nmod_inv_ir this
-          leading.2.val,
+          leading.2.val hcfg.1 hlead,
         prime := this._p }
-    exact ⟨inverse, rfl⟩
+    exact ⟨inverse, by simp [strictHenselEEARawOps, inverse, hcfg.1, hlead]⟩
   scaleReady := by
     intro state leading inverse _ _ _ _
+    simp only [strictHenselEEARawOps, strictHenselEEAScaleNormalizeIR, dif_pos hcfg.1]
     exact ⟨SparsePolyZp.normalization (state.r0.map fun term =>
         (term.1,
           { val := Generated.StrictGCD.dense_upoly_zp_nmod_mul_ir this
-              term.2.val inverse.val,
+              term.2.val inverse.val hcfg.1,
             prime := this._p })),
       SparsePolyZp.normalization (state.s0.map fun term =>
         (term.1,
           { val := Generated.StrictGCD.dense_upoly_zp_nmod_mul_ir this
-              term.2.val inverse.val,
+              term.2.val inverse.val hcfg.1,
             prime := this._p })),
       SparsePolyZp.normalization (state.t0.map fun term =>
         (term.1,
           { val := Generated.StrictGCD.dense_upoly_zp_nmod_mul_ir this
-              term.2.val inverse.val,
+              term.2.val inverse.val hcfg.1,
             prime := this._p })), rfl, rfl, rfl⟩
 
 /-- The generated EEA now runs with the concrete VHC divmod implementation
@@ -300,9 +307,9 @@ theorem strictHenselEEAMulCoefficientIR_refines
     (left right : Zp)
     (hleft : CLPoly.Math.Zp.Reduced this._p.toNat left) :
     CLPoly.Math.Zp.Reduced this._p.toNat
-        (strictHenselEEAMulCoefficientIR this left right) ∧
+        (strictHenselEEAMulCoefficientIR this hcfg.1 left right) ∧
       CLPoly.Math.Zp.toZMod this._p.toNat
-          (strictHenselEEAMulCoefficientIR this left right) =
+          (strictHenselEEAMulCoefficientIR this hcfg.1 left right) =
         CLPoly.Math.Zp.toZMod this._p.toNat left *
           CLPoly.Math.Zp.toZMod this._p.toNat right := by
   have hp : 0 < this._p.toNat := by
@@ -312,7 +319,7 @@ theorem strictHenselEEAMulCoefficientIR_refines
       left.val right.val hcfg hleft.2
   have hbound :
       (Generated.StrictGCD.dense_upoly_zp_nmod_mul_ir this left.val
-          right.val).toNat < this._p.toNat := by
+          right.val hcfg.1).toNat < this._p.toNat := by
     rw [hmul]
     exact Nat.mod_lt _ hp
   refine ⟨⟨rfl, hbound⟩, ?_⟩
@@ -330,7 +337,7 @@ private theorem strictHenselEEAScaleList_toPoly
       CLPoly.Math.SparsePolyZp.AllReduced this._p.toNat terms →
       CLPoly.Math.listSum this._p.toNat
           (terms.map fun term =>
-            (term.1, strictHenselEEAMulCoefficientIR this term.2 coefficient)) =
+            (term.1, strictHenselEEAMulCoefficientIR this hcfg.1 term.2 coefficient)) =
         Polynomial.C (CLPoly.Math.Zp.toZMod this._p.toNat coefficient) *
           CLPoly.Math.listSum this._p.toNat terms := by
   intro terms hterms
@@ -363,7 +370,7 @@ theorem strictHenselEEAScaleNormalizeIR_refines
         Polynomial.C (CLPoly.Math.Zp.toZMod this._p.toNat coefficient) *
           CLPoly.Math.SparsePolyZp.toPoly this._p.toNat f := by
   let mapped := f.map fun term =>
-    (term.1, strictHenselEEAMulCoefficientIR this term.2 coefficient)
+    (term.1, strictHenselEEAMulCoefficientIR this hcfg.1 term.2 coefficient)
   let output := SparsePolyZp.normalization mapped
   have hmapped : CLPoly.Math.SparsePolyZp.WellFormed_arr this._p.toNat
       mapped := by
@@ -373,12 +380,12 @@ theorem strictHenselEEAScaleNormalizeIR_refines
     rcases hterm with ⟨source, hsource, rfl⟩
     exact (strictHenselEEAMulCoefficientIR_refines this hcfg source.2
       coefficient (hf source hsource)).1
-  refine ⟨output, rfl,
+  refine ⟨output, by simp [strictHenselEEAScaleNormalizeIR, hcfg.1, output, mapped],
     henselEEANormalization_wellFormed this._p.toNat mapped hmapped, ?_⟩
   rw [henselEEANormalization_toPoly this._p.toNat mapped]
   unfold CLPoly.Math.SparsePolyZp.toPoly
   rw [show mapped.toList = f.toList.map (fun term =>
-      (term.1, strictHenselEEAMulCoefficientIR this term.2 coefficient)) by
+      (term.1, strictHenselEEAMulCoefficientIR this hcfg.1 term.2 coefficient)) by
     simp [mapped]]
   exact strictHenselEEAScaleList_toPoly this hcfg coefficient f.toList hf
 

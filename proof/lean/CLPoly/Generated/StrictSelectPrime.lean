@@ -24,8 +24,8 @@ structure CandidateRawOps (State : Type) where
 
 /-- Bind the source call to the generated make-monic entry. -/
 def makeMonic (input : SparsePolyZp) : RawExec (Zp × SparsePolyZp) :=
-  if input.isEmpty then .error .assertionFailure
-  else .ok (Generated.StrictDDF.__upoly_make_monic_ir input)
+  if live : 0 < input.size then .ok (Generated.StrictDDF.__upoly_make_monic_ir input live)
+  else .error .assertionFailure
 
 def _loop___select_prime_upoly_0_ir (__rangefor_idx_1_2 : Nat) (__rangefor_cont_1_2 : Array SparsePolyZp) (irr_factors_3 : Array SparsePolyZp) : (Int64 × Array SparsePolyZp × Array SparsePolyZp) :=
   if live : (__rangefor_idx_1_2 < (Array.size __rangefor_cont_1_2)) then

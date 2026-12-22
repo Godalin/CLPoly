@@ -20,10 +20,10 @@ def _lambda___factor_Zp_1_ir (a : (SparsePolyZp × UInt64)) (b : (SparsePolyZp �
   ((get_deg a.fst) < (get_deg b.fst))
 
 def _loop___factor_Zp_0_ir (__rangefor_idx_2_2 : Nat) (__rangefor_cont_2_2 : Array SparsePolyZp) (result_4 : Array (SparsePolyZp × UInt64)) (sj_ej_1 : (SparsePolyZp × UInt64)) : (Int64 × Array SparsePolyZp × Array (SparsePolyZp × UInt64)) :=
-  if (__rangefor_idx_2_2 < (Array.size __rangefor_cont_2_2)) then
-    let hi_1 : SparsePolyZp /- ref residual -/ := (__rangefor_cont_2_2[(__rangefor_idx_2_2)]!)
+  if live : (__rangefor_idx_2_2 < (Array.size __rangefor_cont_2_2)) then
+    let hi_1 : SparsePolyZp /- ref residual -/ := (__rangefor_cont_2_2[__rangefor_idx_2_2]'live)
     let result_5 : Array (SparsePolyZp × UInt64) := (Array.push result_4 (((id hi_1), sj_ej_1.snd)))
-    let __rangefor_cont_2_3 : Array SparsePolyZp := (Array.set! __rangefor_cont_2_2 __rangefor_idx_2_2 hi_1)
+    let __rangefor_cont_2_3 : Array SparsePolyZp := (Array.set __rangefor_cont_2_2 __rangefor_idx_2_2 hi_1 live)
     let __rangefor_idx_2_3 : Nat := (__rangefor_idx_2_2 + (1 : Nat))
     _loop___factor_Zp_0_ir __rangefor_idx_2_3 __rangefor_cont_2_3 result_5 sj_ej_1
   else
@@ -42,8 +42,8 @@ def _loop___factor_Zp_1_raw_ir {State : Type} (ops : FactorZpRawOps State)
     (__rangefor_cont_1_2 : Array (SparsePolyZp × UInt64)) (multiplicity : UInt64)
     (__rangefor_idx_1_2 : Nat) (rng_3 : State) (result_3 : Array (SparsePolyZp × UInt64)) :
     RawExec (Array (SparsePolyZp × UInt64) × State) :=
-  if (__rangefor_idx_1_2 < (Array.size __rangefor_cont_1_2)) then
-    let gk_dk_1 : (SparsePolyZp × UInt64) /- ref residual -/ := (__rangefor_cont_1_2[(__rangefor_idx_1_2)]!)
+  if live : (__rangefor_idx_1_2 < (Array.size __rangefor_cont_1_2)) then
+    let gk_dk_1 : (SparsePolyZp × UInt64) /- ref residual -/ := (__rangefor_cont_1_2[__rangefor_idx_1_2]'live)
     let factors_k_1 : Array SparsePolyZp := (#[])
     match ops.edf factors_k_1 gk_dk_1.fst gk_dk_1.snd rng_3 with
     | .error fault => .error fault
@@ -56,20 +56,20 @@ def _loop___factor_Zp_1_raw_ir {State : Type} (ops : FactorZpRawOps State)
       let __rangefor_cont_2_2 : Array SparsePolyZp := __loop_ret___factor_Zp_0_1.2.1
       let result_4 : Array (SparsePolyZp × UInt64) := __loop_ret___factor_Zp_0_1.2.2
       let _factors_k_3 : Array SparsePolyZp := __rangefor_cont_2_2
-      let __rangefor_cont_1_3 : Array (SparsePolyZp × UInt64) := (Array.set! __rangefor_cont_1_2 __rangefor_idx_1_2 gk_dk_1)
+      let __rangefor_cont_1_3 : Array (SparsePolyZp × UInt64) := (Array.set __rangefor_cont_1_2 __rangefor_idx_1_2 gk_dk_1 live)
       let __rangefor_idx_1_3 : Nat := (__rangefor_idx_1_2 + (1 : Nat))
       _loop___factor_Zp_1_raw_ir ops __rangefor_cont_1_3 multiplicity __rangefor_idx_1_3 rng_4 result_4
   else
     .ok (result_3, rng_3)
 termination_by Array.size __rangefor_cont_1_2 - __rangefor_idx_1_2
-decreasing_by simp only [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]; omega
+decreasing_by simp only [Array.size_set]; omega
 
 def _loop___factor_Zp_2_raw_ir {State : Type} (ops : FactorZpRawOps State)
     (__rangefor_cont_0_2 : Array (SparsePolyZp × UInt64)) (__rangefor_idx_0_2 : Nat)
     (rng_2 : State) (result_2 : Array (SparsePolyZp × UInt64)) :
     RawExec (Array (SparsePolyZp × UInt64)) :=
-  if (__rangefor_idx_0_2 < (Array.size __rangefor_cont_0_2)) then
-    let sj_ej_1 : (SparsePolyZp × UInt64) /- ref residual -/ := (__rangefor_cont_0_2[(__rangefor_idx_0_2)]!)
+  if live : (__rangefor_idx_0_2 < (Array.size __rangefor_cont_0_2)) then
+    let sj_ej_1 : (SparsePolyZp × UInt64) /- ref residual -/ := (__rangefor_cont_0_2[__rangefor_idx_0_2]'live)
     match ops.ddf sj_ej_1.fst with
     | .error fault => .error fault
     | .ok ddf_1 =>
@@ -80,22 +80,20 @@ def _loop___factor_Zp_2_raw_ir {State : Type} (ops : FactorZpRawOps State)
       | .ok __loop_ret___factor_Zp_1_1 =>
         let result_3 : Array (SparsePolyZp × UInt64) := __loop_ret___factor_Zp_1_1.1
         let rng_3 : State := __loop_ret___factor_Zp_1_1.2
-        let __rangefor_cont_0_3 : Array (SparsePolyZp × UInt64) := (Array.set! __rangefor_cont_0_2 __rangefor_idx_0_2 sj_ej_1)
+        let __rangefor_cont_0_3 : Array (SparsePolyZp × UInt64) := (Array.set __rangefor_cont_0_2 __rangefor_idx_0_2 sj_ej_1 live)
         let __rangefor_idx_0_3 : Nat := (__rangefor_idx_0_2 + (1 : Nat))
         _loop___factor_Zp_2_raw_ir ops __rangefor_cont_0_3 __rangefor_idx_0_3 rng_3 result_3
   else
     .ok result_2
 termination_by Array.size __rangefor_cont_0_2 - __rangefor_idx_0_2
-decreasing_by simp only [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]; omega
+decreasing_by simp only [Array.size_set]; omega
 
 def __factor_Zp_raw_ir {State : Type} (ops : FactorZpRawOps State)
     (initialRng : State) (f : SparsePolyZp) : RawExec (Zp × Array (SparsePolyZp × UInt64)) :=
-  if f.isEmpty then .error .assertionFailure
-  else
-    let _p_1 : UInt64 := (SparsePolyZp.front! f).snd.prime
+  if live : 0 < f.size then
+    let _p_1 : UInt64 := (f[0]'live).snd.prime
     if ((get_deg f) <= (0 : Int64)) then
-      -- require (h_nonempty): (! (Array.isEmpty f))
-      .ok ((SparsePolyZp.front! f).snd, #[])
+      .ok ((f[0]'live).snd, #[])
     else
       match ops.makeMonic f with
       | .error fault => .error fault
@@ -114,5 +112,6 @@ def __factor_Zp_raw_ir {State : Type} (ops : FactorZpRawOps State)
           | .ok result_2 =>
             let result_6 : Array (SparsePolyZp × UInt64) := (result_2.toList.mergeSort (fun a b => !(_lambda___factor_Zp_1_ir b a))).toArray
             .ok (lc_1, id result_6)
+  else .error .assertionFailure
 
 end Generated.StrictFactorZp
