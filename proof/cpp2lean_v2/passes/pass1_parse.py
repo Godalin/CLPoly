@@ -1244,6 +1244,7 @@ def parse_stmt(node: Any) -> StmtIR | list[StmtIR]:
                 return CompoundAssignStmt(
                     target=parse_expr(inner[0]),
                     op=base_op,
+                    compute_ty=parse_type(node.get("computeResultType", {}).get("qualType", "")),
                     value=parse_expr(inner[1]),
                 )
         # 其他表达式 → ExprStmt
@@ -1641,7 +1642,7 @@ def _propagate_var_types(func):
             return AssignStmt(target=propagate_expr(s.target),
                               value=propagate_expr(s.value))
         if isinstance(s, CompoundAssignStmt):
-            return CompoundAssignStmt(target=propagate_expr(s.target), op=s.op,
+            return CompoundAssignStmt(target=propagate_expr(s.target), op=s.op, compute_ty=s.compute_ty,
                                       value=propagate_expr(s.value))
         if isinstance(s, IfStmt):
             return IfStmt(cond=propagate_expr(s.cond),

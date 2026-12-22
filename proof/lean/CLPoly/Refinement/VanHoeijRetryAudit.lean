@@ -19,6 +19,15 @@ import CLPoly.Refinement.VanHoeijPass8Total
 #print axioms Refinement.StrictRecombine.retryLoop_success_origin
 #print axioms Refinement.StrictRecombine.lllFactorize_success_origin
 #print axioms Refinement.StrictRecombine.nextPrecision_success_exact
+#print axioms Refinement.VanHoeijPass8Pipeline.precisionStep_spec
+#print axioms CheckedInt.narrow32_exact
+#print axioms CheckedInt.narrow64_exact
+#print axioms CheckedInt.double32_exact
+#print axioms CheckedInt.increment32_exact
+#print axioms CheckedInt.notMax_of_lt
+#print axioms Generated.StrictHensel.explicitTargetIndexStep
+#print axioms Refinement.VanHoeijPass8Pipeline.sourceFullLoop_eq
+#print axioms Refinement.StrictRecombine.nextPrecision_fault_iff
 #print axioms Refinement.StrictRecombine.nextPrecision_overflow
 #print axioms Refinement.StrictRecombine.retryLoop_success_nonnegative
 #print axioms Generated.StrictVanHoeijRetry.nextPrecision_increases

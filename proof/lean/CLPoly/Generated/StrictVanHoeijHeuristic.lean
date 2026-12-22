@@ -11,28 +11,24 @@ def clampPrecision (value : Float) : Int32 :=
   else if value ≤ 1.0 then 1
   else max 1 (Float.toInt32 value)
 
-/-- Literal signed counter and overflow guard inside the source power loop.
-The sole erased state fact is positivity of the same actual running power. -/
-def fullPrecisionLoop (p : UInt64) (hp : 2 ≤ p.toNat) (target pa : ZZ)
-    (hpa : 0 < pa) (exponent : Int32) : RawExec Int32 :=
-  if hcontinue : pa ≤ target then
-    if exponent = 2147483647 then .error .arithmeticOverflow
-    else fullPrecisionLoop p hp target (pa * (p.toNat : Int))
-      (Int.mul_pos hpa (by omega)) (exponent + 1)
-  else .ok exponent
-termination_by (target + 1 - pa).toNat
+def fullPrecisionLoop (p : UInt64) (hp : 2 ≤ p.toNat) (target pa_2 : ZZ)
+    (hpa : 0 < pa_2) (exponent_2 : Int32) : RawExec Int32 :=
+  if hcontinue : pa_2 ≤ target then
+    if hmax : exponent_2 = (2147483647 : Int32) then .error .arithmeticOverflow
+    else fullPrecisionLoop p hp target (pa_2 * ((p).toNat : Int))
+      (Int.mul_pos hpa (by omega)) (CheckedInt.increment32 exponent_2 hmax).val
+  else .ok exponent_2
+termination_by (target + 1 - pa_2).toNat
 decreasing_by
   have hpInt : (2 : Int) ≤ p.toNat := by exact_mod_cast hp
-  have hd := Int.mul_le_mul_of_nonneg_left (c := pa) hpInt (Int.le_of_lt hpa)
-  change pa * 2 ≤ pa * (p.toNat : Int) at hd
-  change (0 : Int) < pa at hpa
-  change (pa : Int) ≤ target at hcontinue
+  have hd := Int.mul_le_mul_of_nonneg_left (c := pa_2) hpInt (Int.le_of_lt hpa)
+  change pa_2 * 2 ≤ pa_2 * (p.toNat : Int) at hd
   simp only [ZZ] at *
-  rw [Int.toNat_lt_toNat (by omega : (0 : Int) < target + 1 - pa)]
+  rw [Int.toNat_lt_toNat (by omega : (0 : Int) < target + 1 - pa_2)]
   omega
 
 def fullPrecision (p : UInt64) (target : ZZ) : RawExec Int32 :=
-  if hp : 2 ≤ p.toNat then fullPrecisionLoop p hp target 1 (by decide) 0
+  if hp : 2 ≤ p.toNat then fullPrecisionLoop p hp target ((1 : Int32)).toInt (by decide) (0 : Int32)
   else .error .assertionFailure
 
 /-- Actual heuristic prefix. Floating conversion is guarded, and the signed

@@ -1,5 +1,5 @@
 -- Auto-generated strict raw C++ control flow for `__hensel_step`.
-import CLPoly.Model
+import CLPoly.CheckedInt
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
@@ -8,23 +8,18 @@ namespace Generated.StrictHensel
 
 theorem explicitTargetIndexStep (index limit : Int32) (hlt : index < limit) :
     (index + 1).toInt = index.toInt + 1 := by
-  rw [Int32.toInt_add]
-  change (index.toInt + 1).bmod (2 ^ 32) = index.toInt + 1
-  have hi := Int32.le_toInt index
-  have hl := Int32.lt_iff_toInt_lt.mp hlt
-  have hlimit := Int32.toInt_lt limit
-  apply Int.bmod_eq_of_le <;> omega
+  exact CheckedInt.increment32_exact index (CheckedInt.notMax_of_lt index limit hlt)
 
 def _loop___hensel_lift_upoly_0_ir (i_2 : Int32) (target_4 : ZZ) (a_target : Int32) (p : UInt64) : (Int64 × ZZ) :=
   if hmore : (i_2 < a_target) then
     let target_5 : ZZ := (target_4 * ((p).toNat : Int))
-    let i_3 : Int32 := (i_2 + (1 : Int32))
+    let i_3 : Int32 := (CheckedInt.increment32 i_2 (CheckedInt.notMax_of_lt i_2 a_target hmore)).val
     _loop___hensel_lift_upoly_0_ir i_3 target_5 a_target p
   else
     ((0 : Int64), target_4)
 termination_by (a_target.toInt - i_2.toInt).toNat
 decreasing_by
-  simp only [i_3, explicitTargetIndexStep i_2 a_target hmore]
+  simp only [i_3, CheckedInt.increment32_exact]
   have hlt := Int32.lt_iff_toInt_lt.mp hmore
   omega
 

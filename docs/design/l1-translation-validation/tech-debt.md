@@ -66,15 +66,15 @@
 - **修复成本**：~30 行 Pass 1 + CONSTRUCTOR_MAP 加 HenselNode/PrimeSelectionResult/WangLcResult 字段构造
 - **暴露时间**：Pass 5 第二轮审视（commit `ee8e5cb`）
 
-## TD-5: UB-6 signed 溢出 require 113 个未生成
+## TD-5: UB-6 有符号算术的覆盖范围
 
-- **状态**：open（设计文档 `type-system.md §2.4` 已说"L1 必须保守生成"但 Pass 5 实际没做）
-- **触发**：Lean L1 精化定理时无法 discharge "C++ signed 溢出 == Lean Int 算术"——证明义务缺一个前提
-- **影响范围**：113 个 signed 算术 site，~10 个独立 require 参数（循环不变量自动消化大部分）
-- **根因**：Pass 5 `_collect_ub_requires` 只处理除零/越界/空容器三类，UB-6 留 TODO
-- **修复方案**：扩展 `_collect_ub_requires` 对 `BinOp("+/-/*", _, _)` 当 ty ∈ {Int8/16/32/64} 时生成 `RequireStmt(Int.noOverflow_op a b, "h_no_ovf")`；type-system.md §2.4 已规约模板
-- **修复成本**：~30 行 + 重跑 smoke 看 require 数量爆增情况
-- **暴露时间**：Pass 5 设计阶段（hir-design.md §7.6 已写 TODO）
+仍未关闭。2026-12-22 首个生产入口 `__vanhoeij_next_precision` 接入了受检算术。Pass 5 在表达式上记录计算类型与编号，Pass 8 在求值分支发射检查。Lean 证明覆盖该函数所有 Int32 输入。详见[修正方案](../../fixes/cpp2lean-fix-ub-compensation.md)。
+
+[当前站点清单](../../../proof/cpp2lean_v2/tests/fixtures/ub-sites.txt)按翻译路径列出 Clang 内建有符号运算、Pass 5 及 MIR 条件和生成文件中的注释。复核办法见[第二阶段日志](../../devlog/2026-12-22-cpp2lean-powmod-inventory.md)。同一源码在多条路径出现时分别登记。幂模的两处 ZZ 除数属于 UB-1，不计入已迁移的 Int32 站点。
+
+2026-12-22 补充两条计数器执行路径。Hensel 的同一自增在 Corpus 和独立 Hensel 生成器各出现一次，完整精度自增在 van Hoeij 记录一次，三条均记为 `proved-step`。清单中仍有 208 条 `pending` 有符号运算记录。其他循环、非单位步长、下标与跨函数条件仍需逐项核对。
+
+历史调查的 113 处来自当时的源码范围。当前 Corpus 根与独立生成器覆盖范围不同，不能据此推算剩余数量。下一步按当前实例审查其他 Strict 入口、循环和跨函数调用，并逐项迁移旧的注释条件。不能把未执行分支上的检查上提到函数入口。
 
 ## TD-6: UB-7 unsigned→signed 截断 require 8 个未生成
 

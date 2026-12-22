@@ -13,13 +13,64 @@ Both public theorems are generated into [`Generated.lean`](Generated.lean).
 [`Pipeline/L1.lean`](../Pipeline/L1.lean) re-exports the same strict programs;
 it does not reconstruct the result from an L2 existence theorem.
 
+## Arithmetic coverage and open entry assumptions
+
+[CheckedInt](../CheckedInt.lean) checks mathematical results before conversion
+to signed machine words. The production root registered for this lowering is
+`__vanhoeij_next_precision`. Its [Pass 8 specification](VanHoeijPass8Support.lean)
+(`precisionStep_spec`) covers every pair of Int32 arguments, independently of
+RNG termination and workspace assumptions. For precision below -1073741824 or
+equal to 2147483647 it reports overflow. Otherwise it returns the exact maximum
+or the saturated upper bound. [Retry success](VanHoeijRetryTotal.lean) uses
+positive precision and the completeness test to exclude both errors.
+
+The [powmod loop](../Generated/StrictDDF.lean) now uses the MIR branches,
+phi inputs and recursive arguments. Both remainder and division use the value
+of a Lean subtype with a proof of nonzero divisor. The positive guard supplies
+the hypothesis for `int_natAbs_ediv_two_lt`. [DDF](DDF.lean) uses this loop
+directly, and [EDF](EDF.lean) selects it via `strictPowmodIR`. This covers
+two constant divisors, independently of the modulus and array obligations.
+
+The explicit-target loop in [StrictHensel](../Generated/StrictHensel.lean)
+and the full-precision loop in both [Strict](../Generated/StrictVanHoeijHeuristic.lean)
+and [Pass 8](../Generated/Pass8VanHoeijPipeline.lean) carry a proof at each
+signed increment. `CheckedInt.increment32` takes evidence that the counter
+is below its maximum and returns a successor with an exact integer equation.
+The Hensel loop uses the strict upper bound on the current index. Full precision
+tests the current power first and reports overflow only when another iteration
+is needed at the maximum. The previous feasibility requirement for success
+still applies. The two full-precision definitions share a MIR lowering,
+so equality alone cannot establish faithfulness to the C++ source.
+
+The [inventory](../../../cpp2lean_v2/tests/fixtures/ub-sites.txt) lists signed
+operations per translation route, Pass 5 and MIR conditions, and generated
+`-- require` comments. “Pending” means that the inventory has no verified
+discharge for the site. Some strict adapters enforce additional conditions.
+[CI](../../../cpp2lean_v2/tests/check_ub_inventory.py) checks for changes
+to the inventory. The lists can overlap and do not establish correspondence
+between source operations and generated code.
+
+The scalar emitter accepts a restricted, acyclic CFG. The separate counter
+lowering checks two specific loop shapes, including the back edges. Clang
+extraction, type mapping and translation remain trusted. Unmigrated paths can
+still contain unchecked signed operations, assertion or bounds comments,
+and partial array operations. The aggregate corpus is diagnostic. A matching
+snapshot, a successful run or an axiom audit cannot establish coverage of
+those operations.
+
+The EDF termination provider still requests retry traces for leaf inputs.
+The raw multiplication provider still quantifies over lengths outside the
+machine range. Until these hypotheses are corrected and witnessed, the
+affected public entry statements cannot support a claim of non-vacuous
+end-to-end safety. See the [review and reproducer](../../../../docs/fixes/cpp2lean-fix-ub-compensation.md).
+
 ## Executed stages
 
 The `Zp` entry executes make-monic, squarefree factorization, DDF, EDF,
 multiplicity attachment, RNG threading, and the final degree sort.
 
-The `ZZ` entry executes prime enumeration and candidate validation, the full
-`Zp` factorization path, multifactor Hensel lifting, and certificate-only
+The `ZZ` entry executes prime enumeration and candidate validation,
+make-monic, DDF and EDF on accepted candidates (skipping SQF), multifactor Hensel lifting, and certificate-only
 van Hoeij retry with a checked heuristic precision prefix. Recursive source loops are represented with structural or
 well-founded recursion.  No fuel counter, `partial def`, semantic factor
 oracle, or L2 fallback is part of the strict proof boundary.

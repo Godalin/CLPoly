@@ -1,5 +1,6 @@
 #include <clpoly/clpoly.hh>
 #include "clpoly_test.hh"
+#include <random>
 
 using namespace clpoly;
 
@@ -67,14 +68,59 @@ int main() {
         CLPOLY_ASSERT_EQ(__vanhoeij_clamp_precision(double(INT_MAX) + 1), INT_MAX);
         CLPOLY_ASSERT_EQ(__vanhoeij_next_precision(INT_MAX / 2, 1), INT_MAX - 1);
         CLPOLY_ASSERT_EQ(__vanhoeij_next_precision(INT_MAX / 2 + 1, 1), INT_MAX);
-        bool overflow = false;
-        try { (void)__vanhoeij_next_precision(INT_MAX, 1); }
-        catch (const std::overflow_error&) { overflow = true; }
-        CLPOLY_ASSERT_EQ(overflow, true);
+        auto agrees = [](int p, int full) {
+            const int64_t twice = int64_t(p) * 2;
+            const bool fails = p == INT_MAX || twice < INT_MIN;
+            try {
+                const int got = __vanhoeij_next_precision(p, full);
+                return !fails && got == std::min<int64_t>(INT_MAX,
+                    std::max<int64_t>(full, std::max<int64_t>(1, twice)));
+            } catch (const std::overflow_error&) {
+                return fails;
+            }
+        };
+        for (int p : {INT_MIN, INT_MIN / 2 - 1, INT_MIN / 2, INT_MIN / 2 + 1,
+                      -1, 0, 1, INT_MAX / 2, INT_MAX / 2 + 1, INT_MAX - 1, INT_MAX})
+            CLPOLY_ASSERT(agrees(p, 7));
+        std::mt19937 rng(20261222);
+        std::uniform_int_distribution<int> sample(INT_MIN, INT_MAX);
+        bool ok = true;
+        for (int i = 0; i < 2048; ++i) {
+            const int p = sample(rng);
+            ok = ok && agrees(p, sample(rng));
+        }
+        CLPOLY_ASSERT(ok);
     }
 
 
     // ========================================
+    // The least exponent k satisfying p^k > target jumps at each power.
+    CLPOLY_TEST("van Hoeij full precision boundaries");
+    {
+        bool exact = true;
+        for (uint64_t p : {2ULL, 3ULL, 5ULL, 257ULL}) {
+            ZZ power(1);
+            for (int k = 0; k <= 32; ++k) {
+                exact &= __vanhoeij_full_precision(p, power - ZZ(1)) == k;
+                exact &= __vanhoeij_full_precision(p, power) == k + 1;
+                power *= ZZ(p);
+            }
+        }
+        CLPOLY_ASSERT(exact);
+        // The independent reference divides the target instead of raising p.
+        std::mt19937_64 random(20261222);
+        bool agrees = true;
+        for (int i = 0; i < 1024; ++i) {
+            uint64_t p = 2 + random() % 255;
+            const uint64_t target = random();
+            int expected = 0;
+            for (uint64_t n = target; n != 0; n /= p)
+                ++expected;
+            agrees &= __vanhoeij_full_precision(p, ZZ(target)) == expected;
+        }
+        CLPOLY_ASSERT(agrees);
+    }
+
     // §4.2 对称模测试
     // ========================================
 
@@ -282,6 +328,18 @@ int main() {
         auto f2 = make_upoly_zp({{1, 1}, {0, 2}}, p);
         std::vector<upolynomial_<Zp>> factors = {f1, f2};
 
+        // Explicit precision uses the signed counter to set p^k - 1.
+        // Quadratic lifting reaches the next power-of-two exponent.
+        ZZ requested(1);
+        bool precise = true;
+        for (int k = 1; k <= 17; ++k) {
+            requested *= ZZ(p);
+            ZZ expected(p);
+            while (expected < requested)
+                expected *= expected;
+            precise &= __hensel_lift(f, factors, p, k).second == expected;
+        }
+        CLPOLY_ASSERT(precise);
         auto [lifted, modulus] = __hensel_lift(f, factors, p);
         CLPOLY_ASSERT_EQ(lifted.size(), (size_t)2);
 

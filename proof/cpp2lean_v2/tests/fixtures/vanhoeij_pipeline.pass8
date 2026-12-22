@@ -30,17 +30,15 @@ partial def __lll_factorize_upoly_ir (f : SparsePolyZZ) (factors : Array SparseP
   (id result_1.factors)
 
 === __vanhoeij_next_precision ===
-partial def __vanhoeij_next_precision_ir (precision : Int32) (full_precision : Int32) : Int32 :=
-  let bb_3 := fun precision full_precision =>
-    if (precision > ((2147483647 : Int32) / (2 : Int32))) then
-      (2147483647 : Int32)
-    else
-      (max full_precision (max (1 : Int32) ((2 : Int32) * precision)))
-  if (precision == (2147483647 : Int32)) then
-    let __sideeff_1_0_1 := sorry /- unknown expr: CXXThrowExpr -/
-    bb_3 precision full_precision
+if ((precision == (2147483647 : Int32)) || (decide (precision < (CheckedInt.constant (CheckedInt.div32 (CheckedInt.constant (CheckedInt.sub32 (CheckedInt.constant (CheckedInt.neg32 (2147483647 : Int32)) (by decide)) (1 : Int32)) (by decide)) (2 : Int32)) (by decide))))) then
+  .error .arithmeticOverflow
+else
+  if (decide (precision > (CheckedInt.constant (CheckedInt.div32 (2147483647 : Int32) (2 : Int32)) (by decide)))) then
+    .ok (2147483647 : Int32)
   else
-    bb_3 precision full_precision
+    do
+      let __checked_0 ← CheckedInt.mul32 (2 : Int32) precision
+      .ok (max full_precision (max (1 : Int32) __checked_0))
 
 === __vanhoeij_try_recombine ===
 partial def _loop___vanhoeij_try_recombine_upoly_0_ir (i_2 : Int32) (matrix_2 : LLLMatrix) (r_1 : Int32) (scale_1 : ZZ) : (Int64 × LLLMatrix) :=
@@ -145,26 +143,25 @@ partial def __heuristic_starting_precision_upoly_ir (f : SparsePolyZZ) (r : Int3
     bb_3 B_mig_1 p a_h_1 lc_f_1
 
 === __vanhoeij_full_precision ===
-partial def _loop___vanhoeij_full_precision_0_ir (pa_2 : ZZ) (exponent_2 : Int32) (p : UInt64) (target : ZZ) : (Int64 × Int32) :=
-  let bb_6 := fun pa_2 p exponent_2 target =>
-    let pa_3 : ZZ := (pa_2 * ((p).toNat : Int))
-    let exponent_3 : Int32 := (exponent_2 + (1 : Int32))
-    _loop___vanhoeij_full_precision_0_ir pa_3 exponent_3 p target
-  if (pa_2 <= target) then
-    if (exponent_2 == (2147483647 : Int32)) then
-      let __sideeff_4_0_1 := sorry /- unknown expr: CXXThrowExpr -/
-      bb_6 pa_2 p exponent_2 target
-    else
-      bb_6 pa_2 p exponent_2 target
-  else
-    ((0 : Int64), exponent_2)
+def sourceFullLoop (p : UInt64) (hp : 2 ≤ p.toNat) (target pa_2 : ZZ)
+    (hpa : 0 < pa_2) (exponent_2 : Int32) : RawExec Int32 :=
+  if hcontinue : pa_2 ≤ target then
+    if hmax : exponent_2 = (2147483647 : Int32) then .error .arithmeticOverflow
+    else sourceFullLoop p hp target (pa_2 * ((p).toNat : Int))
+      (Int.mul_pos hpa (by omega)) (CheckedInt.increment32 exponent_2 hmax).val
+  else .ok exponent_2
+termination_by (target + 1 - pa_2).toNat
+decreasing_by
+  have hpInt : (2 : Int) ≤ p.toNat := by exact_mod_cast hp
+  have hd := Int.mul_le_mul_of_nonneg_left (c := pa_2) hpInt (Int.le_of_lt hpa)
+  change pa_2 * 2 ≤ pa_2 * (p.toNat : Int) at hd
+  simp only [ZZ] at *
+  rw [Int.toNat_lt_toNat (by omega : (0 : Int) < target + 1 - pa_2)]
+  omega
 
-partial def __vanhoeij_full_precision_ir (p : UInt64) (target : ZZ) : Int32 :=
-  let exponent_1 : Int32 := (0 : Int32)
-  let pa_1 : ZZ := ((1 : Int32)).toInt
-  let __loop_ret___vanhoeij_full_precision_0_1 : (Int64 × Int32) := (_loop___vanhoeij_full_precision_0_ir pa_1 exponent_1 p target)
-  let exponent_2 : Int32 := __loop_ret___vanhoeij_full_precision_0_1.snd
-  exponent_2
+def sourceFull (p : UInt64) (target : ZZ) : RawExec Int32 :=
+  if hp : 2 ≤ p.toNat then sourceFullLoop p hp target ((1 : Int32)).toInt (by decide) (0 : Int32)
+  else .error .assertionFailure
 
 === __vanhoeij_clamp_precision ===
 partial def __vanhoeij_clamp_precision_ir (value : Float) : Int32 :=
