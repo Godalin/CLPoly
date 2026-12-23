@@ -200,6 +200,26 @@ class ReviewTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "initializer-list"):
                 parse_expr({**wrapper, "inner": [init, ref]})
 
+    def test_nested_vector_return_spelling(self):
+        from pass1_parse import _same_type_ctor, parse_stmt
+        dst = "std::vector<std::pair<clpoly::basic_polynomial<clpoly::umonomial, clpoly::Zp, clpoly::uless>, unsigned long>>"
+        param = "vector<pair<basic_polynomial<umonomial, Zp, uless>, unsigned long>>"
+        operand = {"kind": "DeclRefExpr", "valueCategory": "xvalue",
+                   "type": {"qualType": dst}, "referencedDecl": {"name": "result"}}
+        node = {"kind": "CXXConstructExpr", "type": {"qualType": dst}, "inner": [operand]}
+        for spelling in (param, dst, param.replace("pair<", "std::pair<")):
+            node["ctorType"] = {"qualType": f"void ({spelling} &&) noexcept"}
+            self.assertTrue(_same_type_ctor(node, move=True))
+            ret = parse_stmt({"kind": "ReturnStmt", "inner": [node]})
+            self.assertEqual(ret.value.name, "result")
+        for other in (param.replace("pair<", "other::pair<"),
+                      param.replace("unsigned long", "int"), param.replace("Zp", "ZZ")):
+            node["ctorType"] = {"qualType": f"void ({other} &&)"}
+            self.assertFalse(_same_type_ctor(node, move=True))
+        node["ctorType"] = {"qualType": f"void ({param} &&)"}
+        operand["type"] = {"qualType": dst.replace("Zp", "ZZ")}
+        self.assertFalse(_same_type_ctor(node, move=True))
+
     def test_hensel_field_order(self):
         fields = ["g", "h", "s", "t", "left", "right", "leaf_start", "leaf_end"]
         node = {"kind": "InitListExpr", "type": {"qualType": "__hensel_node"},
@@ -249,6 +269,28 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(emit_call(seed, EmitCtx()), "(Rng.mk (123 : Int32))")
         sort = Call("Array.sort", [Var("items"), Var("compare")])
         self.assertIn("let cmp := (compare); fun a b => !(cmp b a)", emit_call(sort, EmitCtx()))
+
+    def test_device_seed_widening(self):
+        from ir_types import Cast
+        op = {"kind": "DeclRefExpr", "referencedDecl": {"name": "operator()"}}
+        rd = {"kind": "DeclRefExpr", "type": {"qualType": "std::random_device"},
+              "referencedDecl": {"name": "rd"}}
+        draw = {"kind": "CXXOperatorCallExpr", "type": {"qualType": "unsigned int"},
+                "inner": [op, rd]}
+        widen = {"kind": "ImplicitCastExpr", "castKind": "IntegralCast",
+                 "type": {"qualType": "unsigned long"}, "inner": [draw]}
+
+        def seed(arg, engine="std::mt19937"):
+            return parse_expr({"kind": "CXXConstructExpr", "type": {"qualType": engine},
+                               "inner": [arg]}).args[0]
+
+        self.assertEqual(seed(widen), seed(draw))
+        self.assertIsInstance(seed(widen, "std::mt19937_64"), Cast)
+        self.assertIsInstance(seed({**widen, "kind": "CXXStaticCastExpr"}), Cast)
+        self.assertIsInstance(seed({**widen, "type": {"qualType": "int"}}), Cast)
+        self.assertIsInstance(seed({**widen, "inner": [{**rd, "type": draw["type"]}]}), Cast)
+        rd["type"] = {"qualType": "std::mt19937"}
+        self.assertIsInstance(seed(widen), Cast)
 
     def test_seed_boundaries(self):
         def seed(value):

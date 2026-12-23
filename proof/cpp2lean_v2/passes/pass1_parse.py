@@ -13,6 +13,7 @@ Pass 1: parse — Clang AST JSON → HIR₀
 """
 
 from __future__ import annotations
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -40,6 +41,23 @@ def _std_name(qt: str) -> str:
     return qt.replace("std::__1::", "std::").replace("std::__cxx11::", "std::")
 
 
+def _widens_device_seed(node: dict, arg) -> bool:
+    """libstdc++ widens random_device::result_type for mt19937 on LP64."""
+    if not (node.get("kind") == "ImplicitCastExpr" and isinstance(arg, Cast)
+            and arg.cast_kind == "IntegralCast" and arg.source_ty == BaseType.UINT32
+            and arg.target_ty == BaseType.UINT64 and len(node.get("inner", [])) == 1):
+        return False
+    call = node["inner"][0]
+    operands = call.get("inner", [])
+    if (call.get("kind") != "CXXOperatorCallExpr" or len(operands) != 2
+            or _extract_callee_name(operands[0]) != "operator()"):
+        return False
+    receiver = operands[1]
+    ty = receiver.get("type", {})
+    return (receiver.get("kind") == "DeclRefExpr"
+            and _std_name(ty.get("desugaredQualType") or ty.get("qualType", "")) == "std::random_device")
+
+
 def _same_type_ctor(node: dict, *, move: bool) -> bool:
     """Require a matching source, destination and reference parameter."""
     if len(node.get("inner", [])) != 1:
@@ -65,8 +83,10 @@ def _same_type_ctor(node: dict, *, move: bool) -> bool:
     if (param.startswith("const ") or param.endswith(" const")) == move:
         return False
     parameter = canonical(param)
-    if parameter.startswith("vector<"):
-        parameter = "std::" + parameter
+    if dst.startswith("std::vector<"):
+        # Clang 18 can elide std:: on both vector and its nested pair in
+        # ctorType. Leave explicitly qualified and unrelated names intact.
+        parameter = re.sub(r"(?<![\w:])(?=(?:vector|pair)<)", "std::", parameter)
     return parameter == dst
 
 
@@ -728,6 +748,10 @@ def parse_expr(node: Any) -> ExprIR:
                 and _same_type_ctor(node, move=False)):
             return parse_expr(children[0])
         args = [parse_expr(c) for c in children]
+        # Preserve the diagnostic Rng model before lowering erases the
+        # distinction between random_device and other engines.
+        if qt == "std::mt19937" and len(args) == 1 and _widens_device_seed(children[0], args[0]):
+            args = [args[0].expr]
         return Call(
             callee=UnresolvedOp(op_name=f"construct_{qt}", receiver_ty=ty),
             args=args,
