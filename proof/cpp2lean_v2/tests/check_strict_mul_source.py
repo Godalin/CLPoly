@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 import sys
 from pathlib import Path
 
@@ -14,7 +12,7 @@ sys.path.insert(0, str(V2_ROOT / "passes"))
 sys.path.insert(0, str(V2_ROOT / "tests"))
 
 from build_strict_gcd import dense_method_ast
-from check_strict_divrem import stable_ast
+from dense_source import check_method
 
 LEAN = V2_ROOT.parent / "lean" / "CLPoly" / "Generated" / "StrictMul.lean"
 REFINEMENT = (V2_ROOT.parent / "lean" / "CLPoly" / "Impl" /
@@ -25,26 +23,15 @@ DISPATCH_REFINEMENT = (V2_ROOT.parent / "lean" / "CLPoly" / "Impl" /
                        "StrictMulDispatchRefinement.lean")
 
 EXPECTED = {
-    "_classical_mul": "0d701d8406109ef552a49a4538ed63c1776f63ae03bf3156e3f0083b76a47f06",
-    "_kar_mul": "9d7b5c319affbb66f8b53edd73ea0d4c3ee73f8d68c7248e978cead304183d51",
-    "_mul": "01ffd3f114721110d16e48864c9ae390bd17fbe1c1984184ddc0825e0bb7b24d",
+    "_classical_mul": "affa32a9ec23cf23c294bc77759c6706712c1ba1588af0e0ad240bfd8cbbd724",
+    "_kar_mul": "321cb5e6b26b15e233b1f24057ba3f87855234d84e4ac17c1ebbcba94064d34d",
+    "_mul": "9bfeae7aa6c6a4a27cc0b4bdac55492f47dddc1bb8766322b89332eb6b90fb9e",
 }
 
 
-def digest(name: str) -> str:
-    return hashlib.sha256(json.dumps(
-        stable_ast(dense_method_ast(name)), sort_keys=True, separators=(",", ":")
-    ).encode()).hexdigest()
-
-
 def main() -> None:
-    actual = {name: digest(name) for name in EXPECTED}
-    if any(value == "TO_FILL" for value in EXPECTED.values()):
-        print(json.dumps(actual, indent=2))
-        raise SystemExit("record the reviewed AST hashes")
     for name, expected in EXPECTED.items():
-        if actual[name] != expected:
-            raise SystemExit(f"dense_upoly_zp::{name} AST drift")
+        check_method(dense_method_ast(name), expected)
     source = LEAN.read_text()
     forbidden = ("sorry", "partial def", "fuel", "oracle", "fallback",
                  "Generated.Corpus", "Array.get!", "Array.set!")

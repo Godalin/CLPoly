@@ -7,8 +7,6 @@ rotation only while this exact source control-flow shape remains unchanged.
 
 from __future__ import annotations
 
-import hashlib
-import json
 import sys
 from pathlib import Path
 
@@ -18,12 +16,12 @@ sys.path.insert(0, str(V2_ROOT / "passes"))
 sys.path.insert(0, str(V2_ROOT / "tests"))
 
 from build_strict_gcd import dense_method_ast
-from check_strict_divrem import stable_ast
+from dense_source import check_method
 from ir_types import Call, ExprStmt, IfStmt, WhileStmt
 from pass1_parse import parse_pass
 
 
-AST_SHA256 = "1b6f7b4200ddd82c6c7a632c2b89c87cf7fd8781e1eee8816597db630b305656"
+SOURCE_SHA256 = "eb67e5fc901eaaa8a578e67d3684afc5b7e0e90e0fb2488ede0b75d3a79219a0"
 LEAN = V2_ROOT.parent / "lean" / "CLPoly" / "Generated" / "StrictEuclidGCD.lean"
 
 
@@ -39,12 +37,7 @@ def walk_statements(stmts):
 
 def main() -> None:
     ast = dense_method_ast("gcd")
-    digest = hashlib.sha256(json.dumps(
-        stable_ast(ast), sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
-    if digest != AST_SHA256:
-        raise SystemExit(
-            f"dense_upoly_zp::gcd AST drift: expected {AST_SHA256}, got {digest}")
+    check_method(ast, SOURCE_SHA256)
 
     hir = parse_pass(ast)
     loops = [stmt for stmt in walk_statements(hir.body)

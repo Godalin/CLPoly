@@ -112,6 +112,14 @@ jobs:
       - name: TRANSLATION_SCOPE_OUTPUT_PARAMS 一致性
         run: cd proof/cpp2lean_v2 && python3 tests/test_output_params_consistency.py 2>&1 | tail -5
 
+      - name: Check dense C++ methods and their Lean artifacts
+        working-directory: proof/cpp2lean_v2
+        run: |
+          for gate in tests/check_strict_{divrem,gcd_source,hgcd_source,mul_source,poly_add_sub}.py; do
+            python3 "$gate"
+          done
+          python3 tests/test_dense_source.py
+
       - name: Check Pass 8 regeneration and refinement boundaries
         working-directory: proof/cpp2lean_v2
         run: |

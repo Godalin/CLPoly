@@ -2,15 +2,14 @@
 
 The generic backend cannot yet thread `RawHeap` through arbitrary pointer
 expressions.  Until that pass replaces this specialization, this gate binds
-the Lean control-flow lowering to the exact Clang AST and rejects source or
-artifact drift.  It is deliberately not presented as a completed refinement
-proof: raw-to-safe invariants remain a separate obligation.
+the Lean control-flow lowering to the method source and normalized Clang AST.
+The raw-to-safe invariants remain a separate proof obligation.
 """
 
 from __future__ import annotations
 
 import hashlib
-import json
+import re
 import sys
 from pathlib import Path
 
@@ -18,15 +17,18 @@ V2_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(V2_ROOT))
 sys.path.insert(0, str(V2_ROOT / "passes"))
 sys.path.insert(0, str(V2_ROOT / "tests"))
+sys.path.insert(0, str(V2_ROOT.parent / "lean" / "scripts"))
 
+from check_axiom_audit import lean_code
 from build_strict_gcd import dense_method_ast
+from dense_source import check_method
 from ir_types import ForStmt, PairType, PtrType
 from pass1_parse import parse_pass
 
 
 OUT = V2_ROOT.parent / "lean" / "CLPoly" / "Generated" / "StrictDivrem.lean"
 REFINEMENT_ROOT = V2_ROOT.parent / "lean" / "CLPoly" / "Refinement"
-AST_SHA256 = "6ed59f9a349887be5e6c3bc49f103a64d7df8d34ad0730f7a727ec9cb54f5c15"
+SOURCE_SHA256 = "a893df0f0314b13b368daa8d10c3bb9c0fa318c0c411b20bb0e08726c14626ae"
 LEAN_SHA256 = "09be9069ae2a5b116864b948baaafb81b933a1030c953b8f948d3cb09dbec1d6"
 
 
@@ -34,24 +36,9 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def stable_ast(node):
-    """Remove Clang process-local declaration identities before hashing."""
-    if isinstance(node, dict):
-        return {key: stable_ast(value) for key, value in node.items()
-                if key != "id" and not key.lower().endswith("id") and
-                key != "referencedMemberDecl"}
-    if isinstance(node, list):
-        return [stable_ast(value) for value in node]
-    return node
-
-
 def check_ast() -> None:
     ast = dense_method_ast("_poly_divrem")
-    actual = digest(json.dumps(
-        stable_ast(ast), sort_keys=True, separators=(",", ":")).encode())
-    if actual != AST_SHA256:
-        raise RuntimeError(
-            f"_poly_divrem Clang AST drift: expected {AST_SHA256}, got {actual}")
+    check_method(ast, SOURCE_SHA256)
 
     hir = parse_pass(ast)
     if len(hir.params) != 8 or not isinstance(hir.ret_ty, PairType):
@@ -75,6 +62,28 @@ def check_ast() -> None:
         raise RuntimeError("_poly_divrem no longer has the four admitted source loops")
 
 
+WITHDRAWN = {
+    "ZpArith.lean": ("__upoly_divmod_ir_refines", "__upoly_mod_ir_refines"),
+    "DDF.lean": ("strict_upoly_powmod_refines", "strict_upoly_subtract_x_refines"),
+    "SquarefreeZp.lean": ("squarefree_Zp_ir_refines", "polynomial_GCD_refines"),
+}
+
+
+def check_withdrawn(source, name, claims):
+    # DDF uses the proved StrictDDF theorem imported from DDFSubtractX.
+    # Reject declarations and re-exports here, not calls in proof terms.
+    code = lean_code(source).replace("«", "").replace("»", "")
+    declarations = re.findall(
+        r"\b(?:theorem|lemma|def|abbrev|axiom|opaque|alias)\s+(?:[\w'.]+\.)?([\w']+)", code)
+    for exports in re.findall(r"\bexport\s+[\w'.]+\s*\(([^)]*)\)", code):
+        declarations.extend(item.split(".")[-1] for item in exports.split())
+    for names in re.findall(r"\balias\s+⟨([^⟩]+)⟩", code):
+        declarations.extend(item.strip().split(".")[-1] for item in names.split(","))
+    present = sorted(set(claims).intersection(declarations))
+    if present:
+        raise RuntimeError(f"{name} re-exports dispatch-based refinement claims: {present}")
+
+
 def main() -> int:
     check_ast()
     source = OUT.read_bytes()
@@ -89,18 +98,9 @@ def main() -> int:
     found = [token.decode() for token in forbidden if token in source]
     if found:
         raise RuntimeError(f"StrictDivrem contains forbidden constructs: {found}")
-    withdrawn = {
-        "ZpArith.lean": (b"__upoly_divmod_ir_refines", b"__upoly_mod_ir_refines"),
-        "DDF.lean": (b"strict_upoly_powmod_refines", b"strict_upoly_subtract_x_refines"),
-        "SquarefreeZp.lean": (b"squarefree_Zp_ir_refines", b"polynomial_GCD_refines"),
-    }
-    for name, claims in withdrawn.items():
-        legacy_source = (REFINEMENT_ROOT / name).read_bytes()
-        present = [claim.decode() for claim in claims if claim in legacy_source]
-        if present:
-            raise RuntimeError(
-                f"{name} re-exports dispatch-based refinement claims: {present}")
-    print("PASS: StrictDivrem is bound to the exact four-loop C++ AST and has no fallback")
+    for name, claims in WITHDRAWN.items():
+        check_withdrawn((REFINEMENT_ROOT / name).read_text(), name, claims)
+    print("PASS: StrictDivrem is bound to the four-loop C++ method and has no fallback")
     return 0
 
 

@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 import sys
 from pathlib import Path
 
@@ -14,36 +12,23 @@ sys.path.insert(0, str(V2_ROOT / "passes"))
 sys.path.insert(0, str(V2_ROOT / "tests"))
 
 from build_strict_gcd import dense_method_ast
-from check_strict_divrem import stable_ast
+from dense_source import check_method
 
 LEAN = V2_ROOT.parent / "lean" / "CLPoly" / "Generated" / "StrictPolyAddSub.lean"
 REFINEMENT = (V2_ROOT.parent / "lean" / "CLPoly" / "Impl" /
               "StrictPolyAddSubRefinement.lean")
 
 EXPECTED = {
-    "nmod_add": "fafffbacebad32ddb1ce8b2a6b02e3d1b054bde99618f7cfdddfa8e3f5360b61",
-    "nmod_sub": "f41724ba4b20bc8e3ee33221e2c3b9681aac98ceea2cf9de9b08afc94e67fb50",
-    "_poly_add": "c530288b9a28f2bcfd1d2c50eb911eb139bae29067df7c152739fa1216c0d3ae",
-    "_poly_sub": "850b0f46fb5b6368ae9c8f7c9f35e356c5cd0bdf8b8351179a16f97be174863e",
+    "nmod_add": "05f6c84f0e8f2ac6cb2c28283d29a78b5bd3193f980a48b509f94be05e1c3590",
+    "nmod_sub": "9c20295887d92fa6bbebd8fa2897c438919eaf942466607d6a81c74214ce9e8c",
+    "_poly_add": "47f08fb72a777cfd8bb997e6ca0b8535573d0269ee0ae1b404c64cd5a155451b",
+    "_poly_sub": "97304131e3ac80a873b307a69b2e65caca488dae20b7ed03c0b63e6494850ccf",
 }
 
 
-def digest(name: str) -> str:
-    ast = dense_method_ast(name)
-    return hashlib.sha256(json.dumps(
-        stable_ast(ast), sort_keys=True, separators=(",", ":")
-    ).encode()).hexdigest()
-
-
 def main() -> None:
-    actual = {name: digest(name) for name in EXPECTED}
-    missing = [name for name, value in EXPECTED.items() if value == "TO_FILL"]
-    if missing:
-        print(json.dumps(actual, indent=2))
-        raise SystemExit("record the reviewed AST hashes")
     for name, expected in EXPECTED.items():
-        if actual[name] != expected:
-            raise SystemExit(f"dense_upoly_zp::{name} AST drift")
+        check_method(dense_method_ast(name), expected)
     source = LEAN.read_text()
     forbidden = ("sorry", "partial def", "fuel", "oracle", "fallback",
                  "Generated.Corpus", "Array.get!", "Array.set!")
@@ -86,7 +71,7 @@ def main() -> None:
                      "RawHeap.SameLayout"):
         if fragment not in refinement:
             raise SystemExit(f"strict add/sub refinement drift: missing {fragment}")
-    print("PASS: raw polynomial add/sub are pinned to exact C++ ASTs")
+    print("PASS: raw polynomial add/sub are pinned to C++ sources and normalized ASTs")
 
 
 if __name__ == "__main__":

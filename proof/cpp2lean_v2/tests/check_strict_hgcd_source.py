@@ -2,14 +2,12 @@
 """Bind the strict HGCD invariant to the exact C++ source family.
 
 This gate does not claim raw HGCD refinement is complete.  It freezes the
-four source bodies whose pointer/matrix operations must subsequently discharge
+eight source bodies whose pointer/matrix operations must subsequently discharge
 the determinant and transform obligations in ``StrictHGCDRefinement``.
 """
 
 from __future__ import annotations
 
-import hashlib
-import json
 import sys
 from pathlib import Path
 
@@ -19,19 +17,19 @@ sys.path.insert(0, str(V2_ROOT / "passes"))
 sys.path.insert(0, str(V2_ROOT / "tests"))
 
 from build_strict_gcd import dense_method_ast
-from check_strict_divrem import stable_ast
+from dense_source import check_method
 from pass1_parse import parse_pass
 
 
 EXPECTED = {
-    "_mat_one": "82467677117ac0f62183eb2d4ff8879c7297787a0ba8a5523150027b6aff03dc",
-    "_mat_mul_entry": "199e5d1816f26ac0bad8b73aa82635b819f076b04bff05059b34e1ab612b6743",
-    "_mat_mul": "a0662968653fa7e702dabc8c2f4bbfdcaa843e390ce829f07659a4993983388d",
-    "_mat_row_update": "193d713664e9c1c8c08989e0c113a1c876a77be8ca8892ebe11cd972d03da8bf",
-    "_hgcd_iter": "b4bdca04357c87b7f56b7ace1824b6bcd1c244b66f696638359134cce29a9a4d",
-    "_hgcd_recursive": "a39dc9dc390042e7873087b671ff4721b1dd0ba1d9c7b25dbd4a12b6acf29191",
-    "_gcd_hgcd": "7eabada4b3f368249f26de6945b34b8bfa37c0f5066a1aec5161feba072bdb9f",
-    "_gcd_euclid": "c7bfe30f2d2da9ba4eb217092546166f10b830afdbaba44e3640424f71e810f2",
+    "_mat_one": "af4c4edc1820ffac28da77a8abe413c4bd2c13240074cb5a483e02bfafa4b238",
+    "_mat_mul_entry": "a775b1e30cfa46c82335f2e677ef5ab32f2a1c62e69d0ea270e28c608f159185",
+    "_mat_mul": "3eae639b049314dca6cecb85e423fb2fbfde9d06be3957537a15bfabefa39e7c",
+    "_mat_row_update": "85f6fa9d4c26cd82e6bc68632ef90f4dc39762730892fde1775bb13c2e628a82",
+    "_hgcd_iter": "4398f16f5d73836b22f44c96ef7493ebe12c34023326085fde009cf6beafc08f",
+    "_hgcd_recursive": "476ec8db98d68310d1e4f50819276f69a2f0cfe44e255df8469059f7f7c407a2",
+    "_gcd_hgcd": "8c9ea2a7428438892f0ccd20b725d35cad8e49c8f3145c1f47b90946483670f2",
+    "_gcd_euclid": "158390a90fd746429960680dc1a14b2c20d3c800216e2fd8bffe580f8d5c234e",
 }
 
 REQUIRED_CALLS = {
@@ -70,12 +68,7 @@ LEAN_FILES = (
 def main() -> None:
     for name, expected in EXPECTED.items():
         ast = dense_method_ast(name)
-        digest = hashlib.sha256(json.dumps(
-            stable_ast(ast), sort_keys=True, separators=(",", ":")
-        ).encode()).hexdigest()
-        if digest != expected:
-            raise SystemExit(
-                f"dense_upoly_zp::{name} AST drift: expected {expected}, got {digest}")
+        check_method(ast, expected)
         rendered = repr(parse_pass(ast).body)
         missing = [callee for callee in REQUIRED_CALLS[name]
                    if callee not in rendered]

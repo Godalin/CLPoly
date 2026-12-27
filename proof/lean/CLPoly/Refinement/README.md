@@ -213,13 +213,22 @@ by a Nat has separate semantics. In the diagnostic path, loop condition
 obligations belong to the condition block, including on back edges.
 Short-circuit operators guard the obligations of unevaluated branches.
 
+### Dense method source checks
+
+Five scripts bind 17 dense methods to the reviewed implementations of
+divrem, Euclid, HGCD, multiplication and polynomial addition/subtraction.
+[The shared check](../../../cpp2lean_v2/tests/dense_source.py) hashes the
+method text, its normalized Clang AST and any referenced dispatch constants.
+Moving a checkout or adding lines before a method preserves the fingerprint.
+Editing the method itself, even a comment, requires review. The scripts
+also check the Lean artifacts. These checks detect drift and complement
+the refinement proofs. See the [validation notes](../../../../docs/fixes/cpp2lean-fix-dense-source-checks.md).
+
 ### Follow-up work outside the verified univariate path
 
 - Extend checked operations to the remaining Wang/MTSHL uses of
   `Array.drop`, `take`, `eraseIdx'` and `ZZ.fdiv_*`.
 - Migrate the seven remaining template generators to `CheckedEmitter`.
-  Normalize or retire the five legacy absolute-path source checks for
-  divrem, GCD, HGCD, multiplication and polynomial addition/subtraction.
 - Track versioned coverage across translation stages in issue #1.
 - Derive general `HenselLiftRuntimeReadiness` from algebraic preconditions.
 
@@ -373,6 +382,12 @@ python3 proof/cpp2lean_v2/tests/build_strict_squarefree.py --check
 python3 proof/cpp2lean_v2/tests/build_strict_ddf.py --check
 python3 proof/cpp2lean_v2/tests/build_strict_hensel.py --check
 python3 proof/cpp2lean_v2/tests/build_pass8_vanhoeij_pipeline.py --check
+python3 proof/cpp2lean_v2/tests/check_strict_divrem.py
+python3 proof/cpp2lean_v2/tests/check_strict_gcd_source.py
+python3 proof/cpp2lean_v2/tests/check_strict_hgcd_source.py
+python3 proof/cpp2lean_v2/tests/check_strict_mul_source.py
+python3 proof/cpp2lean_v2/tests/check_strict_poly_add_sub.py
+python3 proof/cpp2lean_v2/tests/test_dense_source.py
 python3 proof/cpp2lean_v2/tests/check_ub_inventory.py
 python3 proof/cpp2lean_v2/tests/check_verified_refinements.py
 python3 proof/cpp2lean_v2/tests/check_strict_refinement_boundary.py
